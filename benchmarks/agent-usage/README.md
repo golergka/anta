@@ -6,7 +6,7 @@ The study found five patterns. Agents rebuilt supplied interactions, recreated c
 
 ## Run a sample
 
-Give the agent the shared instructions and one task from `prompts/`. Keep [scoring notes](scoring.md) private. Use a fresh client-side React and TypeScript starter for each run. Supply a read-only local build of Anta with its matching docs, types, and source. Pin the starter, browser, model version, and Anta commit across runs. Keep the exploration project and other Anta versions out of the agent's workspace.
+Choose one sample from `prompts/`. Give the agent the shared instructions and only the text under **Agent prompt**, up to the next heading. Keep the full sample in the evaluator workspace. Use a fresh client-side React and TypeScript starter for each run. Supply a read-only local build of Anta with its matching docs, types, and source. Pin the starter, browser, model version, and Anta commit across runs. Keep the exploration project and other Anta versions out of the agent's workspace.
 
 ### Shared instructions
 
