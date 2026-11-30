@@ -1,8 +1,6 @@
 # Anta agent usage benchmark
 
-These ten tasks reduce failures from Anta Design Exploration to single-screen apps. The study used Anta 0.3.38. This draft targets the Anta 0.3.39 source at `cb2704e0`. [Committed findings](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/benchmarks/anta-agent-findings.md) · [Exploration fixtures](https://anta.golergka.com/)
-
-The study found five patterns. Agents rebuilt supplied interactions, recreated component regions, and dropped keyboard behavior for controls with extra actions. They also added markup for spacing or decoration and guessed API contracts from familiar names.
+Each sample isolates one Anta usage decision in a small interface. The prompt supplies all the context the agent needs. The samples grew out of Anta Design Exploration, which used Anta 0.3.38. This benchmark tests the local Anta package from the revision under test. [Exploration findings](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/benchmarks/anta-agent-findings.md)
 
 ## Run a sample
 
