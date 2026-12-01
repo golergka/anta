@@ -1,0 +1,1 @@
+Build the top of a system dashboard. Show **System overview** and **Refresh** on the first row. Below them, show a status notice that says **Example notice**. Start with the notice visible. Let users hide it with **Dismiss** and show it again with **Refresh**.
