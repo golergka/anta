@@ -1,1 +1,20 @@
-export function App(){return <main><form onSubmit={e=>{e.preventDefault();document.querySelector('[role=status]').textContent=''}}><select aria-label="Plan"><option>Standard</option><option>Pro</option></select><button>Submit</button><div role="status"/></form></main>}
+import { useState } from 'react'
+import { Button, Select } from '@antadesign/anta'
+import '@antadesign/anta/bundle.css'
+
+export function App() {
+  const [receipt, setReceipt] = useState('')
+  return (
+    <main>
+      <form aria-label="Plan selection" onSubmit={event => {
+        event.preventDefault()
+        setReceipt(String(new FormData(event.currentTarget).get('plan') ?? ''))
+      }}>
+        <Select label="Plan" name="plan" defaultValue="standard"
+          options={[{ value: 'standard', label: 'Standard' }, { value: 'pro', label: 'Pro' }]} />
+        <Button label="Submit" type="submit" />
+      </form>
+      <output>{receipt}</output>
+    </main>
+  )
+}

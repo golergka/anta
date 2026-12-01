@@ -17,14 +17,18 @@ inline calendar failed to apply a controlled date change. Luna passed nine
 start-time runs and four runs with a shared draft. In the JavaScript form,
 Luna made a callback mistake in one of eight low-effort runs per variant.
 
+- [Multiple language values](220-multi-formdata/) checks that Select submits each selected code.
+- [External form action](221-external-select/) checks whether a toolbar Save action submits the selected country.
+
 ## Greenfield expansion
 
 - [Responsive service-health card](40-responsive-card/) reproduced a rebuilt Card and clipped layout.
 - [Reviewable export notice](41-reviewable-banner/) reproduced incorrect message state after reopening.
 - [Responsive settings panel](82-responsive-panel/) reproduced an Anta submit control that did not submit its form.
+- [Responsive Save action](130-responsive-save-action/) passed as a keyboard and layout control at 320 pixels.
 - [Independent toolbar toggles](144-toolbar-toggles/) passed as a correct-behavior control.
 
-Four [form sample drafts](../drafts/) retain the original prompts and partial
+Two [form sample drafts](../drafts/) retain the original prompts and partial
 apps. They need graders and reference fixtures before they enter a cohort.
 
 ## New candidate trials
