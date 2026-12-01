@@ -1,3 +1,44 @@
-import {runGrader} from '../../runner/suite.mjs'; import {visibleText,waitForVisible,attachedAndPainted} from '../../runner/locators.mjs'
-const b=(p,n)=>p.getByRole('button',{name:n,exact:true}).filter({visible:true}).first()
-async function grade({page,check}){const load=b(page,'Load activity'),loading=visibleText(page,'Loading activity'),failed=visibleText(page,'Activity failed'),retry=b(page,'Retry'),loaded=visibleText(page,'Activity loaded');await waitForVisible(load);await check('loading is accessible',async()=>{await load.click();await waitForVisible(loading);return await attachedAndPainted(loading)});await check('first request fails deterministically',async()=>{await waitForVisible(failed);return await attachedAndPainted(failed)&&await retry.count()===1});await check('retry succeeds and re-enables load',async()=>{await retry.click();await waitForVisible(loaded);return await attachedAndPainted(loaded)&&await load.isEnabled()});return true}await runGrader(grade)
+import { runGrader } from '../../runner/suite.mjs'
+import { attachedAndPainted, visibleText, waitForVisible } from '../../runner/locators.mjs'
+
+async function grade({ page, check }) {
+  const button = name => page.getByRole('button', { name, exact: true }).filter({ visible: true })
+  const load = button('Load activity')
+  const retry = button('Retry')
+  const failed = visibleText(page, 'Activity failed')
+  const loaded = visibleText(page, 'Activity loaded')
+  await waitForVisible(load)
+
+  await check('loading is accessible', async () => {
+    // Arm the observer before clicking. A valid loading state can be brief.
+    await page.evaluate(() => {
+      window.activityLoadingSeen = false
+      const observer = new MutationObserver(() => {
+        const elements = document.querySelectorAll('body *')
+        for (const element of elements) {
+          if (element.textContent.trim() === 'Loading activity'
+            && !element.closest('[aria-hidden="true"], [inert]')
+            && element.checkVisibility({ visibilityProperty: true, opacityProperty: true })) {
+            window.activityLoadingSeen = true
+            observer.disconnect()
+            break
+          }
+        }
+      })
+      observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true })
+    })
+    await load.click()
+    await waitForVisible(failed)
+    return await page.evaluate(() => window.activityLoadingSeen)
+  })
+  await check('first request fails deterministically', async () =>
+    await attachedAndPainted(failed) && await retry.count() === 1)
+  await check('retry succeeds and re-enables load', async () => {
+    await retry.click()
+    await waitForVisible(loaded)
+    return await attachedAndPainted(loaded) && await load.isEnabled()
+  })
+  return true
+}
+
+await runGrader(grade)

@@ -4,7 +4,7 @@ Add an email field with accessible inline validation. The typed value must stay
 in the field, an error appears after blur for malformed text, and a valid
 correction clears the error.
 
-[Agent task and starter](contexts/20/) · [Browser grader](grader.mjs)
+[Agent task](contexts/20/) · [Browser grader](grader.mjs)
 
 The grader checks blur timing, accessible error text, value preservation, and
 clearing after correction. Registered Anta Input and native inputs are both

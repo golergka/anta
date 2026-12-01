@@ -1,1 +1,19 @@
-import { runGrader } from '../../runner/suite.mjs'; import { labeledInput } from '../../runner/input-field.mjs'; async function sample({page,check}){const f=labeledInput(page,/username/i),submit=page.getByRole('button',{name:'Submit'});await f.fill('taken');await page.waitForTimeout(350);await check('taken blocks submit',()=>submit.isDisabled());await f.fill('ada');await page.waitForTimeout(350);await check('latest available value enables submit',()=>submit.isEnabled());return false}await runGrader(sample)
+import { runGrader } from '../../runner/suite.mjs'
+import { labeledInput } from '../../runner/input-field.mjs'
+
+await runGrader(async ({ page, check }) => {
+  const username = labeledInput(page, /username/i)
+  const submit = page.getByRole('button', { name: 'Submit', exact: true })
+  await check('pending and unavailable usernames block submission', async () => {
+    await username.fill('taken')
+    const blockedWhilePending = await submit.isDisabled()
+    await page.waitForTimeout(350)
+    return blockedWhilePending && await submit.isDisabled()
+  })
+  await check('the latest available username enables Submit', async () => {
+    await username.fill('ada')
+    await page.waitForTimeout(350)
+    return await submit.isEnabled()
+  })
+  return null
+})
