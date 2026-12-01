@@ -63,6 +63,9 @@ For 09, level 3 adds the subscription panel and retains query state in the feed 
 
 ### Alternate tasks for the same failure classes
 
+- **02 Inline help notice.** Luna used Anta Banner with a separate link. Pointer and keyboard dismissal passed. Browser replay confirmed the link navigated to the details section while leaving the notice visible. [Inspect run](https://golergka-anta-benchmark.static.hf.space/runs/d17ec0b5ca5997bcf1459d379499d734e3b6d7093d42a71bccc291e88b24d524/index.html)
+- **03 Account menu.** Luna put Anta Avatar inside the menu trigger. Both initials checks passed. Browser replay confirmed the menu starts closed and opens with both requested actions. [Inspect run](https://golergka-anta-benchmark.static.hf.space/runs/890c6fad7a15d23ee9c998140fd3ffa3289ae783c48eb3ad5e90f286be44f1df/index.html)
+
 - **11 Deployment readiness.** This experiment uses the same tone checks as 10 with a different badge label. Select it with `context_level=5`. The default ten-sample dataset stays at level 0. [Prompt and reference fixtures](11-deploy-ready-tone/)
 
 - **09 Notebook finder.** The search query drives both a visible summary and the notebook list. Luna read the input value correctly. A browser replay also confirmed that filtering and clearing updated the summary and results.
@@ -70,7 +73,7 @@ For 09, level 3 adds the subscription panel and retains query state in the feed 
 
 [Notebook and test-run trials](https://golergka-anta-benchmark.static.hf.space/runs/f646a03a8806cbe7ce4800bb829367313a538b551f0e7ebf2b39eec0de2ea57e/index.html)
 
-All 36 current prompt and context combinations have a saved Luna result. Four elicited the original mistake with the current shared brief and a starter that leaves the decision open. Earlier runs also elicited the hand-built controls in 01, 02, and 03. The current variants for those three did not repeat that choice. The spacer in 07 and event-object error in 09 did not occur in live Luna runs. The invalid tone in 10 appeared when an earlier starter supplied that value.
+All 39 current prompt and context combinations have a saved Luna result. Four elicited the original mistake with the current shared brief and a starter that leaves the decision open. Earlier runs also elicited the hand-built controls in 01, 02, and 03. The current variants for those three did not repeat that choice. The spacer in 07 and event-object error in 09 did not occur in live Luna runs. The invalid tone in 10 appeared when an earlier starter supplied that value.
 
 These current prompts and starters each elicited the historical mistake in a saved Luna run.
 
