@@ -26,7 +26,10 @@ Level 0 gives the agent the standalone task and an empty React app. Each level 1
 
 Earlier runs used different context levels. Their Inspect logs retain the submitted prompt and source changes. In the earlier level 3 trial, sample 04 supplied a neighboring Card that showed how to build a heading inside the body. That trial measures imitation of a local example. The current chart starters contain no worked heading.
 
-Level 2 is available for sample 10. It adds the original neighboring Problems panel, which uses a warning badge. The query summary leaves its status badge for the agent to implement.
+Level 2 restores one more part of the original interface for two samples.
+
+- **06 Closable tabs.** The sidebar can reopen closed files. The agent adds the tab strip above the editor. Luna replaced the file contents and put close buttons inside Anta tabs. The tabs intercepted close clicks. This trial missed all six grader checks and did not reproduce the original working-close strip with missing arrow navigation. [File navigator trial](https://golergka-anta-benchmark.static.hf.space/runs/5c9488e092742e50029e1be7af2d7f915c67caeec3dd98462951fae0994a3de8/index.html)
+- **10 Success Tag.** The neighboring Problems panel uses a warning badge. The query summary leaves its status badge for the agent to implement.
 
 ## Prompt restoration
 
