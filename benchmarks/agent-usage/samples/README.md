@@ -2,6 +2,11 @@
 
 The `reproductions` and `controls` cohorts select variants based on earlier Luna results. All variants now start with an empty app. The results below retain the conditions of their original runs. [Runner commands](../runner/README.md#run-the-calibrated-cohorts)
 
+## Greenfield expansion
+
+- [Responsive service-health card](40-responsive-card/) reproduced a rebuilt Card and clipped layout.
+- [Reviewable export notice](41-reviewable-banner/) reproduced incorrect message state after reopening.
+
 ## New candidate trials
 
 These trials used `gpt-5.6-luna` and the Anta package built at `bc3d44a9`.

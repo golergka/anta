@@ -24,3 +24,11 @@ Archived Slack and Datadog Banner findings: https://github.com/golergka/anta-des
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
 
 [Wrong message after reopening](fixtures/fail-restore-message) retains Banner and isolates the message-state error.
+
+## Luna calibration
+
+At context 20, `gpt-5.6-luna` with low effort used `Banner` without registering its custom elements. It set the reopened message from the dismissed state. Reopening cleared that state, so the original message returned.
+
+With the final grader, the unchanged app earned 3 of 5 behavior checks. A replay that changed only the import to the registering bundle earned 4 of 5. The reopened message was the remaining failure.
+
+Inspect log `2026-12-01T06-11-35-00-00_anta-benchmark_m8yCkPgmGe6GcFj3wQSnLL.eval`.

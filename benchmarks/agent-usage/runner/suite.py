@@ -20,6 +20,7 @@ COHORTS = {
         "15-folder-disclosure": 9,
         "19-service-filter-tabs": 9,
         "40-responsive-card": 20,
+        "41-reviewable-banner": 20,
     },
     "controls": {
         "02-dismissible-notice": 1,
