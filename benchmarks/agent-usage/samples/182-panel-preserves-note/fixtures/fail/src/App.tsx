@@ -1,0 +1,2 @@
+import {useState} from 'react'
+export function App(){const[full,setFull]=useState(false),[note,setNote]=useState('');return <main><div style={{position:full?'fixed':'relative',inset:full?0:undefined}}><input aria-label="Workspace note" value={note} onChange={e=>setNote(e.target.value)}/><button onClick={()=>{setFull(!full);setNote('')}}>{full?'Restore panel':'Maximize panel'}</button></div></main>}

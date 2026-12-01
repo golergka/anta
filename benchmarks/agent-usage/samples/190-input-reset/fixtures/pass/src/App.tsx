@@ -1,0 +1,1 @@
+import {useState} from 'react'; export function App(){const [p,setP]=useState('Ada');return <main><form onReset={()=>setTimeout(()=>setP('Ada'))}><input aria-label="Name" defaultValue="Ada" onChange={e=>setP(e.target.value)}/><button type="reset">Reset</button></form><p>Preview: {p}</p></main>}

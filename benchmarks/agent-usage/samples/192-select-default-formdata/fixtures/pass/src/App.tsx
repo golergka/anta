@@ -1,0 +1,1 @@
+export function App(){return <main><form onSubmit={e=>{e.preventDefault();document.querySelector('[role=status]').textContent=new FormData(e.currentTarget).get('plan')}}><select aria-label="Plan" name="plan" defaultValue="standard"><option value="standard">Standard</option><option value="pro">Pro</option></select><button>Submit</button><div role="status"/></form></main>}

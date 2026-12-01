@@ -1,0 +1,2 @@
+import {useState} from 'react'; import {Panel,Button} from '@antadesign/anta/bundle'; import '@antadesign/anta/bundle.css'; import '@antadesign/anta/elements/a-panel'
+export function App(){const[full,setFull]=useState(false);return <Panel maximized={full} onStateChange={(_,d)=>setFull(d.next)} style={{height:200,padding:16}}><label>Workspace note<input aria-label="Workspace note"/></label><Button label={full?'Restore panel':'Maximize panel'} onClick={()=>setFull(!full)}/></Panel>}

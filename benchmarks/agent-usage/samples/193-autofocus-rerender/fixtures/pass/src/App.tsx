@@ -1,0 +1,1 @@
+import {useState} from 'react'; export function App(){const [x,setX]=useState(0);return <main><input aria-label="Name" autoFocus/><button onClick={()=>setX(x+1)}>Refresh</button><span>{x}</span></main>}
