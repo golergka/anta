@@ -1,0 +1,1 @@
+Put two labeled controls, **A** and **B**, side by side above one line of text. Start with **A** selected and show **One**. When **B** is selected, show **Two** instead. Underline the selected control and expose its selected state to assistive technology. Support pointer selection. Let the Left and Right arrow keys move focus and selection between the controls.

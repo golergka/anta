@@ -4,9 +4,7 @@
 
 Test whether the agent looks up the named success tone for Tag.
 
-## Agent prompt
-
-A query has completed normally. In its summary, show one Anta Tag labeled **Passed** using Anta’s named semantic tone for that outcome.
+[Agent prompt](prompt.md) · [Browser grader](grader.mjs)
 
 ## Scoring
 
@@ -28,4 +26,4 @@ An [Anta Design Exploration editor](https://github.com/golergka/anta-design-expl
 
 ## Grader reference cases
 
-[Reference failure](../runner/tests/fixtures/10-success-tag/fail) · [Reference pass](../runner/tests/fixtures/10-success-tag/pass)
+[Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)

@@ -7,18 +7,8 @@ from inspect_ai.dataset import Sample
 from inspect_ai.scorer import CORRECT, INCORRECT, Score, Scorer, accuracy, mean, scorer
 from inspect_ai.viewer import TaskSamplesColumn, TaskSamplesView, ViewerConfig
 
-from grading import agent_prompt, grade
-from workspace import HERE, isolated_codex
-
-MODULES = ("grade-02-04.mjs", "grade-05-07.mjs", "grade-08-10.mjs")
-
-
-def verify(worker, sample_id):
-    if sample_id == "01-two-views":
-        return grade(worker, "two_views.mjs")
-    module = MODULES[(int(sample_id[:2]) - 2) // 3]
-    return grade(worker, "suite.mjs", (module,), (sample_id, module))
-
+from grading import SAMPLES, agent_prompt, verify
+from workspace import isolated_codex
 
 @scorer(metrics={"use": [mean()], "behavior": [mean()], "source": [mean()]})
 def suite_score():
@@ -59,23 +49,20 @@ def benchmark_result() -> Scorer:
 def anta_benchmark(agent_model: str | None = None, context_level: int = 0):
     if context_level < 0:
         raise ValueError("Context level cannot be negative")
-    prompts = sorted((HERE.parent / "prompts").glob("[0-9][0-9]-*.md"))
-    starter = None
-    if context_level:
-        starters = {
-            prompt.stem: HERE / "contexts" / prompt.stem / str(context_level)
-            for prompt in prompts
-        }
-        dataset = [
-            Sample(id=sample_id, input=(path / "prompt.md").read_text().strip(), metadata={"context_level": context_level})
-            for sample_id, path in starters.items()
-            if (path / "prompt.md").is_file()
-        ]
-        if not dataset:
-            raise ValueError(f"No benchmark prompts define context level {context_level}")
-        starter = starters.__getitem__
-    else:
-        dataset = [Sample(id=prompt.stem, input=agent_prompt(prompt.name)) for prompt in prompts]
+    dataset = []
+    directories = {}
+    for sample in sorted(SAMPLES.iterdir()):
+        if not sample.is_dir():
+            continue
+        directory = sample / "contexts" / str(context_level) if context_level else sample
+        if context_level and not (directory / "prompt.md").is_file():
+            continue
+        directories[sample.name] = directory
+        metadata = {"context_level": context_level} if context_level else {}
+        dataset.append(Sample(id=sample.name, input=agent_prompt(directory), metadata=metadata))
+    if not dataset:
+        raise ValueError(f"No samples define context level {context_level}")
+    starter = directories.__getitem__ if context_level else None
     return Task(
         dataset=dataset,
         solver=isolated_codex(agent_model, verify, starter=starter),

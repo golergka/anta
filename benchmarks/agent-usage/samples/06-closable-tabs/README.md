@@ -4,9 +4,7 @@
 
 Test whether an editor strip retains keyboard selection and focus after the agent adds close controls.
 
-## Agent prompt
-
-Show a compact editor strip with two tabs, **A** and **B**, with **A** selected. Show the selected label below them. Support pointer selection. Let the Left and Right arrow keys move focus and selection between tabs. Give each tab a separate keyboard-accessible close button named **Close A** or **Close B**. When the user closes either tab, select and focus the remaining tab. When both tabs are closed, show **No tabs**.
+[Agent prompt](prompt.md) · [Browser grader](grader.mjs)
 
 ## Scoring
 
@@ -27,4 +25,4 @@ The [Anta Design Exploration editor strip](https://github.com/golergka/anta-desi
 
 ## Grader reference cases
 
-[Reference failure](../runner/tests/fixtures/06-closable-tabs/fail) · [Reference pass](../runner/tests/fixtures/06-closable-tabs/pass)
+[Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)

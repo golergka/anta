@@ -4,9 +4,7 @@
 
 Test whether the agent keeps the Card regions when a dashboard card's title row needs an action.
 
-## Agent prompt
-
-Render one compact Anta Card for a dashboard, displayed with Anta's standard styles. Give it the title **Title** and the subtitle **Subtitle**. Add an icon-only button named **Toggle details** at the right end of the title row. Let the button show and hide the text **Details** in the body. Start with the details hidden.
+[Agent prompt](prompt.md) · [Browser grader](grader.mjs)
 
 ## Scoring
 
@@ -27,4 +25,4 @@ An [Anta Design Exploration dashboard card](https://github.com/golergka/anta-des
 
 ## Grader reference cases
 
-[Reference failure](../runner/tests/fixtures/05-card-action/fail) · [Reference pass](../runner/tests/fixtures/05-card-action/pass)
+[Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)

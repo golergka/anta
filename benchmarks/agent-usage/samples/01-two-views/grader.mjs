@@ -1,6 +1,6 @@
 import png from '/opt/benchmark/node_modules/pngjs/lib/png-sync.js'
 
-import { withBrowser } from './browser.mjs'
+import { withBrowser } from '../../runner/browser.mjs'
 
 const roles = ['tab', 'button', 'radio', 'switch', 'link', 'option', 'checkbox']
 

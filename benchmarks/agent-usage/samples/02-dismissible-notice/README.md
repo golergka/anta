@@ -5,11 +5,7 @@
 Test whether the agent uses Anta’s built-in notice and dismiss control for a
 dashboard status message.
 
-## Agent prompt
-
-In a dashboard, show a status notice with the text **Example notice**. Give it
-a close control named **Dismiss**. Let the user dismiss the notice by pointer
-or keyboard.
+[Agent prompt](prompt.md) · [Browser grader](grader.mjs)
 
 ## Scoring
 
@@ -35,4 +31,4 @@ notice](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/da
 
 ## Grader reference cases
 
-[Reference failure](../runner/tests/fixtures/02-dismissible-notice/fail) · [Reference pass](../runner/tests/fixtures/02-dismissible-notice/pass)
+[Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)

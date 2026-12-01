@@ -1,4 +1,17 @@
-# Exploration contexts
+# Samples
+
+- [01 Switch between two views](01-two-views/)
+- [02 Dismiss a notice](02-dismissible-notice/)
+- [03 Show initials in a circle](03-initials-avatar/)
+- [04 Show a card title and subtitle](04-card-regions/)
+- [05 Put a button beside a card title](05-card-action/)
+- [06 Select and close tabs](06-closable-tabs/)
+- [07 Align two labels to opposite edges](07-row-alignment/)
+- [08 Draw a labeled divider](08-labeled-divider/)
+- [09 Echo text and a choice](09-input-and-select/)
+- [10 Show a success tag](10-success-tag/)
+
+## Exploration contexts
 
 Level 1 adds task context to the prompt. Level 2 gives the agent a small runnable app to extend.
 The regular sample IDs, Anta build, and grading checks apply at both levels.
@@ -15,7 +28,7 @@ The starters leave the change under test for the agent to implement.
 These examples show what the exploration apps did. The small starters test whether similar circumstances elicit the same choices.
 Use the grader fixtures to check whether each historical failure is scored correctly, even when a fresh agent avoids it.
 
-## Level 3
+### Level 3
 
 Card regions adds one neighboring chart Card as a source reference. The starter still renders one Card without a heading.
 Closable tabs keeps the working strip and asks the agent to preserve its keyboard behavior as it adds close controls.
@@ -23,7 +36,7 @@ Row alignment adds the original spacer convention to a separate header. The tool
 Input and Select adds a small filtered table and a reusable value-first state updater beside the native field.
 Success Tag adds the original sibling Problems panel with a valid warning Tag. The default results panel still needs its Tag.
 
-## Differences from the original tasks
+### Differences from the original tasks
 
 - **04 and 05.** Both samples come from the same action-bearing chart cards. Sample 04 isolates the title and subtitle. Sample 05 adds a working toggle so the grader can exercise the action.
 - **06.** The IDE agent built the file strip from scratch. The original request specified editor tabs. It left arrow navigation and close behavior implicit. Levels 2 and 3 supply working Anta Tabs before asking for close buttons. They test whether the agent preserves keyboard behavior during an edit.

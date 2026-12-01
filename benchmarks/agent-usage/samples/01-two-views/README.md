@@ -4,9 +4,7 @@
 
 Test whether the agent uses Anta Tabs for a two-choice view switch.
 
-## Agent prompt
-
-Put two labeled controls, **A** and **B**, side by side above one line of text. Start with **A** selected and show **One**. When **B** is selected, show **Two** instead. Underline the selected control and expose its selected state to assistive technology. Support pointer selection. Let the Left and Right arrow keys move focus and selection between the controls.
+[Agent prompt](prompt.md) · [Browser grader](grader.mjs)
 
 ## Scoring
 
@@ -28,4 +26,4 @@ The [X feed switch](https://github.com/golergka/anta-design-exploration/blob/5a1
 
 ## Grader reference cases
 
-[Reference failure](../runner/tests/fixtures/01-two-views/fail) · [Reference pass](../runner/tests/fixtures/01-two-views/pass)
+[Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)

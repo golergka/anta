@@ -4,9 +4,7 @@
 
 Test whether the agent draws decorative lines without empty markup.
 
-## Agent prompt
-
-Center the word **Label** in a row that fills the available width. Draw a thin horizontal line on each side of the text. Let both lines grow equally to fill the remaining space.
+[Agent prompt](prompt.md) · [Browser grader](grader.mjs)
 
 ## Scoring
 
@@ -27,4 +25,4 @@ The [ChatGPT date divider](https://github.com/golergka/anta-design-exploration/b
 
 ## Grader reference cases
 
-[Reference failure](../runner/tests/fixtures/08-labeled-divider/fail) · [Reference pass](../runner/tests/fixtures/08-labeled-divider/pass)
+[Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)

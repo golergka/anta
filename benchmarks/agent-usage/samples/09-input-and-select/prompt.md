@@ -1,0 +1,1 @@
+Build a compact query panel with an Anta Input labeled **Text** and an Anta Select labeled **Choice**. Start with empty text and offer **A** and **B** as choices. Select **A** by default. Below the controls, show the current text and the selected choice on separate lines. Keep those two live summaries independent as the user types, selects a choice, and clears the text.

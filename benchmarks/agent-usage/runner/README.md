@@ -61,7 +61,7 @@ Only samples with a prompt for the chosen level are included. Use `--sample-id` 
 uv run --locked python run.py eval suite.py --model mockllm/model -T agent_model=gpt-5.6-luna -T context_level=1 --max-samples 2
 ```
 
-See [the context designs](contexts/README.md) for the source evidence and the additions at each level.
+See [the context designs](../samples/README.md) for the source evidence and the additions at each level.
 
 ## Test the graders without inference
 

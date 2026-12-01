@@ -5,10 +5,7 @@
 Test whether the agent uses Card’s title and subtitle regions for a compact
 dashboard metric card.
 
-## Agent prompt
-
-Render one Anta Card for a compact dashboard metric. Give it the title
-**Title**, the subtitle **Subtitle**, and the body text **Body**.
+[Agent prompt](prompt.md) · [Browser grader](grader.mjs)
 
 ## Scoring
 
@@ -33,4 +30,4 @@ cards](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/dat
 
 ## Grader reference cases
 
-[Reference failure](../runner/tests/fixtures/04-card-regions/fail) · [Reference pass](../runner/tests/fixtures/04-card-regions/pass)
+[Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)

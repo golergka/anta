@@ -4,9 +4,7 @@
 
 Test whether the agent positions toolbar content without an empty spacer.
 
-## Agent prompt
-
-Show a compact toolbar with the text labels **Start** and **End** on one row that fills the available width. Align the **Start** text to the left content edge and the **End** text to the right content edge.
+[Agent prompt](prompt.md) · [Browser grader](grader.mjs)
 
 ## Scoring
 
@@ -27,4 +25,4 @@ An [Anta Design Exploration editor toolbar](https://github.com/golergka/anta-des
 
 ## Grader reference cases
 
-[Reference failure](../runner/tests/fixtures/07-row-alignment/fail) · [Reference pass](../runner/tests/fixtures/07-row-alignment/pass)
+[Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)

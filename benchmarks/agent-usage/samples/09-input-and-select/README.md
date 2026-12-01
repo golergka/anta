@@ -4,9 +4,7 @@
 
 Test whether the agent handles the different value callback signatures of Anta Input and Select.
 
-## Agent prompt
-
-Build a compact query panel with an Anta Input labeled **Text** and an Anta Select labeled **Choice**. Start with empty text and offer **A** and **B** as choices. Select **A** by default. Below the controls, show the current text and the selected choice on separate lines. Keep those two live summaries independent as the user types, selects a choice, and clears the text.
+[Agent prompt](prompt.md) · [Browser grader](grader.mjs)
 
 ## Scoring
 
@@ -28,4 +26,4 @@ The [social feed in Anta Design Exploration](https://github.com/golergka/anta-de
 
 ## Grader reference cases
 
-[Reference failure](../runner/tests/fixtures/09-input-and-select/fail) · [Reference pass](../runner/tests/fixtures/09-input-and-select/pass)
+[Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)

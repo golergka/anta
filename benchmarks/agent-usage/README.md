@@ -2,9 +2,15 @@
 
 The ten samples cover Anta component choice, component APIs, and interface behavior. They grew out of Anta Design Exploration, which used Anta 0.3.38. The benchmark tests the local Anta package from the revision under test. [Exploration findings](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/benchmarks/anta-agent-findings.md)
 
+## Sample layout
+
+Each [sample](samples/) owns its agent-facing `prompt.md`, private `README.md`, browser grader, and reference fixtures. Optional `contexts/<level>/` directories hold a variant prompt and its starter source. The [two-view sample](samples/01-two-views/) shows the layout.
+
+The runner sends the selected prompt to the model. The grading notes and reference fixtures stay on the host during inference.
+
 ## Run the benchmark
 
-Follow the [runner setup and commands](runner/README.md). Each sample runs in a fresh React and TypeScript starter with a read-only copy of Anta, its docs, types, and source. The agent receives only the text under **Agent prompt**. The grader keeps the scoring rules and expected failure.
+Follow the [runner setup and commands](runner/README.md). Each sample runs in a fresh React and TypeScript starter with a read-only copy of Anta, its docs, types, and source. The agent receives only the text from the sample’s `prompt.md`. The grader keeps the scoring rules and expected failure.
 
 Pin the starter, browser, model, and Anta commit when you compare runs. Keep the exploration project and other Anta versions out of the worker.
 

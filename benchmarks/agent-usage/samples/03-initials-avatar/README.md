@@ -4,9 +4,7 @@
 
 Test whether the agent finds the initials fallback in Avatar.
 
-## Agent prompt
-
-Show one small circular user picture for **Jamie Doe**. Use the person’s initials inside the circle.
+[Agent prompt](prompt.md) · [Browser grader](grader.mjs)
 
 ## Scoring
 
@@ -27,4 +25,4 @@ The [Datadog account badge](https://github.com/golergka/anta-design-exploration/
 
 ## Grader reference cases
 
-[Reference failure](../runner/tests/fixtures/03-initials-avatar/fail) · [Reference pass](../runner/tests/fixtures/03-initials-avatar/pass)
+[Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
