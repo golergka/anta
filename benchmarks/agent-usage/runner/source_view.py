@@ -24,7 +24,7 @@ def write_source_view(destination: Path, files: dict[str, str], omitted: list[st
         sections.append(f'<section id="file-{index}"><h2>{label}</h2>{code}</section>')
     warning = ""
     if omitted:
-        warning = '<p class="warning">Files not shown (binary, too large, or unreadable): ' + escape(", ".join(omitted)) + "</p>"
+        warning = '<p class="warning">Source files not shown: ' + escape(", ".join(omitted)) + "</p>"
     page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Submitted source</title>
 <style>{formatter.get_style_defs('.highlight')}
