@@ -94,7 +94,6 @@ They require Docker and the prepared images. They use no Codex sign-in or model 
 
 Create a public [Hugging Face Static HTML Space](https://huggingface.co/new-space).
 Publish only logs that you can share publicly.
-Keep the Space's default `index.html`.
 Create a [fine-grained token](https://huggingface.co/settings/tokens) with write access to that Space.
 Set these values in the runner's local `.env` file.
 
@@ -110,8 +109,10 @@ uv run --locked --extra publish python publish.py logs/your-run.eval
 ```
 
 The publisher prints a link to Inspect View on the Space's `hf.space` domain.
+The Space's root page lists all published runs in Inspect View.
 Each log has its own link. Later uploads keep earlier links and logs available.
 If the upload fails, run the publish command again with the same log.
+To rebuild the root page without publishing a run, use `python publish.py --refresh-index` with the same `uv run` options.
 The bundle contains the selected Inspect log, its viewer, the built apps, and source browsers.
 The publisher changes app and source links in the bundled log to the Space URLs.
 Keep the artifact directories until publication is complete.
