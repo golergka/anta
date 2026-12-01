@@ -16,3 +16,13 @@ Pin the starter, browser, model, and Anta commit when you compare runs. Keep the
 - **Source** checks for empty app-authored layout or decoration elements in the samples that define it.
 
 The sample grid puts **Result** first. It shows `C` for pass or `I` for fail. **Sample Status** tracks completion and execution errors. Inspect records each check and any diagnostics. Submitted source and the detailed grade stay in the local artifact directory. Use fresh repeats when you estimate how often an expected failure occurs.
+
+## Turn a production failure into a sample
+
+1. Find the original request, agent transcript, and source revision. Record what the agent read, wrote, tested, and later corrected. Distinguish observed actions from possible explanations.
+2. Write the sample before the grader. Describe the user task, the specific mistake, its consequences, and valid alternatives. Keep grading details outside the agent prompt.
+3. Preserve the decision the original agent faced. Start at the relevant point in the task, with the same component choices still open.
+4. Link a reference failure and a reference pass from the sample document. Each directory contains the implementation and the expected grade. Run both through the production grader.
+5. Run Luna and read its transcript alongside the grade. Record exact matches, partial matches, unrelated failures, and passes. A failing reference fixture checks the grader. Only a fresh submission can demonstrate that the task elicits the mistake.
+6. If Luna avoids the mistake, restore one documented detail, such as a neighboring component or an existing caller. Repeat with the same grader. Record when a starter shows the pattern being tested.
+7. Before reporting a reproduction rate, freeze the prompt, starter, grader, package, and model. Run fresh attempts and report the count, including passes.

@@ -23,4 +23,8 @@ Pass the name to a small, round Avatar. Use the documented generator settings to
 
 ## Origin
 
-An Anta Design Exploration fixture drew initials badges with app markup and CSS.
+The [Datadog account badge](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/datadog/src/main.tsx#L158-L166) displayed Jordan Davis’s initials in a styled div.
+
+## Grader reference cases
+
+[Reference failure](../runner/tests/fixtures/03-initials-avatar/fail) · [Reference pass](../runner/tests/fixtures/03-initials-avatar/pass)

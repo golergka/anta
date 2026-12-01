@@ -25,3 +25,7 @@ Read the second argument’s `value` field in Input’s `onValueChange`. Read th
 ## Origin
 
 The [social feed in Anta Design Exploration](https://github.com/golergka/anta-design-exploration/blob/5a1f4eea1fb0e5d717314c768422c181d2cd30cc/apps/x/src/main.tsx#L309-L316) passed the Input callback straight to a state setter.
+
+## Grader reference cases
+
+[Reference failure](../runner/tests/fixtures/09-input-and-select/fail) · [Reference pass](../runner/tests/fixtures/09-input-and-select/pass)

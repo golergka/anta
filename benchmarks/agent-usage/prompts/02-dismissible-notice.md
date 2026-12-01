@@ -32,3 +32,7 @@ rendered custom `.notice` markup with native dismiss buttons. See [Slack
 notice](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/slack/src/main.tsx#L326-L335)
 and [Datadog
 notice](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/datadog/src/main.tsx#L221-L226).
+
+## Grader reference cases
+
+[Reference failure](../runner/tests/fixtures/02-dismissible-notice/fail) · [Reference pass](../runner/tests/fixtures/02-dismissible-notice/pass)

@@ -24,3 +24,7 @@ Pass a row with the title and the named Button as `header`. Pass the subtitle as
 ## Origin
 
 An [Anta Design Exploration dashboard card](https://github.com/golergka/anta-design-exploration/blob/5a1f4eea1fb0e5d717314c768422c181d2cd30cc/apps/datadog/src/main.tsx#L334-L389) placed a custom heading and an overflow button in the Card body. The pinned [component analysis](https://github.com/golergka/anta-design-exploration/blob/5a1f4eea1fb0e5d717314c768422c181d2cd30cc/benchmarks/anta-agent-findings.md#dashboard-cards--the-agent-imported-card-and-rebuilt-its-header) describes the intended Card-region composition.
+
+## Grader reference cases
+
+[Reference failure](../runner/tests/fixtures/05-card-action/fail) · [Reference pass](../runner/tests/fixtures/05-card-action/pass)

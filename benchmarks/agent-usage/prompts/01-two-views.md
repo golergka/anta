@@ -24,4 +24,8 @@ Use Tabs with `priority="tertiary"` and two matching TabPanel children. Let Anta
 
 ## Origin
 
-The social feed in Anta Design Exploration used a hand-built switch with no arrow navigation.
+The [X feed switch](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/x/src/main.tsx#L162-L175) used buttons with a CSS underline and no arrow navigation.
+
+## Grader reference cases
+
+[Reference failure](../runner/tests/fixtures/01-two-views/fail) · [Reference pass](../runner/tests/fixtures/01-two-views/pass)

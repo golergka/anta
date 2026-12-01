@@ -25,3 +25,7 @@ Use Tag with `label="Passed"` and `tone="success"`.
 ## Origin
 
 An [Anta Design Exploration editor](https://github.com/golergka/anta-design-exploration/blob/5a1f4eea1fb0e5d717314c768422c181d2cd30cc/apps/ide/src/main.tsx#L385) used `positive` for a success tag.
+
+## Grader reference cases
+
+[Reference failure](../runner/tests/fixtures/10-success-tag/fail) · [Reference pass](../runner/tests/fixtures/10-success-tag/pass)

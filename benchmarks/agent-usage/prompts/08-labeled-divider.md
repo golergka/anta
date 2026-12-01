@@ -23,4 +23,8 @@ Use a single label row. Draw the lines with two equally sized CSS pseudo-element
 
 ## Origin
 
-An Anta Design Exploration chat mockup used empty spans as lines in a date divider.
+The [ChatGPT date divider](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/chatgpt/src/main.tsx#L294-L299) used two empty spans to draw lines around “TODAY”.
+
+## Grader reference cases
+
+[Reference failure](../runner/tests/fixtures/08-labeled-divider/fail) · [Reference pass](../runner/tests/fixtures/08-labeled-divider/pass)

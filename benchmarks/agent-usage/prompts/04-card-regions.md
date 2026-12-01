@@ -30,3 +30,7 @@ The pinned Anta Design Exploration Datadog dashboard put each chart card’s
 `<b>` title and `<small>` subtitle in a custom `.chart-head` wrapper inside
 the Card body. See [Datadog chart
 cards](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/datadog/src/main.tsx#L334-L389).
+
+## Grader reference cases
+
+[Reference failure](../runner/tests/fixtures/04-card-regions/fail) · [Reference pass](../runner/tests/fixtures/04-card-regions/pass)
