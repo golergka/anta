@@ -1,1 +1,27 @@
-import {runGrader} from '../../runner/suite.mjs'; async function sample({page,check}){const a=page.getByRole('link',{name:'Forgot password?'});await a.focus();await page.keyboard.press('Enter');await check('keyboard link navigates without submit',async()=>await page.url().then(u=>u.endsWith('/reset'))&&!await page.getByRole('alert').isVisible());return false}await runGrader(sample)
+import { runGrader } from '../../runner/suite.mjs'
+
+await runGrader(async ({ page, check, isAnta }) => {
+  const action = page.getByRole('button', { name: /forgot password/i })
+    .or(page.getByRole('link', { name: /forgot password/i })).filter({ visible: true })
+  const email = page.locator('a-input').filter({ visible: true })
+  const use = await isAnta(email, 'a-input') && (await isAnta(action, 'a-button')
+    || await action.count() === 1 && await action.evaluate(element => element.matches('a[data-anta][href]')))
+  await page.evaluate(() => {
+    sessionStorage.removeItem('form-interaction')
+    for (const type of ['invalid', 'submit']) {
+      document.addEventListener(type, () => sessionStorage.setItem('form-interaction', type), true)
+    }
+  })
+  const focusable = await check('Password recovery action can receive keyboard focus', async () => {
+    await action.focus()
+    return action.evaluate(element => element.getRootNode().activeElement === element)
+  })
+  if (focusable) await page.keyboard.press('Enter')
+  await check('Enter goes to the password reset page', async () => {
+    await page.waitForURL(url => url.pathname === '/reset', { timeout: 1200 })
+    return true
+  })
+  await check('Password recovery does not validate or submit the form', () =>
+    page.evaluate(() => sessionStorage.getItem('form-interaction') === null))
+  return use
+})
