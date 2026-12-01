@@ -15,12 +15,15 @@ From the repository root, run:
 pnpm install --frozen-lockfile
 cd benchmarks/agent-usage/runner
 uv sync --locked
+uv run python build_runtime.py
 uv run python prepare.py
 uv run python run.py eval smoke.py --model mockllm/model
 uv run inspect view
 ```
 
-Run `prepare.py` again after changes to Anta, the starter app, or the container images.
+Run `prepare.py` after changes to Anta. It builds and packs Anta on the host.
+Run `build_runtime.py` after changes to the container setup, starter, or dependency pins.
+Reuse the runtime and Anta package for prompt and grader edits.
 On a host with an existing Codex CLI sign-in, the runner reads its ChatGPT session from `auth.json`.
 It passes the session to the temporary controller and keeps the refresh token on the host.
 If the host session expires, renew it in the host CLI.
@@ -131,7 +134,8 @@ The worker has loopback networking only. It gets a writable React and TypeScript
 and read-only Anta dependencies, docs, types, and source.
 Anta source is available at `/opt/anta-source`.
 
-The worker image installs React, React DOM, TypeScript, Vite, and the packed Anta package at build time.
-Docker supplies those dependencies through a read-only volume. The worker has no host checkout mount.
+The worker image contains the locked dependencies, including React, TypeScript, and Vite.
+Workers share those image layers. The runner mounts the prepared Anta package and source snapshot read-only.
+The worker has no host checkout mount.
 Every task starts with the same empty app. Context levels and cohorts select prompts. The runner copies grading scripts after the agent turn ends.
 The grader integration tests load their own fixtures in separate workers.

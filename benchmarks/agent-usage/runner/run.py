@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
-from workspace import HERE, docker, load_manifest
+from workspace import HERE, docker, load_manifest, load_runtime
 
 DEFAULT_AUTH_VOLUME = "anta-benchmark-codex-auth"
 
@@ -54,8 +54,7 @@ def install_host_auth(controller, auth):
 
 
 @contextmanager
-def infrastructure(auth_volume):
-    manifest = load_manifest()
+def infrastructure(auth_volume, manifest):
     prefix = "anta-benchmark-" + uuid4().hex
     volume, controller, proxy = (
         f"{prefix}-{role}" for role in ("egress", "codex", "proxy")
@@ -135,7 +134,8 @@ def main():
     args, remaining = parser.parse_known_args()
     auth = host_auth() if args.action == "eval" and args.auth_volume is None else None
     auth_volume = None if auth else args.auth_volume or DEFAULT_AUTH_VOLUME
-    with infrastructure(auth_volume) as controller:
+    manifest = load_manifest() if args.action == "eval" else load_runtime()
+    with infrastructure(auth_volume, manifest) as controller:
         if args.action == "login":
             subprocess.run(
                 [
@@ -165,7 +165,11 @@ def main():
         subprocess.run(
             [str(Path(sys.executable).with_name("inspect")), "eval", *remaining],
             cwd=HERE,
-            env={**os.environ, "ANTA_CONTROLLER": controller},
+            env={
+                **os.environ,
+                "ANTA_CONTROLLER": controller,
+                "ANTA_BENCHMARK_MANIFEST": json.dumps(manifest),
+            },
             check=True,
         )
 

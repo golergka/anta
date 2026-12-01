@@ -24,15 +24,14 @@ RUN install -d -o agent -g agent /home/agent/.codex
 RUN apt-get update && apt-get install -y --no-install-recommends chromium fonts-liberation \
     && rm -rf /var/lib/apt/lists/* \
     && npm install --prefix /opt/benchmark --no-audit --no-fund playwright-core@1.63.0 pngjs@7.0.0
-COPY anta-source /opt/anta-source
 WORKDIR /workspace
 COPY starter/package*.json ./
-RUN npm ci --no-audit --no-fund
-COPY anta.tgz /opt/anta.tgz
-RUN npm install --no-audit --no-fund /opt/anta.tgz
+RUN npm ci --no-audit --no-fund \
+    && mkdir -p node_modules/@antadesign/anta /opt/anta-source \
+    && chmod -R a-w node_modules
 COPY starter/index.html starter/tsconfig.json starter/vite.config.mjs ./
 COPY starter/src ./src
-RUN chown agent:agent /workspace && chown -R agent:agent /workspace/src \
+RUN chmod 1777 /workspace && chown -R agent:agent /workspace/src \
     && chown agent:agent /workspace/index.html /workspace/tsconfig.json /workspace/vite.config.mjs /workspace/package*.json
 USER agent
 ENTRYPOINT ["python", "/opt/bridge.py"]

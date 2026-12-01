@@ -1,12 +1,33 @@
-"""Check which fixture files can enter a grader test worker."""
+"""Check which files can enter a benchmark worker."""
 
 import tarfile
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest.mock import patch
 
-from workspace import overlay_workspace
+from workspace import overlay_workspace, sample_workspace
+
+
+class WorkerMounts(unittest.TestCase):
+    def test_worker_mounts_only_the_prepared_package_and_source(self):
+        build = Path("/host/.build")
+        artifact = "packages/selected"
+        manifest = {"worker_image": "sha256:worker", "anta_artifact": artifact}
+        with (
+            patch("workspace.BUILD", build),
+            patch("workspace.docker", return_value=SimpleNamespace(returncode=0)) as docker,
+        ):
+            with sample_workspace(manifest):
+                command = docker.call_args_list[0].args
+
+        mounts = [command[index + 1] for index, arg in enumerate(command) if arg == "--mount"]
+        self.assertEqual(mounts, [
+            f"type=bind,src={build / artifact / 'package'},dst=/workspace/node_modules/@antadesign/anta,readonly",
+            f"type=bind,src={build / artifact / 'source'},dst=/opt/anta-source,readonly",
+        ])
+        self.assertEqual(command[-1], manifest["worker_image"])
 
 
 class StarterFiles(unittest.TestCase):

@@ -1,15 +1,16 @@
-"""Build the current checkout and prepare the benchmark images."""
+"""Build and package Anta on the host for offline benchmark workers."""
 
 import hashlib
 import json
 import shutil
 import subprocess
+import tarfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from workspace import HERE, MANIFEST, docker
-
+HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
+BUILD = HERE / ".build"
 
 
 def prepare():
@@ -18,57 +19,57 @@ def prepare():
     ).strip()
     dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT))
     subprocess.run(["pnpm", "run", "build"], cwd=ROOT, check=True)
-    MANIFEST.parent.mkdir(exist_ok=True)
-    with TemporaryDirectory(prefix="anta-context-", dir=MANIFEST.parent) as temporary:
-        context = Path(temporary)
+    BUILD.mkdir(exist_ok=True)
+    with TemporaryDirectory(prefix="anta-preparation-", dir=BUILD) as temporary:
+        staging = Path(temporary)
         packed = subprocess.check_output(
             [
-                "npm",
-                "pack",
-                "--ignore-scripts",
-                "--json",
-                "--pack-destination",
-                temporary,
+                "npm", "pack", "--ignore-scripts", "--json", "--pack-destination", temporary,
             ],
             cwd=ROOT,
             text=True,
         )
-        tarball = context / json.loads(packed)[0]["filename"]
-        tarball = tarball.rename(context / "anta.tgz")
-        shutil.copytree(ROOT / "src", context / "anta-source")
-        shutil.copytree(
-            HERE / "starter",
-            context / "starter",
-            ignore=shutil.ignore_patterns("node_modules", "dist"),
-        )
-        for file in ("Dockerfile", "bridge.py", "proxy.py"):
-            shutil.copy2(HERE / file, context)
-        images = {}
-        for target in ("worker", "controller"):
-            image_id = context / f"{target}.iid"
-            docker(
-                "build",
-                "--load",
-                "--target",
-                target,
-                "--iidfile",
-                str(image_id),
-                temporary,
-                timeout=None,
-                capture=False,
-            )
-            images[f"{target}_image"] = image_id.read_text().strip()
-        with tarball.open("rb") as packed_anta:
-            digest = hashlib.file_digest(packed_anta, "sha256").hexdigest()
+        tarball = staging / json.loads(packed)[0]["filename"]
+        with tarball.open("rb") as stream:
+            package_digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        snapshot = staging / "snapshot"
+        snapshot.mkdir()
+        with tarfile.open(tarball) as archive:
+            archive.extractall(snapshot, filter="data")
+        package = json.loads((snapshot / "package" / "package.json").read_text())
+        runtime = json.loads((HERE / "starter" / "package.json").read_text())
+        missing = {
+            name: version for name, version in package.get("dependencies", {}).items()
+            if runtime["dependencies"].get(name) != version
+        }
+        if missing:
+            raise RuntimeError(f"Update the runtime dependency pins and lockfile for {missing}")
+
+        source = snapshot / "source"
+        shutil.copytree(ROOT / "src", source)
+        digest = hashlib.sha256(package_digest.encode())
+        for path in sorted(source.rglob("*")):
+            if path.is_file():
+                digest.update(path.relative_to(source).as_posix().encode() + b"\0")
+                with path.open("rb") as stream:
+                    digest.update(hashlib.file_digest(stream, "sha256").digest())
+        artifact = BUILD / "packages" / digest.hexdigest()
+        artifact.parent.mkdir(exist_ok=True)
+        try:
+            snapshot.rename(artifact)
+        except OSError:
+            if not artifact.is_dir():
+                raise
+
         manifest = {
-            **images,
+            "anta_artifact": str(artifact.relative_to(BUILD)),
             "anta_commit": commit,
             "dirty_checkout": dirty,
-            "anta_tarball_sha256": digest,
+            "anta_tarball_sha256": package_digest,
         }
-        pending = context / "manifest.json"
+        pending = staging / "package.json"
         pending.write_text(json.dumps(manifest, indent=2) + "\n")
-        pending.replace(MANIFEST)
+        pending.replace(BUILD / "package.json")
 
 
 if __name__ == "__main__":
