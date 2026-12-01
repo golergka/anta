@@ -6,6 +6,8 @@ await runGrader(async ({ page, check }) => {
     .or(page.locator('a-input[aria-haspopup]'))
     .filter({ visible: true }).first()
   const bob = page.getByRole('option', { name: 'Bob', exact: true })
+    .or(page.getByRole('menuitemradio', { name: 'Bob', exact: true }))
+    .or(page.getByRole('menuitem', { name: 'Bob', exact: true }))
   await check('ArrowDown and Enter select Bob', async () => {
     await select.focus({ timeout: 1500 })
     await page.keyboard.press('Enter')

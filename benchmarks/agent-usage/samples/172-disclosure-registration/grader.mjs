@@ -17,8 +17,9 @@ await runGrader(async ({ page, check }) => {
   await check('Collapse all closes both', async () => {
     if (!opened) return false
     await page.getByRole('button', { name: 'Collapse all', exact: true }).click({ timeout: 1500 })
-    await billingAnswer.waitFor({ state: 'hidden', timeout: 1500 })
-    await exportsAnswer.waitFor({ state: 'hidden', timeout: 1500 })
+    for (const name of ['How billing works', 'How exports work']) {
+      await page.getByRole('button', { name, exact: true, expanded: false }).waitFor({ timeout: 1500 })
+    }
     return true
   })
   return null

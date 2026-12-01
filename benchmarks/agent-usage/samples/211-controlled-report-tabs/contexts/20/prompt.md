@@ -1,1 +1,1 @@
-Create a report panel with Overview and Export log views. Selecting a view must update the visible report and selected state. An Export current report action records which view was selected when activated. Keep the action usable by pointer and keyboard.
+Create a report panel with Overview and Export log views. Use Anta Tabs to switch between them. Selecting a view must update the visible report and selected state. An Export current report action records which view was selected when activated. Keep the action usable by pointer and keyboard.
