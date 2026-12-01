@@ -1,1 +1,27 @@
-import {runGrader} from '../../runner/suite.mjs'; async function sample({page,check,isAnta}){const form=page.locator('form'),s=form.locator('a-input');await s.click();await page.getByText('English',{exact:true}).last().click();await s.click();await page.getByText('Spanish',{exact:true}).last().click();await page.keyboard.press('Escape');await page.getByRole('button',{name:'Submit'}).click();await check('all selected language codes appear',async()=>await page.getByRole('status').getByText('en,es',{exact:true}).isVisible());return isAnta(form.locator('a-menu'),'a-menu')}await runGrader(sample)
+import { runGrader } from '../../runner/suite.mjs'
+
+await runGrader(async ({ page, check, isAnta }) => {
+  const form = page.locator('form')
+  const trigger = form.locator('a-input')
+  const picker = form.locator('a-menu')
+  const use = await isAnta(picker, 'a-menu')
+  const submit = page.getByRole('button', { name: /^Submit\b/i })
+  const receipt = page.locator('output, [role="status"], [aria-live]').filter({ visible: true }).first()
+  const selected = await check('The picker accepts two choices', async () => {
+    for (const label of ['English', 'Spanish']) {
+      const option = page.getByText(label, { exact: true }).filter({ visible: true }).last()
+      if (!await option.isVisible()) await trigger.click()
+      await option.click()
+    }
+    await page.keyboard.press('Escape')
+    const values = await form.evaluate(element => Array.from(new FormData(element).values()))
+    return values.includes('en') && values.includes('es')
+  })
+  await check('The receipt shows both codes in selection order', async () => {
+    if (!selected) return false
+    await submit.click()
+    const text = await receipt.innerText()
+    return /\ben\b[\s\S]*\bes\b/.test(text)
+  })
+  return use
+})

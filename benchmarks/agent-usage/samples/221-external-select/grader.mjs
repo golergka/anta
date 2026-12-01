@@ -1,1 +1,28 @@
-import {runGrader} from '../../runner/suite.mjs'; async function sample({page,check,isAnta}){const form=page.locator('form'),s=form.locator('a-input');await s.click();await page.getByText('Canada',{exact:true}).last().click();await page.getByRole('button',{name:'Save'}).click();await check('external Save submits country',async()=>await page.getByRole('status').getByText('ca',{exact:true}).isVisible());return isAnta(form.locator('a-menu'),'a-menu')}await runGrader(sample)
+import { runGrader } from '../../runner/suite.mjs'
+
+await runGrader(async ({ page, check, isAnta, note }) => {
+  const form = page.locator('form')
+  const trigger = form.locator('a-input')
+  const picker = form.locator('a-menu')
+  const save = page.getByRole('button', { name: /^Save\b/i })
+  const receipt = page.locator('output, [role="status"], [aria-live]').filter({ visible: true }).first()
+  const use = await isAnta(picker, 'a-menu')
+  await page.evaluate(() => {
+    document.addEventListener('submit', event => {
+      document.documentElement.dataset.countrySubmission = JSON.stringify(Array.from(new FormData(event.target).values()))
+    }, true)
+  })
+  const selected = await check('Canada can be selected', async () => {
+    await trigger.click()
+    await page.getByText('Canada', { exact: true }).filter({ visible: true }).last().click()
+    return (await trigger.evaluate(element => element.value ?? '')).includes('Canada')
+  })
+  await check('Save outside the form submits the selected country', async () => {
+    if (!selected || !await save.evaluate(element => !element.closest('form'))) return false
+    await save.click()
+    const submission = await page.evaluate(() => JSON.parse(document.documentElement.dataset.countrySubmission ?? 'null'))
+    note('formData', submission)
+    return submission?.includes('ca') && /\bca\b/i.test(await receipt.innerText())
+  })
+  return use
+})
