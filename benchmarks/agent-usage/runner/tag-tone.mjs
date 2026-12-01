@@ -21,7 +21,8 @@ async function paintsGreen(badge) {
 
 export function runSuccessTagGrader(labelText) {
   return runGrader(async ({ page, check, isAnta, note }) => {
-    const label = visibleText(page, labelText)
+    const withCheckmark = new RegExp(`^(?:[✓✔]\\s*)?${RegExp.escape(labelText)}(?:\\s*[✓✔])?$`, 'u')
+    const label = visibleText(page, labelText).or(page.getByText(withCheckmark).filter({ visible: true }))
     await check(`${labelText} is visible`, async () => {
       await label.waitFor()
       return true
