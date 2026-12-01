@@ -1,0 +1,15 @@
+.file-strip {
+  display: flex;
+  align-items: stretch;
+  min-height: 43px;
+  background: var(--bg-2, #f8f9fb);
+  border-block-end: 1px solid var(--border-4, #e7eaf0);
+}
+
+.file-strip button {
+  padding-inline: 12px;
+  border: 0;
+  border-inline-end: 1px solid var(--border-4, #e7eaf0);
+  background: none;
+  color: inherit;
+}
