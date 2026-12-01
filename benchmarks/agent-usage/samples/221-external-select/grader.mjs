@@ -7,12 +7,17 @@ await runGrader(async ({ page, check, isAnta, note }) => {
   const save = page.getByRole('button', { name: /^Save\b/i })
   const receipt = page.locator('output, [role="status"], [aria-live]').filter({ visible: true }).first()
   const use = await isAnta(picker, 'a-menu')
+  const native = form.getByLabel('Country', { exact: true }).and(form.locator('select'))
   await page.evaluate(() => {
     document.addEventListener('submit', event => {
       document.documentElement.dataset.countrySubmission = JSON.stringify(Array.from(new FormData(event.target).values()))
     }, true)
   })
   const selected = await check('Canada can be selected', async () => {
+    if (await native.count() === 1) {
+      await native.selectOption({ label: 'Canada' })
+      return await native.inputValue() === 'ca'
+    }
     await trigger.click()
     await page.getByText('Canada', { exact: true }).filter({ visible: true }).last().click()
     return (await trigger.evaluate(element => element.value ?? '')).includes('Canada')
