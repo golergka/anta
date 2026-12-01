@@ -16,7 +16,7 @@ pnpm install --frozen-lockfile
 cd benchmarks/agent-usage/runner
 uv sync --locked
 uv run python prepare.py
-uv run python run.py eval smoke.py --name "Smoke test" --no-publish --model mockllm/model
+uv run python run.py eval smoke.py --name "Smoke test" --no-publish
 uv run inspect view
 ```
 
@@ -29,13 +29,14 @@ On a host without a file-based CLI sign-in, enable device code login and run `uv
 Docker saves that login in a private volume. Use `--auth-volume <name>` to select a specific volume.
 
 Use `--max-samples 4` to run up to four samples at once.
-Use `-T agent_model=<model>` to select a model from the signed-in account.
+The runner uses `gpt-5.6-luna` by default. Use `--agent-model <model>` to select another Codex model.
+Inspect shows the requested model as `codex/<model>`. Codex, not Inspect, makes the model calls.
 Inspect writes scores to `logs/` and Coloph writes agent records to `agent-runs/`.
 
 ## Run the two-view sample
 
 ```sh
-uv run --locked python run.py eval two_views.py --name "Two views" --model mockllm/model -T agent_model=gpt-5.6-luna
+uv run --locked python run.py eval two_views.py --name "Two views"
 ```
 
 Chromium checks component use and behavior in the worker. Each behavior check earns partial credit.
@@ -62,7 +63,7 @@ If the app build fails, the sample result includes the build error.
 ## Run all ten samples
 
 ```sh
-uv run --locked python run.py eval suite.py --name "Full benchmark" --model mockllm/model -T agent_model=gpt-5.6-luna --max-samples 3
+uv run --locked python run.py eval suite.py --name "Full benchmark" --max-samples 3
 ```
 
 Inspect reports behavior, Anta use, and source scores. Each mean includes only samples that define that score.
@@ -74,7 +75,7 @@ The same browser grader scores all levels.
 Only samples with a prompt for the chosen level are included. Use `--sample-id` to rerun a specific sample.
 
 ```sh
-uv run --locked python run.py eval suite.py --name "Context level 1" --model mockllm/model -T agent_model=gpt-5.6-luna -T context_level=1 --max-samples 2
+uv run --locked python run.py eval suite.py --name "Context level 1" -T context_level=1 --max-samples 2
 ```
 
 See [the context designs](../samples/README.md) for the source evidence and the additions at each level.

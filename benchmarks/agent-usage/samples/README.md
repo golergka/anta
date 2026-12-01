@@ -94,8 +94,8 @@ These current prompts and starters each elicited the historical mistake in a sav
 For a targeted run, pass the context level and the sample ID to the runner. For example, this selects just the two level 2 reproductions.
 
 ```sh
-uv run --locked python run.py eval suite.py --name "Level 2 reproductions" --model mockllm/model \
-  -T agent_model=gpt-5.6-luna -T context_level=2 \
+uv run --locked python run.py eval suite.py --name "Level 2 reproductions" \
+  -T context_level=2 \
   --sample-id 04-card-regions,06-closable-tabs
 ```
 
