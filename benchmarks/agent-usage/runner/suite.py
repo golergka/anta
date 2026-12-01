@@ -1,7 +1,5 @@
 """Run the authored Anta benchmark samples in Inspect."""
 
-import json
-
 from inspect_ai import Task, task
 from inspect_ai.dataset import Sample
 from inspect_ai.scorer import CORRECT, INCORRECT, Score, Scorer, accuracy, mean, scorer
@@ -30,21 +28,7 @@ COHORTS = {
 }
 
 
-@scorer(metrics={"use": [mean()], "behavior": [mean()], "source": [mean()]})
-def suite_score():
-    async def score(state, target):
-        grade = state.metadata["verification"]
-        values = {
-            "behavior": grade["behaviorScore"],
-            "use": float("nan") if grade["use"] is None else int(grade["use"]),
-            "source": grade.get("sourceScore", float("nan")),
-        }
-        return Score(value=values, explanation=json.dumps(grade, indent=2))
-
-    return score
-
-
-@scorer(metrics=[accuracy()])
+@scorer(metrics={"result": [accuracy()], "behavior": [mean()], "use": [mean()], "source": [mean()]})
 def benchmark_result() -> Scorer:
     async def score(state, target) -> Score:
         grade = state.metadata["verification"]
@@ -55,9 +39,21 @@ def benchmark_result() -> Scorer:
             failures.append("Anta use")
         if grade.get("sourceScore", 1) != 1:
             failures.append("source")
-        explanation = f"Failed checks in {', '.join(failures)}." if failures else "All applicable checks passed."
+        details = grade.get("failure_explanations", [])
+        explanation = "\n\n".join(details) if details else (f"Failed checks in {', '.join(failures)}." if failures else "All applicable checks passed.")
+        if grade.get("preview_url"):
+            explanation += f"\n\n[Open interactive app]({grade['preview_url']})"
+        elif grade.get("preview_error"):
+            explanation += "\n\nApp preview build failed: " + grade["preview_error"]
+        if grade.get("source_url"):
+            explanation += f"\n\n[Browse submitted source]({grade['source_url']})"
         return Score(
-            value=INCORRECT if failures else CORRECT,
+            value={
+                "result": INCORRECT if failures else CORRECT,
+                "behavior": grade["behaviorScore"],
+                "use": float("nan") if grade["use"] is None else int(grade["use"]),
+                "source": grade.get("sourceScore", float("nan")),
+            },
             answer=", ".join(failures) if failures else "All checks passed",
             explanation=explanation,
         )
@@ -99,17 +95,18 @@ def anta_benchmark(
     return Task(
         dataset=dataset,
         solver=isolated_codex(agent_model, verify, effort=agent_effort),
-        scorer=[benchmark_result(), suite_score()],
+        scorer=benchmark_result(),
+        headline_metric="benchmark_result.result",
         viewer=ViewerConfig(task_samples_view=TaskSamplesView(
             name="Anta benchmark",
             columns=[
                 TaskSamplesColumn(id="sampleId"),
-                TaskSamplesColumn.score("benchmark_result"),
-                TaskSamplesColumn.score("suite_score", "behavior"),
-                TaskSamplesColumn.score("suite_score", "use"),
-                TaskSamplesColumn.score("suite_score", "source"),
+                TaskSamplesColumn.score("benchmark_result", "result"),
+                TaskSamplesColumn.score("benchmark_result", "behavior"),
+                TaskSamplesColumn.score("benchmark_result", "use"),
+                TaskSamplesColumn.score("benchmark_result", "source"),
                 TaskSamplesColumn(id="sampleStatus"),
             ],
-            score_labels={"benchmark_result": "Result", "behavior": "Behavior", "use": "Anta use", "source": "Source"},
+            score_labels={"result": "Result", "behavior": "Behavior", "use": "Anta use", "source": "Source"},
         )),
     )

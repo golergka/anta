@@ -1,0 +1,58 @@
+"""Translate recorded grader checks into readable results."""
+
+import re
+
+
+def scoring_requirement(document, label):
+    scoring = document.split("## Scoring", 1)[-1].split("\n## ", 1)[0]
+    match = re.search(rf"^- \*\*{label}\.\*\*\s*(.+)$", scoring, re.MULTILINE | re.IGNORECASE)
+    return re.sub(r"\*\*|`", "", match.group(1)) if match else ""
+
+
+def describe_check(stage, check):
+    target = {"initial": "A", "click B": "B", "ArrowLeft": "A", "ArrowRight": "B"}.get(stage)
+    if target:
+        other = "B" if target == "A" else "A"
+        text = "One" if target == "A" else "Two"
+        requirement = {
+            "selection": f"{target} must be selected and {other} unselected",
+            "text": f"only {text} must be visible",
+            "layout": "the controls must sit side by side above a single line of text",
+            "underline": f"{target} must have the selected underline",
+            "focus": f"keyboard focus must move to {target}",
+        }.get(check)
+        if requirement:
+            return f"{stage}: {requirement}"
+    return f"{stage}: {check}"
+
+
+def explain_grade(grade, document=""):
+    failures = []
+    if grade.get("use") is False:
+        requirement = scoring_requirement(document, "Use")
+        failures.append("Required Anta usage was not detected." + (f" Expected: {requirement}" if requirement else ""))
+    if grade.get("behaviorScore", 1) != 1:
+        checks = []
+        for name, value in grade.get("steps", {}).items():
+            if value is False:
+                checks.append(name)
+            elif isinstance(value, dict):
+                for check, passed in value.items():
+                    if passed is False:
+                        checks.append(describe_check(name, check))
+                    elif check == "error" and passed:
+                        checks.append(f"{name}: check could not complete ({passed})")
+        if grade.get("controlsError"):
+            checks.append("Controls could not be found: " + str(grade["controlsError"]))
+        if checks:
+            failures.extend(f"Behavior check failed: {check}." for check in checks)
+        else:
+            failures.append("Behavior checks did not all pass; the grader did not identify a specific failed check.")
+    if grade.get("sourceScore", 1) != 1:
+        requirement = scoring_requirement(document, "Source")
+        failures.append("The source requirement was not met." + (f" Expected: {requirement}" if requirement else ""))
+    if grade.get("useError"):
+        failures.append("The Anta usage check could not complete: " + str(grade["useError"]))
+    if grade.get("error"):
+        failures.append("The grader could not complete: " + str(grade["error"]))
+    return failures
