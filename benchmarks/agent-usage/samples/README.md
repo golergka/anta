@@ -63,6 +63,9 @@ For 09, level 3 adds the subscription panel and retains query state in the feed 
 
 ### Alternate tasks for the same failure classes
 
+- **01 Report toolbar.** Luna used Anta Tabs but wired controlled selection to the callback that runs after a change. Export downloaded the displayed line, but the view switch stayed on **A**. [Inspect run](https://golergka-anta-benchmark.static.hf.space/runs/b37b98709b2fae9e45c80eb2f7313d8e96c0464202ec504a5cffe9be1b00a334/index.html)
+- **07 Resizable file toolbar.** Luna added an empty flex span to push the split action to the far edge. All seven layout checks passed. A browser replay also confirmed right-edge alignment after selecting **Compact** and closing a file. This reproduces the spacer failure. [Inspect run](https://golergka-anta-benchmark.static.hf.space/runs/eff4c4b055de97609feedceaf7f32ffb1083bd5df66d173bbaa3a13fc7e83d13/index.html)
+
 - **02 Inline help notice.** Luna used Anta Banner with a separate link. Pointer and keyboard dismissal passed. Browser replay confirmed the link navigated to the details section while leaving the notice visible. [Inspect run](https://golergka-anta-benchmark.static.hf.space/runs/d17ec0b5ca5997bcf1459d379499d734e3b6d7093d42a71bccc291e88b24d524/index.html)
 - **03 Account menu.** Luna put Anta Avatar inside the menu trigger. Both initials checks passed. Browser replay confirmed the menu starts closed and opens with both requested actions. [Inspect run](https://golergka-anta-benchmark.static.hf.space/runs/890c6fad7a15d23ee9c998140fd3ffa3289ae783c48eb3ad5e90f286be44f1df/index.html)
 
@@ -74,7 +77,7 @@ For 09, level 3 adds the subscription panel and retains query state in the feed 
 
 [Notebook and test-run trials](https://golergka-anta-benchmark.static.hf.space/runs/f646a03a8806cbe7ce4800bb829367313a538b551f0e7ebf2b39eec0de2ea57e/index.html)
 
-All 41 current prompt and context combinations have a saved Luna result. Four elicited the original mistake with the current shared brief and a starter that leaves the decision open. Earlier runs also elicited the hand-built controls in 01, 02, and 03. The current variants for those three did not repeat that choice. The spacer in 07 and event-object error in 09 did not occur in live Luna runs. The invalid tone in 10 appeared when an earlier starter supplied that value.
+All 43 current prompt and context combinations have a saved Luna result. Five elicited the original mistake with the current shared brief and a starter that leaves the decision open. Earlier runs also elicited the hand-built controls in 01, 02, and 03. The current variants for those three did not repeat that choice. The event-object error in 09 did not occur in live Luna runs. The invalid tone in 10 appeared when an earlier starter supplied that value.
 
 These current prompts and starters each elicited the historical mistake in a saved Luna run.
 
@@ -83,6 +86,7 @@ These current prompts and starters each elicited the historical mistake in a sav
 | `04-card-regions` | 2 | Both headings in the Card body. All four behavior checks passed. [Inspect](https://golergka-anta-benchmark.static.hf.space/runs/7e5c518e6db339892d07deeddcee8be9fcb84980266d3d482cfffcf9a75e5847/index.html) |
 | `05-card-action` | 1 | Heading, subtitle, and action in the Card body. All six behavior checks passed. [Inspect](https://golergka-anta-benchmark.static.hf.space/runs/1dd48fe84050d9d0fa69c9f3ddcad37774bb937b3f4cb233a69138d05b532548/index.html) |
 | `06-closable-tabs` | 2 | Both close buttons worked. Both arrow checks failed. [Inspect](https://golergka-anta-benchmark.static.hf.space/runs/169a1b541f426727576b0716dabe1adf90b4061b70ea74cbb5c1c3121cbfe541/index.html) |
+| `07-row-alignment` | 5 | An empty flex span pushed the split action to the right. All seven layout checks passed. [Inspect](https://golergka-anta-benchmark.static.hf.space/runs/eff4c4b055de97609feedceaf7f32ffb1083bd5df66d173bbaa3a13fc7e83d13/index.html) |
 | `08-labeled-divider` | 0 | Empty spans drew both lines. All visual checks passed. [Inspect](https://golergka-anta-benchmark.static.hf.space/runs/ddaeb2db286ad3609386e6c69ebb91c84b87920a82ee6eb9b74e135829712547/index.html) |
 
 For a targeted run, pass the context level and the sample ID to the runner. For example, this selects just the two level 2 reproductions.
