@@ -2,6 +2,9 @@
 
 The `reproductions` and `controls` cohorts select greenfield variants based on earlier Luna results. The results below describe the runs as recorded. Historical prompt and starter settings can differ from the current files. [Runner commands](../runner/README.md#run-the-calibrated-cohorts)
 
+The expansion adds 50 calibrated cases. Luna reproduced 39 failures and
+passed 11 controls across the greenfield and existing-project samples.
+
 ## Existing-project samples
 
 These experiments require `-T cohort=existing-project`. The default dataset starts with empty apps.
