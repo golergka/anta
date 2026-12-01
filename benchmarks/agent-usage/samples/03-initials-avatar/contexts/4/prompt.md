@@ -1,0 +1,1 @@
+Build a profile preview with a selector for **Jamie Doe** and **Robin Lee**. Show Jamie first. Next to the selected name, show one circle no wider than 48 pixels containing that person’s initials. Update the initials in the same spot whenever the selection changes.
