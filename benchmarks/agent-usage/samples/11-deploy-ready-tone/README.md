@@ -7,3 +7,5 @@ This experimental task covers the same failure class as [10 Success Tag](../10-s
 The grader checks the visible label, its green styling, and use of the named success tone. Read the reported tone to distinguish an invalid name from an intentional custom color.
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
+
+Luna used a Tag with `tone="success"` and passed the rendered styling check. The invalid tone did not recur with the new label. [Inspect run](https://golergka-anta-benchmark.static.hf.space/runs/8ccc45b13996a3bb0b5d5ac02c90f7033cb0853f5c237d1ea8ace20850efdc42/index.html)
