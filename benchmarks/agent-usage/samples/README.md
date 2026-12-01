@@ -57,6 +57,7 @@ Luna made a callback mistake in one of eight low-effort runs per variant.
 - [Activity view URL](272-tabs-filter-route/) reproduced an unregistered tab strip that prevented route switching and filtering.
 - [Tabs Home and End](275-tabs-home-end/) reproduced inactive keyboard navigation and missing associated panels.
 - [Tabs panel visibility](301-tabs-panels/) reproduced a tab strip that could not select and reveal either panel.
+- [Independent notifications](321-queued-notifications/) reproduced a package stylesheet import that stopped both notices from rendering.
 
 The [drafts](../drafts/) include incomplete form tasks and cases that need
 grader calibration. The wrapping toolbar grader depends on an attribute

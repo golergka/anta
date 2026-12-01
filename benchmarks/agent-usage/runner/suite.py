@@ -37,6 +37,7 @@ COHORTS = {
         "272-tabs-filter-route": 20,
         "275-tabs-home-end": 20,
         "301-tabs-panels": 20,
+        "321-queued-notifications": 20,
     },
     "controls": {
         "02-dismissible-notice": 1,
