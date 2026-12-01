@@ -45,7 +45,8 @@ Find submitted source and the detailed grade in the sample’s artifact director
 ## Open an app from Inspect
 
 The benchmark builds each submitted app after grading. The sample result links to the interactive app and a read-only source browser.
-The source browser includes readable source files from the workspace, including unchanged starter files.
+The source browser shows files changed by the agent first. Unchanged project files are under “Other project files.”
+It compares the final files with the starter after the sample context is applied.
 It lists source files that are binary, unreadable, or larger than 1 MiB. Lockfiles and build dependencies are excluded.
 The source browser also shows the sample document, the submitted prompt, and the grader result.
 The grader result explains each failed check and includes the full recorded data.

@@ -31,11 +31,22 @@ print(json.dumps({'files': files, 'omitted': omitted}))
 '''
 
 
-def grade(worker, script, modules=(), args=(), *, sample_id=None, sample_input=None):
+def capture_source(worker):
+    return json.loads(docker("exec", worker, "python", "-c", CAPTURE_SOURCE, timeout=30).stdout)
+
+
+def grade(worker, script, modules=(), args=(), *, sample_id=None, sample_input=None, baseline=None):
     artifact = HERE / ".build" / "artifacts" / worker
     artifact.mkdir(parents=True)
     # Include unchanged starter files as well as agent edits.
-    captured = json.loads(docker("exec", worker, "python", "-c", CAPTURE_SOURCE, timeout=30).stdout)
+    captured = capture_source(worker)
+    changed = None
+    removed = []
+    if baseline is not None:
+        unknown = set(baseline["omitted"]) | set(captured["omitted"])
+        changed = sorted(path for path, contents in captured["files"].items()
+                         if path not in unknown and baseline["files"].get(path) != contents)
+        removed = sorted(path for path in baseline["files"] if path not in captured["files"] and path not in unknown)
     for file, contents in captured["files"].items():
         output = artifact / file
         output.parent.mkdir(parents=True, exist_ok=True)
@@ -50,6 +61,9 @@ def grade(worker, script, modules=(), args=(), *, sample_id=None, sample_input=N
         details = getattr(error, "stderr", None) or str(error)
         raise RuntimeError(f"{script} failed: {details}") from error
     outcome["artifact"] = str(artifact.relative_to(HERE))
+    if changed is not None:
+        outcome["changed_files"] = changed
+        outcome["removed_files"] = removed
     document_path = HERE.parent / "prompts" / f"{sample_id}.md" if sample_id else None
     sample_document = document_path.read_text() if document_path and document_path.is_file() else ""
     commit = load_manifest()["anta_commit"] if sample_document else ""
@@ -69,7 +83,8 @@ def grade(worker, script, modules=(), args=(), *, sample_id=None, sample_input=N
         outcome["preview_error"] = str(error)
     (artifact / "grade.json").write_text(json.dumps(outcome, indent=2) + "\n")
     write_source_view(artifact / "source", captured["files"], captured["omitted"],
-                      sample_document=sample_document, agent_prompt=sample_input or "", grade=outcome, document_base=document_base)
+                      sample_document=sample_document, agent_prompt=sample_input or "", grade=outcome, document_base=document_base,
+                      changed_files=changed, removed_files=removed)
     return outcome
 
 

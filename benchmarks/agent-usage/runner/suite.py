@@ -13,11 +13,11 @@ from workspace import HERE, isolated_codex
 MODULES = ("grade-02-04.mjs", "grade-05-07.mjs", "grade-08-10.mjs")
 
 
-def verify(worker, sample_id, sample_input=None):
+def verify(worker, sample_id, sample_input=None, baseline=None):
     if sample_id == "01-two-views":
-        return grade(worker, "two_views.mjs", sample_id=sample_id, sample_input=sample_input)
+        return grade(worker, "two_views.mjs", sample_id=sample_id, sample_input=sample_input, baseline=baseline)
     module = MODULES[(int(sample_id[:2]) - 2) // 3]
-    return grade(worker, "suite.mjs", (module,), (sample_id, module), sample_id=sample_id, sample_input=sample_input)
+    return grade(worker, "suite.mjs", (module,), (sample_id, module), sample_id=sample_id, sample_input=sample_input, baseline=baseline)
 
 
 @scorer(metrics={"use": [mean()], "behavior": [mean()], "source": [mean()]})

@@ -10,8 +10,8 @@ from grading import agent_prompt, grade
 from workspace import isolated_codex
 
 
-def verify(worker, sample_id="01-two-views", sample_input=None):
-    return grade(worker, "two_views.mjs", sample_id=sample_id, sample_input=sample_input)
+def verify(worker, sample_id="01-two-views", sample_input=None, baseline=None):
+    return grade(worker, "two_views.mjs", sample_id=sample_id, sample_input=sample_input, baseline=baseline)
 
 
 @scorer(metrics={"use": [mean()], "behavior": [mean()]})

@@ -175,6 +175,8 @@ def isolated_codex(agent_model, verify, timeout=180, starter=None):
         with sample_workspace(manifest) as worker:
             if starter is not None:
                 await asyncio.to_thread(overlay_workspace, worker, starter(state.sample_id))
+            from grading import capture_source
+            baseline = await asyncio.to_thread(capture_source, worker)
             state.metadata.update(manifest)
             state.metadata.update(
                 inference="chatgpt", worker=worker, controller=controller
@@ -193,7 +195,7 @@ def isolated_codex(agent_model, verify, timeout=180, starter=None):
                     ),
                 )
                 state = await run(state, generate)
-            state.metadata["verification"] = await asyncio.to_thread(verify, worker, state.sample_id, state.input if isinstance(state.input, str) else None)
+            state.metadata["verification"] = await asyncio.to_thread(verify, worker, state.sample_id, state.input if isinstance(state.input, str) else None, baseline)
         return state
 
     return solve

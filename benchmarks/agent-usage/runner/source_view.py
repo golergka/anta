@@ -15,19 +15,30 @@ from pygments.util import ClassNotFound
 from grade_explanation import explain_grade
 
 
-def write_source_view(destination: Path, files: dict[str, str], omitted: list[str], *, sample_document="", agent_prompt="", grade=None, document_base=""):
+def write_source_view(destination: Path, files: dict[str, str], omitted: list[str], *, sample_document="", agent_prompt="", grade=None, document_base="", changed_files=None, removed_files=()):
     formatter = HtmlFormatter(linenos="table", cssclass="highlight")
     paths = sorted(files, key=lambda path: (path != "src/App.tsx", path))
-    links, sections = [], []
+    changed = set(paths if changed_files is None else changed_files)
+    links, sections, other_sections = [], [], []
     for index, path in enumerate(paths):
         label = escape(path)
-        links.append(f'<a href="#file-{index}">{label}</a>')
         try:
             lexer = get_lexer_for_filename(path)
         except ClassNotFound:
             lexer = TextLexer()
         code = highlight(files[path], lexer, formatter)
-        sections.append(f'<section id="file-{index}"><h2>{label}</h2>{code}</section>')
+        section = f'<section id="file-{index}"><h2>{label}</h2>{code}</section>'
+        if path in changed:
+            links.append(f'<a href="#file-{index}">{label}</a>')
+            sections.append(section)
+        else:
+            other_sections.append(section)
+    if removed_files:
+        removed = ''.join(f'<li>{escape(path)}</li>' for path in removed_files)
+        sections.append(f'<section><h2>Deleted files</h2><ul>{removed}</ul></section>')
+    other = f'<details class="other-files"><summary>Other project files ({len(other_sections)})</summary><div class="detail-content">{"".join(other_sections)}</div></details>' if other_sections else ""
+    files_label = "Agent-changed files" if changed_files is not None else "Source files (change information unavailable)"
+    empty = '<p>No captured source files changed.</p>' if changed_files is not None else '<p>No source files were captured.</p>'
     warning = ""
     if omitted:
         warning = '<p class="warning">Source files not shown: ' + escape(", ".join(omitted)) + "</p>"
@@ -74,6 +85,6 @@ h2{{margin:0;padding:12px 16px;font:600 14px ui-monospace,monospace;background:#
 .context{{padding:20px 28px 0}}details{{background:white;border:1px solid #d0d7de;border-radius:8px;margin-bottom:12px}}summary{{cursor:pointer;padding:12px 16px;font-weight:600}}.detail-content{{padding:0 16px 16px;overflow-wrap:anywhere}}.detail-content pre{{overflow:auto;white-space:pre-wrap}}
 .warning{{color:#9a6700}}@media(max-width:700px){{.layout{{display:block;padding:16px}}nav{{position:static;margin-bottom:20px}}}}
 </style></head><body><header><h1>Submitted source</h1><p>Read-only snapshot from the sample worker.</p></header>
-<div class="context">{context}</div><div class="layout"><nav aria-label="Source files">{''.join(links)}</nav><main>{warning}{''.join(sections) or '<p>No source files were captured.</p>'}</main></div></body></html>'''
+<div class="context">{context}</div><div class="layout"><nav aria-label="{files_label}"><strong>{files_label}</strong>{''.join(links)}</nav><main>{warning}{''.join(sections) or empty}{other}</main></div></body></html>'''
     destination.mkdir(parents=True, exist_ok=True)
     (destination / "index.html").write_text(page, encoding="utf-8")

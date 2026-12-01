@@ -47,6 +47,16 @@ class SourceViewTest(unittest.TestCase):
         self.assertIn("did not identify", explain_grade({"behaviorScore": 0, "steps": {}})[0])
         self.assertEqual(explain_grade({"use": None, "behaviorScore": 1}), [])
 
+    def test_changed_files_are_separate_from_unchanged_files(self):
+        with tempfile.TemporaryDirectory() as temp:
+            write_source_view(Path(temp), {"src/App.tsx": "changed", "tsconfig.json": "unchanged"}, [],
+                              changed_files=["src/App.tsx"], removed_files=["src/old.ts"])
+            page = (Path(temp) / "index.html").read_text()
+            self.assertIn('aria-label="Agent-changed files"', page)
+            self.assertIn('Other project files (1)', page)
+            self.assertLess(page.index('Other project files (1)'), page.index('<h2>tsconfig.json</h2>'))
+            self.assertIn('<li>src/old.ts</li>', page)
+
 
 if __name__ == "__main__":
     unittest.main()
