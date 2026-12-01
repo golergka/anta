@@ -11,6 +11,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
+from dotenv import load_dotenv
+from huggingface_hub import HfApi, get_token
+
+from publish import publish
 from workspace import HERE, docker, load_manifest, load_runtime
 
 DEFAULT_AUTH_VOLUME = "anta-benchmark-codex-auth"
@@ -132,8 +136,32 @@ def infrastructure(auth_volume, manifest):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--auth-volume", help="Use device login from this Docker volume")
+    parser.add_argument("--name", help="Human-readable evaluation name")
+    parser.add_argument("--no-publish", action="store_true", help="Keep the run local")
+    parser.add_argument("--log-dir", type=Path, help="Parent directory for evaluation logs")
+    parser.add_argument("--tags", help="Additional comma-separated Inspect tags")
     parser.add_argument("action", choices=["login", "eval"])
     args, remaining = parser.parse_known_args()
+    api = None
+    if args.action == "eval":
+        name = (args.name or "").strip()
+        if not name or "," in name or "\n" in name or "\r" in name:
+            parser.error("Give this run a non-empty --name without commas or line breaks.")
+        if not args.no_publish:
+            load_dotenv(HERE / ".env")
+            space_id = os.getenv("ANTA_HF_SPACE")
+            token = get_token()
+            if not space_id or not token:
+                parser.error("Set ANTA_HF_SPACE and HF_TOKEN, or use --no-publish for a local run.")
+            api = HfApi(token=token)
+            space = api.space_info(space_id)
+            if space.sdk != "static" or not space.host or space.private:
+                parser.error(f"Use a public Hugging Face Static HTML Space for {space_id}.")
+        log_parent = (args.log_dir or HERE / "logs").resolve()
+        log_dir = log_parent / f"run-{uuid4().hex}"
+        log_dir.mkdir(parents=True)
+        tags = ",".join(filter(None, [name, args.tags]))
+        remaining += ["--log-dir", str(log_dir), "--tags", tags, "--metadata", f"run_name={name}"]
     auth = host_auth() if args.action == "eval" and args.auth_volume is None else None
     auth_volume = None if auth else args.auth_volume or DEFAULT_AUTH_VOLUME
     manifest = load_manifest() if args.action == "eval" else load_runtime()
@@ -164,16 +192,27 @@ def main():
             or "Logged in using ChatGPT" not in status.stdout + status.stderr
         ):
             raise SystemExit("Sign in to the host Codex CLI or run uv run python run.py login.")
+        eval_env = {
+            **os.environ,
+            "ANTA_CONTROLLER": controller,
+            "ANTA_BENCHMARK_MANIFEST": json.dumps(manifest),
+        }
+        eval_env.pop("HF_TOKEN", None)
         subprocess.run(
             [str(Path(sys.executable).with_name("inspect")), "eval", *remaining],
             cwd=HERE,
-            env={
-                **os.environ,
-                "ANTA_CONTROLLER": controller,
-                "ANTA_BENCHMARK_MANIFEST": json.dumps(manifest),
-            },
+            env=eval_env,
             check=True,
         )
+    if api:
+        logs = sorted([*log_dir.glob("*.eval"), *log_dir.glob("*.json")])
+        if not logs:
+            raise SystemExit(f"Inspect produced no logs in {log_dir}.")
+        for log in logs:
+            try:
+                print(publish(log, api, space_id), flush=True)
+            except Exception as error:
+                raise SystemExit(f"Publishing failed: {error}\nRetry with: python publish.py {log}") from error
 
 
 if __name__ == "__main__":

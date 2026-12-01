@@ -137,7 +137,7 @@ Space toggles the switch. It follows the [WAI-ARIA switch pattern](https://www.w
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `checked?` | boolean | — | Controlled checked value. In controlled mode, update this in `onStateChange`. |
+| `checked?` | boolean | — | Controlled checked value. Apply the requested value in `onStateChange`. |
 | `defaultChecked?` | boolean | false | Initial checked value for an uncontrolled switch. |
 | `disabled?` | boolean | — | Disables interaction and removes the switch from the tab order. |
 | `hint?` | ReactNode | — | Secondary text rendered under the label and exposed as the switch's accessible description. It does not become part of the accessible name. |
@@ -146,7 +146,7 @@ Space toggles the switch. It follows the [WAI-ARIA switch pattern](https://www.w
 | `name?` | string | — | Form field name. A checked switch submits `value` under this name. |
 | `onChange?` | (event) => void | — | Native post-apply `change` event. |
 | `onStateChange?` | (event, detail) => void | — | Fired before a user toggle applies. Call `event.preventDefault()` to veto an uncontrolled change; controlled consumers accept by updating `checked`. |
-| `onValueChange?` | (event, attrs) => void | — | Post-apply callback with the new form-relevant value snapshot. |
+| `onValueChange?` | (event, attrs) => void | — | Read the form value after an uncontrolled toggle. Use `onStateChange` to update a controlled switch. |
 | `round?` | boolean \| number \| string | — | Fully round the thumb and track. Pass a `number` (px) or CSS length string for a custom track radius; the thumb radius is 3px smaller. |
 | `size?` | 'small' \| 'medium' \| 'large' | 'medium' | Size variant. small=26×16px, medium=30×18px, large=34×20px. |
 | `tone?` | 'brand' \| 'neutral' \| 'info' \| 'success' \| 'warning' \| 'critical' \| (string & {}) | 'neutral' | Color of the track and thumb. A tinted tone also colors the unchecked track border and thumb; use `toneScope="selected"` to color only the checked track. |

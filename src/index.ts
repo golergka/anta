@@ -4,6 +4,8 @@
  * Portable UI components with web component internals and JSX wrappers.
  * Works with React, Preact (via compat or `configure()`), or any custom JSX runtime.
  *
+ * Find components by task in `docs/index.md` in the installed Anta package.
+ *
  * Import components from this entry point:
  * ```ts
  * import { Progress } from '@antadesign/anta'

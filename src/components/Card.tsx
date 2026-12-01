@@ -5,6 +5,12 @@ import { Title } from "./Title"
 import { Text } from "./Text"
 import { Icon } from "./Icon"
 
+/** Use `header` and `subtitle` for headings. Pass the main content as children.
+ * @example
+ * ```tsx
+ * <Card header="Storage" subtitle="This month">24 GB used</Card>
+ * ```
+ */
 export interface CardProps extends BaseProps {
   /** Header content, in the top zone. A string is wrapped in a `<Title>` — a real
    *  heading in the document outline, tinted to match `tone`, at a level that

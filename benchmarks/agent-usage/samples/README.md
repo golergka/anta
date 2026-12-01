@@ -33,6 +33,7 @@ The [drafts](../drafts/) include incomplete form tasks and cases that need
 grader calibration. The feed, scrolling Card, and wrapping toolbar graders
 depend on attributes that the prompts do not ask for. The region selector,
 project note, and plan receipt graders fail their passing fixtures.
+Six form and navigation drafts also need their reference grades calibrated.
 
 ## New candidate trials
 
@@ -187,7 +188,7 @@ The latest greenfield Card trials had different outcomes. An unsupported CSS imp
 For a targeted run, pass the context level and the sample ID to the runner. For example, this selects the current level 2 prompts for the two samples.
 
 ```sh
-uv run --locked python run.py eval suite.py --model mockllm/model \
+uv run --locked python run.py eval --name "Card and tabs trial" --no-publish suite.py --model mockllm/model \
   -T agent_model=gpt-5.6-luna -T context_level=2 \
   --sample-id 04-card-regions,06-closable-tabs
 ```
