@@ -21,6 +21,7 @@ COHORTS = {
         "19-service-filter-tabs": 9,
         "40-responsive-card": 20,
         "41-reviewable-banner": 20,
+        "82-responsive-panel": 20,
     },
     "controls": {
         "02-dismissible-notice": 1,
