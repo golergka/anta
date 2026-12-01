@@ -21,6 +21,9 @@ CMD ["python", "/opt/bridge.py", "proxy"]
 
 FROM codex AS worker
 RUN install -d -o agent -g agent /home/agent/.codex
+RUN apt-get update && apt-get install -y --no-install-recommends chromium fonts-liberation \
+    && rm -rf /var/lib/apt/lists/* \
+    && npm install --prefix /opt/benchmark --no-audit --no-fund playwright-core@1.63.0 pngjs@7.0.0
 COPY anta-source /opt/anta-source
 WORKDIR /workspace
 COPY starter/package*.json ./

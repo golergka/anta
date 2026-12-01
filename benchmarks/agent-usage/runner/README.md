@@ -30,6 +30,15 @@ Use `--max-samples 4` to run up to four samples at once.
 Use `-T agent_model=<model>` to select a model from the signed-in account.
 Inspect writes scores to `logs/` and Coloph writes agent records to `agent-runs/`.
 
+## Run the two-view sample
+
+```sh
+uv run --locked python run.py eval two_views.py --model mockllm/model -T agent_model=gpt-5.6-luna
+```
+
+Chromium checks component use and behavior in the worker. Each behavior check earns partial credit.
+Find submitted source and the detailed grade in the sample’s artifact directory under `.build/artifacts/`.
+
 ## Publish a run
 
 Create a public [Hugging Face Static HTML Space](https://huggingface.co/new-space).
