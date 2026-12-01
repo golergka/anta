@@ -68,11 +68,15 @@ def benchmark_result() -> Scorer:
 def sample_contexts(context_level: int, cohort: str | None) -> dict[str, int]:
     if context_level < 0:
         raise ValueError("Context level cannot be negative")
+    if cohort == "existing-project":
+        return {
+            sample.name: context_level for sample in sorted(SAMPLES.iterdir())
+            if (sample / "starter" / "src").is_dir()
+            and (not context_level or (sample / "contexts" / str(context_level) / "prompt.md").is_file())
+        }
     if cohort is not None:
         if context_level:
-            raise ValueError("Select a cohort or a context level")
-        if cohort == "existing-project":
-            return {sample.name: 0 for sample in sorted(SAMPLES.iterdir()) if (sample / "starter" / "src").is_dir()}
+            raise ValueError("Select a calibrated cohort or a context level")
         if cohort not in COHORTS:
             raise ValueError(f"Unknown cohort {cohort!r}. Choose from {', '.join(COHORTS)}, existing-project.")
         return COHORTS[cohort]

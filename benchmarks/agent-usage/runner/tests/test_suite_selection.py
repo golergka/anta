@@ -38,6 +38,19 @@ class SuiteSelection(unittest.TestCase):
             with self.subTest(context=context):
                 self.assertEqual({path.name for path in context.iterdir()}, {"prompt.md"})
 
+    def test_existing_project_context_keeps_its_starter(self):
+        with patch.object(suite, "isolated_codex", wraps=suite.isolated_codex) as solver:
+            task = suite.anta_benchmark(cohort="existing-project", context_level=1)
+
+        self.assertTrue(task.dataset)
+        for sample in task.dataset:
+            directory = suite.SAMPLES / sample.id
+            self.assertEqual(sample.input, suite.agent_prompt(directory / "contexts" / "1"))
+            self.assertEqual(solver.call_args.kwargs["starters"][sample.id], directory / "starter")
+            self.assertEqual(sample.metadata, {"context_level": 1})
+        greenfield_ids = {sample.id for sample in suite.anta_benchmark(context_level=1).dataset}
+        self.assertFalse(greenfield_ids & {sample.id for sample in task.dataset})
+
     def test_cohort_rejects_a_global_context(self):
-        with self.assertRaisesRegex(ValueError, "Select a cohort or a context level"):
+        with self.assertRaisesRegex(ValueError, "Select a calibrated cohort or a context level"):
             suite.anta_benchmark(context_level=2, cohort="reproductions")

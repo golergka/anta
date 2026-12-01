@@ -4,15 +4,17 @@ The original ten standalone samples cover Anta component choice, component APIs,
 
 ## Sample layout
 
-Each [sample](samples/) owns its agent-facing `prompt.md`, private `README.md`, browser grader, and reference fixtures. Optional `contexts/<level>/` directories hold variant prompts. The [two-view sample](samples/01-two-views/) shows the layout.
+Each [sample](samples/) has a private `README.md`, a browser grader, and
+reference fixtures. The agent-facing prompt is in `prompt.md` or
+`contexts/<level>/prompt.md`. The [two-view sample](samples/01-two-views/) shows the layout.
 
 The runner sends the selected prompt to the model. The grading notes and reference fixtures stay on the host during inference.
 
 ## Run the benchmark
 
-Follow the [runner setup and commands](runner/README.md). Greenfield samples run in a fresh, empty React and TypeScript app. The explicit `existing-project` cohort supplies app code. Both receive a read-only copy of Anta, its docs, types, and source. The agent receives the selected `prompt.md` as its task. The grader keeps the scoring rules and expected failure.
+Follow the [runner setup and commands](runner/README.md). Greenfield samples run in a fresh, empty React and TypeScript app. The explicit `existing-project` cohort supplies app code. Both receive a read-only copy of Anta, its docs, types, and source. The agent receives the selected `prompt.md` as its task. The sample README describes the expected failure.
 
-Pin the starter, browser, model, and Anta commit when you compare runs. Keep the exploration project and other Anta versions out of the worker.
+When you compare runs, pin the starter, browser, model, reasoning effort, and Anta commit. Keep the exploration project and other Anta versions out of the worker.
 
 Use the [calibrated cohorts](runner/README.md#run-the-calibrated-cohorts) to run observed failure reproductions and correct-behavior controls separately.
 

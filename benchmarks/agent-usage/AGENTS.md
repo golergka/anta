@@ -14,8 +14,9 @@
 
 ## Write the task
 
-- Put all files for a sample in `samples/<id>/`. Put the task in `prompt.md`.
-  Put each prompt variant in `contexts/<level>/prompt.md`.
+- Put all files for a sample in `samples/<id>/`. Put the default task in `prompt.md`.
+  Put each variant in `contexts/<level>/prompt.md`. A sample with only variants
+  can omit the default prompt.
 - Start with the smallest greenfield task that preserves the production decision.
   Keep the request's level of detail. Remove unrelated screens, branding, and
   requirements.
@@ -51,8 +52,8 @@
 1. Use Luna for benchmark submissions. Use Sol or Terra for review as requested.
    Ask before running a different submission model.
 2. Read the coding transcript and submitted source in Inspect. Record the
-   prompt variant, model, effort, Anta revision, and run link in the sample's
-   `README.md`. Record a target failure, partial match, different failure,
+   prompt variant, model, effort, Anta revision, and run link in the
+   [sample records](samples/README.md) or the sample's private `README.md`. Record a target failure, partial match, different failure,
    pass, or execution error. A fixture shows what the grader detects. A fresh
    submission shows what the task elicits.
 3. If the agent passes or fails for another reason, find the decision it made

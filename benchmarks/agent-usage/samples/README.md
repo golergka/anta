@@ -12,6 +12,11 @@ These experiments require `-T cohort=existing-project`. The default dataset star
 - [Start time with shared draft](23-start-time-shared/) uses a shared update handler.
 - [Start time in JavaScript](24-start-time-js/) checks time callbacks in a JavaScript form.
 
+In early Luna trials, the country trigger failed form submission and the
+inline calendar failed to apply a controlled date change. Luna passed nine
+start-time runs and four runs with a shared draft. In the JavaScript form,
+Luna made a callback mistake in one of eight low-effort runs per variant.
+
 ## Greenfield expansion
 
 - [Responsive service-health card](40-responsive-card/) reproduced a rebuilt Card and clipped layout.
