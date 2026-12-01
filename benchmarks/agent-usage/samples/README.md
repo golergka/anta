@@ -21,6 +21,7 @@ Luna made a callback mistake in one of eight low-effort runs per variant.
 - [Formatted release copy](64-copy-formatted/) reproduced an external copy action that left the clipboard empty.
 - [Multiple language values](220-multi-formdata/) reproduced a native picker in place of the required Anta Select.
 - [External form action](221-external-select/) reproduced a native selector in place of the required Anta Select.
+- [Disabled Region receipt](223-disabled-omit/) passed as a control for omitting disabled fields from FormData.
 - [Incident filters](230-incident-view-tabs/) reproduced a custom tab strip in place of the required Anta Tabs.
 - [Activity search tabs](231-activity-tabs/) reproduced registration of the strip without its tab elements.
 - [Invoice terms](233-invoice-terms-select/) reproduced a picker that submitted its default but could not change it.
@@ -43,6 +44,8 @@ Luna made a callback mistake in one of eight low-effort runs per variant.
 - [Feed metadata](210-feed-metadata-tone/) reproduced low-contrast timestamps and native markup in place of Anta Text.
 - [Report view export](211-controlled-report-tabs/) reproduced an unregistered tab switch and a failed export.
 - [Scrollable incident Card](212-scrolling-card-action/) reproduced a Refresh action that left its visible timestamp unchanged.
+- [Disabled menu item](242-menu-disabled-skip/) passed as a keyboard control.
+- [Replacement menu trigger](243-menu-trigger-replace/) reproduced a trigger relabeling without the requested element replacement.
 
 The [drafts](../drafts/) include incomplete form tasks and cases that need
 grader calibration. The wrapping toolbar grader depends on an attribute

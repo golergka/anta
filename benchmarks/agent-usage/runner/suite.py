@@ -29,6 +29,7 @@ COHORTS = {
         "210-feed-metadata-tone": 20,
         "211-controlled-report-tabs": 20,
         "212-scrolling-card-action": 20,
+        "243-menu-trigger-replace": 20,
     },
     "controls": {
         "02-dismissible-notice": 1,
@@ -40,6 +41,7 @@ COHORTS = {
         "130-responsive-save-action": 20,
         "144-toolbar-toggles": 20,
         "175-slider-registration": 20,
+        "242-menu-disabled-skip": 20,
     },
 }
 
