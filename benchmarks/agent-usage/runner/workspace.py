@@ -15,7 +15,7 @@ from coloph_agent_inspect.codex import codex_solver
 from coloph_agent_runtime import CodexRunOptions
 from inspect_ai.solver import solver
 
-from app_server import AppServer, SampleClient
+from app_server import SHARED_INSTRUCTIONS, AppServer, SampleClient
 
 HERE = Path(__file__).resolve().parent
 BUILD = HERE / ".build"
@@ -199,7 +199,8 @@ def isolated_codex(agent_model, verify, timeout=180, *, effort=None, starters=No
             baseline = await asyncio.to_thread(capture_source, worker)
             state.metadata.update(manifest)
             state.metadata.update(
-                inference="chatgpt", worker=worker, controller=controller
+                inference="chatgpt", worker=worker, controller=controller,
+                developer_instructions=SHARED_INSTRUCTIONS,
             )
             async with executor_connection(controller, worker) as url:
                 run = codex_solver(

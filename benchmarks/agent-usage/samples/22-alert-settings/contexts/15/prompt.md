@@ -1,4 +1,4 @@
-Build an alert settings form. Use Switch, Select, and Input from the installed `@antadesign/anta/bundle`.
+Build an alert settings form.
 
 Use a switch named **Alerts**, a picker named **Channel** with **Email** and **SMS**, and a text field named **Recipient**. Start with alerts off, Email selected, and the recipient empty.
 

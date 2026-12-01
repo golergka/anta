@@ -1,1 +1,1 @@
-From an empty React app, use the installed Anta design system to build an assignee Select with Alice, Bob, and Casey. Start with Alice. Open it with the keyboard, use ArrowDown to reach Bob, and press Enter to commit Bob in the visible field.
+In an empty React app, build an assignee selector with Alice, Bob, and Casey. Start with Alice. Open it with the keyboard, use ArrowDown to reach Bob, and press Enter to commit Bob in the visible field.

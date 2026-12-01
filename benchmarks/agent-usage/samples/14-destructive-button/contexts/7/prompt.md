@@ -1,1 +1,1 @@
-Build a small access settings screen. Add an Anta button labeled **Remove access**. Give it the design system’s standard appearance for removing someone’s access. Clicking it should show **Confirm removal** below the button. The screen is a preview and does not change anyone’s access.
+Build a small access settings screen. Add a button labeled **Remove access**. Style it as a destructive action. Clicking it should show **Confirm removal** below the button. The screen is a preview and does not change anyone’s access.

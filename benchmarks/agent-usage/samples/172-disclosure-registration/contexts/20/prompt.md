@@ -1,1 +1,1 @@
-From an empty React app, use the installed Anta design system to build two FAQ disclosures: **How billing works** and **How exports work**. Each opens and closes with pointer, Enter, and Space. Add a separate **Collapse all** action that closes both disclosures.
+In an empty React app, build two FAQ disclosures: **How billing works** and **How exports work**. Each opens and closes with pointer, Enter, and Space. Add a separate **Collapse all** action that closes both disclosures.

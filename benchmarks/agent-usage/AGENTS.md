@@ -21,10 +21,12 @@
 - Start with the smallest greenfield task that preserves the production decision.
   Keep the request's level of detail. Remove unrelated screens, branding, and
   requirements.
-- Describe the product outcome. Leave component and API choices open where the
-  original task left them open. Name a component only when it is a requirement
-  or when the trial needs its API to be exercised. Keep failure hints, grader
-  rules, and general Anta instructions out of the prompt.
+- Describe the interface and observable behavior in product terms. Use names
+  such as “date picker” or “status badge.” Leave Anta component and API choices
+  open. Keep package names, component names, failure hints, and grader rules
+  out of every task prompt.
+- The runner tells every coding agent to use the installed Anta design system
+  in its shared developer instructions. Keep that instruction in the runner.
 - Start greenfield samples with an empty app and the installed Anta reference.
   If the experiment requires existing code, use `starter/src/` and the explicit
   `existing-project` cohort. Keep graders and reference fixtures out of the

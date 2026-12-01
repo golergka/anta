@@ -1,4 +1,4 @@
-Use the installed Anta Card and ButtonCopy for a result summary. The card
+Build a result summary card with a copy action. The card
 starts with **Initial result** and **Old search**. **Refresh result** changes
 the heading to **Result updated**, shows **Ready for review**, and changes
 the emphasized explanation to **Improved search**.

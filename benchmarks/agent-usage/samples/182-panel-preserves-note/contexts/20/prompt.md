@@ -1,1 +1,1 @@
-Build a workspace Panel containing a **Workspace note** field and a **Maximize panel** action. Maximizing must fill the viewport without losing the note. A **Restore panel** action returns it to the original workspace, preserving the same note value and controls.
+Build a workspace panel containing a **Workspace note** field and a **Maximize panel** action. Maximizing must fill the viewport without losing the note. A **Restore panel** action returns it to the original workspace, preserving the same note value and controls.

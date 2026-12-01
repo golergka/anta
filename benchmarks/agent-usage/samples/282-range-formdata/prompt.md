@@ -1,1 +1,1 @@
-In the existing settings form, add an Anta Slider labeled **Volume**, named `volume`, starting at 40 with a 0–100 range and step 1. Focus the slider and press ArrowRight twice, then submit. Show the changed value and a FormData receipt; both must contain the resulting numeric value 42.
+In the existing settings form, add a slider labeled **Volume**, named `volume`, starting at 40 with a 0–100 range and step 1. Focus the slider and press ArrowRight twice, then submit. Show the changed value and a FormData receipt; both must contain the resulting numeric value 42.

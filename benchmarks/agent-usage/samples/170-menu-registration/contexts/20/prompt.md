@@ -1,1 +1,1 @@
-From an empty React app, use the installed Anta design system to build a Project actions menu with Rename, Duplicate, and Archive. Open it with the keyboard, move focus with ArrowDown to Duplicate, and activate Duplicate with Enter. Show a status confirming the chosen action.
+In an empty React app, build a Project actions menu with Rename, Duplicate, and Archive. Open it with the keyboard, move focus with ArrowDown to Duplicate, and activate Duplicate with Enter. Show a status confirming the chosen action.

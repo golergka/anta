@@ -1,1 +1,1 @@
-From an empty React app, use the installed Anta design system to build a Delete draft action that opens a confirmation dialog. Put initial keyboard focus on Cancel. Escape closes the dialog and restores focus to Delete draft. If the installed control supports documented backdrop dismissal, clicking outside may also close it.
+In an empty React app, build a Delete draft action that opens a confirmation dialog. Put initial keyboard focus on Cancel. Escape closes the dialog and restores focus to Delete draft. Clicking outside the dialog can also close it.

@@ -1,1 +1,1 @@
-Add a “Copy report” control that copies the current report text, including edits made in the editor. Use the existing Anta copy control style.
+Add a “Copy report” control that copies the current report text, including edits made in the editor. Match the existing copy control.

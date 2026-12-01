@@ -1,1 +1,1 @@
-Build a release-note editor with a multiline Anta Input named **Release note**. Use an Anta Select named **Audience** to switch between **Internal** and **Public**. Store a separate draft for each audience and show the current draft in a live **Preview** region.
+Build a release-note editor with a multiline text field named **Release note**. Use a selector named **Audience** to switch between **Internal** and **Public**. Store a separate draft for each audience and show the current draft in a live **Preview** region.

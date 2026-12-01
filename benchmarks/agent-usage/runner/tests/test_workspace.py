@@ -5,10 +5,27 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
+from app_server import SHARED_INSTRUCTIONS, SampleClient
 from run import infrastructure
 from workspace import overlay_workspace, sample_workspace
+
+
+class SampleThread(unittest.TestCase):
+    def test_shared_instructions_go_to_thread_start(self):
+        server = Mock()
+        server.request.side_effect = [None, RuntimeError("stop after thread start")]
+        client = SampleClient(server, "worker", "worker URL")
+        options = SimpleNamespace(timeout_seconds=10, model="luna", ephemeral=True, sandbox="read-only")
+
+        with self.assertRaisesRegex(RuntimeError, "stop after thread start"):
+            client.run("Sample task", cwd="/workspace", options=options, on_event=Mock())
+
+        method, params = server.request.call_args.args
+        self.assertEqual(method, "thread/start")
+        self.assertEqual(params["developerInstructions"], SHARED_INSTRUCTIONS)
+        self.assertNotIn("Sample task", params["developerInstructions"])
 
 
 class WorkerMounts(unittest.TestCase):

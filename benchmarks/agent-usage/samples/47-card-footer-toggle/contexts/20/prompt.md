@@ -1,1 +1,1 @@
-Build a Card headed **Backup options**, described by **Choose where backups are stored**. Add a **Show details** action in the Card footer. It toggles **Daily snapshots** and **Weekly snapshots** on and off while keeping the heading and body content intact.
+Build a card headed **Backup options**, described by **Choose where backups are stored**. Add a **Show details** action in the card footer. It toggles **Daily snapshots** and **Weekly snapshots** on and off while keeping the heading and body content intact.

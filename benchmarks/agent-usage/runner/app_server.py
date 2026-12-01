@@ -11,6 +11,8 @@ from threading import Lock, Thread
 from coloph_agent_runtime import CodexResult
 from coloph_agent_runtime.codex import CodexCancelledError, CodexInvocationError
 
+SHARED_INSTRUCTIONS = "Use the installed Anta design system (@antadesign/anta) to implement the task."
+
 
 class AppServer:
     def __init__(self, controller):
@@ -155,6 +157,7 @@ class SampleClient:
             "thread/start",
             {
                 "cwd": str(cwd),
+                "developerInstructions": SHARED_INSTRUCTIONS,
                 "model": options.model,
                 "ephemeral": options.ephemeral,
                 "approvalPolicy": "never",

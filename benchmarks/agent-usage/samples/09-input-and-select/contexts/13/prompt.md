@@ -1,4 +1,4 @@
-Build a notebook search panel. Use the installed `@antadesign/anta` Input and Select components.
+Build a notebook search panel.
 
 Name the text field **Search** and start with an empty query. Give the **Saved search** picker three choices: **All notebooks**, **Design**, and **Meetings**. Choosing one sets Search to an empty string, **design**, or **meeting**, respectively.
 

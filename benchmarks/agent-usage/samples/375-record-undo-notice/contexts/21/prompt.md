@@ -1,5 +1,4 @@
-Build a records page with an **Archive selected** action. Use the installed
-Anta Toaster to show one notification for **Alpha report** and **Beta report**.
+Build a records page with an **Archive selected** action. Show one notification for **Alpha report** and **Beta report**.
 Keep the notification visible until both records have been undone.
 
 Give each record its own Undo action, named **Undo Alpha** and **Undo Beta**

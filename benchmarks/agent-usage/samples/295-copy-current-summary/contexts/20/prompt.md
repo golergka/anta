@@ -1,1 +1,1 @@
-Add a Copy summary action to a result Card. After the result is refreshed, copy the current heading, status, and formatted explanation—not the initial result and not the Card's action labels. Verify the copied rich text and plain text represent the refreshed result.
+Add a Copy summary action to a result card. After the result is refreshed, copy the current heading, status, and formatted explanation—not the initial result and not the card's action labels. Verify the copied rich text and plain text represent the refreshed result.
