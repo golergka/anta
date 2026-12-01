@@ -126,7 +126,9 @@ The next level 10 run used the updated starter. Luna built the cards and badge f
 
 [Notebook and test-run trials](https://golergka-anta-benchmark.static.hf.space/runs/f646a03a8806cbe7ce4800bb829367313a538b551f0e7ebf2b39eec0de2ea57e/index.html)
 
-Before removing the shared brief, 51 prompt and context combinations had a saved Luna result. Five elicited the original mistake with the shared brief and a starter that leaves the decision open. The no-preamble trials bring the observed live total to eight of the original failure classes across both brief settings. This total includes earlier trials that supplied partial apps. The event-object error in 09 did not occur in live Luna runs. The invalid tone in 10 appeared when an earlier starter supplied that value.
+Saved Luna submissions cover nine of the ten original failure classes across trial settings. This includes earlier runs with partial apps. The event-object error remains unreproduced.
+
+The unsupported-tone class appeared in a greenfield feed trial. Luna wrote `tone="muted"` on eight Anta Text elements. The original failure used `positive` on Tag. In a local Chrome replay with the same Anta package, `muted` was neither a named tone nor a valid CSS color. The text changed color when the replay removed that tone and applied Anta's lower text priority. The earlier Tag trial that inherited `positive` supplies separate evidence. [Greenfield feed trial](https://golergka-anta-benchmark.static.hf.space/runs/666c5e8736305124daee839c4ce80ab2df8c6bb9320785949fcae5cbcb75742f/index.html)
 
 These saved Luna runs elicited the historical mistakes. The first three used partial apps that the current prompts now ask the agent to build.
 
