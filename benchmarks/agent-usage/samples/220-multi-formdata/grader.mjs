@@ -2,7 +2,7 @@ import { runGrader } from '../../runner/suite.mjs'
 
 await runGrader(async ({ page, check, isAnta }) => {
   const form = page.locator('form')
-  const trigger = form.locator('a-input')
+  const trigger = form.locator('a-input').filter({ has: page.getByText('Languages', { exact: true }) })
   await check('all selected language codes appear', async () => {
     if (await form.locator('select[multiple]').count()) {
       await form.locator('select[multiple]').selectOption(['en', 'es'])

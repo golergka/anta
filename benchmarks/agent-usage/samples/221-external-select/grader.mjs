@@ -6,7 +6,7 @@ await runGrader(async ({ page, check, isAnta }) => {
     if (await form.locator('select').count()) {
       await form.locator('select').selectOption('ca')
     } else {
-      await form.locator('a-input').click()
+      await form.locator('a-input').filter({ has: page.getByText('Country', { exact: true }) }).click()
       await page.getByText('Canada', { exact: true }).last().click()
     }
     await page.getByRole('button', { name: 'Save' }).click()

@@ -1,4 +1,9 @@
 {
   "use": true,
-  "behavior": true
+  "behavior": true,
+  "steps": {
+    "starts closed": true,
+    "button opens dialog": true,
+    "Escape closes dialog and updates status": true
+  }
 }
