@@ -38,8 +38,13 @@ def publish(log: Path, api: HfApi, space_id: str) -> str:
 
         index = viewer / "index.html"
         html = index.read_text()
-        # Static Spaces redirect some font files to the Hugging Face CDN.
-        index.write_text(html.replace("font-src 'self';", "font-src 'self' https://*.cdn.hf.co;", 1))
+        # Static Spaces redirect font files and larger logs to the Hugging Face CDN.
+        for directive in ("font-src", "connect-src"):
+            html = html.replace(f"{directive} 'self';", f"{directive} 'self' https://*.cdn.hf.co;", 1)
+        if snapshot.suffix == ".eval":
+            shutil.copyfile(Path(__file__).with_name("hf-viewer.js"), viewer / "hf-viewer.js")
+            html = html.replace("</head>", '<script src="./hf-viewer.js"></script>\n</head>', 1)
+        index.write_text(html)
 
         api.upload_folder(
             repo_id=space_id,
