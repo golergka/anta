@@ -16,15 +16,17 @@ pnpm install --frozen-lockfile
 cd benchmarks/agent-usage/runner
 uv sync --locked
 uv run python prepare.py
-uv run python run.py login
 uv run python run.py eval smoke.py --model mockllm/model
 uv run inspect view
 ```
 
 Run `prepare.py` again after changes to Anta, the starter app, or the container images.
-Enable device code login for your ChatGPT account before you run `run.py login`.
-Complete the sign-in once per Docker host. Docker keeps the login in a private volume.
-Run the login command again if the saved login expires.
+On a host with an existing Codex CLI sign-in, the runner reads its ChatGPT session from `auth.json`.
+It passes the session to the temporary controller and keeps the refresh token on the host.
+If the host session expires, renew it in the host CLI.
+
+On a host without a file-based CLI sign-in, enable device code login and run `uv run python run.py login`.
+Docker saves that login in a private volume. Use `--auth-volume <name>` to select a specific volume.
 
 Use `--max-samples 4` to run up to four samples at once.
 Use `-T agent_model=<model>` to select a model from the signed-in account.

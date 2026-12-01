@@ -1,19 +1,56 @@
 """Run Inspect with one signed-in Codex controller and one outbound proxy."""
 
 import argparse
+import json
 import os
 import subprocess
 import sys
 import time
 from contextlib import ExitStack, contextmanager
+from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
 from workspace import HERE, docker, load_manifest
 
+DEFAULT_AUTH_VOLUME = "anta-benchmark-codex-auth"
+
 
 def remove(name):
     docker("rm", "-fv", name)
+
+
+def host_auth():
+    home = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))
+    try:
+        auth = json.loads((home / "auth.json").read_text())
+    except FileNotFoundError:
+        return None
+    if auth.get("auth_mode") != "chatgpt" or not auth.get("tokens"):
+        return None
+    source = auth["tokens"]
+    fields = ("access_token", "id_token", "account_id")
+    if not all(source.get(field) for field in fields):
+        return None
+    # The controller gets a short-lived session. The host owns token refresh.
+    return {
+        "auth_mode": "chatgpt",
+        "tokens": {**{field: source[field] for field in fields}, "refresh_token": ""},
+        "last_refresh": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def install_host_auth(controller, auth):
+    subprocess.run(
+        [
+            "docker", "exec", "-i", controller, "sh", "-c",
+            'umask 077; cat > "$CODEX_HOME/auth.json"',
+        ],
+        input=json.dumps(auth),
+        text=True,
+        stdout=subprocess.DEVNULL,
+        check=True,
+    )
 
 
 @contextmanager
@@ -24,6 +61,10 @@ def infrastructure(auth_volume):
         f"{prefix}-{role}" for role in ("egress", "codex", "proxy")
     )
     mount = f"type=volume,src={volume},dst=/egress"
+    auth_mount = (
+        ["--mount", f"type=volume,src={auth_volume},dst=/home/agent/.codex"]
+        if auth_volume else []
+    )
     with ExitStack() as cleanup:
         docker("volume", "create", volume)
         cleanup.callback(docker, "volume", "rm", volume)
@@ -64,8 +105,7 @@ def infrastructure(auth_volume):
             "CODEX_EXEC_SERVER_URL=none",
             "--mount",
             mount + ",readonly",
-            "--mount",
-            f"type=volume,src={auth_volume},dst=/home/agent/.codex",
+            *auth_mount,
             manifest["controller_image"],
         )
         cleanup.callback(remove, controller)
@@ -90,10 +130,12 @@ def infrastructure(auth_volume):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--auth-volume", default="anta-benchmark-codex-auth")
+    parser.add_argument("--auth-volume", help="Use device login from this Docker volume")
     parser.add_argument("action", choices=["login", "eval"])
     args, remaining = parser.parse_known_args()
-    with infrastructure(args.auth_volume) as controller:
+    auth = host_auth() if args.action == "eval" and args.auth_volume is None else None
+    auth_volume = None if auth else args.auth_volume or DEFAULT_AUTH_VOLUME
+    with infrastructure(auth_volume) as controller:
         if args.action == "login":
             subprocess.run(
                 [
@@ -111,12 +153,15 @@ def main():
                 check=True,
             )
             return
+        if auth:
+            install_host_auth(controller, auth)
+            del auth
         status = docker("exec", controller, "codex", "login", "status", check=False)
         if (
             status.returncode
             or "Logged in using ChatGPT" not in status.stdout + status.stderr
         ):
-            raise SystemExit("Run uv run python run.py login first.")
+            raise SystemExit("Sign in to the host Codex CLI or run uv run python run.py login.")
         subprocess.run(
             [str(Path(sys.executable).with_name("inspect")), "eval", *remaining],
             cwd=HERE,
