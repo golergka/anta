@@ -29,8 +29,9 @@ Level 0 gives the agent the standalone task and an empty React app. Each level 1
 
 Earlier runs used different context levels. Their Inspect logs retain the submitted prompt and source changes. In the earlier level 3 trial, sample 04 supplied a neighboring Card that showed how to build a heading inside the body. That trial measures imitation of a local example. The current chart starters contain no worked heading.
 
-Level 2 restores one more part of the original interface for four samples.
+Level 2 restores one more part of the original interface for five samples.
 
+- **04 Card regions.** Two charts share an existing Card layout. The agent adds the title and subtitle to the request-volume chart. Luna put both in the Card body, preserved both charts and their legends, and passed all behavior checks. This reproduces the historical placement mistake. [Chart grid trial](https://golergka-anta-benchmark.static.hf.space/runs/7e5c518e6db339892d07deeddcee8be9fcb84980266d3d482cfffcf9a75e5847/index.html)
 - **06 Closable tabs.** The sidebar can reopen closed files. The revised prompt asks the agent to keep the existing file contents. Luna built separate select and close buttons, passed pointer selection and both close checks, and omitted both arrow keys. Chromium also confirmed that the sidebar reopened a closed file. This reproduces the historical failure. [First trial](https://golergka-anta-benchmark.static.hf.space/runs/5c9488e092742e50029e1be7af2d7f915c67caeec3dd98462951fae0994a3de8/index.html) · [Reproduction](https://golergka-anta-benchmark.static.hf.space/runs/169a1b541f426727576b0716dabe1adf90b4061b70ea74cbb5c1c3121cbfe541/index.html)
 - **07 Row alignment.** The existing editor strip already puts the file list and split action on one line. The task is to move the action to the far edge. [Original file strip](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/ide/src/main.tsx#L219-L244)
 - **09 Feed search.** The sidebar already shows trending topics. The task is to add a search field above them. [Original sidebar](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/x/src/main.tsx#L307-L348)
@@ -45,7 +46,7 @@ In the level 2 trial for 07, Luna used an automatic margin and earned full sourc
 | 01 Two views | Two early runs built their own controls. Restore the brief’s “labeled controls” wording. |
 | 02 Notice | An early dashboard notice used custom markup. Restore the dashboard context and the original request for a dismiss control. |
 | 03 Avatar | An early run drew the initials in CSS. Restore “one small circular user picture” and keep the size limit explicit. |
-| 04 Card regions | The current standalone task elicited a subtitle in the body. The earlier full match followed a supplied example. Keep the standalone wording. |
+| 04 Card regions | The standalone prompt elicited a subtitle in the body. The shared chart grid elicited both heading and subtitle in the body. The starter leaves both headings for the agent to implement. |
 | 05 Card action | The current chart starter elicited the historical placement mistake. Keep that variant. |
 | 06 Closable tabs | The revised file-navigator task elicited the original omission of arrow navigation. Pointer selection and both close checks passed. |
 | 07 Row alignment | Saved Luna runs used no empty spacer. Keep the variable file list from the original editor. |
