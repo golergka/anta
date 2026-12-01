@@ -45,6 +45,8 @@ In the level 2 trial for 07, Luna used an automatic margin and earned full sourc
 
 Level 3 restores the original filename-and-close-button groups for 07. The split action still needs alignment at wide widths. Luna used `margin-inline-start: auto` and passed all seven layout checks and the source check. [Grouped file strip trial](https://golergka-anta-benchmark.static.hf.space/runs/6a7cb1d236870accb48b1f6827d8bc6563810b0a23abff63cf4030f97709dbc1/index.html)
 
+For 01, level 3 asks the agent to build the feed switch and its neighboring composer together. Luna used Anta Tabs and again bound controlled selection to `onValueChange`. It also repeated the selected view text in the Card heading and body. The hand-built switch did not recur. [Feed composer trial](https://golergka-anta-benchmark.static.hf.space/runs/6f0903dbefb750b58f98a22a2f85b32be9a636453501c90e5b4ed4f7d2319811/index.html)
+
 For 10, level 3 adds the original results table and asks for a check mark in the badge. Luna kept both panels and rendered **Passed** with the named `success` tone. It passed the appearance and Anta-use checks. [Results table trial](https://golergka-anta-benchmark.static.hf.space/runs/4b2a2034c4bea29e425e030bd66df42707b41be3696cebc6f8faa5e58cd315f5/index.html)
 
 For 09, level 3 adds the subscription panel and retains query state in the feed shell. Luna used `onValueChange` with the second argument’s `value`. Typing, replacing, and clearing the search field passed. [Feed shell trial](https://golergka-anta-benchmark.static.hf.space/runs/8c588fc888bf258a0cd1347e2729fd57d569f197c048466ea54640322f0b2838/index.html)
