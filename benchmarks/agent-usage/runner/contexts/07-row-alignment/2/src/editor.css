@@ -1,0 +1,22 @@
+.editor {
+  padding-inline: 16px;
+}
+
+.file-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #c8ced9;
+}
+
+.file-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.file-mark {
+  font: 0.75rem monospace;
+  color: #46536a;
+}

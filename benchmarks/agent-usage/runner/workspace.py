@@ -4,9 +4,11 @@ import asyncio
 import json
 import os
 import subprocess
+import tarfile
 import time
 from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
+from tempfile import TemporaryFile
 from uuid import uuid4
 
 from coloph_agent_inspect.codex import codex_solver
@@ -142,8 +144,26 @@ async def executor_connection(controller, worker):
             await asyncio.gather(*pumps, return_exceptions=True)
 
 
+def overlay_workspace(worker, directory):
+    """Install a trusted starter or test fixture as the worker user."""
+    paths = sorted(path for path in directory.iterdir() if path.name not in {"prompt.md", "expected.json"})
+    if not paths:
+        return
+    with TemporaryFile() as stream:
+        with tarfile.open(fileobj=stream, mode="w") as archive:
+            for path in paths:
+                archive.add(path, arcname=path.name)
+        stream.seek(0)
+        subprocess.run(
+            ["docker", "exec", "-i", worker, "tar", "--no-same-owner", "-xf", "-", "-C", str(WORKSPACE)],
+            stdin=stream,
+            timeout=30,
+            check=True,
+        )
+
+
 @solver
-def isolated_codex(agent_model, verify, timeout=180):
+def isolated_codex(agent_model, verify, timeout=180, starter=None):
     async def solve(state, generate):
         global shared_server
         controller = os.getenv("ANTA_CONTROLLER")
@@ -153,6 +173,8 @@ def isolated_codex(agent_model, verify, timeout=180):
         if shared_server is None:
             shared_server = AppServer(controller)
         with sample_workspace(manifest) as worker:
+            if starter is not None:
+                await asyncio.to_thread(overlay_workspace, worker, starter(state.sample_id))
             state.metadata.update(manifest)
             state.metadata.update(
                 inference="chatgpt", worker=worker, controller=controller

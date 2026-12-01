@@ -1,0 +1,11 @@
+{
+  "use": null,
+  "behaviorScore": 1,
+  "sourceScore": 0,
+  "diagnostics": {
+    "emptySpacerElements": {
+      "320": ["span"],
+      "800": ["span"]
+    }
+  }
+}

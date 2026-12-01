@@ -1,0 +1,19 @@
+{
+  "use": true,
+  "behaviorScore": 0.2857142857142857,
+  "steps": {
+    "empty text and choice A by default": true,
+    "text echo a and choice echo A": false,
+    "text echo ab and choice echo A": false,
+    "text echo abc and choice echo A": false,
+    "choice offers A and B": true,
+    "choice B updates and text echo stays abc": false,
+    "clearing text empties its echo and preserves choice B": false
+  },
+  "diagnostics": {
+    "typecheck": {
+      "exitCode": 0
+    },
+    "visibleEventEcho": true
+  }
+}

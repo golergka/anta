@@ -5,6 +5,7 @@ import json
 from inspect_ai import Task, task
 from inspect_ai.dataset import Sample
 from inspect_ai.scorer import CORRECT, INCORRECT, Score, Scorer, accuracy, mean, scorer
+from inspect_ai.viewer import TaskSamplesColumn, TaskSamplesView, ViewerConfig
 
 from grading import agent_prompt, grade
 from workspace import HERE, isolated_codex
@@ -47,6 +48,7 @@ def benchmark_result() -> Scorer:
         explanation = f"Failed checks in {', '.join(failures)}." if failures else "All applicable checks passed."
         return Score(
             value=INCORRECT if failures else CORRECT,
+            answer=", ".join(failures) if failures else "All checks passed",
             explanation=explanation,
         )
 
@@ -54,10 +56,38 @@ def benchmark_result() -> Scorer:
 
 
 @task
-def anta_benchmark(agent_model: str | None = None):
+def anta_benchmark(agent_model: str | None = None, context_level: int = 0):
+    if context_level not in {0, 1, 2}:
+        raise ValueError("Choose context level 0, 1, or 2")
     prompts = sorted((HERE.parent / "prompts").glob("[0-9][0-9]-*.md"))
+    starter = None
+    if context_level:
+        starters = {
+            prompt.stem: HERE / "contexts" / prompt.stem / str(context_level)
+            for prompt in prompts
+        }
+        dataset = [
+            Sample(id=sample_id, input=(path / "prompt.md").read_text().strip(), metadata={"context_level": context_level})
+            for sample_id, path in starters.items()
+            if (path / "prompt.md").is_file()
+        ]
+        starter = starters.__getitem__
+    else:
+        dataset = [Sample(id=prompt.stem, input=agent_prompt(prompt.name)) for prompt in prompts]
     return Task(
-        dataset=[Sample(id=prompt.stem, input=agent_prompt(prompt.name)) for prompt in prompts],
-        solver=isolated_codex(agent_model, verify),
+        dataset=dataset,
+        solver=isolated_codex(agent_model, verify, starter=starter),
         scorer=[benchmark_result(), suite_score()],
+        viewer=ViewerConfig(task_samples_view=TaskSamplesView(
+            name="Anta benchmark",
+            columns=[
+                TaskSamplesColumn(id="sampleId"),
+                TaskSamplesColumn.score("benchmark_result"),
+                TaskSamplesColumn.score("suite_score", "behavior"),
+                TaskSamplesColumn.score("suite_score", "use"),
+                TaskSamplesColumn.score("suite_score", "source"),
+                TaskSamplesColumn(id="sampleStatus"),
+            ],
+            score_labels={"benchmark_result": "Result", "behavior": "Behavior", "use": "Anta use", "source": "Source"},
+        )),
     )

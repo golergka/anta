@@ -15,4 +15,4 @@ Pin the starter, browser, model, and Anta commit when you compare runs. Keep the
 - **Use** checks whether the displayed controls use the expected Anta component or public region, where the sample defines one.
 - **Source** checks for empty app-authored layout or decoration elements in the samples that define it.
 
-Inspect’s leftmost status icon shows whether the sample completed. The `benchmark_result` column shows `C` for pass or `I` for fail. Inspect records each check and any diagnostics. Submitted source and the detailed grade stay in the local artifact directory. Use fresh repeats when you estimate how often an expected failure occurs.
+The sample grid puts **Result** first. It shows `C` for pass or `I` for fail. **Sample Status** tracks completion and execution errors. Inspect records each check and any diagnostics. Submitted source and the detailed grade stay in the local artifact directory. Use fresh repeats when you estimate how often an expected failure occurs.

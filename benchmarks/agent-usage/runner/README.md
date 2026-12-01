@@ -50,6 +50,29 @@ uv run --locked python run.py eval suite.py --model mockllm/model -T agent_model
 
 Inspect reports behavior, Anta use, and source scores. Each mean includes only samples that define that score.
 
+## Reproduce exploration failures
+
+Context level 0 runs the ten standalone prompts. Level 1 adds the original app context to the prompt.
+Level 2 adds a small editable starter based on the original task. The same browser grader scores all levels.
+Only samples with a prompt for the chosen level are included. Use `--sample-id` to rerun a specific sample.
+
+```sh
+uv run --locked python run.py eval suite.py --model mockllm/model -T agent_model=gpt-5.6-luna -T context_level=1 --max-samples 2
+```
+
+See [the context designs](contexts/README.md) for the source evidence and the additions at each level.
+
+## Test the graders without inference
+
+After preparing the images, run:
+
+```sh
+uv run --locked python -m unittest discover -s tests -v
+```
+
+The integration tests load passing and failing apps into fresh workers. They check the browser scores and the Inspect verdict.
+They require Docker and the prepared images. They use no Codex sign-in or model calls.
+
 ## Publish a run
 
 Create a public [Hugging Face Static HTML Space](https://huggingface.co/new-space).
