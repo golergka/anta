@@ -89,7 +89,8 @@ export interface TabsProps extends Omit<BaseProps, "onChange"> {
   onStateChange?: (event: StateChangeEvent, detail: StateDetail) => void
   /** Fired *after* the active tab changes — a native `change` event. */
   onChange?: (event: Event) => void
-  /** Like `onChange`, but with a `{ value }` snapshot as the 2nd argument. */
+  /** Report the applied value in the second argument.
+   * Use `onStateChange` to update a controlled tab selection. */
   onValueChange?: (event: Event, attrs: TabsChangeAttrs) => void
   /** Focus entered the strip (any tab) — wired to `focusin` (focus lands on a tab,
    *  not the tablist). */

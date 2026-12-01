@@ -5,6 +5,11 @@ design tokens, declarative web components, and typed JSX wrappers. Use the same
 components in React, Preact via compat, plain HTML, and custom JSX runtimes via
 `configure()`.
 
+## Find a component
+
+The package includes Markdown guides for the installed version. Find components
+by task in [the documentation index](./docs/index.md).
+
 ## License
 
 Anta is [MIT licensed](./LICENSE.md), with one exception: the Antithesis theme
@@ -14,13 +19,7 @@ free. Commercial use of the theme requires prior written permission through
 the [Antithesis contact page](https://antithesis.com/company/contact/).
 Antune and the default styles remain available under MIT.
 
-## Documentation for coding agents
-
-The package includes version-matched Markdown documentation. Start with the
-[documentation index](./docs/index.md) and open the pages relevant to your task.
-Agents with filesystem access can read these files offline.
-
-### AI setup
+## Optional agent setup
 
 Append this section to your application's agent instruction file, such as
 `AGENTS.md`, `CLAUDE.md`, or your tool's equivalent. Keep existing project rules:
