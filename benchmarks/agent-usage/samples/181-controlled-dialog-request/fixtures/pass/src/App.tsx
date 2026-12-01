@@ -1,2 +1,25 @@
-import {useState} from 'react'; import {Dialog,Button} from '@antadesign/anta/bundle'; import '@antadesign/anta/bundle.css'; import '@antadesign/anta/elements/a-dialog'
-export function App(){const[saved,setSaved]=useState(false),[name,setName]=useState('');return <main><Button label="Edit settings" data-dialog-open="settings" onClick={()=>setSaved(false)}/><Dialog name="settings" defaultOpen={false} header="Edit settings" footer={<><Button label="Cancel" data-dialog-close="settings"/><Button label="Save" data-dialog-close="settings" onClick={()=>setSaved(true)}/></>}><label>Display name<input aria-label="Display name" value={name} onChange={e=>setName(e.target.value)}/></label></Dialog>{saved&&<p>Settings saved</p>}</main>}
+import { useState } from 'react'
+import { Button, Dialog } from '@antadesign/anta/bundle'
+
+export function App() {
+  const [open, setOpen] = useState(false)
+  const [name, setName] = useState('Taylor')
+  const [draft, setDraft] = useState(name)
+  const [saved, setSaved] = useState(false)
+
+  return (
+    <main>
+      <p>Current name: {name}</p>
+      <Button label="Edit settings" onClick={() => { setDraft(name); setOpen(true) }} />
+      <Dialog open={open} header="Edit settings"
+        onStateChange={(_event, detail) => setOpen(detail.next)}
+        footer={<>
+          <Button label="Cancel" onClick={() => setOpen(false)} />
+          <Button label="Save" onClick={() => { setName(draft); setSaved(true); setOpen(false) }} />
+        </>}>
+        <label>Display name <input value={draft} onChange={event => setDraft(event.target.value)} /></label>
+      </Dialog>
+      {saved && <p role="status">Settings saved</p>}
+    </main>
+  )
+}
