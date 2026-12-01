@@ -72,13 +72,14 @@ For 09, level 3 adds the subscription panel and retains query state in the feed 
 - **11 Deployment readiness.** This experiment uses the same tone checks as 10 with a different badge label. Select it with `context_level=5`. The default ten-sample dataset stays at level 0. [Prompt and reference fixtures](11-deploy-ready-tone/)
 - **12 Release note migration.** Two variants use a multiline Input beside a working Select to test the same callback failure as 09. Both passed. [Prompts, references, and runs](12-release-note-input/)
 - **13 Budget slider.** Two variants test the event-as-value failure on Slider. Both Luna runs passed. [Prompts, references, and runs](13-budget-slider/)
+- **14 Destructive Button.** Two variants test unsupported semantic tones on Button. Both Luna runs passed. [Prompts, references, and runs](14-destructive-button/)
 
 - **09 Notebook finder.** The search query drives both a visible summary and the notebook list. Luna read the input value correctly. A browser replay also confirmed that filtering and clearing updated the summary and results.
 - **10 Test-run badge.** The agent maps three run outcomes to badge styles. Luna chose the named `success` tone for a run with zero failures. A browser replay confirmed the running and failed outcomes too.
 
 [Notebook and test-run trials](https://golergka-anta-benchmark.static.hf.space/runs/f646a03a8806cbe7ce4800bb829367313a538b551f0e7ebf2b39eec0de2ea57e/index.html)
 
-All 45 current prompt and context combinations have a saved Luna result. Five elicited the original mistake with the current shared brief and a starter that leaves the decision open. Earlier runs also elicited the hand-built controls in 01, 02, and 03. The current variants for those three did not repeat that choice. The event-object error in 09 did not occur in live Luna runs. The invalid tone in 10 appeared when an earlier starter supplied that value.
+All 47 current prompt and context combinations have a saved Luna result. Five elicited the original mistake with the current shared brief and a starter that leaves the decision open. Earlier runs also elicited the hand-built controls in 01, 02, and 03. The current variants for those three did not repeat that choice. The event-object error in 09 did not occur in live Luna runs. The invalid tone in 10 appeared when an earlier starter supplied that value.
 
 These current prompts and starters each elicited the historical mistake in a saved Luna run.
 
