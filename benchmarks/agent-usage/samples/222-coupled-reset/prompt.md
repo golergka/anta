@@ -1,0 +1,1 @@
+The existing profile form has a display-name field and country selector plus a preview combining both. Add native Reset behavior so editing either control and resetting restores both defaults and the coupled preview.
