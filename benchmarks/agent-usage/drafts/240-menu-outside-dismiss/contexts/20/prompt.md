@@ -1,0 +1,1 @@
+From an empty React app, use the installed Anta design system to build a Project actions menu with Rename and Archive. Open it from an Actions button, then click the noninteractive “Project details” text outside the menu. The menu should dismiss without choosing either action, and the status should remain blank.
