@@ -1,5 +1,8 @@
 # Menu
 
+Import `Menu` and `MenuItem` from `@antadesign/anta/bundle` and load
+`@antadesign/anta/bundle.css` in the browser. The bundle registers the menu.
+
 A dropdown or context menu that anchors to a target. Place
 `<Menu>` immediately after the trigger — a button, an icon, a whole region —
 and it opens on click, positions itself with room-aware flipping, and dismisses

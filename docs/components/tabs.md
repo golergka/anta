@@ -1,5 +1,8 @@
 # Tabs
 
+Import `Tabs` from `@antadesign/anta/bundle` and load
+`@antadesign/anta/bundle.css` in the browser. The bundle registers the tabs.
+
 Use Tabs to switch between related views, such as account and security settings.
 Pass an `options` array with a unique `value` and a label for each tab. Add
 matching `TabPanel` children to display the selected view, or render that

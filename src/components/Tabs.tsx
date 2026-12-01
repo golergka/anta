@@ -62,7 +62,8 @@ export interface TabOption extends OptionPresentationProps {
   tooltip?: React.ReactNode
 }
 
-/** Public props for `<Tabs>`. */
+/** Public props for `<Tabs>`. Import `Tabs` from `@antadesign/anta/bundle`
+ * and import `@antadesign/anta/bundle.css` to register and style the tabs. */
 export interface TabsProps extends Omit<BaseProps, "onChange"> {
   /** Optional `<TabPanel value="…">` panels, one per tab value. Each is a
    *  self-managing `<a-tabpanel>` that shows itself when its `value` is the active

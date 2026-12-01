@@ -5,6 +5,16 @@ design tokens, declarative web components, and typed JSX wrappers. Use the same
 components in React, Preact via compat, plain HTML, and custom JSX runtimes via
 `configure()`.
 
+Import the full bundle in the browser to register interactive components:
+
+```tsx
+import { Button } from '@antadesign/anta/bundle'
+import '@antadesign/anta/bundle.css'
+```
+
+The root `@antadesign/anta` entry exports JSX wrappers. It does not register
+their custom elements. See [Install and configure](./docs/install-config.md).
+
 ## Find a component
 
 The package includes Markdown guides for the installed version. Find components

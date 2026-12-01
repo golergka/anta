@@ -1,5 +1,8 @@
 # Expander
 
+Import `Expander` from `@antadesign/anta/bundle` and load
+`@antadesign/anta/bundle.css` in the browser. The bundle registers the expander.
+
 `Expander` shows and hides content under a header. Use it for FAQs, settings,
 and supporting details.
 
