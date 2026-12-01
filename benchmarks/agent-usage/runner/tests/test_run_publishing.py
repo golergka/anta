@@ -42,7 +42,7 @@ class RunPublishing(unittest.TestCase):
                 run.main()
             self.assertEqual(publish.call_count, 1)
             self.assertEqual(publish.call_args.args[0].name, "new.eval")
-            self.assertEqual(publish.call_args.args[0].parent.parent, parent)
+            self.assertEqual(publish.call_args.args[0].parent.parent, parent.resolve())
 
     def test_name_required_before_infrastructure(self):
         with patch.object(sys, "argv", ["run.py", "eval", "suite.py", "--no-publish"]), \
@@ -52,13 +52,28 @@ class RunPublishing(unittest.TestCase):
 
     def test_failed_evaluation_does_not_publish(self):
         with TemporaryDirectory() as directory:
-            argv = ["run.py", "eval", "suite.py", "--name", "Local", "--no-publish", "--log-dir", directory]
-            with patch.object(sys, "argv", argv), patch.object(run, "host_auth", return_value=None), \
+            argv = ["run.py", "eval", "suite.py", "--name", "Failed", "--log-dir", directory]
+            api = SimpleNamespace(space_info=lambda _: SimpleNamespace(sdk="static", host="https://example.com", private=False))
+            with patch.object(sys, "argv", argv), patch.dict(os.environ, {"ANTA_HF_SPACE": "a/b"}), \
+                 patch.object(run, "get_token", return_value="secret"), patch.object(run, "HfApi", return_value=api), \
+                 patch.object(run, "load_dotenv"), patch.object(run, "host_auth", return_value=None), \
                  patch.object(run, "infrastructure", fake_infrastructure), \
                  patch.object(run, "docker", return_value=SimpleNamespace(returncode=0, stdout="Logged in using ChatGPT", stderr="")), \
                  patch.object(run.subprocess, "run", side_effect=subprocess.CalledProcessError(1, "inspect")), \
                  patch.object(run, "publish") as publish, self.assertRaises(subprocess.CalledProcessError):
                 run.main()
+            publish.assert_not_called()
+
+    def test_local_run_does_not_require_credentials_or_publish(self):
+        with TemporaryDirectory() as directory:
+            argv = ["run.py", "eval", "suite.py", "--name", "Local", "--no-publish", "--log-dir", directory]
+            with patch.object(sys, "argv", argv), patch.object(run, "host_auth", return_value=None), \
+                 patch.object(run, "infrastructure", fake_infrastructure), \
+                 patch.object(run, "docker", return_value=SimpleNamespace(returncode=0, stdout="Logged in using ChatGPT", stderr="")), \
+                 patch.object(run.subprocess, "run"), patch.object(run, "HfApi") as api, \
+                 patch.object(run, "publish") as publish:
+                run.main()
+            api.assert_not_called()
             publish.assert_not_called()
 
 
