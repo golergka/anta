@@ -1,0 +1,8 @@
+{
+  "use": true,
+  "behavior": false,
+  "steps": {
+    "report starts closed": true,
+    "download runs without opening report": false
+  }
+}

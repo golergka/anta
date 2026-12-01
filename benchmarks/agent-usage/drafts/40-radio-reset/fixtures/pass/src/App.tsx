@@ -8,7 +8,7 @@ export function App() {
   return <main>
     <h1>Contact preferences</h1>
     <form>
-      <RadioGroup name="channel" label="Channel" options={options} value={channel} onStateChange={(_, { next, reason }) => { if (next) setChannel(next) }} />
+      <RadioGroup name="channel" label="Channel" options={options} value={channel} onStateChange={(_, { next, reason }) => { if (reason === 'reset') setChannel('email'); else if (next) setChannel(next) }} />
       <output>{channel}</output>
       <Button type="reset">Reset</Button>
     </form>
