@@ -20,7 +20,7 @@ def two_views_score():
         grade = state.metadata["verification"]
         return Score(
             value={"use": int(grade["use"]), "behavior": grade["behaviorScore"]},
-            explanation=(f"[Open interactive app]({grade['preview_url']})\n\n" if grade.get("preview_url") else "") + json.dumps(grade, indent=2),
+            explanation=(f"[Open interactive app]({grade['preview_url']})\n\n" if grade.get("preview_url") else "") + (f"[Browse submitted source]({grade['source_url']})\n\n" if grade.get("source_url") else "") + json.dumps(grade, indent=2),
         )
 
     return score

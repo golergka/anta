@@ -44,7 +44,9 @@ Find submitted source and the detailed grade in the sample’s artifact director
 
 ## Open an app from Inspect
 
-The benchmark builds each submitted app after grading. The sample result links to the interactive app.
+The benchmark builds each submitted app after grading. The sample result links to the interactive app and a read-only source browser.
+The source browser includes readable source files from the workspace, including unchanged starter files.
+It lists source files that are binary, unreadable, or larger than 1 MiB. Lockfiles and build dependencies are excluded.
 Start the local app server from the runner directory:
 
 ```sh
@@ -108,8 +110,8 @@ uv run --locked --extra publish python publish.py logs/your-run.eval
 The publisher prints a link to Inspect View on the Space's `hf.space` domain.
 Each log has its own link. Later uploads keep earlier links and logs available.
 If the upload fails, run the publish command again with the same log.
-The bundle contains the selected Inspect log, its viewer, and the built apps.
-The publisher changes app links in the bundled log to the Space URLs.
+The bundle contains the selected Inspect log, its viewer, the built apps, and source browsers.
+The publisher changes app and source links in the bundled log to the Space URLs.
 Keep the artifact directories until publication is complete.
 
 To publish after a successful evaluation, give the suite its own log directory.

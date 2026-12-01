@@ -32,30 +32,41 @@ def publish(log: Path, api: HfApi, space_id: str) -> str:
         destination = f"runs/{run_id}"
         record = read_eval_log(str(log), resolve_attachments=True)
         apps = staging / "apps"
+        sources = staging / "sources"
         for sample in record.samples or []:
             verification = sample.metadata.get("verification", {})
-            old_url = verification.get("preview_url")
             artifact = verification.get("artifact")
-            if not old_url or not artifact:
+            if not artifact or not (verification.get("preview_url") or verification.get("source_url")):
                 continue
             source = (Path(__file__).parent / artifact).resolve()
             root = (Path(__file__).parent / ".build" / "artifacts").resolve()
-            if source.parent != root or not (source / "dist" / "index.html").is_file():
-                raise ValueError(f"Missing app preview for {sample.id}: {artifact}")
-            shutil.copytree(source / "dist", apps / source.name)
-            new_url = f"{space.host.rstrip('/')}/{destination}/apps/{source.name}/"
-            verification["preview_url"] = new_url
-            for score in (sample.scores or {}).values():
-                if score.explanation:
-                    score.explanation = score.explanation.replace(old_url, new_url)
-            for event in sample.events or []:
-                if event.event == "score" and event.score.explanation:
-                    event.score.explanation = event.score.explanation.replace(old_url, new_url)
+            if source.parent != root:
+                raise ValueError(f"Invalid artifact for {sample.id}: {artifact}")
+            for key, directory, target, prefix in (
+                ("preview_url", "dist", apps, "apps"),
+                ("source_url", "source", sources, "sources"),
+            ):
+                old_url = verification.get(key)
+                if not old_url:
+                    continue
+                if not (source / directory / "index.html").is_file():
+                    raise ValueError(f"Missing {directory} for {sample.id}: {artifact}")
+                shutil.copytree(source / directory, target / source.name)
+                new_url = f"{space.host.rstrip('/')}/{destination}/{prefix}/{source.name}/"
+                verification[key] = new_url
+                for score in (sample.scores or {}).values():
+                    if score.explanation:
+                        score.explanation = score.explanation.replace(old_url, new_url)
+                for event in sample.events or []:
+                    if event.event == "score" and event.score.explanation:
+                        event.score.explanation = event.score.explanation.replace(old_url, new_url)
         write_eval_log(record, str(snapshot))
         viewer = staging / "viewer"
         bundle_log_dir(log_dir=str(logs), output_dir=str(viewer))
         if apps.exists():
             shutil.copytree(apps, viewer / "apps")
+        if sources.exists():
+            shutil.copytree(sources, viewer / "sources")
         if not (viewer / "logs" / snapshot.name).is_file():
             raise ValueError(f"Inspect did not include {log.name} in the viewer bundle.")
 
