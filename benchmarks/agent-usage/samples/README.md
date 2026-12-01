@@ -28,9 +28,10 @@ Luna made a callback mistake in one of eight low-effort runs per variant.
 - [Responsive Save action](130-responsive-save-action/) passed as a keyboard and layout control at 320 pixels.
 - [Independent toolbar toggles](144-toolbar-toggles/) passed as a correct-behavior control.
 
-The [drafts](../drafts/) include two incomplete form tasks and three tasks
-with grader gaps. The feed, scrolling Card, and wrapping toolbar graders
-currently depend on attributes that the prompts do not ask for.
+The [drafts](../drafts/) include incomplete form tasks and cases that need
+grader calibration. The feed, scrolling Card, and wrapping toolbar graders
+depend on attributes that the prompts do not ask for. The region selector,
+project note, and plan receipt graders fail their passing fixtures.
 
 ## New candidate trials
 
