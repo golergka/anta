@@ -1,7 +1,7 @@
 import { runGrader } from '../../runner/suite.mjs'
 import { waitForVisible } from '../../runner/locators.mjs'
 const row = (page, name) => page.getByText(name, { exact: true }).locator('xpath=..')
-const order = async page => { const names = ['Import customers', 'Generate report', 'Send digest']; const positions = await Promise.all(names.map(name => page.getByText(name, { exact: true }).boundingBox())); return positions.map((box, index) => ({ top: box?.top ?? Infinity, index })).sort((a, b) => a.top - b.top).map(item => names[item.index]).join('|') }
+const order = async page => (await page.getByText(/^(?:Import customers|Generate report|Send digest)$/).allTextContents()).map(text => text.trim()).join('|')
 async function sample({ page, check }) {
   const report = row(page, 'Generate report'); const down = report.getByRole('button', { name: 'Move down' }); const up = report.getByRole('button', { name: 'Move up' })
   await waitForVisible(report)
