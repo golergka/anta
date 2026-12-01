@@ -2,8 +2,8 @@
   "use": true,
   "behavior": true,
   "steps": {
-    "starts closed": true,
-    "external action opens section": true,
-    "header closes section and updates status": true
+    "typed query is retained": true,
+    "related result is visible": true,
+    "choosing a result updates the field": true
   }
 }

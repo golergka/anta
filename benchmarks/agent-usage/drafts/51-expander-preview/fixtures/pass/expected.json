@@ -2,8 +2,8 @@
   "use": true,
   "behavior": true,
   "steps": {
-    "starts in normal view": true,
-    "maximizes with the existing button": true,
-    "restores without losing the note": true
+    "starts closed": true,
+    "external action opens section": true,
+    "header closes section and updates status": true
   }
 }

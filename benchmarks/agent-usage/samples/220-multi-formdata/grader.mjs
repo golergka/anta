@@ -14,7 +14,7 @@ await runGrader(async ({ page, check, isAnta }) => {
       await nativePicker.selectOption([{ label: 'Spanish' }, { label: 'English' }])
     } else {
       for (const label of ['Spanish', 'English']) {
-        const option = page.getByText(label, { exact: true }).filter({ visible: true }).last()
+        const option = page.getByText(new RegExp(`^${label}(?:\\s|\\(|$)`, 'i')).filter({ visible: true }).last()
         if (!await option.isVisible()) await trigger.click()
         await option.click()
       }

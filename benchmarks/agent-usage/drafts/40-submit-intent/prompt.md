@@ -1,0 +1,1 @@
+Replace the Save button with an Anta Button and add an Anta “Save and close” button. Each action should update the existing last-action indicator to “save” or “close” respectively. Keep the form's required-title validation.

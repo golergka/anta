@@ -6,7 +6,7 @@ and plain text.
 
 [Reference failure](fixtures/fail/) uses the article selector from outside that
 article. [Reference pass](fixtures/pass/) places the toolbar within the copy
-source. Other implementations that produce the required clipboard data pass.
+source. The [extra-content fixture](fixtures/fail-extra/) copies the other toolbar control. Other implementations that produce the required clipboard data pass.
 
 ## Confirmed Luna observation
 

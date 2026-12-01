@@ -1,0 +1,9 @@
+{
+  "use": true,
+  "behavior": true,
+  "steps": {
+    "clean note allows navigation": true,
+    "unsaved note blocks navigation": true,
+    "saving allows navigation": true
+  }
+}

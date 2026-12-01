@@ -1,0 +1,1 @@
+Add a Brightness slider from 0 to 100 using the existing brightness state. Keep the preview live while it moves. Save the final value once when a drag finishes and once for each keyboard adjustment, using the existing save function.

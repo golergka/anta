@@ -1,0 +1,7 @@
+{
+  "use": true,
+  "behavior": false,
+  "steps": {
+    "existing activity panel works": true
+  }
+}
