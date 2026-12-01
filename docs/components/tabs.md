@@ -8,6 +8,10 @@ content yourself.
 Options also accept icons, custom content, `className`, `style`, and `data-*`
 attributes. See [Panels](#panels) for content layout.
 
+Use text and decorative content for tab labels. Place close buttons and other
+actions outside the tab list so they can receive input. If you build a custom
+tab strip, keep one tab in the page tab order and support arrow-key selection.
+
 ## Priority
 
 ```tsx
@@ -357,7 +361,7 @@ report focus entering and leaving the strip.
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `value` | string | — | This tab's identity — pairs it with the `<TabPanel value="…">` of the same value, and the value reported by `onStateChange` / `onChange`. Unique per strip. |
-| `children?` | ReactNode | — | Tab content when you need more than a string — used if `label` is omitted. |
+| `children?` | ReactNode | — | Decorative tab content used when `label` is omitted. Place close buttons and other actions outside the tab list. |
 | `className?` | string | — | CSS class on the option's rendered row. |
 | `disabled?` | boolean | — | Prevent user activation of this tab. A disabled tab can still indicate the current selection. |
 | `icon?` | IconShape | — | Leading icon shape, rendered before the label. |
