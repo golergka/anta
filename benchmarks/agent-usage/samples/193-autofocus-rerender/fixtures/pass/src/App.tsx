@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button, Dialog, Input } from '@antadesign/anta/bundle'
+import '@antadesign/anta/bundle.css'
 
 export function App() {
   const [open, setOpen] = useState(false)

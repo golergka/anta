@@ -1,1 +1,1 @@
-The existing profile form shows an enabled Country selector and a disabled Region selector with a visible current value. Submit the form and show only submitted enabled fields; the disabled region must remain visible but must not appear in the receipt.
+The existing profile form shows an Anta React Select **Country** (`ca`, enabled) and an Anta React Select **Region** (`west`, disabled) with visible label **West**. Submit and show the receipt: it must contain `country=ca` and omit the `region` key. Keep the disabled Region value visible.
