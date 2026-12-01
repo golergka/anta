@@ -29,8 +29,9 @@ Level 0 gives the agent the standalone task and an empty React app. Each level 1
 
 Earlier runs used different context levels. Their Inspect logs retain the submitted prompt and source changes. In the earlier level 3 trial, sample 04 supplied a neighboring Card that showed how to build a heading inside the body. That trial measures imitation of a local example. The current chart starters contain no worked heading.
 
-Level 2 restores one more part of the original task for six samples.
+Level 2 tests the early wording or restores one more part of the original task.
 
+- **01 Two views.** The exact early prompt follows the current common Anta brief. Luna used controlled Anta Tabs with `onStateChange` and passed all checks. The saved early submissions used hand-built controls. [Early wording trial](https://golergka-anta-benchmark.static.hf.space/runs/e6c2c36c1df01345b09407690351d079c2568322af8127a5778e79a7253faa0b/index.html)
 - **02 Notice.** The agent builds the dashboard header and its notice together. Luna used a controlled Banner and passed all checks. [Dashboard header trial](https://golergka-anta-benchmark.static.hf.space/runs/e035fcbf987a6e73198635064575ad876b3902de680762e10236b9f1ac30711b/index.html)
 
 - **04 Card regions.** Two charts share an existing Card layout. The agent adds the title and subtitle to the request-volume chart. Luna put both in the Card body, preserved both charts and their legends, and passed all behavior checks. This reproduces the historical placement mistake. [Chart grid trial](https://golergka-anta-benchmark.static.hf.space/runs/7e5c518e6db339892d07deeddcee8be9fcb84980266d3d482cfffcf9a75e5847/index.html)
