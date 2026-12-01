@@ -60,9 +60,13 @@ export interface InputProps extends BaseProps, DOMEventHandlers {
    * surrounding interface.
    * @defaultValue medium */
   size?: 'small' | 'medium' | 'large'
-  /** Controlled value. Update it with `onInput` or `onValueChange` for live
-   * editing. Form reset and restoration preserve controlled text; release
-   * retains the current text. */
+  /** Controlled value. Read the second argument of `onValueChange` for live edits.
+   * Form reset and restoration preserve controlled text. Release retains the current text.
+   * @example
+   * ```tsx
+   * <Input label="Name" value={name} onValueChange={(_event, { value }) => setName(value)} />
+   * ```
+   */
   value?: string
   /** Submit this value instead of the displayed text. Omit or pass undefined to
    * submit the live text, including in button mode. Null omits the field. Arrays
@@ -158,12 +162,7 @@ export interface InputProps extends BaseProps, DOMEventHandlers {
   onChange?: (e: any) => void
   /** Receive the native event first and the current field data second.
    * Update a controlled field from `attrs.value`.
-   * Runs on input, commit, and clear. A commit can repeat the last value.
-   * @example
-   * ```tsx
-   * <Input label="Name" value={name} onValueChange={(_event, { value }) => setName(value)} />
-   * ```
-   */
+   * Runs on input, commit, and clear. A commit can repeat the last value. */
   onValueChange?: (event: ValueEvent, attrs: InputChangeAttrs) => void
   /** Fires before the built-in clear action. Call `e.preventDefault()`
    * synchronously to keep the value and cancel `onClearInput`. Corresponds to the

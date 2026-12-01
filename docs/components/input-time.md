@@ -120,7 +120,7 @@ const [keep, setKeep] = useState(false)
 | `statusIcon?` | (string & {}) \| false \| IconShape | — | Glyph before the `hint` when `status` is set (per-status default; pass a shape to override, or `false` to drop it). |
 | `tone?` | string | — | Custom accent color — any literal CSS color tints the resting + hover border (focus ring stays `--focus-ring`); `status` overrides for validation. |
 | `trailing?` | ReactNode | — | Content pinned to the end of the field (after the clear button). |
-| `value?` | string | — | Controlled value — 24-hour `"HH:mm"`. Pair with `onValueChange`. Reset and restoration preserve it; releasing control retains the current time. |
+| `value?` | string | — | Controlled time in 24-hour `"HH:mm"` format. Reset and restoration preserve it. Release retains the current time. |
 
 ## Web Component
 
