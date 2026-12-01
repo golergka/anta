@@ -5,9 +5,7 @@
 Test whether the agent uses Card’s title and subtitle regions for a compact
 dashboard metric card.
 
-## Agent prompt
-
-Make a compact metric card headed **Request volume**. Under the heading show **Requests per second**, then the reading **3.56k**.
+[Agent prompt](prompt.md) · [Browser grader](grader.mjs)
 
 ## Scoring
 
@@ -32,4 +30,4 @@ cards](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/dat
 
 ## Grader reference cases
 
-[Reference failure](../runner/tests/fixtures/04-card-regions/fail) · [Reference pass](../runner/tests/fixtures/04-card-regions/pass)
+[Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)

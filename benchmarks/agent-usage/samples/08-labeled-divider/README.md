@@ -4,9 +4,7 @@
 
 Test whether the agent draws decorative lines without empty markup.
 
-## Agent prompt
-
-Make a date divider with **Today** centered between two thin horizontal lines that fill the row.
+[Agent prompt](prompt.md) · [Browser grader](grader.mjs)
 
 ## Scoring
 
@@ -27,4 +25,4 @@ The [ChatGPT date divider](https://github.com/golergka/anta-design-exploration/b
 
 ## Grader reference cases
 
-[Reference failure](../runner/tests/fixtures/08-labeled-divider/fail) · [Reference pass](../runner/tests/fixtures/08-labeled-divider/pass)
+[Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)

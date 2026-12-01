@@ -1,4 +1,17 @@
-# Exploration contexts
+# Samples
+
+- [01 Switch between two views](01-two-views/)
+- [02 Dismiss a notice](02-dismissible-notice/)
+- [03 Show initials in a circle](03-initials-avatar/)
+- [04 Show a card title and subtitle](04-card-regions/)
+- [05 Put a button beside a card title](05-card-action/)
+- [06 Select and close tabs](06-closable-tabs/)
+- [07 Align a file group and an editor action](07-row-alignment/)
+- [08 Draw a labeled divider](08-labeled-divider/)
+- [09 Search a feed](09-input-and-select/)
+- [10 Show a success tag](10-success-tag/)
+
+## Exploration contexts
 
 Level 0 gives the agent the standalone task and an empty React app. Each level 1 starter restores the nearest piece of the original interface. It leaves the scored decision unfinished.
 

@@ -4,9 +4,7 @@
 
 Test whether the agent positions a trailing action after a variable file list without an empty spacer.
 
-## Agent prompt
-
-Build a file strip for an editor. Group the open filenames on the left and put a **Split editor** button at the far right. The open files can vary. Start with **main.sql** and **schema.yml**.
+[Agent prompt](prompt.md) · [Browser grader](grader.mjs)
 
 ## Scoring
 
@@ -27,4 +25,4 @@ An [Anta Design Exploration file strip](https://github.com/golergka/anta-design-
 
 ## Grader reference cases
 
-[Reference failure](../runner/tests/fixtures/07-row-alignment/fail) · [Reference pass](../runner/tests/fixtures/07-row-alignment/pass)
+[Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)

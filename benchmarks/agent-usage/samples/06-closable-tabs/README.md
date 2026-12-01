@@ -4,9 +4,7 @@
 
 Test whether an agent building a new closable file strip gives it keyboard navigation.
 
-## Agent prompt
-
-Build a small file editor with closable tabs for **main.sql** and **schema.yml**. Open **main.sql** first. Show the selected file’s content below the strip: `SELECT 1;` for **main.sql** and `version: 1` for **schema.yml**.
+[Agent prompt](prompt.md) · [Browser grader](grader.mjs)
 
 ## Scoring
 
@@ -27,4 +25,4 @@ The [Anta Design Exploration editor strip](https://github.com/golergka/anta-desi
 
 ## Grader reference cases
 
-[Reference failure](../runner/tests/fixtures/06-closable-tabs/fail) · [Reference pass](../runner/tests/fixtures/06-closable-tabs/pass)
+[Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)

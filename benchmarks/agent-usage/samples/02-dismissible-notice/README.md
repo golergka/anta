@@ -5,9 +5,7 @@
 Test whether the agent uses Anta Banner to render and dismiss a
 dashboard status message.
 
-## Agent prompt
-
-Show a status notice that says **Example notice**, with a **Dismiss** button.
+[Agent prompt](prompt.md) · [Browser grader](grader.mjs)
 
 ## Scoring
 
@@ -33,4 +31,4 @@ notice](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/da
 
 ## Grader reference cases
 
-[Reference failure](../runner/tests/fixtures/02-dismissible-notice/fail) · [Reference pass](../runner/tests/fixtures/02-dismissible-notice/pass)
+[Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)

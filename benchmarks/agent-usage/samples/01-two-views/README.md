@@ -4,9 +4,7 @@
 
 Test whether the agent uses Anta Tabs for a two-choice view switch.
 
-## Agent prompt
-
-Build a two-tab view with **A** and **B** side by side. Underline the active tab. Show **One** beneath A and **Two** beneath B. Open A first.
+[Agent prompt](prompt.md) · [Browser grader](grader.mjs)
 
 ## Scoring
 
@@ -28,4 +26,4 @@ The [X feed switch](https://github.com/golergka/anta-design-exploration/blob/5a1
 
 ## Grader reference cases
 
-[Reference failure](../runner/tests/fixtures/01-two-views/fail) · [Reference pass](../runner/tests/fixtures/01-two-views/pass)
+[Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)

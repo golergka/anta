@@ -4,9 +4,7 @@
 
 Test whether the agent keeps the Card regions when a dashboard card's title row needs an action.
 
-## Agent prompt
-
-Make a compact metric card headed **Request volume**, with **Requests per second** underneath. Put an icon button named **Toggle details** to the right of the heading. It shows or hides **Peak: 4.18k**, initially hidden.
+[Agent prompt](prompt.md) · [Browser grader](grader.mjs)
 
 ## Scoring
 
@@ -27,4 +25,4 @@ An [Anta Design Exploration dashboard card](https://github.com/golergka/anta-des
 
 ## Grader reference cases
 
-[Reference failure](../runner/tests/fixtures/05-card-action/fail) · [Reference pass](../runner/tests/fixtures/05-card-action/pass)
+[Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)

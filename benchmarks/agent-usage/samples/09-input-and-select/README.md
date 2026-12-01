@@ -4,9 +4,7 @@
 
 Check whether an Anta search field keeps the text the user enters.
 
-## Agent prompt
-
-Use Anta to add a search field labeled **Search** to a feed sidebar.
+[Agent prompt](prompt.md) · [Browser grader](grader.mjs)
 
 ## Scoring
 
@@ -28,4 +26,4 @@ The [X feed sidebar](https://github.com/golergka/anta-design-exploration/blob/5a
 
 ## Grader reference cases
 
-[Reference failure](../runner/tests/fixtures/09-input-and-select/fail) · [Reference pass](../runner/tests/fixtures/09-input-and-select/pass)
+[Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
