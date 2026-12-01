@@ -1,0 +1,1 @@
+From an empty React app, use the installed Anta Tabs for Overview and Activity with a visible Filter field. Selecting Activity must set the `view=activity` query while keeping the filter independent. Typing “error” after switching tabs must preserve Activity selection and show the filtered Activity list.

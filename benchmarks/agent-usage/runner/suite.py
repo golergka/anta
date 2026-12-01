@@ -30,6 +30,8 @@ COHORTS = {
         "211-controlled-report-tabs": 20,
         "212-scrolling-card-action": 20,
         "243-menu-trigger-replace": 20,
+        "270-expander-route-state": 20,
+        "272-tabs-filter-route": 20,
     },
     "controls": {
         "02-dismissible-notice": 1,

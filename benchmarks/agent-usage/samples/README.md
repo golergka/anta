@@ -47,6 +47,8 @@ Luna made a callback mistake in one of eight low-effort runs per variant.
 - [Scrollable incident Card](212-scrolling-card-action/) reproduced a Refresh action that left its visible timestamp unchanged.
 - [Disabled menu item](242-menu-disabled-skip/) passed as a keyboard control.
 - [Replacement menu trigger](243-menu-trigger-replace/) reproduced a trigger relabeling without the requested element replacement.
+- [Report section URL](270-expander-route-state/) reproduced a disclosure that could load a route but could never change it.
+- [Activity view URL](272-tabs-filter-route/) reproduced an unregistered tab strip that prevented route switching and filtering.
 
 The [drafts](../drafts/) include incomplete form tasks and cases that need
 grader calibration. The wrapping toolbar grader depends on an attribute
