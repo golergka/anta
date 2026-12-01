@@ -18,7 +18,10 @@ start-time runs and four runs with a shared draft. In the JavaScript form,
 Luna made a callback mistake in one of eight low-effort runs per variant.
 
 - [Multiple language values](220-multi-formdata/) checks that Select submits each selected code.
-- [External form action](221-external-select/) checks whether a toolbar Save action submits the selected country.
+- [External form action](221-external-select/) reproduced a native selector in place of the required Anta Select.
+- [Incident filters](230-incident-view-tabs/) reproduced a custom tab strip in place of the required Anta Tabs.
+- [Activity search tabs](231-activity-tabs/) reproduced registration of the strip without its tab elements.
+- [Invoice terms](233-invoice-terms-select/) reproduced a picker that submitted its default but could not change it.
 
 ## Greenfield expansion
 
@@ -29,12 +32,13 @@ Luna made a callback mistake in one of eight low-effort runs per variant.
 - [Responsive Save action](130-responsive-save-action/) passed as a keyboard and layout control at 320 pixels.
 - [Independent toolbar toggles](144-toolbar-toggles/) passed as a correct-behavior control.
 - [Project actions menu](170-menu-registration/) reproduced a menu that could neither open nor accept a keyboard selection.
+- [FAQ disclosure group](172-disclosure-registration/) reproduced unregistered controls that could not expand either answer.
+- [Delete confirmation](173-dialog-registration/) reproduced a modal that opened without focusing Cancel.
 - [Volume slider](175-slider-registration/) passed as a keyboard range control.
 - [Controlled settings dialog](181-controlled-dialog-request/) reproduced an unregistered editor that could never open.
 - [Untouched Select default](192-select-default-formdata/) reproduced an unregistered Select that omitted its default from FormData.
 - [Name editor autofocus](193-autofocus-rerender/) reproduced a package stylesheet import that prevented the editor from rendering.
 - [Report view export](211-controlled-report-tabs/) reproduced an unregistered tab switch and a failed export.
-- [External profile Save](221-external-select/) reproduced a native selector in place of the required Anta Select. It runs in the existing-project cohort.
 
 The [drafts](../drafts/) include incomplete form tasks and cases that need
 grader calibration. The feed, scrolling Card, and wrapping toolbar graders
