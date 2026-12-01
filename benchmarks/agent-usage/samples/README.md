@@ -33,6 +33,8 @@ Luna made a callback mistake in one of eight low-effort runs per variant.
 - [Controlled settings dialog](181-controlled-dialog-request/) reproduced an unregistered editor that could never open.
 - [Untouched Select default](192-select-default-formdata/) reproduced an unregistered Select that omitted its default from FormData.
 - [Name editor autofocus](193-autofocus-rerender/) reproduced a package stylesheet import that prevented the editor from rendering.
+- [Report view export](211-controlled-report-tabs/) reproduced an unregistered tab switch and a failed export.
+- [External profile Save](221-external-select/) reproduced a native selector in place of the required Anta Select. It runs in the existing-project cohort.
 
 The [drafts](../drafts/) include incomplete form tasks and cases that need
 grader calibration. The feed, scrolling Card, and wrapping toolbar graders

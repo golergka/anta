@@ -24,6 +24,7 @@ COHORTS = {
         "181-controlled-dialog-request": 21,
         "192-select-default-formdata": 20,
         "193-autofocus-rerender": 20,
+        "211-controlled-report-tabs": 20,
     },
     "controls": {
         "02-dismissible-notice": 1,
