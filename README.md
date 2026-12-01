@@ -10,20 +10,6 @@ components in React, Preact via compat, plain HTML, and custom JSX runtimes via
 The package includes Markdown guides for the installed version. Find components
 by task in [the documentation index](./docs/index.md).
 
-Use Anta components for common interface patterns:
-
-```tsx
-import { Avatar, Card, Tag, initials } from '@antadesign/anta/bundle'
-import '@antadesign/anta/bundle.css'
-
-<Avatar name="Jamie Doe" generator={initials} />
-<Card header="Storage" subtitle="This month">24 GB used</Card>
-<Tag tone="success">Passed</Tag>
-```
-
-The [Avatar](./docs/components/avatar.md), [Card](./docs/components/card.md),
-and [Tag](./docs/components/tag.md) guides show their options and behavior.
-
 ## License
 
 Anta is [MIT licensed](./LICENSE.md), with one exception: the Antithesis theme
