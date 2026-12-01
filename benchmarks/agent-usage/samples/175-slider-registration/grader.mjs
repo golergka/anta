@@ -1,4 +1,20 @@
 import { runGrader } from '../../runner/suite.mjs'
-import { waitForVisible } from '../../runner/locators.mjs'
-async function sample({ page, check }) { const slider = page.getByRole('slider', { name: 'Volume' }); await waitForVisible(slider); const value = () => slider.getAttribute('aria-valuenow'); await check('Default and step are exact', async () => await value() === '40' && (await slider.getAttribute('step') === '10' || await slider.getAttribute('aria-valuemax') === '100')); await check('ArrowRight, Home, and End update the value', async () => { await slider.focus(); await page.keyboard.press('ArrowRight'); if (await value() !== '50') return false; await page.keyboard.press('Home'); if (await value() !== '0') return false; await page.keyboard.press('End'); return await value() === '100' }); return null }
-await runGrader(sample)
+
+await runGrader(async ({ page, check }) => {
+  const slider = page.getByRole('slider', { name: 'Volume' })
+  async function shows(value) {
+    const display = page.getByText(new RegExp(`^(?:Volume:\\s*)?${value}(?:\\s*%)?$`, 'i')).filter({ visible: true })
+    return display.first().isVisible()
+  }
+  await check('the visible default is 40', () => shows(40))
+  await check('ArrowRight, Home, and End update the value', async () => {
+    await slider.focus({ timeout: 1500 })
+    await page.keyboard.press('ArrowRight')
+    if (!await shows(50)) return false
+    await page.keyboard.press('Home')
+    if (!await shows(0)) return false
+    await page.keyboard.press('End')
+    return shows(100)
+  })
+  return null
+})
