@@ -2,7 +2,7 @@ import { runGrader } from '../../runner/suite.mjs'
 
 await runGrader(async ({ page, check, isAnta }) => {
   const menu = page.locator('a-menu').filter({ has: page.getByText('Canada', { exact: true }) })
-  const trigger = page.locator('a-input').filter({ has: page.getByText('Country', { exact: true }) })
+  const trigger = menu.locator('xpath=preceding-sibling::*[1]')
   const use = await isAnta(menu, 'a-menu')
   await check('selection updates country', async () => {
     await trigger.click()
