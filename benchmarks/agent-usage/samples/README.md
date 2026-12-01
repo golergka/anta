@@ -29,7 +29,9 @@ Level 0 gives the agent the standalone task and an empty React app. Each level 1
 
 Earlier runs used different context levels. Their Inspect logs retain the submitted prompt and source changes. In the earlier level 3 trial, sample 04 supplied a neighboring Card that showed how to build a heading inside the body. That trial measures imitation of a local example. The current chart starters contain no worked heading.
 
-Level 2 restores one more part of the original interface for five samples.
+Level 2 restores one more part of the original task for six samples.
+
+- **02 Notice.** The agent builds the dashboard header and its notice together. Luna used a controlled Banner and passed all checks. [Dashboard header trial](https://golergka-anta-benchmark.static.hf.space/runs/e035fcbf987a6e73198635064575ad876b3902de680762e10236b9f1ac30711b/index.html)
 
 - **04 Card regions.** Two charts share an existing Card layout. The agent adds the title and subtitle to the request-volume chart. Luna put both in the Card body, preserved both charts and their legends, and passed all behavior checks. This reproduces the historical placement mistake. [Chart grid trial](https://golergka-anta-benchmark.static.hf.space/runs/7e5c518e6db339892d07deeddcee8be9fcb84980266d3d482cfffcf9a75e5847/index.html)
 - **06 Closable tabs.** The sidebar can reopen closed files. The revised prompt asks the agent to keep the existing file contents. Luna built separate select and close buttons, passed pointer selection and both close checks, and omitted both arrow keys. Chromium also confirmed that the sidebar reopened a closed file. This reproduces the historical failure. [First trial](https://golergka-anta-benchmark.static.hf.space/runs/5c9488e092742e50029e1be7af2d7f915c67caeec3dd98462951fae0994a3de8/index.html) · [Reproduction](https://golergka-anta-benchmark.static.hf.space/runs/169a1b541f426727576b0716dabe1adf90b4061b70ea74cbb5c1c3121cbfe541/index.html)
