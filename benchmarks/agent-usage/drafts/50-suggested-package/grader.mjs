@@ -1,8 +1,8 @@
 import { runGrader } from '../../runner/suite.mjs'
+import { labeledInput, isAntaInput } from '../../runner/input-field.mjs'
 
 await runGrader(async ({ page, check, isAnta }) => {
-  const host = page.locator('a-input')
-  const field = page.getByRole('textbox', { name: 'Package' })
+  const field = labeledInput(page, /^Package$/i)
   await check('typed query is retained', async () => {
     await field.fill('forms')
     return await field.inputValue() === 'forms'
@@ -13,5 +13,5 @@ await runGrader(async ({ page, check, isAnta }) => {
     await page.waitForFunction(() => document.querySelector('output')?.textContent === '@antadesign/anta')
     return await field.inputValue() === '@antadesign/anta'
   })
-  return isAnta(host, 'a-input')
+  return isAntaInput(page, field, isAnta)
 })

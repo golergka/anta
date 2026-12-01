@@ -1,9 +1,10 @@
 import { runGrader } from '../../runner/suite.mjs'
+import { labeledInput } from '../../runner/input-field.mjs'
 await runGrader(async ({ page, check, isAnta }) => {
   const panel = page.locator('a-panel')
   const status = page.getByRole('status')
   const toggle = page.getByRole('button', { name: 'Maximize / restore' })
-  const note = page.getByRole('textbox', { name: 'Workspace note' })
+  const note = labeledInput(page, /^Workspace note$/i)
   const maximized = () => panel.evaluate(el => el.shadowRoot?.querySelector('[part="content"]')?.matches(':popover-open') === true)
   await check('starts in normal view', async () => !(await maximized()) && (await status.textContent()).trim() === 'Normal')
   await check('maximizes with the existing button', async () => {
