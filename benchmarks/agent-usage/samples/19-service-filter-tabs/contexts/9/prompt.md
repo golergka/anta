@@ -1,0 +1,1 @@
+Above the service list, add two views, **All services** and **Needs attention**. Start on **All services**. Show the number of services that need attention next to the **Needs attention** label. Keep **Search services** working in both views. Use the Left and Right arrow keys to move focus and switch views.

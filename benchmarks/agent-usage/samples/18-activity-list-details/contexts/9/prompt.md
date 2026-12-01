@@ -1,0 +1,1 @@
+Make each activity in the existing list selectable. Show the selected activity's timestamp and message beside the list. Keep the list at its current scroll position when the user selects an activity. Keep virtualization so that users can scroll through and select activities near the end of the list.

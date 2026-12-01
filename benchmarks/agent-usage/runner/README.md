@@ -50,6 +50,19 @@ uv run --locked python run.py eval suite.py --model mockllm/model -T agent_model
 
 Inspect reports behavior, Anta use, and source scores. Each mean includes only samples that define that score.
 
+## Run the calibrated cohorts
+
+Use `cohort=reproductions` to run tasks where Luna has reproduced a target mistake.
+Use `cohort=controls` to run tasks where Luna has demonstrated the requested behavior.
+Each cohort selects the recorded context for each task. Every submission receives the same grading rules as a context-level run.
+
+```sh
+uv run --locked python run.py eval suite.py --model mockllm/model \
+  -T agent_model=gpt-5.6-luna -T cohort=reproductions --max-samples 3
+```
+
+Omit `context_level` when selecting a cohort. See the [sample records](../samples/README.md) for the observed results.
+
 ## Reproduce exploration failures
 
 Context level 0 runs the ten standalone prompts. Higher levels add a small piece of the original interface.

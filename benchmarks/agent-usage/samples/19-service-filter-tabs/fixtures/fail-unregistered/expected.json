@@ -1,0 +1,11 @@
+{
+  "use": false,
+  "behaviorScore": 0.3333333333333333,
+  "diagnostics": {"tabRegistration": "unregistered"},
+  "steps": {
+    "Selecting Needs attention shows only the alert": false,
+    "The choice exposes which view is selected": false,
+    "Right arrow moves focus and switches to Needs attention": false,
+    "Left arrow moves focus and switches to All services": false
+  }
+}

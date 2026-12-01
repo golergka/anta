@@ -1,5 +1,21 @@
 # Samples
 
+Use `cohort=reproductions` to select tasks with an observed target failure. Use `cohort=controls` to track behavior that Luna has completed successfully. [Runner commands](../runner/README.md#run-the-calibrated-cohorts)
+
+## New candidate trials
+
+These trials used `gpt-5.6-luna` and the Anta package built at `bc3d44a9`.
+
+- [Folder disclosure](15-folder-disclosure/) reproduced custom disclosure markup in two of two runs. File selection and keyboard behavior passed in both runs.
+- [Service views](19-service-filter-tabs/) reproduced a registration error in one of two runs. The other run passed every check.
+- [Activity details](18-activity-list-details/) passed as a control. Luna added selection and kept the virtualized list bounded and reachable.
+- Both Backup options variants passed. Luna used the Card header and kept the linked variant's options separate from history navigation.
+- Neither sidebar trial used an empty spacer. The standalone trial placed the navigation below the grader's top range. The trial with existing navigation passed every check.
+
+On a fresh run of the existing reproduction tasks, Card action and labeled divider repeated their target failures. Card regions passed. Closable tabs and row alignment failed different checks.
+
+## Standalone samples
+
 - [01 Switch between two views](01-two-views/)
 - [02 Dismiss a notice](02-dismissible-notice/)
 - [03 Show initials in a circle](03-initials-avatar/)

@@ -182,8 +182,8 @@ def isolated_codex(agent_model, verify, timeout=180, starter=None):
         if shared_server is None:
             shared_server = AppServer(controller)
         with sample_workspace(manifest) as worker:
-            if starter is not None:
-                await asyncio.to_thread(overlay_workspace, worker, starter(state.sample_id))
+            if starter is not None and (directory := starter(state.sample_id)) is not None:
+                await asyncio.to_thread(overlay_workspace, worker, directory)
             state.metadata.update(manifest)
             state.metadata.update(
                 inference="chatgpt", worker=worker, controller=controller
