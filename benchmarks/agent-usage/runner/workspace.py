@@ -53,6 +53,8 @@ def load_manifest():
 def sample_workspace(manifest):
     worker = "anta-worker-" + uuid4().hex
     artifact = BUILD / manifest["anta_artifact"]
+    if not (artifact / "starter" / ".anta.tgz").is_file():
+        raise RuntimeError("Run uv run python prepare.py to refresh the prepared Anta package")
     try:
         docker(
             "run",
@@ -72,6 +74,8 @@ def sample_workspace(manifest):
             f"type=bind,src={artifact / 'package'},dst=/workspace/node_modules/@antadesign/anta,readonly",
             "--mount",
             f"type=bind,src={artifact / 'source'},dst=/opt/anta-source,readonly",
+            "--mount",
+            f"type=bind,src={artifact / 'starter'},dst=/opt/anta-starter,readonly",
             manifest["runtime_image"],
         )
         deadline = time.monotonic() + 15
@@ -92,6 +96,10 @@ def sample_workspace(manifest):
             time.sleep(0.1)
         else:
             raise RuntimeError(f"Worker did not start: {docker('logs', worker).stderr}")
+        docker(
+            "exec", worker, "sh", "-ec",
+            "cp /opt/anta-starter/package*.json . && ln -s /opt/anta-starter/.anta.tgz .anta.tgz",
+        )
         yield worker
     finally:
         result = docker("rm", "-fv", worker, check=False)

@@ -28,25 +28,35 @@ class WorkerMounts(unittest.TestCase):
         for args in launches:
             self.assertIn("--pull=never", args)
 
-    def test_worker_mounts_only_the_prepared_package_and_source(self):
-        build = Path("/host/.build")
-        artifact = "packages/selected"
-        manifest = {"runtime_image": "sha256:worker", "anta_artifact": artifact}
-        with (
-            patch("workspace.BUILD", build),
-            patch("workspace.docker", return_value=SimpleNamespace(returncode=0)) as docker,
-        ):
-            with sample_workspace(manifest):
-                command = docker.call_args_list[0].args
+    def test_worker_mounts_the_prepared_package_and_declares_it_before_use(self):
+        manifest = {"runtime_image": "sha256:worker", "anta_artifact": "packages/selected"}
+        with TemporaryDirectory() as temporary:
+            build = Path(temporary)
+            artifact = build / manifest["anta_artifact"]
+            starter = artifact / "starter"
+            starter.mkdir(parents=True)
+            (starter / ".anta.tgz").touch()
+            with (
+                patch("workspace.BUILD", build),
+                patch("workspace.docker", return_value=SimpleNamespace(returncode=0)) as docker,
+            ):
+                with sample_workspace(manifest) as worker:
+                    launch, ready, declare = [call.args for call in docker.call_args_list]
 
-        mounts = [command[index + 1] for index, arg in enumerate(command) if arg == "--mount"]
+        mounts = [launch[index + 1] for index, arg in enumerate(launch) if arg == "--mount"]
         self.assertEqual(mounts, [
-            f"type=bind,src={build / artifact / 'package'},dst=/workspace/node_modules/@antadesign/anta,readonly",
-            f"type=bind,src={build / artifact / 'source'},dst=/opt/anta-source,readonly",
+            f"type=bind,src={artifact / 'package'},dst=/workspace/node_modules/@antadesign/anta,readonly",
+            f"type=bind,src={artifact / 'source'},dst=/opt/anta-source,readonly",
+            f"type=bind,src={starter},dst=/opt/anta-starter,readonly",
         ])
-        self.assertEqual(command[-1], manifest["runtime_image"])
-        self.assertIn("--pull=never", command)
-        self.assertLessEqual({call.args[0] for call in docker.call_args_list}, {"run", "exec", "rm", "logs"})
+        self.assertEqual(launch[-1], manifest["runtime_image"])
+        self.assertIn("--pull=never", launch)
+        self.assertEqual(ready, ("exec", worker, "python", "/opt/bridge.py", "ready"))
+        self.assertEqual(declare, (
+            "exec", worker, "sh", "-ec",
+            "cp /opt/anta-starter/package*.json . && ln -s /opt/anta-starter/.anta.tgz .anta.tgz",
+        ))
+        self.assertEqual(docker.call_args.args, ("rm", "-fv", worker))
 
 
 class StarterFiles(unittest.TestCase):
