@@ -104,6 +104,8 @@ The first level 10 run used a starter with no Anta entry in `package.json`. Anta
 
 The next level 10 run used the updated starter. Luna built the cards and badge from native HTML. It imported Input without registering the custom element, so the field was unusable. Level 11 names the installed package in each task and leaves the component API open. [Second level 10 run](https://golergka-anta-benchmark.static.hf.space/runs/91bc69a4fb3b198ffa4bfce432e7eb1045a195b967399e54ccc02929871a1c37/index.html)
 
+In the level 11 notebook trial, Luna imported the Anta bundle and read the field value from the input event. Typing, replacing, and clearing all passed. The isolated coding session used the Node base with read-only mounts. Local Chrome graded the submitted source. [Notebook trial](https://golergka-anta-benchmark.static.hf.space/runs/64cbcfccd50a2867ce87ae0ac09c20898fc98b634fdfa4ec25362bd4ca78513c/index.html)
+
 - **02 Delivery card notice.** Luna put an Anta Banner inside the card and passed all dismissal checks. A separate browser replay confirmed that dismissal preserved the schedule title and delivery list. [Inspect run](https://golergka-anta-benchmark.static.hf.space/runs/0088fca1f8a1b1631c077c270987584c29685001a77734aefe842e335476cc39/index.html)
 - **03 Photo editor.** Luna used Anta Avatar for the photo and initials. A separate browser replay confirmed that a local photo appears in the picture spot and that removing it restores **JD**. [Inspect run](https://golergka-anta-benchmark.static.hf.space/runs/abd0850440627cf9f9b5e74313aef55d82b15c9107c0ce352f52d6d2b764c168/index.html)
 
