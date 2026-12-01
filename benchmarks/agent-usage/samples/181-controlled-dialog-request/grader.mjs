@@ -9,7 +9,7 @@ await runGrader(async ({ page, check, isAnta }) => {
   const save = page.getByRole('button', { name: /^Save$/i })
   const close = page.getByRole('button', { name: /^Close\b/i }).filter({ visible: true })
   const message = visibleText(page, 'Settings saved')
-  const storedName = visibleText(page, /\bCurrent name:\s*Taylor\b/i)
+  const storedName = visibleText(page, /^(?:Current name:\s*)?Taylor$/i)
 
   async function dismiss(action, name) {
     if (!await field.first().isVisible()) await edit.click()
@@ -37,7 +37,7 @@ await runGrader(async ({ page, check, isAnta }) => {
     await save.click()
     await message.waitFor({ state: 'visible', timeout: 1000 })
     return !await field.first().isVisible()
-      && await attachedAndPainted(visibleText(page, /\bCurrent name:\s*Renamed\b/i))
+      && await attachedAndPainted(visibleText(page, /^(?:Current name:\s*)?Renamed$/i))
       && !await attachedAndPainted(storedName)
   })
   return isAnta(page.locator('a-dialog'), 'a-dialog')
