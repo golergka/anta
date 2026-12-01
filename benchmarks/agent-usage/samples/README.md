@@ -17,6 +17,7 @@ Level 0 gives the agent the standalone task and an empty React app. Each level 1
 
 | Sample | Added context | Original implementation |
 | --- | --- | --- |
+| 02 Notice | The existing dashboard has a Refresh action that should show the notice again. Luna used controlled Banner and passed. | [Original dashboard](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/datadog/src/main.tsx#L199-L226) · [Refresh trial](https://golergka-anta-benchmark.static.hf.space/runs/6ac08ff68c0e572660c0134d50685e0b4611f5099a63d41c30e0ccf334a3e381/index.html) |
 | 04 Card regions | A chart and metric already occupy the card body. The agent adds its heading and subtitle. | [Chart cards](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/datadog/src/main.tsx#L334-L389) |
 | 05 Card action | The same chart needs a heading and an action. The sample uses a details toggle to exercise the action. | [Chart actions](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/datadog/src/main.tsx#L334-L389) |
 | 06 Closable tabs | The editor supplies open-file state and the select and close operations. The agent builds the strip. | [File controls](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/ide/src/main.tsx#L219-L244) |
@@ -28,7 +29,7 @@ Earlier runs used different context levels. Their Inspect logs retain the submit
 
 Level 2 restores one more part of the original interface for four samples.
 
-- **06 Closable tabs.** The sidebar can reopen closed files. The agent adds the tab strip above the editor. In the first trial, Luna replaced the file contents and put close buttons inside Anta tabs. The tabs intercepted close clicks. The prompt now asks the agent to keep the existing file contents so the fixed grader can identify the selected file. This revision awaits a fresh trial. [File navigator trial](https://golergka-anta-benchmark.static.hf.space/runs/5c9488e092742e50029e1be7af2d7f915c67caeec3dd98462951fae0994a3de8/index.html)
+- **06 Closable tabs.** The sidebar can reopen closed files. The revised prompt asks the agent to keep the existing file contents. Luna built separate select and close buttons, passed pointer selection and both close checks, and omitted both arrow keys. Chromium also confirmed that the sidebar reopened a closed file. This reproduces the historical failure. [First trial](https://golergka-anta-benchmark.static.hf.space/runs/5c9488e092742e50029e1be7af2d7f915c67caeec3dd98462951fae0994a3de8/index.html) · [Reproduction](https://golergka-anta-benchmark.static.hf.space/runs/169a1b541f426727576b0716dabe1adf90b4061b70ea74cbb5c1c3121cbfe541/index.html)
 - **07 Row alignment.** The existing editor strip already puts the file list and split action on one line. The task is to move the action to the far edge. [Original file strip](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/ide/src/main.tsx#L219-L244)
 - **09 Feed search.** The sidebar already shows trending topics. The task is to add a search field above them. [Original sidebar](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/x/src/main.tsx#L307-L348)
 - **10 Success Tag.** The neighboring Problems panel uses a warning badge. The query summary leaves its status badge for the agent to implement.
@@ -44,7 +45,7 @@ In the level 2 trial for 07, Luna used an automatic margin and earned full sourc
 | 03 Avatar | An early run drew the initials in CSS. Restore “one small circular user picture” and keep the size limit explicit. |
 | 04 Card regions | The current standalone task elicited a subtitle in the body. The earlier full match followed a supplied example. Keep the standalone wording. |
 | 05 Card action | The current chart starter elicited the historical placement mistake. Keep that variant. |
-| 06 Closable tabs | Saved Luna runs lost dismissal or broke accessible names. The historical agent omitted arrows. Keep the task that asks Luna to build the strip. |
+| 06 Closable tabs | The revised file-navigator task elicited the original omission of arrow navigation. Pointer selection and both close checks passed. |
 | 07 Row alignment | Saved Luna runs used no empty spacer. Keep the variable file list from the original editor. |
 | 08 Divider | The current prompt elicited two empty spans. Keep the date-divider brief. |
 | 09 Feed search | Saved Luna runs kept the typed text, including with the original query state. Keep the search field and leave callback choice open. |
