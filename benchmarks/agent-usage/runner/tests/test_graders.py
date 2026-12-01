@@ -45,7 +45,7 @@ class GraderFixtures(unittest.TestCase):
                     expected = json.loads((fixture / "expected.json").read_text())
                     self.assert_expected(grade, expected)
                     state = SimpleNamespace(metadata={"verification": grade})
-                    verdict = asyncio.run(scorer(state, None)).value
+                    verdict = asyncio.run(scorer(state, None)).value["result"]
                     self.assertEqual(verdict, INCORRECT if fixture.name.startswith("fail") else CORRECT)
                     if verdict == INCORRECT:
                         self.assertTrue(grade["failure_explanations"], f"Missing explanation: {fixture}")

@@ -8,21 +8,7 @@ from inspect_ai.viewer import TaskSamplesColumn, TaskSamplesView, ViewerConfig
 from grading import SAMPLES, agent_prompt, verify
 from workspace import isolated_codex
 
-@scorer(metrics={"use": [mean()], "behavior": [mean()], "source": [mean()]})
-def suite_score():
-    async def score(state, target):
-        grade = state.metadata["verification"]
-        values = {
-            "behavior": grade["behaviorScore"],
-            "use": float("nan") if grade["use"] is None else int(grade["use"]),
-            "source": grade.get("sourceScore", float("nan")),
-        }
-        return Score(value=values, explanation="Metric breakdown. See the benchmark result above for details.")
-
-    return score
-
-
-@scorer(metrics=[accuracy()])
+@scorer(metrics={"result": [accuracy()], "behavior": [mean()], "use": [mean()], "source": [mean()]})
 def benchmark_result() -> Scorer:
     async def score(state, target) -> Score:
         grade = state.metadata["verification"]
@@ -42,7 +28,12 @@ def benchmark_result() -> Scorer:
         if grade.get("source_url"):
             explanation += f"\n\n[Browse submitted source]({grade['source_url']})"
         return Score(
-            value=INCORRECT if failures else CORRECT,
+            value={
+                "result": INCORRECT if failures else CORRECT,
+                "behavior": grade["behaviorScore"],
+                "use": float("nan") if grade["use"] is None else int(grade["use"]),
+                "source": grade.get("sourceScore", float("nan")),
+            },
             answer=", ".join(failures) if failures else "All checks passed",
             explanation=explanation,
         )
@@ -71,17 +62,18 @@ def anta_benchmark(agent_model: str | None = None, context_level: int = 0):
     return Task(
         dataset=dataset,
         solver=isolated_codex(agent_model, verify, starter=starter),
-        scorer=[benchmark_result(), suite_score()],
+        scorer=benchmark_result(),
+        headline_metric="benchmark_result.result",
         viewer=ViewerConfig(task_samples_view=TaskSamplesView(
             name="Anta benchmark",
             columns=[
                 TaskSamplesColumn(id="sampleId"),
-                TaskSamplesColumn.score("benchmark_result"),
-                TaskSamplesColumn.score("suite_score", "behavior"),
-                TaskSamplesColumn.score("suite_score", "use"),
-                TaskSamplesColumn.score("suite_score", "source"),
+                TaskSamplesColumn.score("benchmark_result", "result"),
+                TaskSamplesColumn.score("benchmark_result", "behavior"),
+                TaskSamplesColumn.score("benchmark_result", "use"),
+                TaskSamplesColumn.score("benchmark_result", "source"),
                 TaskSamplesColumn(id="sampleStatus"),
             ],
-            score_labels={"benchmark_result": "Result", "behavior": "Behavior", "use": "Anta use", "source": "Source"},
+            score_labels={"result": "Result", "behavior": "Behavior", "use": "Anta use", "source": "Source"},
         )),
     )

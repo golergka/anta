@@ -1,9 +1,13 @@
 import asyncio
+import tempfile
 import unittest
 from types import SimpleNamespace
 
-from suite import benchmark_result, suite_score
+from suite import benchmark_result
 from two_views import two_views_score
+from inspect_ai import Task, eval
+from inspect_ai.dataset import Sample
+from inspect_ai.solver import solver
 
 
 class ScoringDisplayTest(unittest.TestCase):
@@ -12,13 +16,37 @@ class ScoringDisplayTest(unittest.TestCase):
                  "preview_url": "https://example.com/app", "source_url": "https://example.com/source"}
         state = SimpleNamespace(metadata={"verification": grade})
         verdict = asyncio.run(benchmark_result()(state, None))
-        metrics = asyncio.run(suite_score()(state, None))
         standalone = asyncio.run(two_views_score()(state, None))
         self.assertIn("Anta Tabs were not detected.", verdict.explanation)
         self.assertIn("Browse submitted source", verdict.explanation)
-        self.assertEqual(metrics.explanation, "Metric breakdown. See the benchmark result above for details.")
-        self.assertEqual(metrics.value["behavior"], 1)
+        self.assertEqual(verdict.value["result"], "I")
+        self.assertEqual(verdict.value["behavior"], 1)
+        self.assertEqual(verdict.value["use"], 0)
         self.assertNotIn('"behaviorScore"', standalone.explanation)
+
+    def test_one_score_preserves_metric_aggregation(self):
+        @solver
+        def populate():
+            async def solve(state, generate):
+                state.metadata["verification"] = {
+                    "behaviorScore": 1, "use": False if state.sample_id == "a" else None,
+                    "sourceScore": float("nan") if state.sample_id == "a" else 1,
+                }
+                return state
+            return solve
+
+        with tempfile.TemporaryDirectory() as directory:
+            task = Task(dataset=[Sample(id="a", input="a"), Sample(id="b", input="b")],
+                        solver=populate(), scorer=benchmark_result(), headline_metric="benchmark_result.result")
+            log = eval(task, model="mockllm/model", log_dir=directory, display="none")[0]
+            self.assertEqual(log.status, "success")
+            scores = {item.name: item for item in log.results.scores}
+            self.assertEqual(scores["result"].metrics["accuracy"].value, 0.5)
+            self.assertEqual(scores["behavior"].metrics["mean"].value, 1)
+            self.assertEqual(scores["use"].scored_samples, 1)
+            self.assertEqual(scores["source"].scored_samples, 1)
+            self.assertTrue(all(len(sample.scores) == 1 for sample in log.samples))
+            self.assertTrue(all(sum(event.event == "score" for event in sample.events) == 1 for sample in log.samples))
 
 
 if __name__ == "__main__":
