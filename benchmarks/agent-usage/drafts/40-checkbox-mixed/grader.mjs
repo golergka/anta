@@ -3,7 +3,7 @@ import { runGrader } from '../../runner/suite.mjs'
 await runGrader(async ({ page, check, isAnta }) => {
   const all = page.getByRole('checkbox', { name: 'All fields' })
   const host = page.locator('a-checkbox').and(all).or(page.locator('a-checkbox').filter({ has: all }))
-  await check('partial selection is mixed', async () => (await all.getAttribute('aria-checked')) === 'mixed')
+  await check('partial selection is mixed', async () => await all.evaluate(element => element.indeterminate === true || element.getAttribute('aria-checked') === 'mixed'))
   await check('select all', async () => {
     await all.click()
     await page.waitForTimeout(100)

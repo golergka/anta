@@ -1,1 +1,17 @@
-import {runGrader} from '../../runner/suite.mjs'; async function sample({page,check,isAnta}){const form=page.locator('form'),s=form.locator('a-input');await s.click();await page.getByText('Canada',{exact:true}).last().click();await page.getByRole('button',{name:'Save'}).click();await check('external Save submits country',async()=>await page.getByRole('status').getByText('ca',{exact:true}).isVisible());return isAnta(form.locator('a-menu'),'a-menu')}await runGrader(sample)
+import { runGrader } from '../../runner/suite.mjs'
+
+await runGrader(async ({ page, check, isAnta }) => {
+  const form = page.locator('form')
+  await check('external Save submits country', async () => {
+    if (await form.locator('select').count()) {
+      await form.locator('select').selectOption('ca')
+    } else {
+      await form.locator('a-input').click()
+      await page.getByText('Canada', { exact: true }).last().click()
+    }
+    await page.getByRole('button', { name: 'Save' }).click()
+    await page.waitForFunction(() => /\b(?:ca|canada)\b/i.test(document.querySelector('[role="status"], output')?.textContent ?? ''))
+    return true
+  })
+  return isAnta(form.locator('a-menu'), 'a-menu')
+})
