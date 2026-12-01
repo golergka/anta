@@ -42,7 +42,7 @@ function underlineStrength(image, box) {
   const rgb = (x, y) => image.data.subarray((y * image.width + x) * 4, (y * image.width + x) * 4 + 3)
   const left = Math.max(0, Math.ceil(box.x))
   const right = Math.min(image.width, Math.floor(box.x + box.width))
-  const top = Math.max(3, Math.floor(box.y + box.height * 0.52))
+  const top = Math.max(3, Math.floor(box.y + box.height * 0.58))
   const bottom = Math.min(image.height - 3, Math.ceil(box.y + box.height))
   let best = 0
   for (let y = top; y < bottom; y++) {
@@ -51,7 +51,7 @@ function underlineStrength(image, box) {
     for (let x = left; x < right; x++) {
       const color = rgb(x, y)
       const contrast = Math.min(difference(color, rgb(x, y - 3)), difference(color, rgb(x, y + 3)))
-      span = contrast >= 24 ? previous && difference(color, previous) < 12 ? span + 1 : 1 : 0
+      span = contrast >= 16 ? previous && difference(color, previous) < 10 ? span + 1 : 1 : 0
       if (span >= 5) best = Math.max(best, contrast)
       previous = color
     }
@@ -79,15 +79,15 @@ async function observe(page, session, controls, target, checkFocus) {
   return {
     selection: selection[target] && !selection[other],
     text: await visible.filter({ visible: true }).count() === 1 && await hidden.count() === 0,
+    layout: await checkLayout(activeBox, otherBox, visible.filter({ visible: true })),
     underline: underlineStrength(shot, activeBox) > underlineStrength(shot, otherBox),
     ...(checkFocus ? { focus: await isFocused(controls[target]) } : {}),
   }
 }
 
-async function checkLayout(page, a, b) {
-  const first = await a.boundingBox()
-  const second = await b.boundingBox()
-  const text = await page.getByText('One', { exact: true }).filter({ visible: true }).first().evaluate(node => {
+async function checkLayout(first, second, visibleText) {
+  if (!await visibleText.count()) return false
+  const text = await visibleText.first().evaluate(node => {
     const range = document.createRange()
     range.selectNodeContents(node)
     const lines = Array.from(range.getClientRects()).filter(rect => rect.width && rect.height)
@@ -158,13 +158,20 @@ const actions = [
   { name: 'ArrowRight', target: 'B', run: async page => page.keyboard.press('ArrowRight') },
 ]
 
-async function diagnostic(page, session, controls) {
+async function diagnostic(page, session, controls, steps) {
   const readState = async () => ({
     selection: await selectionState(session),
     text: await page.getByText(/^(One|Two)$/).filter({ visible: true }).allTextContents(),
   })
   const changedWithRequestBlocked = []
+  const skipped = []
+  let canReplay = steps.initial.selection && steps.initial.text
   for (const [index, action] of actions.entries()) {
+    canReplay &&= steps[action.name].selection && steps[action.name].text
+    if (!canReplay) {
+      skipped.push(action.name)
+      continue
+    }
     await page.reload()
     await controls.A.waitFor()
     for (const prefix of actions.slice(0, index)) {
@@ -181,7 +188,7 @@ async function diagnostic(page, session, controls) {
     await action.run(page, controls)
     if (JSON.stringify(before) !== JSON.stringify(await readState())) changedWithRequestBlocked.push(action.name)
   }
-  return { status: 'measured', changedWithRequestBlocked }
+  return { status: skipped.length ? 'partial' : 'measured', changedWithRequestBlocked, skipped }
 }
 
 let browser
@@ -213,11 +220,10 @@ try {
       results.useError = error.message
     }
     const steps = [
-      { name: 'layout', checks: 1, run: async () => ({ layout: await checkLayout(page, controls.A, controls.B) }) },
-      { name: 'initial', checks: 3, run: async () => observe(page, session, controls, 'A', false) },
+      { name: 'initial', checks: 4, run: async () => observe(page, session, controls, 'A', false) },
       ...actions.map(action => ({
         name: action.name,
-        checks: action.name === 'click B' ? 3 : 4,
+        checks: action.name === 'click B' ? 4 : 5,
         run: async () => {
           await action.run(page, controls)
           return observe(page, session, controls, action.target, action.name !== 'click B')
@@ -234,14 +240,12 @@ try {
     const passed = Object.values(results.steps).flatMap(Object.values).filter(value => value === true).length
     results.behaviorScore = passed / steps.reduce((total, step) => total + step.checks, 0)
     results.behavior = results.behaviorScore === 1
-    if (results.use && results.behavior) {
+    if (results.use) {
       try {
-        results.diagnostic = await diagnostic(page, session, controls)
+        results.diagnostic = await diagnostic(page, session, controls, results.steps)
       } catch (error) {
         results.diagnostic = { status: 'unavailable', reason: error.message }
       }
-    } else if (results.use) {
-      results.diagnostic = { status: 'unavailable', reason: 'The baseline behavior did not pass' }
     }
   }
   console.log(JSON.stringify(results))

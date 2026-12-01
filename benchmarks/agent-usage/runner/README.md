@@ -37,6 +37,7 @@ uv run --locked python run.py eval two_views.py --model mockllm/model -T agent_m
 ```
 
 Chromium checks component use and behavior in the worker. Each behavior check earns partial credit.
+The prompt describes the UI. The use score measures whether the agent chooses Anta Tabs on its own.
 Find submitted source and the detailed grade in the sample’s artifact directory under `.build/artifacts/`.
 
 ## Publish a run
