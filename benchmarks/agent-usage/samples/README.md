@@ -65,6 +65,8 @@ Luna made a callback mistake in one of eight low-effort runs per variant.
 - [Refreshed result clipboard](295-copy-current-summary/) reproduced a copy action that left the clipboard empty.
 - [Tabs panel visibility](301-tabs-panels/) reproduced a tab strip that could not select and reveal either panel.
 - [Independent notifications](321-queued-notifications/) reproduced a package stylesheet import that stopped both notices from rendering.
+- [Tooltip inside a settings dialog](362-dialog-tooltip-escape/) reproduced a settings overlay that failed the two-stage Escape interaction.
+- [Tab-to-panel link focus](364-tabs-panel-link-focus/) reproduced a private stylesheet import that prevented either tab and its link from rendering.
 - [Archive with per-record Undo](375-record-undo-notice/) reproduced a package stylesheet import that prevented the archive interface from rendering.
 - [Long warning action](376-narrow-long-action/) reproduced custom markup in place of the required Anta warning. Layout and both activation methods passed.
 - [Report summary and citation](377-two-rich-copies/) reproduced a summary that omitted the report heading from the clipboard. Citation copy passed.

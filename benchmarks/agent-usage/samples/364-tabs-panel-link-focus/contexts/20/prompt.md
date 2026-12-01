@@ -1,0 +1,1 @@
+Build a small empty React app with an installed Anta Tabs control containing Overview and Activity. Each panel has one visible link. Overview starts selected. Keyboard Tab from the selected tab must move into the current panel’s link, not into a link in the hidden panel. Switching to Activity and repeating must reach Activity’s link. Keep tab and panel relationships accessible.

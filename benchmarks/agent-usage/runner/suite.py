@@ -41,6 +41,8 @@ COHORTS = {
         "295-copy-current-summary": 21,
         "301-tabs-panels": 20,
         "321-queued-notifications": 20,
+        "362-dialog-tooltip-escape": 20,
+        "364-tabs-panel-link-focus": 20,
         "375-record-undo-notice": 21,
         "376-narrow-long-action": 20,
         "377-two-rich-copies": 20,
