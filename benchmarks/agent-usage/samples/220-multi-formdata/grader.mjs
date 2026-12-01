@@ -8,7 +8,7 @@ await runGrader(async ({ page, check, isAnta }) => {
   const submit = page.getByRole('button', { name: /^Submit\b/i })
   const receipt = page.locator('output, [role="status"], [aria-live]').filter({ visible: true }).first()
   const selected = await check('The picker accepts two choices', async () => {
-    for (const label of ['English', 'Spanish']) {
+    for (const label of ['Spanish', 'English']) {
       const option = page.getByText(label, { exact: true }).filter({ visible: true }).last()
       if (!await option.isVisible()) await trigger.click()
       await option.click()
@@ -21,7 +21,7 @@ await runGrader(async ({ page, check, isAnta }) => {
     if (!selected) return false
     await submit.click()
     const text = await receipt.innerText()
-    return /\ben\b[\s\S]*\bes\b/.test(text)
+    return /\bes\b[\s\S]*\ben\b/.test(text)
   })
   return use
 })
