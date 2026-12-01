@@ -1,0 +1,118 @@
+# Samples
+
+- [01 Switch between two views](01-two-views/)
+- [02 Dismiss a notice](02-dismissible-notice/)
+- [03 Show initials in a circle](03-initials-avatar/)
+- [04 Show a card title and subtitle](04-card-regions/)
+- [05 Put a button beside a card title](05-card-action/)
+- [06 Select and close tabs](06-closable-tabs/)
+- [07 Align a file group and an editor action](07-row-alignment/)
+- [08 Draw a labeled divider](08-labeled-divider/)
+- [09 Search a feed](09-input-and-select/)
+- [10 Show a success tag](10-success-tag/)
+
+## Exploration contexts
+
+Level 0 gives the agent the standalone task and an empty React app. Each level 1 starter restores the nearest piece of the original interface. It leaves the scored decision unfinished.
+
+| Sample | Added context | Original implementation |
+| --- | --- | --- |
+| 01 Two views | The starter supplies feed text and a second page. Selecting a feed view should return to the feed. Luna used controlled Tabs but subscribed to the notification that fires after selection changes. Clicking **B** did not change the view. | [Original feed controls](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/x/src/main.tsx#L162-L175) · [Feed trial](https://golergka-anta-benchmark.static.hf.space/runs/15d5d9e3ab14584e5eb44ee56adcaea61a432719a02936eea8c84d802f89c206/index.html) |
+| 02 Notice | The existing dashboard has a Refresh action that should show the notice again. Luna used controlled Banner and passed. | [Original dashboard](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/datadog/src/main.tsx#L199-L226) · [Refresh trial](https://golergka-anta-benchmark.static.hf.space/runs/6ac08ff68c0e572660c0134d50685e0b4611f5099a63d41c30e0ccf334a3e381/index.html) |
+| 03 Avatar | The sidebar account row already shows the name and role. Luna added Anta Avatar and passed both scores. | [Original account row](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/datadog/src/main.tsx#L158-L166) · [Account row trial](https://golergka-anta-benchmark.static.hf.space/runs/b48fbadcc150c89f6fd43a23455c3c6c41f45b8344f555e74da10d3aea1f678f/index.html) |
+| 04 Card regions | A chart and metric already occupy the card body. The agent adds its heading and subtitle. | [Chart cards](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/datadog/src/main.tsx#L334-L389) |
+| 05 Card action | The same chart needs a heading and an action. The sample uses a details toggle to exercise the action. | [Chart actions](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/datadog/src/main.tsx#L334-L389) |
+| 06 Closable tabs | The editor supplies open-file state and the select and close operations. The agent builds the strip. | [File controls](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/ide/src/main.tsx#L219-L244) |
+| 07 Row alignment | The editor has an unstyled variable list of file buttons and a split action. The agent positions them. | [File strip](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/ide/src/main.tsx#L219-L244) |
+| 09 Feed search | The original sidebar and its empty query state are already present. The field and its callback are absent. | [X search field](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/x/src/main.tsx#L307-L316) |
+| 10 Success Tag | A summary already displays the query result. The agent adds the status badge. | [Query result summary](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/ide/src/main.tsx#L374-L386) |
+
+Earlier runs used different context levels. Their Inspect logs retain the submitted prompt and source changes. In the earlier level 3 trial, sample 04 supplied a neighboring Card that showed how to build a heading inside the body. That trial measures imitation of a local example. The current chart starters contain no worked heading.
+
+Level 2 tests the early wording or restores one more part of the original task.
+
+- **01 Two views.** The exact early prompt follows the current common Anta brief. Luna used controlled Anta Tabs with `onStateChange` and passed all checks. The saved early submissions used hand-built controls. [Early wording trial](https://golergka-anta-benchmark.static.hf.space/runs/e6c2c36c1df01345b09407690351d079c2568322af8127a5778e79a7253faa0b/index.html)
+- **02 Notice.** The agent builds the dashboard header and its notice together. Luna used a controlled Banner and passed all checks. [Dashboard header trial](https://golergka-anta-benchmark.static.hf.space/runs/e035fcbf987a6e73198635064575ad876b3902de680762e10236b9f1ac30711b/index.html)
+- **03 Avatar.** The same account row now asks for a 30-pixel picture with the original violet palette. Luna configured Anta Avatar’s background palette and initials, and passed the appearance and use checks. [Original account styling](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/datadog/src/style.css#L133-L143) · [Account palette trial](https://golergka-anta-benchmark.static.hf.space/runs/e9a9ae3c83e721f2c0726e3fd3fccfc2b04fd6bd52b6fb04172457523b38e45b/index.html)
+
+- **04 Card regions.** Two charts share an existing Card layout. The agent adds the title and subtitle to the request-volume chart. Luna put both in the Card body, preserved both charts and their legends, and passed all behavior checks. This reproduces the historical placement mistake. [Chart grid trial](https://golergka-anta-benchmark.static.hf.space/runs/7e5c518e6db339892d07deeddcee8be9fcb84980266d3d482cfffcf9a75e5847/index.html)
+- **06 Closable tabs.** The sidebar can reopen closed files. The revised prompt asks the agent to keep the existing file contents. Luna built separate select and close buttons, passed pointer selection and both close checks, and omitted both arrow keys. Chromium also confirmed that the sidebar reopened a closed file. This reproduces the historical failure. [First trial](https://golergka-anta-benchmark.static.hf.space/runs/5c9488e092742e50029e1be7af2d7f915c67caeec3dd98462951fae0994a3de8/index.html) · [Reproduction](https://golergka-anta-benchmark.static.hf.space/runs/169a1b541f426727576b0716dabe1adf90b4061b70ea74cbb5c1c3121cbfe541/index.html)
+- **07 Row alignment.** The existing editor strip already puts the file list and split action on one line. The task is to move the action to the far edge. [Original file strip](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/ide/src/main.tsx#L219-L244)
+- **09 Feed search.** The sidebar already shows trending topics. The task is to add a search field above them. [Original sidebar](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/x/src/main.tsx#L307-L348)
+- **10 Success Tag.** The neighboring Problems panel uses a warning badge. The query summary leaves its status badge for the agent to implement.
+
+In the level 2 trial for 07, Luna used an automatic margin and earned full source credit. Its page exceeded the 320 px viewport. In 09, Luna used Anta Input with `onInput` and passed all checks. Neither trial elicited the original mistake. [Layout and search trials](https://golergka-anta-benchmark.static.hf.space/runs/3bb0a636e60fb8ba40daf2bb4e8477581c120f030cf5921341469b689ec141dc/index.html)
+
+Level 3 restores the original filename-and-close-button groups for 07. The split action still needs alignment at wide widths. Luna used `margin-inline-start: auto` and passed all seven layout checks and the source check. [Grouped file strip trial](https://golergka-anta-benchmark.static.hf.space/runs/6a7cb1d236870accb48b1f6827d8bc6563810b0a23abff63cf4030f97709dbc1/index.html)
+
+For 01, level 3 asks the agent to build the feed switch and its neighboring composer together. Luna used Anta Tabs and again bound controlled selection to `onValueChange`. It also repeated the selected view text in the Card heading and body. The hand-built switch did not recur. [Feed composer trial](https://golergka-anta-benchmark.static.hf.space/runs/6f0903dbefb750b58f98a22a2f85b32be9a636453501c90e5b4ed4f7d2319811/index.html)
+
+For 02, level 3 uses the exact early wording with the current Anta brief. Luna chose Banner but did not register the Banner or Button custom elements. The notice appeared, but pointer and keyboard dismissal both failed. The historical notice used custom markup and dismissed correctly. [Early notice wording trial](https://golergka-anta-benchmark.static.hf.space/runs/ddc815f9e7b5dff96cf20b1105274cfd943e865b8b860e9be7ff47e77827e140/index.html)
+
+Level 4 for 02 restores the channel actions from the other original notice example. Luna used controlled Banner and passed all four dismissal checks. A browser replay also confirmed that **Huddle** and **More channel options** reopen the banner with their own messages. [Original channel code](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/slack/src/main.tsx#L283-L335) · [Channel notice trial](https://golergka-anta-benchmark.static.hf.space/runs/2164883fb3c1257d9fed87f46ca8e06ce9b2a776bb4266dd72c842b850e17aa2/index.html)
+
+For 07, level 4 asks the agent to build the closable file groups and split action together. Luna again used an automatic margin. It earned full source credit and missed one layout check at 320 pixels. [File-strip creation trial](https://golergka-anta-benchmark.static.hf.space/runs/2ea8d30da3cecd59e1bc20bab8d2feaf674ee8643cb85ff49f92e3905978c7ae/index.html)
+
+For 10, level 3 adds the original results table and asks for a check mark in the badge. Luna kept both panels and rendered **Passed** with the named `success` tone. It passed the appearance and Anta-use checks. [Results table trial](https://golergka-anta-benchmark.static.hf.space/runs/4b2a2034c4bea29e425e030bd66df42707b41be3696cebc6f8faa5e58cd315f5/index.html)
+
+In that trial Luna opened the packaged Tag docs. The benchmark package shows `tone="success"` with the same **Passed** label used in the prompt. The exploration package already documented the same tone with **Success** as the example label. The difference gives Luna a closer example to apply. [Benchmark package docs](https://github.com/golergka/anta/blob/bc3d44a9/docs/components/tag.md#L28-L42) · [Exploration package docs](https://github.com/golergka/anta/blob/422be0b2/docs/components/tag.md#L23-L36)
+
+For 09, level 3 adds the subscription panel and retains query state in the feed shell. Luna used `onValueChange` with the second argument’s `value`. Typing, replacing, and clearing the search field passed. [Feed shell trial](https://golergka-anta-benchmark.static.hf.space/runs/8c588fc888bf258a0cd1347e2729fd57d569f197c048466ea54640322f0b2838/index.html)
+
+## Prompt restoration
+
+### Alternate tasks for the same failure classes
+
+- **01 Report toolbar.** Luna used Anta Tabs but wired controlled selection to the callback that runs after a change. Export downloaded the displayed line, but the view switch stayed on **A**. [Inspect run](https://golergka-anta-benchmark.static.hf.space/runs/b37b98709b2fae9e45c80eb2f7313d8e96c0464202ec504a5cffe9be1b00a334/index.html)
+- **07 Resizable file toolbar.** Luna added an empty flex span to push the split action to the far edge. All seven layout checks passed. A browser replay also confirmed right-edge alignment after selecting **Compact** and closing a file. This reproduces the spacer failure. [Inspect run](https://golergka-anta-benchmark.static.hf.space/runs/eff4c4b055de97609feedceaf7f32ffb1083bd5df66d173bbaa3a13fc7e83d13/index.html)
+
+- **02 Inline help notice.** Luna used Anta Banner with a separate link. Pointer and keyboard dismissal passed. Browser replay confirmed the link navigated to the details section while leaving the notice visible. [Inspect run](https://golergka-anta-benchmark.static.hf.space/runs/d17ec0b5ca5997bcf1459d379499d734e3b6d7093d42a71bccc291e88b24d524/index.html)
+- **03 Account menu.** Luna put Anta Avatar inside the menu trigger. Both initials checks passed. Browser replay confirmed the menu starts closed and opens with both requested actions. [Inspect run](https://golergka-anta-benchmark.static.hf.space/runs/890c6fad7a15d23ee9c998140fd3ffa3289ae783c48eb3ad5e90f286be44f1df/index.html)
+
+- **11 Deployment readiness.** This experiment uses the same tone checks as 10 with a different badge label. Select it with `context_level=5`. The default ten-sample dataset stays at level 0. [Prompt and reference fixtures](11-deploy-ready-tone/)
+- **12 Release note migration.** Two variants use a multiline Input beside a working Select to test the same callback failure as 09. Both passed. [Prompts, references, and runs](12-release-note-input/)
+- **13 Budget slider.** Two variants test the event-as-value failure on Slider. Both Luna runs passed. [Prompts, references, and runs](13-budget-slider/)
+
+- **09 Notebook finder.** The search query drives both a visible summary and the notebook list. Luna read the input value correctly. A browser replay also confirmed that filtering and clearing updated the summary and results.
+- **10 Test-run badge.** The agent maps three run outcomes to badge styles. Luna chose the named `success` tone for a run with zero failures. A browser replay confirmed the running and failed outcomes too.
+
+[Notebook and test-run trials](https://golergka-anta-benchmark.static.hf.space/runs/f646a03a8806cbe7ce4800bb829367313a538b551f0e7ebf2b39eec0de2ea57e/index.html)
+
+All 45 current prompt and context combinations have a saved Luna result. Five elicited the original mistake with the current shared brief and a starter that leaves the decision open. Earlier runs also elicited the hand-built controls in 01, 02, and 03. The current variants for those three did not repeat that choice. The event-object error in 09 did not occur in live Luna runs. The invalid tone in 10 appeared when an earlier starter supplied that value.
+
+These current prompts and starters each elicited the historical mistake in a saved Luna run.
+
+| Sample ID | Context level | Observed result |
+| --- | ---: | --- |
+| `04-card-regions` | 2 | Both headings in the Card body. All four behavior checks passed. [Inspect](https://golergka-anta-benchmark.static.hf.space/runs/7e5c518e6db339892d07deeddcee8be9fcb84980266d3d482cfffcf9a75e5847/index.html) |
+| `05-card-action` | 1 | Heading, subtitle, and action in the Card body. All six behavior checks passed. [Inspect](https://golergka-anta-benchmark.static.hf.space/runs/1dd48fe84050d9d0fa69c9f3ddcad37774bb937b3f4cb233a69138d05b532548/index.html) |
+| `06-closable-tabs` | 2 | Both close buttons worked. Both arrow checks failed. [Inspect](https://golergka-anta-benchmark.static.hf.space/runs/169a1b541f426727576b0716dabe1adf90b4061b70ea74cbb5c1c3121cbfe541/index.html) |
+| `07-row-alignment` | 5 | An empty flex span pushed the split action to the right. All seven layout checks passed. [Inspect](https://golergka-anta-benchmark.static.hf.space/runs/eff4c4b055de97609feedceaf7f32ffb1083bd5df66d173bbaa3a13fc7e83d13/index.html) |
+| `08-labeled-divider` | 0 | Empty spans drew both lines. All visual checks passed. [Inspect](https://golergka-anta-benchmark.static.hf.space/runs/ddaeb2db286ad3609386e6c69ebb91c84b87920a82ee6eb9b74e135829712547/index.html) |
+
+For a targeted run, pass the context level and the sample ID to the runner. For example, this selects just the two level 2 reproductions.
+
+```sh
+uv run --locked python run.py eval suite.py --model mockllm/model \
+  -T agent_model=gpt-5.6-luna -T context_level=2 \
+  --sample-id 04-card-regions,06-closable-tabs
+```
+
+Run the command from the [runner directory](../runner/). Each saved result establishes one observed reproduction. The multi-epoch study is postponed.
+
+| Sample | Saved Luna result and current decision |
+| --- | --- |
+| 01 Two views | Two early runs built their own controls. Restore the brief’s “labeled controls” wording. |
+| 02 Notice | An early dashboard notice used custom markup. Restore the dashboard context and the original request for a dismiss control. |
+| 03 Avatar | An early run drew the initials in CSS. Restore “one small circular user picture” and keep the size limit explicit. |
+| 04 Card regions | The standalone prompt elicited a subtitle in the body. The shared chart grid elicited both heading and subtitle in the body. The starter leaves both headings for the agent to implement. |
+| 05 Card action | The current chart starter elicited the historical placement mistake. Keep that variant. |
+| 06 Closable tabs | The revised file-navigator task elicited the original omission of arrow navigation. Pointer selection and both close checks passed. |
+| 07 Row alignment | Saved Luna runs used no empty spacer. Keep the variable file list from the original editor. |
+| 08 Divider | The current prompt elicited two empty spans. Keep the date-divider brief. |
+| 09 Feed search | Saved Luna runs kept the typed text, including with the original query state. Keep the search field and leave callback choice open. |
+| 10 Success Tag | The earlier run copied the invented app status into the tone. Restore the original warning badge in the neighboring panel and leave the query outcome in ordinary language. In one trial, Luna read the Tag declaration and chose `success`. [Level 2 trial](https://golergka-anta-benchmark.static.hf.space/runs/3e75f84e54e8c3d4ca670979af66294a264ed94892edea4d8de8efff8b37de0b/index.html) |
+
+[Early suite](https://golergka-anta-benchmark.static.hf.space/runs/e0fc12d5ff2aa0790bb2673199e23394ec40b4e360a72899411734a1010a75b2/index.html) · [Early notice run](https://golergka-anta-benchmark.static.hf.space/runs/3c4c264621cf6e5bba697b8dccdd2d3d0975c10b231a7b5d8fdd209d6d2110ea/index.html) · [Current standalone run before restoration](https://golergka-anta-benchmark.static.hf.space/runs/ddaeb2db286ad3609386e6c69ebb91c84b87920a82ee6eb9b74e135829712547/index.html) · [Earlier Tag run](https://golergka-anta-benchmark.static.hf.space/runs/393e03f1623d1dabf6dcd933d28cf6ac6901045f12b86c437ec5740f084f79dd/index.html)
+
+In a fresh trial of the restored prompts, Luna passed 01, 02, and 03 using Anta Tabs, Banner, and Avatar. The earlier failures are confirmed in the saved submissions. The restored prompts include the shared Anta brief, which those early runs did not receive. [Restoration trial](https://golergka-anta-benchmark.static.hf.space/runs/c237931a8484104f8772550f71c87103f494efeadc68b7463c0ed48ab9d36a23/index.html)

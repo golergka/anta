@@ -1,0 +1,1 @@
+Build a file toolbar that the user can resize with a **Compact** toggle below it. In the toolbar, group the open filenames on the left and put **Split editor** at the right edge. Start with **main.sql** and **schema.yml**. Let each file close from its own button. Use the same toolbar in both widths and keep Split editor at the edge as files close.

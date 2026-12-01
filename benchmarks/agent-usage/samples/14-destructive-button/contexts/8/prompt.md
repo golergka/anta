@@ -1,0 +1,1 @@
+Update the existing access settings actions. Keep **Save changes** as the normal primary action. Give **Remove access** the design system’s standard appearance for a destructive action. Keep the current button behavior.

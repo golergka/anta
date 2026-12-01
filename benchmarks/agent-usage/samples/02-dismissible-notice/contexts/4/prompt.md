@@ -1,0 +1,1 @@
+Show the channel’s current status message below the header. Start with **Example notice** visible. Give the notice a close control named **Dismiss**. Keep **Huddle** and **More channel options** able to show their own messages after dismissal.

@@ -31,11 +31,14 @@ print(json.dumps({'files': files, 'omitted': omitted}))
 '''
 
 
+SAMPLES = HERE.parent / "samples"
+
+
 def capture_source(worker):
     return json.loads(docker("exec", worker, "python", "-c", CAPTURE_SOURCE, timeout=30).stdout)
 
 
-def grade(worker, script, modules=(), args=(), *, sample_id=None, sample_input=None, baseline=None):
+def verify(worker, sample_id, sample_input=None, baseline=None):
     artifact = HERE / ".build" / "artifacts" / worker
     artifact.mkdir(parents=True)
     # Include unchanged starter files as well as agent edits.
@@ -52,22 +55,29 @@ def grade(worker, script, modules=(), args=(), *, sample_id=None, sample_input=N
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(contents, encoding="utf-8")
     directory = docker("exec", worker, "mktemp", "-d").stdout.strip()
-    for module in {script, "browser.mjs", *modules}:
-        docker("cp", str(HERE / module), f"{worker}:{directory}/{module}")
+    grader = SAMPLES / sample_id / "grader.mjs"
+    if not grader.is_file() or grader.parent.parent != SAMPLES:
+        raise ValueError(f"Unknown sample {sample_id}")
+    runner_dir = f"{directory}/runner"
+    sample_dir = f"{directory}/samples/{sample_id}"
+    docker("exec", worker, "mkdir", "-p", runner_dir, sample_dir)
+    for module in ("browser.mjs", "suite.mjs", "locators.mjs", "tag-tone.mjs", "input-field.mjs"):
+        docker("cp", str(HERE / module), f"{worker}:{runner_dir}/{module}")
+    docker("cp", str(grader), f"{worker}:{sample_dir}/grader.mjs")
     try:
-        result = docker("exec", worker, "node", f"{directory}/{script}", *args, timeout=90)
+        result = docker("exec", worker, "node", f"{sample_dir}/grader.mjs", timeout=90)
         outcome = json.loads(result.stdout)
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired, ValueError) as error:
         details = getattr(error, "stderr", None) or str(error)
-        raise RuntimeError(f"{script} failed: {details}") from error
+        raise RuntimeError(f"{sample_id} grader failed: {details}") from error
     outcome["artifact"] = str(artifact.relative_to(HERE))
     if changed is not None:
         outcome["changed_files"] = changed
         outcome["removed_files"] = removed
-    document_path = HERE.parent / "prompts" / f"{sample_id}.md" if sample_id else None
-    sample_document = document_path.read_text() if document_path and document_path.is_file() else ""
+    document_path = SAMPLES / sample_id / "README.md"
+    sample_document = document_path.read_text() if document_path.is_file() else ""
     commit = load_manifest()["anta_commit"] if sample_document else ""
-    document_base = f"https://github.com/golergka/anta/tree/{commit}/benchmarks/agent-usage/prompts/" if commit else ""
+    document_base = f"https://github.com/golergka/anta/tree/{commit}/benchmarks/agent-usage/samples/{sample_id}/" if commit else ""
     outcome["failure_explanations"] = explain_grade(outcome, sample_document)
     origin = os.environ.get("ANTA_PREVIEW_ORIGIN", "http://127.0.0.1:18765").rstrip("/")
     outcome["source_url"] = f"{origin}/{worker}/source/"
@@ -88,6 +98,9 @@ def grade(worker, script, modules=(), args=(), *, sample_id=None, sample_input=N
     return outcome
 
 
-def agent_prompt(file):
-    sample = (HERE.parent / "prompts" / file).read_text()
-    return sample.split("## Agent prompt\n", 1)[1].split("\n## ", 1)[0].strip()
+def task_brief(prompt):
+    return "Build this interface with the installed Anta design system. Its documentation and source are available locally.\n\n" + prompt
+
+
+def agent_prompt(directory):
+    return task_brief((directory / "prompt.md").read_text().strip())

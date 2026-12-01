@@ -1,0 +1,1 @@
+Build an account menu trigger for **Jamie Doe**. Put a small circle with **JD** inside it on the left of the account name. Keep the circle within 48 pixels. Clicking the trigger should show **Account settings** and **Sign out**. Keep the menu closed at first.

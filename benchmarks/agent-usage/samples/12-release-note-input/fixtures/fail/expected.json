@@ -1,0 +1,10 @@
+{
+  "use": true,
+  "behaviorScore": 0.25,
+  "diagnostics": {
+    "eventInField": true,
+    "fieldValues": {
+      "typed": "[object InputEvent]"
+    }
+  }
+}

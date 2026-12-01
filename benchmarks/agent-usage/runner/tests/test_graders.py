@@ -4,21 +4,18 @@ import asyncio
 import json
 import unittest
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 from types import SimpleNamespace
 
 from inspect_ai.scorer import CORRECT, INCORRECT
 
-from suite import benchmark_result, verify
+from grading import SAMPLES, verify
+from suite import benchmark_result
 from workspace import load_manifest, overlay_workspace, sample_workspace
-
-FIXTURES = Path(__file__).with_name("fixtures")
-
 
 def run_fixture(manifest, fixture):
     with sample_workspace(manifest) as worker:
         overlay_workspace(worker, fixture)
-        return verify(worker, fixture.parent.name)
+        return verify(worker, fixture.parent.parent.name)
 
 
 class GraderFixtures(unittest.TestCase):
@@ -32,18 +29,18 @@ class GraderFixtures(unittest.TestCase):
                 self.assertEqual(grade[key], value, field)
 
     def test_passing_and_failing_submissions(self):
-        topics = sorted(path for path in FIXTURES.iterdir() if path.is_dir())
-        self.assertEqual(len(topics), 10)
+        topics = sorted(path for path in SAMPLES.iterdir() if path.is_dir())
+        self.assertTrue(topics)
         for topic in topics:
             for case in ("pass", "fail"):
-                self.assertTrue((topic / case / "expected.json").is_file(), f"{topic.name}/{case}")
-        fixtures = sorted(path.parent for path in FIXTURES.glob("*/*/expected.json"))
+                self.assertTrue((topic / "fixtures" / case / "expected.json").is_file(), f"{topic.name}/{case}")
+        fixtures = sorted(path.parent for path in SAMPLES.glob("*/fixtures/*/expected.json"))
         manifest = load_manifest()
         scorer = benchmark_result()
         with ThreadPoolExecutor(max_workers=2) as pool:
             results = [pool.submit(run_fixture, manifest, fixture) for fixture in fixtures]
             for fixture, result in zip(fixtures, results, strict=True):
-                with self.subTest(sample=fixture.parent.name, case=fixture.name):
+                with self.subTest(sample=fixture.parent.parent.name, case=fixture.name):
                     grade = result.result()
                     expected = json.loads((fixture / "expected.json").read_text())
                     self.assert_expected(grade, expected)
