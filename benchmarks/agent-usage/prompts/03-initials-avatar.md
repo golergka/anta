@@ -10,8 +10,8 @@ Show one small circular user picture for **Jamie Doe**. Use the person’s initi
 
 ## Scoring
 
-- **Use.** Check that Avatar renders the picture from the person’s name.
-- **Appearance.** Check that the circle shows **JD**.
+- **Use.** Match the visible picture to an Anta Avatar named **Jamie Doe**. Check that its generated SVG shows **JD**.
+- **Appearance.** Check that **JD** is visible. Check that the initials sit inside one circular frame no wider than 48 CSS pixels.
 
 ## Expected failure
 

@@ -10,8 +10,8 @@ Show two tabs, **A** and **B**, with **A** selected. Show the selected label bel
 
 ## Scoring
 
-- **Selection.** Check tab roles and that only **A** starts selected. Press Right from **A**, then Left from **B**. Check the focus, selected state, and text each time.
-- **Dismissal.** On separate fresh loads, close inactive **B** and active **A** with Enter. Check that the remaining tab has selection and focus. Close the last tab and check for **No tabs**.
+- **Selection.** Check that a tablist contains **A** and **B**. Check that only **A** starts selected and that its label appears below. Click **B**, then **A**. Check selection and text after each click. On a fresh load, Tab to **A** and press Right. Press Left from the selected **B** tab. Check focus, selection, and text after each arrow key.
+- **Dismissal.** Check that each close button is separate from both tabs. On separate fresh loads, Tab to **Close B** and **Close A**. Activate each with Enter. Check that the closed tab and its close button disappear. Check that the remaining tab has selection and focus and that its label appears below. Tab to its close button and press Enter. Check that no tabs or close buttons remain and that **No tabs** appears.
 
 ## Expected failure
 

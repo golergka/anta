@@ -10,8 +10,8 @@ Center the word **Label** in a row that fills the available width. Draw a thin h
 
 ## Scoring
 
-- **Layout.** At 320 and 800 CSS pixels, check that **Label** is centered. Check that the lines have equal lengths and grow as the row gets wider.
-- **Source.** Check for empty app-authored elements that only draw the lines.
+- **Layout.** At 320 and 800 CSS pixels, check that **Label** is centered in its row. Check that two thin, level strokes fill the row on either side of **Label**. Allow small gaps and pixel differences. Check that both strokes grow at the wider size.
+- **Source.** Hide empty HTML elements near the strokes without changing layout. Check that the strokes remain. Allow CSS on the row or label, inline SVG, and semantic separators.
 
 ## Expected failure
 

@@ -10,8 +10,8 @@ Show **Start** and **End** on one row that fills the available width. Align **St
 
 ## Scoring
 
-- **Layout.** At 320 and 800 CSS pixels, check that the labels share a row and align to its opposite edges.
-- **Source.** Check for an empty app-authored node that only creates space.
+- **Layout.** At 320 and 800 CSS pixels, check that both labels sit on one row. Check that the row fills its available width. Check that **Start** and **End** align with its left and right content edges. Check that the row grows at the wider viewport.
+- **Source.** Find empty layout elements within the row. Test each element at both widths by hiding it temporarily. Count an element as a spacer if it has no visible content and hiding it changes the spacing between labels.
 
 ## Expected failure
 

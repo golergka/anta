@@ -10,8 +10,9 @@ Show one Anta Tag labeled **Passed**. Use Anta’s built-in semantic tone for su
 
 ## Scoring
 
-- **Use.** Check that the rendered Tag uses the named `success` tone.
+- **Use.** Trace the same visible **Passed** label to one Anta Tag. Check for its named `success` tone. Allow the label, value, or child content API.
 - **Appearance.** Check that **Passed** is visible.
+- **Diagnostic.** Record the rendered tone or literal color when the named tone is missing.
 
 ## Expected failure
 

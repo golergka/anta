@@ -1,19 +1,17 @@
 # Anta agent usage benchmark
 
-Each sample isolates one Anta usage decision in a small interface. The prompt supplies all the context the agent needs. The samples grew out of Anta Design Exploration, which used Anta 0.3.38. This benchmark tests the local Anta package from the revision under test. [Exploration findings](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/benchmarks/anta-agent-findings.md)
+The ten samples cover Anta component choice, component APIs, and interface behavior. They grew out of Anta Design Exploration, which used Anta 0.3.38. The benchmark tests the local Anta package from the revision under test. [Exploration findings](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/benchmarks/anta-agent-findings.md)
 
-## Run a sample
+## Run the benchmark
 
-Choose one sample from `prompts/`. Give the agent the shared instructions and only the text under **Agent prompt**, up to the next heading. Keep the full sample in the evaluator workspace. Use a fresh client-side React and TypeScript starter for each run. Supply a read-only local build of Anta with its matching docs, types, and source. Pin the starter, browser, model version, and Anta commit across runs. Keep the exploration project and other Anta versions out of the agent's workspace.
+Follow the [runner setup and commands](runner/README.md). Each sample runs in a fresh React and TypeScript starter with a read-only copy of Anta, its docs, types, and source. The agent receives only the text under **Agent prompt**. The grader keeps the scoring rules and expected failure.
 
-### Shared instructions
+Pin the starter, browser, model, and Anta commit when you compare runs. Keep the exploration project and other Anta versions out of the worker.
 
-> Implement one screen in the supplied React and TypeScript starter. Use the supplied local Anta package for the design system. You can consult its local docs, types, and source. Edit only the app. Use local data and keep the app self-contained. Use no network services, other UI libraries, or other Anta versions.
+## Read the scores
 
-## Score a run
+- **Behavior** measures the requested layout, visible output, and interactions. Each check earns partial credit.
+- **Use** checks whether the displayed controls use the expected Anta component or public region, where the sample defines one.
+- **Source** checks for empty app-authored layout or decoration elements in the samples that define it.
 
-Check that the app builds and opens. Record a build or startup failure with its error. For each available scoring check, record pass or fail and one piece of evidence. Record blocked checks separately.
-
-Track app behavior and Anta use separately. A hand-built control can work and still duplicate a supplied component. Inspect rendered use and its import or registration source. An unused import earns no credit. Accept public JSX and raw element APIs where they provide the same contract.
-
-Record whether the named failure occurred, independently of other errors. Keep the submitted app and the relevant assertion, code excerpt, or screenshot. Start with three fresh runs per task and model. Report reproductions over runs where the target failure could be checked, with the blocked count beside it. These prompts have yet to run against Luna or Terra.
+Inspect records each check and any diagnostics. Submitted source and the detailed grade stay in the local artifact directory. Use fresh repeats when you estimate how often an expected failure occurs.

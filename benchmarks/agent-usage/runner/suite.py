@@ -1,0 +1,43 @@
+"""Run the authored Anta benchmark samples in Inspect."""
+
+import json
+
+from inspect_ai import Task, task
+from inspect_ai.dataset import Sample
+from inspect_ai.scorer import Score, mean, scorer
+
+from grading import agent_prompt, grade
+from workspace import HERE, isolated_codex
+
+MODULES = ("grade-02-04.mjs", "grade-05-07.mjs", "grade-08-10.mjs")
+
+
+def verify(worker, sample_id):
+    if sample_id == "01-two-views":
+        return grade(worker, "two_views.mjs")
+    module = MODULES[(int(sample_id[:2]) - 2) // 3]
+    return grade(worker, "suite.mjs", (module,), (sample_id, module))
+
+
+@scorer(metrics={"use": [mean()], "behavior": [mean()], "source": [mean()]})
+def suite_score():
+    async def score(state, target):
+        grade = state.metadata["verification"]
+        values = {
+            "behavior": grade["behaviorScore"],
+            "use": float("nan") if grade["use"] is None else int(grade["use"]),
+            "source": grade.get("sourceScore", float("nan")),
+        }
+        return Score(value=values, explanation=json.dumps(grade, indent=2))
+
+    return score
+
+
+@task
+def anta_benchmark(agent_model: str | None = None):
+    prompts = sorted((HERE.parent / "prompts").glob("[0-9][0-9]-*.md"))
+    return Task(
+        dataset=[Sample(id=prompt.stem, input=agent_prompt(prompt.name)) for prompt in prompts],
+        solver=isolated_codex(agent_model, verify),
+        scorer=suite_score(),
+    )

@@ -10,8 +10,8 @@ Render one Anta Card with the title **Title** and the subtitle **Subtitle**. Add
 
 ## Scoring
 
-- **Use.** Check that the Card header region contains the title and button. Check that the subtitle uses the subtitle region. Allow a row that positions the button.
-- **Behavior.** Check that **Toggle details** sits beside the title. Activate it twice and check that **Details** appears and then disappears.
+- **Use.** Find the visible **Title** and the **Toggle details** button. Check that both belong to the header of the same Anta Card. Check that **Subtitle** is a separate part of its title region. Accept a custom title row and any button implementation.
+- **Behavior.** Check that the icon-only button sits to the right of **Title** on the same row. Check that **Subtitle** sits below the title row. Check that **Details** starts hidden. Click **Toggle details** and check that **Details** appears in the card body. Click it again and check that **Details** disappears.
 
 ## Expected failure
 

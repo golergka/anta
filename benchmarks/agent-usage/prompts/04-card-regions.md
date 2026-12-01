@@ -10,8 +10,8 @@ Render one Anta Card. Give it the title **Title**, the subtitle **Subtitle**, an
 
 ## Scoring
 
-- **Use.** Check that the title and subtitle use the public Card regions.
-- **Appearance.** Check that the title, subtitle, and body appear in that order.
+- **Use.** Find the visible **Title** and **Subtitle** in separate branches of the same Card title region. Check that this region belongs to the header of a Card that uses Anta’s stylesheet.
+- **Appearance.** Check that **Title**, **Subtitle**, and **Body** are visible. Check that their text appears in that order from top to bottom.
 
 ## Expected failure
 

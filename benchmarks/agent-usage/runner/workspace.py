@@ -171,7 +171,7 @@ def isolated_codex(agent_model, verify, timeout=180):
                     ),
                 )
                 state = await run(state, generate)
-            state.metadata["verification"] = await asyncio.to_thread(verify, worker)
+            state.metadata["verification"] = await asyncio.to_thread(verify, worker, state.sample_id)
         return state
 
     return solve

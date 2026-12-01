@@ -10,9 +10,9 @@ Add an Anta Input labeled **Text** and an Anta Select labeled **Choice**. Start 
 
 ## Scoring
 
-- **Use.** Check that the two controls are Anta Input and Select.
-- **Behavior.** Type `abc` one character at a time. Check that the text output shows `a`, then `ab`, then `abc`. Select **B** and check that only the choice output changes. Clear the input and check that the text output clears while **B** stays selected.
-- **Source.** If the build fails, check for a callback type error and record browser checks as blocked.
+- **Use.** Trace the visible **Text** field to Anta Input. Trace the options opened by **Choice** to Anta Menu and MenuItem. Allow the public custom Select trigger.
+- **Behavior.** Check that **Text** starts empty and **A** starts selected. Find the echo lines below the controls. Type `abc` one key at a time. Check the text echo after each key. Check that the choice echo stays **A**. Open **Choice** and check that it offers **A** and **B**. Select **B** and check that both echoes show the expected values on separate lines. Clear **Text** and check that its echo clears while **B** stays selected and visible.
+- **Diagnostic.** If the echo fails, record type errors and browser errors. Score the visible behavior independently of type errors.
 
 ## Expected failure
 

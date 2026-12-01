@@ -42,6 +42,14 @@ Chromium checks component use and behavior in the worker. Each behavior check ea
 The prompt describes the UI. The use score measures whether the agent chooses Anta Tabs on its own.
 Find submitted source and the detailed grade in the sample’s artifact directory under `.build/artifacts/`.
 
+## Run all ten samples
+
+```sh
+uv run --locked python run.py eval suite.py --model mockllm/model -T agent_model=gpt-5.6-luna --max-samples 3
+```
+
+Inspect reports behavior, Anta use, and source scores. Each mean includes only samples that define that score.
+
 ## Publish a run
 
 Create a public [Hugging Face Static HTML Space](https://huggingface.co/new-space).
@@ -66,13 +74,12 @@ Each log has its own link. Later uploads keep earlier links and logs available.
 If the upload fails, run the publish command again with the same log.
 The bundle contains the selected Inspect log and its viewer.
 
-To upload automatically, give each local evaluation its own log directory.
-For example, run this after you prepare the smoke sample.
+To publish after a successful evaluation, give the suite its own log directory.
 
 ```sh
 mkdir -p logs
 run_logs=$(mktemp -d logs/run.XXXXXX) &&
-  uv run --locked python run.py eval smoke.py --model mockllm/model --log-dir "$run_logs" &&
+  uv run --locked python run.py eval suite.py --model mockllm/model -T agent_model=gpt-5.6-luna --max-samples 3 --log-dir "$run_logs" &&
   uv run --locked --extra publish python publish.py "$run_logs"/*.eval
 ```
 
