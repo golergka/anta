@@ -1,0 +1,1 @@
+Use the installed Anta React action/link control beside a required Email Input. Activating **Forgot password?** with Enter must navigate to `/reset` without submitting the form or showing the required-field error. The action must be keyboard focusable.

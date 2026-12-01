@@ -1,0 +1,1 @@
+From an empty React app, use the installed Anta design system to build Overview, Activity, and Settings views. Start on Overview. Include a separate **Jump to Activity** action that selects Activity. Left and Right change focus and selection; Home reaches Overview and End reaches Settings. Show the selected view heading.

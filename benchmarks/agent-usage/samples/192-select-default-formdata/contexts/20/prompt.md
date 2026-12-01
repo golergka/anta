@@ -1,0 +1,1 @@
+Use the installed Anta React Select in a named native form. It starts with **Standard** selected. Without opening or changing the control, Submit must show the default `standard` value read from actual FormData.

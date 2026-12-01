@@ -1,0 +1,1 @@
+Use the installed Anta React Input with initial autofocus. After the page opens, the Name field must be focused. Press Tab to move to the next control, then trigger an unrelated status rerender; the rerender must not steal focus back to Name.

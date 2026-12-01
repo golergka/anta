@@ -16,4 +16,6 @@ Anta Card and Tag, or equivalent theme-aware status composition with measured co
 
 ## Calibration
 
-Wave 2 Luna run `2026-12-01T06-19-30-00-00_anta-benchmark_ZJCAiGX8K62YcGs2jwjnxM.eval` (context 20, Anta `838ba990...`) scored `behaviorScore: 0.6667`, `use: true`; dark status contrast failed. This is a confirmed target failure: the submission used authored status colors that lost contrast in dark mode.
+The first grader sampled the parent card behind the status chip. The submission gives the chip its own background. With the corrected grader, Luna passed at context 20. The measured contrast ratios were 5.99:1 and 8.75:1.
+
+Inspect log `2026-12-01T06-19-30-00-00_anta-benchmark_ZJCAiGX8K62YcGs2jwjnxM.eval`.
