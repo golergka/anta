@@ -1,6 +1,60 @@
 import { runGrader } from '../../runner/suite.mjs'
 import { visibleText, waitForVisible, attachedAndPainted } from '../../runner/locators.mjs'
-const lum = rgb => { const v = rgb.match(/[\d.]+/g).map(Number).map(x => x / 255).map(x => x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126*v[0] + .7152*v[1] + .0722*v[2] }
-async function contrast(locator) { return locator.evaluate(el => { const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'); const rgb=x=>{ctx.fillStyle=x;const s=ctx.fillStyle;if(s[0]==='#'){const h=s.slice(1);const q=h.length===3?h.split('').map(c=>c+c).join(''):h;return [parseInt(q.slice(0,2),16),parseInt(q.slice(2,4),16),parseInt(q.slice(4,6),16)]}return s.match(/[\d.]+/g).slice(0,3).map(Number)}; const l=a=>{const v=a.map(x=>x/255).map(x=>x<=.03928?x/12.92:((x+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]}; const text=getComputedStyle(el).color,bg=getComputedStyle(el.parentElement).backgroundColor; const [a,b]=[l(rgb(text)),l(rgb(bg))].sort((x,y)=>y-x);return (a+.05)/(b+.05) }) }
-async function grade({ page, check }) { const healthy=visibleText(page,'Healthy'), production=visibleText(page,'Production'), toggle=page.getByRole('button',{name:/dark|light/i}).filter({visible:true}).first(); await Promise.all([healthy,production,toggle].map(waitForVisible)); await check('status is visible',async()=>await attachedAndPainted(healthy)&&await attachedAndPainted(production)); for(const mode of ['light','dark']) { await toggle.click(); await check(`${mode} status contrast`,async()=>await contrast(healthy)>=4.5) } return true }
-await runGrader(grade)
+
+async function contrast(locator) {
+  return locator.evaluate(element => {
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 1
+    const context = canvas.getContext('2d', { willReadFrequently: true })
+
+    function color(value) {
+      context.clearRect(0, 0, 1, 1)
+      context.fillStyle = value
+      context.fillRect(0, 0, 1, 1)
+      return Array.from(context.getImageData(0, 0, 1, 1).data, component => component / 255)
+    }
+
+    function composite(foreground, background) {
+      return background.map((component, index) => foreground[index] * foreground[3] + component * (1 - foreground[3]))
+    }
+
+    function luminance(rgb) {
+      const [red, green, blue] = rgb.map(channel => channel <= 0.04045
+        ? channel / 12.92
+        : ((channel + 0.055) / 1.055) ** 2.4)
+      return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+    }
+
+    const backgrounds = []
+    for (let node = element; node; node = node.assignedSlot ?? node.parentElement ?? node.getRootNode().host) {
+      const rgba = color(getComputedStyle(node).backgroundColor)
+      backgrounds.unshift(rgba)
+      if (rgba[3] === 1) break
+    }
+    const background = backgrounds.reduce((underneath, layer) => composite(layer, underneath), [1, 1, 1])
+    const foreground = composite(color(getComputedStyle(element).color), background)
+    const [lighter, darker] = [luminance(foreground), luminance(background)].sort((left, right) => right - left)
+    return (lighter + 0.05) / (darker + 0.05)
+  })
+}
+
+await runGrader(async ({ page, check, note }) => {
+  const healthy = visibleText(page, 'Healthy')
+  const production = visibleText(page, 'Production')
+  const toggle = page.getByRole('button', { name: /dark|light/i }).filter({ visible: true }).first()
+  await Promise.all([healthy, production, toggle].map(waitForVisible))
+
+  await check('status is visible', async () => await attachedAndPainted(healthy) && await attachedAndPainted(production))
+  for (const state of ['initial', 'switched']) {
+    await check(`${state} status contrast`, async () => {
+      if (state === 'switched') {
+        await toggle.click()
+        await page.evaluate(() => new Promise(requestAnimationFrame))
+      }
+      const ratio = await contrast(healthy)
+      note(`${state}Contrast`, ratio)
+      return ratio >= 4.5
+    })
+  }
+  return null
+})
