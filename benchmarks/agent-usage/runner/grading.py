@@ -1,39 +1,59 @@
 """Capture submitted source and run trusted graders in the offline worker."""
 
 import json
-import re
+import os
 import subprocess
 
-from workspace import HERE, docker
+from source_view import write_source_view
+from grade_explanation import explain_grade
+from workspace import HERE, docker, load_manifest
+
+CAPTURE_SOURCE = r'''
+import json, os
+from pathlib import Path
+root = Path('/workspace')
+files, omitted = {}, []
+extensions = {'.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.css', '.html', '.json', '.svg', '.md'}
+for base, dirs, names in os.walk(root, followlinks=False):
+    dirs[:] = sorted(d for d in dirs if d not in {'node_modules', 'dist', '.git', '.vite'} and not (Path(base) / d).is_symlink())
+    for name in sorted(names):
+        path = Path(base) / name
+        relative = path.relative_to(root).as_posix()
+        if path.suffix.lower() not in extensions or name in {'package-lock.json', 'pnpm-lock.yaml'}:
+            continue
+        try:
+            if path.is_symlink() or path.stat().st_size > 1048576:
+                raise ValueError('symlink or file too large')
+            files[relative] = path.read_text(encoding='utf-8')
+        except (OSError, UnicodeError, ValueError):
+            omitted.append(relative)
+print(json.dumps({'files': files, 'omitted': omitted}))
+'''
 
 
 SAMPLES = HERE.parent / "samples"
 
 
-def verify(worker, sample_id):
+def capture_source(worker):
+    return json.loads(docker("exec", worker, "python", "-c", CAPTURE_SOURCE, timeout=30).stdout)
+
+
+def verify(worker, sample_id, sample_input=None, baseline=None):
     artifact = HERE / ".build" / "artifacts" / worker
     artifact.mkdir(parents=True)
-    # Keep submitted source before the worker is removed.
-    changes = docker("diff", worker).stdout.splitlines()
-    files = {"src/App.tsx"}
-    files.update(
-        change.split("/workspace/", 1)[1]
-        for change in changes
-        if re.fullmatch(
-            r"[AC] /workspace/(?:(?:src/|public/).+\.(?:[cm]?[jt]sx?|css|html|json|svg)"
-            r"|index\.html|package\.json|vite\.config\.[cm]?[jt]s)",
-            change,
-        )
-    )
-    for file in sorted(files):
-        source = docker(
-            "exec", worker, "sh", "-c", 'test -f "$1" && head -c 1048576 "$1"',
-            "capture", f"/workspace/{file}", check=False,
-        )
-        if source.returncode == 0:
-            output = artifact / file
-            output.parent.mkdir(parents=True, exist_ok=True)
-            output.write_text(source.stdout)
+    # Include unchanged starter files as well as agent edits.
+    captured = capture_source(worker)
+    changed = None
+    removed = []
+    if baseline is not None:
+        unknown = set(baseline["omitted"]) | set(captured["omitted"])
+        changed = sorted(path for path, contents in captured["files"].items()
+                         if path not in unknown and baseline["files"].get(path) != contents)
+        removed = sorted(path for path in baseline["files"] if path not in captured["files"] and path not in unknown)
+    for file, contents in captured["files"].items():
+        output = artifact / file
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(contents, encoding="utf-8")
     directory = docker("exec", worker, "mktemp", "-d").stdout.strip()
     grader = SAMPLES / sample_id / "grader.mjs"
     if not grader.is_file() or grader.parent.parent != SAMPLES:
@@ -51,7 +71,30 @@ def verify(worker, sample_id):
         details = getattr(error, "stderr", None) or str(error)
         raise RuntimeError(f"{sample_id} grader failed: {details}") from error
     outcome["artifact"] = str(artifact.relative_to(HERE))
+    if changed is not None:
+        outcome["changed_files"] = changed
+        outcome["removed_files"] = removed
+    document_path = SAMPLES / sample_id / "README.md"
+    sample_document = document_path.read_text() if document_path.is_file() else ""
+    commit = load_manifest()["anta_commit"] if sample_document else ""
+    document_base = f"https://github.com/golergka/anta/tree/{commit}/benchmarks/agent-usage/samples/{sample_id}/" if commit else ""
+    outcome["failure_explanations"] = explain_grade(outcome, sample_document)
+    origin = os.environ.get("ANTA_PREVIEW_ORIGIN", "http://127.0.0.1:18765").rstrip("/")
+    outcome["source_url"] = f"{origin}/{worker}/source/"
+    # Build the actual submitted app before the isolated worker is removed.
+    try:
+        built = docker("exec", worker, "./node_modules/.bin/vite", "build", "--configLoader", "native", "--base=./", timeout=90, check=False)
+        if built.returncode:
+            outcome["preview_error"] = (built.stderr or built.stdout)[-2000:]
+        else:
+            docker("cp", f"{worker}:/workspace/dist", str(artifact / "dist"))
+            outcome["preview_url"] = f"{origin}/{worker}/dist/"
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+        outcome["preview_error"] = str(error)
     (artifact / "grade.json").write_text(json.dumps(outcome, indent=2) + "\n")
+    write_source_view(artifact / "source", captured["files"], captured["omitted"],
+                      sample_document=sample_document, agent_prompt=sample_input or "", grade=outcome, document_base=document_base,
+                      changed_files=changed, removed_files=removed)
     return outcome
 
 

@@ -3,13 +3,56 @@
 import argparse
 import hashlib
 import os
+import re
 import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from dotenv import load_dotenv
-from huggingface_hub import HfApi, get_token
-from inspect_ai.log import bundle_log_dir, read_eval_log
+from huggingface_hub import CommitOperationAdd, HfApi, get_token
+from huggingface_hub.errors import HfHubHTTPError
+from inspect_ai.log import bundle_log_dir, read_eval_log, write_eval_log
+
+
+def prepare_viewer(viewer: Path) -> None:
+    index = viewer / "index.html"
+    html = index.read_text()
+    for directive in ("font-src", "connect-src"):
+        html = html.replace(f"{directive} 'self';", f"{directive} 'self' https://*.cdn.hf.co;", 1)
+    shutil.copyfile(Path(__file__).with_name("hf-viewer.js"), viewer / "hf-viewer.js")
+    index.write_text(html.replace("</head>", '<script src="./hf-viewer.js"></script>\n</head>', 1))
+
+
+def refresh_index(api: HfApi, space_id: str) -> None:
+    """Publish an Inspect index of every run in a consistent Space revision."""
+    for attempt in range(3):
+        revision = api.space_info(space_id).sha
+        paths = api.list_repo_files(space_id, repo_type="space", revision=revision)
+        runs = [path for path in paths if re.fullmatch(r"runs/[0-9a-f]{64}/logs/run\.(eval|json)", path)]
+        if not runs:
+            raise ValueError("The Space has no published runs to index.")
+        with TemporaryDirectory() as temp_dir:
+            staging = Path(temp_dir)
+            logs = staging / "logs"
+            logs.mkdir()
+            for path in runs:
+                name = path.split("/")[1] + Path(path).suffix
+                downloaded = api.hf_hub_download(space_id, path, repo_type="space", revision=revision)
+                shutil.copyfile(downloaded, logs / name)
+            viewer = staging / "viewer"
+            bundle_log_dir(log_dir=str(logs), output_dir=str(viewer))
+            prepare_viewer(viewer)
+            operations = [
+                CommitOperationAdd(path_in_repo=str(path.relative_to(viewer)), path_or_fileobj=str(path))
+                for path in viewer.rglob("*") if path.is_file()
+            ]
+            try:
+                api.create_commit(repo_id=space_id, repo_type="space", operations=operations,
+                                  commit_message="Update Inspect run index", parent_commit=revision)
+                return
+            except HfHubHTTPError as error:
+                if error.response.status_code not in (409, 412) or attempt == 2:
+                    raise
 
 
 def publish(log: Path, api: HfApi, space_id: str) -> str:
@@ -26,25 +69,51 @@ def publish(log: Path, api: HfApi, space_id: str) -> str:
         logs = staging / "logs"
         logs.mkdir()
         snapshot = logs / f"run{log.suffix}"
-        shutil.copyfile(log, snapshot)
-        with snapshot.open("rb") as file:
+        with log.open("rb") as file:
             run_id = hashlib.file_digest(file, "sha256").hexdigest()
 
         destination = f"runs/{run_id}"
+        record = read_eval_log(str(log), resolve_attachments=True)
+        apps = staging / "apps"
+        sources = staging / "sources"
+        for sample in record.samples or []:
+            verification = sample.metadata.get("verification", {})
+            artifact = verification.get("artifact")
+            if not artifact or not (verification.get("preview_url") or verification.get("source_url")):
+                continue
+            source = (Path(__file__).parent / artifact).resolve()
+            root = (Path(__file__).parent / ".build" / "artifacts").resolve()
+            if source.parent != root:
+                raise ValueError(f"Invalid artifact for {sample.id}: {artifact}")
+            for key, directory, target, prefix in (
+                ("preview_url", "dist", apps, "apps"),
+                ("source_url", "source", sources, "sources"),
+            ):
+                old_url = verification.get(key)
+                if not old_url:
+                    continue
+                if not (source / directory / "index.html").is_file():
+                    raise ValueError(f"Missing {directory} for {sample.id}: {artifact}")
+                shutil.copytree(source / directory, target / source.name)
+                new_url = f"{space.host.rstrip('/')}/{destination}/{prefix}/{source.name}/index.html"
+                verification[key] = new_url
+                for score in (sample.scores or {}).values():
+                    if score.explanation:
+                        score.explanation = score.explanation.replace(old_url, new_url)
+                for event in sample.events or []:
+                    if event.event == "score" and event.score.explanation:
+                        event.score.explanation = event.score.explanation.replace(old_url, new_url)
+        write_eval_log(record, str(snapshot))
         viewer = staging / "viewer"
         bundle_log_dir(log_dir=str(logs), output_dir=str(viewer))
+        if apps.exists():
+            shutil.copytree(apps, viewer / "apps")
+        if sources.exists():
+            shutil.copytree(sources, viewer / "sources")
         if not (viewer / "logs" / snapshot.name).is_file():
             raise ValueError(f"Inspect did not include {log.name} in the viewer bundle.")
 
-        index = viewer / "index.html"
-        html = index.read_text()
-        # Static Spaces redirect font files and larger logs to the Hugging Face CDN.
-        for directive in ("font-src", "connect-src"):
-            html = html.replace(f"{directive} 'self';", f"{directive} 'self' https://*.cdn.hf.co;", 1)
-        if snapshot.suffix == ".eval":
-            shutil.copyfile(Path(__file__).with_name("hf-viewer.js"), viewer / "hf-viewer.js")
-            html = html.replace("</head>", '<script src="./hf-viewer.js"></script>\n</head>', 1)
-        index.write_text(html)
+        prepare_viewer(viewer)
 
         api.upload_folder(
             repo_id=space_id,
@@ -54,12 +123,14 @@ def publish(log: Path, api: HfApi, space_id: str) -> str:
             commit_message=f"Publish Inspect run {run_id[:12]}",
         )
 
+    refresh_index(api, space_id)
     return f"{space.host.rstrip('/')}/{destination}/index.html"
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("log", type=Path, help="Path to one finished Inspect log.")
+    parser.add_argument("log", type=Path, nargs="?", help="Path to one finished Inspect log.")
+    parser.add_argument("--refresh-index", action="store_true", help="Rebuild the index of published runs.")
     args = parser.parse_args()
 
     load_dotenv(Path(__file__).with_name(".env"))
@@ -69,7 +140,17 @@ def main() -> None:
     token = get_token()
     if not token:
         parser.error("Set HF_TOKEN in the runner .env or sign in with hf auth login.")
-    if not args.log.is_file() or args.log.suffix not in {".eval", ".json"}:
+    if args.refresh_index:
+        if args.log:
+            parser.error("Use --refresh-index without a log.")
+        api = HfApi(token=token)
+        space = api.space_info(space_id)
+        if space.sdk != "static" or not space.host or space.private:
+            raise ValueError(f"Use a public Hugging Face Static HTML Space for {space_id}.")
+        refresh_index(api, space_id)
+        print(f"{space.host.rstrip('/')}/index.html")
+        return
+    if not args.log or not args.log.is_file() or args.log.suffix not in {".eval", ".json"}:
         parser.error("Supply one Inspect .eval or .json file.")
 
     print(publish(args.log, HfApi(token=token), space_id))

@@ -46,6 +46,23 @@ Chromium checks component use and behavior in the worker. Each behavior check ea
 The prompt describes the UI. The use score measures whether the agent chooses Anta Tabs on its own.
 Find submitted source and the detailed grade in the sample’s artifact directory under `.build/artifacts/`.
 
+## Open an app from Inspect
+
+The benchmark builds each submitted app after grading. The sample result links to the interactive app and a read-only source browser.
+The source browser shows files changed by the agent first. Unchanged project files are under “Other project files.”
+It compares the final files with the starter after the sample context is applied.
+It lists source files that are binary, unreadable, or larger than 1 MiB. Lockfiles and build dependencies are excluded.
+The source browser also shows the sample document, the submitted prompt, and the grader result.
+The grader result explains each failed check and includes the full recorded data.
+Start the local app server from the runner directory:
+
+```sh
+python3 -m http.server 18765 --bind 127.0.0.1 --directory .build/artifacts
+```
+
+Keep the server running while you open the link in Inspect. Set `ANTA_PREVIEW_ORIGIN` before the evaluation to use a different server origin.
+If the app build fails, the sample result includes the build error.
+
 ## Run all ten samples
 
 ```sh
@@ -109,7 +126,6 @@ ANTA_FIXTURE_SAMPLES='15-folder-disclosure 19-service-filter-tabs' \
 
 Create a public [Hugging Face Static HTML Space](https://huggingface.co/new-space).
 Publish only logs that you can share publicly.
-Keep the Space's default `index.html`.
 Create a [fine-grained token](https://huggingface.co/settings/tokens) with write access to that Space.
 Set these values in the runner's local `.env` file.
 
@@ -125,9 +141,13 @@ uv run --locked --extra publish python publish.py logs/your-run.eval
 ```
 
 The publisher prints a link to Inspect View on the Space's `hf.space` domain.
+The Space's root page lists all published runs in Inspect View.
 Each log has its own link. Later uploads keep earlier links and logs available.
 If the upload fails, run the publish command again with the same log.
-The bundle contains the selected Inspect log and its viewer.
+To rebuild the root page without publishing a run, use `python publish.py --refresh-index` with the same `uv run` options.
+The bundle contains the selected Inspect log, its viewer, the built apps, and source browsers.
+The publisher changes app and source links in the bundled log to the Space URLs.
+Keep the artifact directories until publication is complete.
 
 To publish after a successful evaluation, give the suite its own log directory.
 
@@ -155,5 +175,5 @@ Workers use Chromium Headless Shell for browser grading.
 Workers share those image layers. The runner mounts the prepared Anta package and source snapshot read-only.
 The starter lists Anta as an optional peer. The mount supplies it without a registry install.
 The worker has no host checkout mount.
-Every task starts with the same empty app. Context levels and cohorts select prompts. The runner copies grading scripts after the agent turn ends.
+Default tasks start with the empty app. Pass `-T cohort=existing-project` to run tasks that supply an app in `starter/src/`. The runner overlays that source before the agent starts. The runner copies grading scripts after the agent turn ends.
 The grader integration tests load their own fixtures in separate workers.

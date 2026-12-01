@@ -1,0 +1,69 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from source_view import write_source_view
+from grade_explanation import explain_grade
+
+
+class SourceViewTest(unittest.TestCase):
+    def test_highlights_source_without_executing_html(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp)
+            write_source_view(output, {
+                "src/App.tsx": 'const html = "<script>alert(1)</script>"\n',
+                "src/style.css": "body { color: red }\n",
+            }, ["src/large.ts"])
+            page = (output / "index.html").read_text()
+            self.assertIn('href="#file-0">src/App.tsx', page)
+            self.assertIn('href="#file-1">src/style.css', page)
+            self.assertIn('class="highlight"', page)
+            self.assertNotIn('<script>alert(1)</script>', page)
+            self.assertIn("src/large.ts", page)
+
+    def test_context_and_failed_checks_are_readable(self):
+        document = '# Sample\n\n## Scoring\n\n- **Use.** Use Anta Tabs.\n\n[Fixture](../runner/tests/fixtures/a)\n'
+        grade = {"use": False, "behaviorScore": 0.5,
+                 "steps": {"initial": {"text": False, "selection": True}, "click B": {"error": "not found"}},
+                 "sourceScore": 0, "diagnostics": {"visibleEventEcho": True}, "browserErrors": ["Runtime error"]}
+        reasons = explain_grade(grade, document)
+        self.assertTrue(any("Use Anta Tabs" in reason for reason in reasons))
+        self.assertTrue(any("initial: only One must be visible" in reason for reason in reasons))
+        self.assertTrue(any("click B: check could not complete (not found)" in reason for reason in reasons))
+        self.assertTrue(any("source requirement" in reason for reason in reasons))
+        with tempfile.TemporaryDirectory() as temp:
+            write_source_view(Path(temp), {}, [], sample_document=document,
+                              agent_prompt="<script>bad</script>", grade=grade,
+                              document_base="https://example.com/repo/prompts/")
+            page = (Path(temp) / "index.html").read_text()
+            self.assertIn("<summary>Sample document</summary>", page)
+            self.assertIn("<summary>Grader result · Failed</summary>", page)
+            self.assertIn("Behavior check failed: initial: only One must be visible.", page)
+            self.assertIn("<summary>Individual checks</summary>", page)
+            self.assertIn("<td>Failed</td>", page)
+            self.assertIn("<td>Passed</td>", page)
+            self.assertIn("click B — not found", page)
+            self.assertIn("<summary>Grader observations</summary>", page)
+            self.assertIn("Runtime error", page)
+            self.assertNotIn("Full grader data", page)
+            self.assertNotIn("<script>bad</script>", page)
+            self.assertIn('href="https://example.com/repo/runner/tests/fixtures/a"', page)
+
+    def test_missing_and_flat_checks_have_explanations(self):
+        self.assertIn("choice offers A and B", explain_grade({"behaviorScore": 0, "steps": {"choice offers A and B": False}})[0])
+        self.assertIn("did not identify", explain_grade({"behaviorScore": 0, "steps": {}})[0])
+        self.assertEqual(explain_grade({"use": None, "behaviorScore": 1}), [])
+
+    def test_changed_files_are_separate_from_unchanged_files(self):
+        with tempfile.TemporaryDirectory() as temp:
+            write_source_view(Path(temp), {"src/App.tsx": "changed", "tsconfig.json": "unchanged"}, [],
+                              changed_files=["src/App.tsx"], removed_files=["src/old.ts"])
+            page = (Path(temp) / "index.html").read_text()
+            self.assertIn('aria-label="Agent-changed files"', page)
+            self.assertIn('Other project files (1)', page)
+            self.assertLess(page.index('Other project files (1)'), page.index('<h2>tsconfig.json</h2>'))
+            self.assertIn('<li>src/old.ts</li>', page)
+
+
+if __name__ == "__main__":
+    unittest.main()

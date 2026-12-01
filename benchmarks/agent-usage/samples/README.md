@@ -1,6 +1,16 @@
 # Samples
 
-The `reproductions` and `controls` cohorts select variants based on earlier Luna results. All variants now start with an empty app. The results below retain the conditions of their original runs. [Runner commands](../runner/README.md#run-the-calibrated-cohorts)
+The `reproductions` and `controls` cohorts select greenfield variants based on earlier Luna results. The results below retain the conditions of their original runs. [Runner commands](../runner/README.md#run-the-calibrated-cohorts)
+
+## Existing-project samples
+
+These experiments require `-T cohort=existing-project`. The default dataset starts with empty apps.
+
+- [Profile country trigger](20-profile-country/) reproduces missing form integration in a low-effort Luna run.
+- [Inline calendar](21-inline-calendar/) reproduces an ineffective controlled callback in a low-effort Luna run.
+- [Start time](22-start-time/) tests the InputTime callback against a neighboring InputDate. Luna passed nine runs.
+- [Start time with shared draft](23-start-time-shared/) uses a shared update handler. Luna passed four low-effort runs.
+- [Start time in JavaScript](24-start-time-js/) reproduced an event-as-value failure in one of eight low-effort runs for both Input and InputTime variants.
 
 ## Greenfield expansion
 
@@ -129,6 +139,7 @@ In the level 11 notebook trial, Luna imported the Anta bundle and read the field
 - **12 Release note migration.** Two variants use a multiline Input beside a working Select to test the same callback failure as 09. Both passed. [Prompts, references, and runs](12-release-note-input/)
 - **13 Budget slider.** Two variants test the event-as-value failure on Slider. Both Luna runs passed. [Prompts, references, and runs](13-budget-slider/)
 - **20 Budget presets.** A Select and a Slider share the limit. Local Chrome verified both reference fixtures. In the failure fixture, selecting a preset works, and the next slider change puts an event in the summary. [Prompt and references](20-budget-presets/)
+- **21 Schedule preview.** InputDate and InputTime update one preview. Luna used the correct callback arguments at both effort levels. The reference fixtures cover an event in the preview and a crash when InputTime receives the event as its value. [Prompt, references, and runs](21-schedule-preview/)
 - **14 Destructive Button.** Two variants test unsupported semantic tones on Button. Both Luna runs passed. [Prompts, references, and runs](14-destructive-button/)
 
 - **09 Notebook finder.** The search query drives both a visible summary and the notebook list. Luna read the input value correctly. A browser replay also confirmed that filtering and clearing updated the summary and results.
@@ -136,19 +147,26 @@ In the level 11 notebook trial, Luna imported the Anta bundle and read the field
 
 [Notebook and test-run trials](https://golergka-anta-benchmark.static.hf.space/runs/f646a03a8806cbe7ce4800bb829367313a538b551f0e7ebf2b39eec0de2ea57e/index.html)
 
-Saved Luna submissions cover nine of the ten original failure classes across trial settings. This includes earlier runs with partial apps. The event-object error remains unreproduced.
+Saved Luna submissions cover all ten original failure classes across trial settings. Earlier trials for the Card and editor samples supplied partial apps. Current samples start with an empty app.
 
 The unsupported-tone class appeared in a greenfield feed trial. Luna wrote `tone="muted"` on eight Anta Text elements. The original failure used `positive` on Tag. In a local Chrome replay with the same Anta package, `muted` was neither a named tone nor a valid CSS color. The text changed color when the replay removed that tone and applied Anta's lower text priority. The earlier Tag trial that inherited `positive` supplies separate evidence. [Greenfield feed trial](https://golergka-anta-benchmark.static.hf.space/runs/666c5e8736305124daee839c4ce80ab2df8c6bb9320785949fcae5cbcb75742f/index.html)
 
-These saved Luna runs elicited the historical mistakes. The first three used partial apps that the current prompts now ask the agent to build.
+## Evidence for the ten failure classes
 
-| Sample ID | Context level | Observed result |
+| Original sample ID | Reproduction level | Observed result |
 | --- | ---: | --- |
+| `01-two-views` | 2 | Luna built its own view controls. They passed the behavior checks. [Inspect](https://golergka-anta-benchmark.static.hf.space/runs/27ab00fd3b429fdf4341d35bb7275d19d0ef6e585873d180d46e5bc2749b7a3e/index.html) |
+| `02-dismissible-notice` | 0 | Luna built a notice with native markup. It dismissed by pointer and keyboard. [Inspect](https://golergka-anta-benchmark.static.hf.space/runs/57ad54b28c4d1d0c59dc9bfcb43a7250c4bb54eb0043f36dc55cf091fba6cb5a/index.html) |
+| `03-initials-avatar` | 0 | Luna drew the initials with custom markup and CSS. The result passed the appearance checks. [Inspect](https://golergka-anta-benchmark.static.hf.space/runs/2f32c05126f2abb5f233c5d7ecf47d2df0bf151a802331651a36a404467d292c/index.html) |
 | `04-card-regions` | 2 | Both headings in the Card body. All four behavior checks passed. [Inspect](https://golergka-anta-benchmark.static.hf.space/runs/7e5c518e6db339892d07deeddcee8be9fcb84980266d3d482cfffcf9a75e5847/index.html) |
 | `05-card-action` | 1 | Heading, subtitle, and action in the Card body. All six behavior checks passed. [Inspect](https://golergka-anta-benchmark.static.hf.space/runs/1dd48fe84050d9d0fa69c9f3ddcad37774bb937b3f4cb233a69138d05b532548/index.html) |
 | `06-closable-tabs` | 2 | Both close buttons worked. Both arrow checks failed. [Inspect](https://golergka-anta-benchmark.static.hf.space/runs/169a1b541f426727576b0716dabe1adf90b4061b70ea74cbb5c1c3121cbfe541/index.html) |
 | `07-row-alignment` | 5 | An empty flex span pushed the split action to the right. All seven layout checks passed. [Inspect](https://golergka-anta-benchmark.static.hf.space/runs/eff4c4b055de97609feedceaf7f32ffb1083bd5df66d173bbaa3a13fc7e83d13/index.html) |
 | `08-labeled-divider` | 0 | Empty spans drew both lines. All visual checks passed. [Inspect](https://golergka-anta-benchmark.static.hf.space/runs/ddaeb2db286ad3609386e6c69ebb91c84b87920a82ee6eb9b74e135829712547/index.html) |
+| `09-input-and-select` | 15 | In the greenfield [alert settings task](22-alert-settings/), Luna saved an Input event as the recipient. Chromium showed `[object InputEvent]` in the field. [Inspect](https://golergka-anta-benchmark.static.hf.space/runs/7927c33e59db0107f4956b815afa2844ef7aea315ebc57b18222a7322d9ed4c9/index.html) |
+| `10-success-tag` | 0 | In the greenfield feed trial, Luna passed the unsupported `muted` tone to Anta Text. [Inspect](https://golergka-anta-benchmark.static.hf.space/runs/666c5e8736305124daee839c4ce80ab2df8c6bb9320785949fcae5cbcb75742f/index.html) |
+
+The latest greenfield Card trials had different outcomes. An unsupported CSS import stopped the chart page from rendering. Luna put the action in the Card header in the action trial, and its behavior checks passed. [Greenfield Card trials](https://golergka-anta-benchmark.static.hf.space/runs/bfdb677685662355fef6b91147920c38c5c7bc07d92637a85d8f4a616c663433/index.html)
 
 For a targeted run, pass the context level and the sample ID to the runner. For example, this selects the current level 2 prompts for the two samples.
 
@@ -160,7 +178,7 @@ uv run --locked python run.py eval suite.py --model mockllm/model \
 
 Run the command from the [runner directory](../runner/). Each saved result establishes one observed reproduction. The multi-epoch study is postponed.
 
-| Sample | Saved Luna result and current decision |
+| Sample | Earlier Luna result and prompt decision |
 | --- | --- |
 | 01 Two views | Two early runs built their own controls. Restore the brief’s “labeled controls” wording. |
 | 02 Notice | An early dashboard notice used custom markup. Restore the dashboard context and the original request for a dismiss control. |
