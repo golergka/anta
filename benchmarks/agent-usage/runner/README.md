@@ -83,12 +83,15 @@ uv run --locked python run.py eval suite.py --model mockllm/model \
 ```
 
 Use `cohort=existing-project` to select samples that supply a starting app.
-Omit `context_level` when selecting a cohort. See the [sample records](../samples/README.md) for the observed results.
+Omit `context_level` for the `reproductions` and `controls` cohorts. For an
+existing-project prompt variant, pass both `-T cohort=existing-project` and
+`-T context_level=<level>`. [Sample records](../samples/README.md)
 
 ## Reproduce exploration failures
 
-Context level 0 runs every greenfield sample with a top-level prompt. Higher levels select prompt variants.
-The same browser grader scores all levels.
+The default suite runs every greenfield sample with a top-level prompt.
+Higher context levels select prompt variants. The same browser grader scores
+all variants of a sample.
 Only samples with a prompt for the chosen level are included. Use `--sample-id` to rerun a specific sample.
 
 ```sh

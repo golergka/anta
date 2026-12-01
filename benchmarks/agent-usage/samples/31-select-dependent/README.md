@@ -3,7 +3,7 @@
 Add a region Select to an existing settings panel. The selected region must
 update a dependent timezone readout and a reset action must restore the default.
 
-[Agent task and starter](contexts/20/) · [Browser grader](grader.mjs)
+[Agent task](contexts/20/) · [Browser grader](grader.mjs)
 
 The grader checks the initial default, pointer selection, dependent readout,
 and reset. Registered Anta Select earns use credit; a native select is a valid

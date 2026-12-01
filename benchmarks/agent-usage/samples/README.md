@@ -6,11 +6,16 @@ The `reproductions` and `controls` cohorts select greenfield variants based on e
 
 These experiments require `-T cohort=existing-project`. The default dataset starts with empty apps.
 
-- [Profile country trigger](20-profile-country/) reproduces missing form integration in a low-effort Luna run.
-- [Inline calendar](21-inline-calendar/) reproduces an ineffective controlled callback in a low-effort Luna run.
-- [Start time](22-start-time/) tests the InputTime callback against a neighboring InputDate. Luna passed nine runs.
-- [Start time with shared draft](23-start-time-shared/) uses a shared update handler. Luna passed four low-effort runs.
-- [Start time in JavaScript](24-start-time-js/) reproduced a callback failure in one of eight low-effort runs per variant.
+- [Profile country trigger](20-profile-country/) checks form submission with a custom Select trigger.
+- [Inline calendar](21-inline-calendar/) checks controlled date selection.
+- [Start time](22-start-time/) checks the InputTime callback alongside InputDate.
+- [Start time with shared draft](23-start-time-shared/) uses a shared update handler.
+- [Start time in JavaScript](24-start-time-js/) checks time callbacks in a JavaScript form.
+
+In early Luna trials, the country trigger failed form submission and the
+inline calendar failed to apply a controlled date change. Luna passed nine
+start-time runs and four runs with a shared draft. In the JavaScript form,
+Luna made a callback mistake in one of eight low-effort runs per variant.
 
 ## Greenfield expansion
 
@@ -19,6 +24,9 @@ These experiments require `-T cohort=existing-project`. The default dataset star
 - [Responsive settings panel](82-responsive-panel/) reproduced an Anta submit control that did not submit its form.
 - [Responsive Save action](130-responsive-save-action/) passed as a keyboard and layout control at 320 pixels.
 - [Independent toolbar toggles](144-toolbar-toggles/) passed as a correct-behavior control.
+
+Four [form sample drafts](../drafts/) retain the original prompts and partial
+apps. They need graders and reference fixtures before they enter a cohort.
 
 ## New candidate trials
 

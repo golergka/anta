@@ -1,4 +1,21 @@
 import { runGrader } from '../../runner/suite.mjs'
-import { waitForVisible } from '../../runner/locators.mjs'
-async function sample({ page, check }) { const select = page.locator('[aria-label="Assignee"]').filter({ visible: true }); await waitForVisible(select); await check('ArrowDown and Enter select Bob', async () => { await select.focus(); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await page.waitForTimeout(20); return await page.getByText('Assignee: bob', { exact: true }).isVisible() || await page.getByText('Bob', { exact: true }).isVisible() }); return null }
-await runGrader(sample)
+
+await runGrader(async ({ page, check }) => {
+  const select = page.getByRole('combobox', { name: 'Assignee' })
+    .or(page.getByRole('button', { name: /Assignee|^Alice$/ }))
+    .or(page.locator('a-input[aria-haspopup]'))
+    .filter({ visible: true }).first()
+  const bob = page.getByRole('option', { name: 'Bob', exact: true })
+  await check('ArrowDown and Enter select Bob', async () => {
+    await select.focus({ timeout: 1500 })
+    await page.keyboard.press('Enter')
+    await bob.waitFor({ timeout: 1500 })
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Enter')
+    await bob.waitFor({ state: 'hidden', timeout: 1500 })
+    const selection = page.getByText(/^(?:Assignee:\s*)?Bob$/i).filter({ visible: true }).first()
+    return await selection.isVisible() || await select.evaluate(control =>
+      (control.value ?? control.getAttribute('value'))?.toLowerCase() === 'bob')
+  })
+  return null
+})
