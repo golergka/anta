@@ -98,6 +98,8 @@ In three parallel comparison runs, the historical exploration brief still asked 
 
 ### Alternate tasks for the same failure classes
 
+Level 10 asks for the relevant Anta component in each prompt. The Card tasks leave the layout API open. The notebook finder changes the query through typing, recent searches, and Clear. The run history asks for three distinct Tag appearances. These variants use the same graders and start from an empty app.
+
 - **02 Delivery card notice.** Luna put an Anta Banner inside the card and passed all dismissal checks. A separate browser replay confirmed that dismissal preserved the schedule title and delivery list. [Inspect run](https://golergka-anta-benchmark.static.hf.space/runs/0088fca1f8a1b1631c077c270987584c29685001a77734aefe842e335476cc39/index.html)
 - **03 Photo editor.** Luna used Anta Avatar for the photo and initials. A separate browser replay confirmed that a local photo appears in the picture spot and that removing it restores **JD**. [Inspect run](https://golergka-anta-benchmark.static.hf.space/runs/abd0850440627cf9f9b5e74313aef55d82b15c9107c0ce352f52d6d2b764c168/index.html)
 
