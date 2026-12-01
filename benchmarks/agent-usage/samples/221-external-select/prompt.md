@@ -1,0 +1,1 @@
+The existing profile form is in the main content area. Add a Country selector to it. A Save action lives in the toolbar outside the form; activating Save must submit the profile form and show the selected country in the receipt.

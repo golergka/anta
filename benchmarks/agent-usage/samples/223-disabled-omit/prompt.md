@@ -1,0 +1,1 @@
+The existing profile form shows an enabled Country selector and a disabled Region selector with a visible current value. Submit the form and show only submitted enabled fields; the disabled region must remain visible but must not appear in the receipt.
