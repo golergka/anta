@@ -47,6 +47,8 @@ Level 3 restores the original filename-and-close-button groups for 07. The split
 
 For 01, level 3 asks the agent to build the feed switch and its neighboring composer together. Luna used Anta Tabs and again bound controlled selection to `onValueChange`. It also repeated the selected view text in the Card heading and body. The hand-built switch did not recur. [Feed composer trial](https://golergka-anta-benchmark.static.hf.space/runs/6f0903dbefb750b58f98a22a2f85b32be9a636453501c90e5b4ed4f7d2319811/index.html)
 
+For 02, level 3 uses the exact early wording with the current Anta brief. Luna chose Banner but did not register the Banner or Button custom elements. The notice appeared, but pointer and keyboard dismissal both failed. The historical notice used custom markup and dismissed correctly. [Early notice wording trial](https://golergka-anta-benchmark.static.hf.space/runs/ddc815f9e7b5dff96cf20b1105274cfd943e865b8b860e9be7ff47e77827e140/index.html)
+
 For 10, level 3 adds the original results table and asks for a check mark in the badge. Luna kept both panels and rendered **Passed** with the named `success` tone. It passed the appearance and Anta-use checks. [Results table trial](https://golergka-anta-benchmark.static.hf.space/runs/4b2a2034c4bea29e425e030bd66df42707b41be3696cebc6f8faa5e58cd315f5/index.html)
 
 For 09, level 3 adds the subscription panel and retains query state in the feed shell. Luna used `onValueChange` with the second argument’s `value`. Typing, replacing, and clearing the search field passed. [Feed shell trial](https://golergka-anta-benchmark.static.hf.space/runs/8c588fc888bf258a0cd1347e2729fd57d569f197c048466ea54640322f0b2838/index.html)
