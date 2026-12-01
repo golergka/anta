@@ -36,6 +36,11 @@ def publish(log: Path, api: HfApi, space_id: str) -> str:
         if not (viewer / "logs" / snapshot.name).is_file():
             raise ValueError(f"Inspect did not include {log.name} in the viewer bundle.")
 
+        index = viewer / "index.html"
+        html = index.read_text()
+        # Static Spaces redirect some font files to the Hugging Face CDN.
+        index.write_text(html.replace("font-src 'self';", "font-src 'self' https://*.cdn.hf.co;", 1))
+
         api.upload_folder(
             repo_id=space_id,
             repo_type="space",
