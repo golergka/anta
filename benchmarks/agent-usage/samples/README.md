@@ -45,6 +45,7 @@ Luna made a callback mistake in one of eight low-effort runs per variant.
 - [Feed metadata](210-feed-metadata-tone/) reproduced low-contrast timestamps and native markup in place of Anta Text.
 - [Report view export](211-controlled-report-tabs/) reproduced an unregistered tab switch and a failed export.
 - [Scrollable incident Card](212-scrolling-card-action/) reproduced a Refresh action that left its visible timestamp unchanged.
+- [Menu outside dismissal](240-menu-outside-dismiss/) reproduced an unresolved stylesheet import and a misleading button where the prompt asked for inert text.
 - [Disabled menu item](242-menu-disabled-skip/) passed as a keyboard control.
 - [Replacement menu trigger](243-menu-trigger-replace/) reproduced a trigger relabeling without the requested element replacement.
 - [Report section URL](270-expander-route-state/) reproduced a disclosure that could load a route but could never change it.
