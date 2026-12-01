@@ -12,7 +12,7 @@ class SuiteSelection(unittest.TestCase):
         with patch.object(suite, "COHORTS", cohorts), patch.object(
             suite, "isolated_codex", wraps=suite.isolated_codex
         ) as solver:
-            task = suite.anta_benchmark(cohort="example")
+            task = suite.anta_benchmark(cohort="example", agent_effort="low")
 
         card, divider = task.dataset
         card_context = suite.SAMPLES / card.id / "contexts" / "2"
@@ -20,7 +20,7 @@ class SuiteSelection(unittest.TestCase):
         self.assertEqual(card.metadata, {"context_level": 2})
         self.assertEqual(divider.input, suite.agent_prompt(suite.SAMPLES / divider.id))
         self.assertEqual(divider.metadata, {})
-        solver.assert_called_once_with(None, suite.verify)
+        solver.assert_called_once_with(None, suite.verify, effort="low")
 
     def test_context_directories_only_contain_prompts(self):
         for context in suite.SAMPLES.glob("*/contexts/*"):

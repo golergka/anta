@@ -183,7 +183,7 @@ def overlay_workspace(worker, directory):
 
 
 @solver
-def isolated_codex(agent_model, verify, timeout=180):
+def isolated_codex(agent_model, verify, timeout=180, *, effort=None):
     async def solve(state, generate):
         global shared_server
         controller = os.getenv("ANTA_CONTROLLER")
@@ -204,6 +204,7 @@ def isolated_codex(agent_model, verify, timeout=180):
                     client=SampleClient(shared_server, worker, url),
                     options=CodexRunOptions(
                         model=agent_model,
+                        effort=effort,
                         timeout_seconds=timeout,
                         sandbox="danger-full-access",
                         ephemeral=True,

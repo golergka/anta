@@ -11,3 +11,5 @@ The grader selects Standard, moves the slider one step, and resets the limit. It
 Select this greenfield variant with `context_level=12`. The earlier budget tasks use [sample 13](../13-budget-slider/).
 
 Luna read both component declarations before writing the form. It used the first argument for Select and the second for Slider. The shared state worked, and all four behavior checks passed. The isolated coding session used the shared Node base with read-only mounts. Local Chrome ran the browser grader on the submitted source. [Inspect run](https://golergka-anta-benchmark.static.hf.space/runs/945f2db2d4a36f25ed1762dc2db765b98f9cceea080a2b4f8b1c62d292856e92/index.html)
+
+At low reasoning effort, Luna again used the correct arguments. It imported Anta's JSX entry and omitted custom element registration. The slider did not respond to keyboard input, and the summary showed no event object. [Low-effort run](https://golergka-anta-benchmark.static.hf.space/runs/b186710d5c35dbd279ea44023a344861dffb94e346ae4636ddcce118565e4925/index.html)

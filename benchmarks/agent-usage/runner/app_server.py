@@ -176,6 +176,7 @@ class SampleClient:
                 {
                     "threadId": thread,
                     "input": [{"type": "text", "text": prompt}],
+                    "effort": options.effort,
                     "environments": [
                         {"environmentId": self.environment, "cwd": str(cwd)}
                     ],

@@ -78,7 +78,12 @@ def sample_contexts(context_level: int, cohort: str | None) -> dict[str, int]:
 
 
 @task
-def anta_benchmark(agent_model: str | None = None, context_level: int = 0, cohort: str | None = None):
+def anta_benchmark(
+    agent_model: str | None = None,
+    context_level: int = 0,
+    cohort: str | None = None,
+    agent_effort: str | None = None,
+):
     dataset = []
     for sample_id, level in sample_contexts(context_level, cohort).items():
         sample = SAMPLES / sample_id
@@ -93,7 +98,7 @@ def anta_benchmark(agent_model: str | None = None, context_level: int = 0, cohor
         raise ValueError(f"No samples define context level {context_level}")
     return Task(
         dataset=dataset,
-        solver=isolated_codex(agent_model, verify),
+        solver=isolated_codex(agent_model, verify, effort=agent_effort),
         scorer=[benchmark_result(), suite_score()],
         viewer=ViewerConfig(task_samples_view=TaskSamplesView(
             name="Anta benchmark",

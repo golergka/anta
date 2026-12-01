@@ -4,6 +4,9 @@ await runGrader(async ({ page, check, isAnta, note }) => {
   const slider = page.getByRole('slider', { name: 'Budget limit' })
   const summary = page.getByText(/^Limit:\s*/).filter({ visible: true }).first()
   const preset = page.getByRole('combobox', { name: 'Budget preset' }).and(page.locator('select'))
+  const presetLabel = page.locator('[slot="label"]').and(page.getByText('Budget preset', { exact: true }))
+  const antaTrigger = page.locator('a-input').filter({ has: presetLabel }).locator('button[part~="input"]')
+  const presetTrigger = page.getByRole('button', { name: /Budget preset/i }).or(antaTrigger).filter({ visible: true })
   const values = {}
 
   async function read(step, expected) {
@@ -17,7 +20,7 @@ await runGrader(async ({ page, check, isAnta, note }) => {
     if (await preset.count()) {
       await preset.selectOption({ label: 'Standard' })
     } else {
-      await page.getByRole('button', { name: /Budget preset/i }).click()
+      await presetTrigger.click()
       await page.getByText('Standard', { exact: true }).filter({ visible: true }).click()
     }
     return read('preset', 50)
