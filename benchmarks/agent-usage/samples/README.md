@@ -17,7 +17,9 @@ inline calendar failed to apply a controlled date change. Luna passed nine
 start-time runs and four runs with a shared draft. In the JavaScript form,
 Luna made a callback mistake in one of eight low-effort runs per variant.
 
-- [Multiple language values](220-multi-formdata/) checks that Select submits each selected code.
+- [Alert switch preview](40-switch-preview/) reproduced a state request that the preview never applied.
+- [Formatted release copy](64-copy-formatted/) reproduced an external copy action that left the clipboard empty.
+- [Multiple language values](220-multi-formdata/) reproduced a native picker in place of the required Anta Select.
 - [External form action](221-external-select/) reproduced a native selector in place of the required Anta Select.
 - [Incident filters](230-incident-view-tabs/) reproduced a custom tab strip in place of the required Anta Tabs.
 - [Activity search tabs](231-activity-tabs/) reproduced registration of the strip without its tab elements.
@@ -38,11 +40,13 @@ Luna made a callback mistake in one of eight low-effort runs per variant.
 - [Controlled settings dialog](181-controlled-dialog-request/) reproduced an unregistered editor that could never open.
 - [Untouched Select default](192-select-default-formdata/) reproduced an unregistered Select that omitted its default from FormData.
 - [Name editor autofocus](193-autofocus-rerender/) reproduced a package stylesheet import that prevented the editor from rendering.
+- [Feed metadata](210-feed-metadata-tone/) reproduced low-contrast timestamps and native markup in place of Anta Text.
 - [Report view export](211-controlled-report-tabs/) reproduced an unregistered tab switch and a failed export.
+- [Scrollable incident Card](212-scrolling-card-action/) reproduced a Refresh action that left its visible timestamp unchanged.
 
 The [drafts](../drafts/) include incomplete form tasks and cases that need
-grader calibration. The feed, scrolling Card, and wrapping toolbar graders
-depend on attributes that the prompts do not ask for. The region selector,
+grader calibration. The wrapping toolbar grader depends on an attribute
+that its prompt does not ask for. The region selector,
 project note, and plan receipt graders fail their passing fixtures.
 Six form and navigation drafts also need their reference grades calibrated.
 The package suggestions, disclosure preview, and panel status drafts need

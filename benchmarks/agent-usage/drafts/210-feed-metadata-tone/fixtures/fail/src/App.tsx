@@ -1,1 +1,0 @@
-export function App(){return <main>{['Deploy preview','Review permissions','Sync completed'].map((title,i)=><article key={title}><h2>{title}</h2><div data-feed-meta style={{color:'#aaa',opacity:.35}}>user {i+1} · today</div><strong>{i===1?'Review':'Done'}</strong></article>)}</main>}
