@@ -5,5 +5,6 @@ heading and the formatted notes as rich text. The grader checks the copied HTML
 and plain text.
 
 [Reference failure](fixtures/fail/) uses the article selector from outside that
-article. [Reference pass](fixtures/pass/) places the toolbar within the copy
-source. Other implementations that produce the required clipboard data pass.
+article. [Reference pass](fixtures/pass/) places the copy control inside the release article. The [extra-content failure](fixtures/fail-extra/) includes the other
+toolbar control in the copied content. Other
+implementations that produce the required clipboard data pass.

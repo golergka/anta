@@ -1,0 +1,69 @@
+main {
+  max-width: 58rem;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+}
+
+.contact-layout {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(16rem, 1.2fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.contact-layout form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.channel-preview {
+  min-height: 12rem;
+  padding: 1.5rem;
+  border: 1px solid #d8dce3;
+  border-radius: 0.75rem;
+  background: #f7f8fa;
+}
+
+.preview-label {
+  color: #5d6675;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.channel-preview h2 {
+  margin: 0.5rem 0;
+  font-size: 1.25rem;
+}
+
+.channel-preview p {
+  margin: 0 0 1.25rem;
+  color: #5d6675;
+  line-height: 1.5;
+}
+
+.preview-field {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #d8dce3;
+  border-radius: 0.5rem;
+  background: white;
+}
+
+.preview-field span {
+  color: #5d6675;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 600px) {
+  main {
+    padding: 2rem 1rem;
+  }
+
+  .contact-layout {
+    grid-template-columns: 1fr;
+  }
+}

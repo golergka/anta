@@ -1,0 +1,10 @@
+{
+  "use": true,
+  "behavior": false,
+  "steps": {
+    "recent label fits": true,
+    "tab help appears on hover": false,
+    "starred tab remains selectable": true,
+    "recent tab remains selectable": true
+  }
+}
