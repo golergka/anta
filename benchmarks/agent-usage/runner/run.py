@@ -79,8 +79,9 @@ def infrastructure(auth_volume, manifest):
             "--read-only",
             "--mount",
             mount,
-            manifest["controller_image"],
+            "--entrypoint",
             "python",
+            manifest["runtime_image"],
             "/opt/proxy.py",
         )
         cleanup.callback(remove, proxy)
@@ -105,7 +106,8 @@ def infrastructure(auth_volume, manifest):
             "--mount",
             mount + ",readonly",
             *auth_mount,
-            manifest["controller_image"],
+            manifest["runtime_image"],
+            "proxy",
         )
         cleanup.callback(remove, controller)
         deadline = time.monotonic() + 10

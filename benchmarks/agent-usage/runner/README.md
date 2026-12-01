@@ -80,7 +80,7 @@ See [the context designs](../samples/README.md) for the source evidence and the 
 
 ## Test the graders without inference
 
-After preparing the images, run:
+After building the runtime image and preparing Anta, run:
 
 ```sh
 uv run --locked python -m unittest discover -s tests -v
@@ -134,7 +134,8 @@ The worker has loopback networking only. It gets a writable React and TypeScript
 and read-only Anta dependencies, docs, types, and source.
 Anta source is available at `/opt/anta-source`.
 
-The worker image contains the locked dependencies, including React, TypeScript, and Vite.
+The controller, proxy, and workers use one image. It contains the locked dependencies, including React, TypeScript, and Vite.
+Workers use Chromium Headless Shell for browser grading.
 Workers share those image layers. The runner mounts the prepared Anta package and source snapshot read-only.
 The starter lists Anta as an optional peer. The mount supplies it without a registry install.
 The worker has no host checkout mount.

@@ -35,9 +35,11 @@ def docker(*args, timeout=40, capture=True, check=True):
 
 
 def load_runtime():
-    if not RUNTIME_MANIFEST.is_file():
-        raise RuntimeError("Run uv run python build_runtime.py to build the benchmark images")
-    return json.loads(RUNTIME_MANIFEST.read_text())
+    if RUNTIME_MANIFEST.is_file():
+        runtime = json.loads(RUNTIME_MANIFEST.read_text())
+        if "runtime_image" in runtime:
+            return runtime
+    raise RuntimeError("Run uv run python build_runtime.py to build the shared benchmark image")
 
 
 def load_manifest():
@@ -70,7 +72,7 @@ def sample_workspace(manifest):
             f"type=bind,src={artifact / 'package'},dst=/workspace/node_modules/@antadesign/anta,readonly",
             "--mount",
             f"type=bind,src={artifact / 'source'},dst=/opt/anta-source,readonly",
-            manifest["worker_image"],
+            manifest["runtime_image"],
         )
         deadline = time.monotonic() + 15
         while time.monotonic() < deadline:

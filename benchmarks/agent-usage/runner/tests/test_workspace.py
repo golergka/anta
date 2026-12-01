@@ -7,14 +7,26 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from run import infrastructure
 from workspace import overlay_workspace, sample_workspace
 
 
 class WorkerMounts(unittest.TestCase):
+    def test_controller_and_proxy_share_the_runtime_image(self):
+        image = "sha256:runtime"
+        with patch("run.docker", return_value=SimpleNamespace(returncode=0)) as docker:
+            with infrastructure(None, {"runtime_image": image}):
+                launches = [call.args for call in docker.call_args_list if call.args[0] == "run"]
+
+        proxy, controller = launches
+        self.assertEqual(proxy[-4:], ("--entrypoint", "python", image, "/opt/proxy.py"))
+        self.assertEqual(controller[-2:], (image, "proxy"))
+        self.assertIn("--network=none", controller)
+
     def test_worker_mounts_only_the_prepared_package_and_source(self):
         build = Path("/host/.build")
         artifact = "packages/selected"
-        manifest = {"worker_image": "sha256:worker", "anta_artifact": artifact}
+        manifest = {"runtime_image": "sha256:worker", "anta_artifact": artifact}
         with (
             patch("workspace.BUILD", build),
             patch("workspace.docker", return_value=SimpleNamespace(returncode=0)) as docker,
@@ -27,7 +39,7 @@ class WorkerMounts(unittest.TestCase):
             f"type=bind,src={build / artifact / 'package'},dst=/workspace/node_modules/@antadesign/anta,readonly",
             f"type=bind,src={build / artifact / 'source'},dst=/opt/anta-source,readonly",
         ])
-        self.assertEqual(command[-1], manifest["worker_image"])
+        self.assertEqual(command[-1], manifest["runtime_image"])
 
 
 class StarterFiles(unittest.TestCase):

@@ -90,7 +90,7 @@ export async function withBrowser(run) {
   try {
     await server.listen()
     const origin = `http://127.0.0.1:${server.httpServer.address().port}`
-    browser = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--disable-dev-shm-usage'] })
+    browser = await chromium.launch({ executablePath: '/usr/bin/chromium-headless-shell', args: ['--disable-dev-shm-usage'] })
     const page = await browser.newPage({ viewport: { width: 800, height: 600 }, reducedMotion: 'reduce' })
     page.setDefaultTimeout(2500)
     page.setDefaultNavigationTimeout(15000)

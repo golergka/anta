@@ -1,4 +1,4 @@
-"""Build the shared benchmark runtime images."""
+"""Build the shared benchmark runtime image."""
 
 import json
 import shutil
@@ -19,18 +19,14 @@ def build_runtime():
         )
         for file in ("Dockerfile", "bridge.py", "proxy.py"):
             shutil.copy2(HERE / file, context)
-        images = {}
-        for target in ("worker", "controller"):
-            image_id = context / f"{target}.iid"
-            docker(
-                "build", "--load", "--target", target,
-                "--tag", f"anta-benchmark-runtime:{target}",
-                "--iidfile", str(image_id), temporary,
-                timeout=None, capture=False,
-            )
-            images[f"{target}_image"] = image_id.read_text().strip()
+        image_id = context / "runtime.iid"
+        docker(
+            "build", "--load", "--tag", "anta-benchmark-runtime:local",
+            "--iidfile", str(image_id), temporary,
+            timeout=None, capture=False,
+        )
         pending = context / "runtime.json"
-        pending.write_text(json.dumps(images, indent=2) + "\n")
+        pending.write_text(json.dumps({"runtime_image": image_id.read_text().strip()}, indent=2) + "\n")
         pending.replace(RUNTIME_MANIFEST)
 
 
