@@ -1,7 +1,7 @@
 import { runGrader } from '../../runner/suite.mjs'
 await runGrader(async ({ page, check, isAnta }) => {
   const dialog = page.locator('a-dialog')
-  const body = page.getByText('Adjust your settings.')
+  const body = page.getByText('Adjust your settings.').first()
   const status = page.locator('p, output, [role=status]').filter({ hasText: /\b(?:open|closed)\b/i }).first()
   await check('starts closed', async () => !(await body.isVisible()) && /\bclosed\b/i.test(await status.textContent() || ''))
   await check('button opens dialog', async () => {

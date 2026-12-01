@@ -7,3 +7,7 @@ The grader opens the menus from the keyboard and tests both folder choices. Anta
 [Task](contexts/20/prompt.md) · [Browser grader](grader.mjs)
 
 [Reference failure](fixtures/fail/) · [Reference pass](fixtures/pass/)
+
+## Baseline replay
+
+The imported baseline row used Anta commit `c1addb2e44f9a5f44c8f62d6d4bd35cf8fdff10e` from log `2026-12-01T08-04-27-00-00_anta-benchmark_asbJ7HTfYgVrZ86mPrYP3n.eval`. Its saved source replayed all five checks after the action selector was relaxed to accept the visible trigger's chevron name. The original zero was therefore a locator false negative. The authored failure fixture still scores `0.6`: both folder choices work, while the first Escape incorrectly closes both levels.

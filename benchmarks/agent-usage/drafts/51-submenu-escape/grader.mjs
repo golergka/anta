@@ -7,7 +7,7 @@ const isFocused = async control => await control.count() === 1 && await control.
 })
 
 await runGrader(async ({ page, check, reload }) => {
-  const action = page.getByRole('button', { name: 'Project actions', exact: true })
+  const action = page.getByRole('button', { name: /Project actions/i }).filter({ visible: true }).first()
   const item = name => page.getByRole('menuitem', { name: new RegExp(`\\b${name}\\b`, 'i') })
   const move = item('Move to')
   const alpha = item('Alpha')
