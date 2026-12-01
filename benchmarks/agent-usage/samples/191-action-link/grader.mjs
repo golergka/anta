@@ -17,10 +17,12 @@ await runGrader(async ({ page, check, isAnta }) => {
     return action.evaluate(element => element.getRootNode().activeElement === element)
   })
   if (focusable) await page.keyboard.press('Enter')
-  await check('Enter goes to the password reset page', async () => {
-    await page.waitForURL(url => url.pathname === '/reset', { timeout: 1200 })
-    return true
-  })
+  await check('Enter goes to the password reset page', () =>
+    page.waitForURL(url => url.pathname === '/reset', { timeout: 1200 })
+      .then(() => true, error => {
+        if (error.name === 'TimeoutError') return false
+        throw error
+      }))
   await check('Password recovery does not validate or submit the form', () =>
     page.evaluate(() => sessionStorage.getItem('form-interaction') === null))
   return use

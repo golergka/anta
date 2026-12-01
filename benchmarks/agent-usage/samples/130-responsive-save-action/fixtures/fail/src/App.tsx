@@ -1,1 +1,12 @@
-export function App(){return <main><button aria-label="⌘S">💾</button><span>⌘S</span><p>Saved</p></main>}
+import { useState } from 'react'
+
+export function App() {
+  const [saved, setSaved] = useState(false)
+  return (
+    <main>
+      <button aria-label="⌘S" onClick={() => setSaved(true)}>💾</button>
+      <span>⌘S</span>
+      {saved && <p>Saved</p>}
+    </main>
+  )
+}

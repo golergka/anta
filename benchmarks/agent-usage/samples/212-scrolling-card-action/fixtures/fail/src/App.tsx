@@ -1,0 +1,1 @@
+export function App(){return <main><div className="card"><h2>Service health</h2><div data-incident-list style={{height:100,overflow:'auto'}}>{Array.from({length:12},(_,i)=><p key={i}>Incident {i+1}</p>)}<button>Refresh</button></div></div></main>}

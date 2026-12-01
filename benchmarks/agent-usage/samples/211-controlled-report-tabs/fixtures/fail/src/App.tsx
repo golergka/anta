@@ -1,0 +1,1 @@
+export function App(){return <main><div role="tablist"><button role="tab" aria-selected="true">Overview</button><button role="tab" aria-selected="false">Export log</button></div><p>Overview report</p><button>Export current report</button></main>}
