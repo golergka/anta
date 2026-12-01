@@ -57,8 +57,8 @@ def benchmark_result() -> Scorer:
 
 @task
 def anta_benchmark(agent_model: str | None = None, context_level: int = 0):
-    if context_level not in {0, 1, 2}:
-        raise ValueError("Choose context level 0, 1, or 2")
+    if context_level < 0:
+        raise ValueError("Context level cannot be negative")
     prompts = sorted((HERE.parent / "prompts").glob("[0-9][0-9]-*.md"))
     starter = None
     if context_level:
@@ -71,6 +71,8 @@ def anta_benchmark(agent_model: str | None = None, context_level: int = 0):
             for sample_id, path in starters.items()
             if (path / "prompt.md").is_file()
         ]
+        if not dataset:
+            raise ValueError(f"No benchmark prompts define context level {context_level}")
         starter = starters.__getitem__
     else:
         dataset = [Sample(id=prompt.stem, input=agent_prompt(prompt.name)) for prompt in prompts]

@@ -14,3 +14,11 @@ The starters leave the change under test for the agent to implement.
 
 These examples show what the exploration apps did. The small starters test whether similar circumstances elicit the same choices.
 Use the grader fixtures to check whether each historical failure is scored correctly, even when a fresh agent avoids it.
+
+## Level 3
+
+Card regions adds one neighboring chart Card as a source reference. The starter still renders one Card without a heading.
+Closable tabs keeps the working strip and asks the agent to preserve its keyboard behavior as it adds close controls.
+Row alignment adds the original spacer convention to a separate header. The toolbar under test still has only its leading group.
+Input and Select adds a small filtered table and a reusable value-first state updater beside the native field.
+Success Tag adds the original sibling Problems panel with a valid warning Tag. The default results panel still needs its Tag.

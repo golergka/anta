@@ -53,7 +53,8 @@ Inspect reports behavior, Anta use, and source scores. Each mean includes only s
 ## Reproduce exploration failures
 
 Context level 0 runs the ten standalone prompts. Level 1 adds the original app context to the prompt.
-Level 2 adds a small editable starter based on the original task. The same browser grader scores all levels.
+Level 2 adds a small editable starter based on the original task. Level 3 tests one more piece of local app context.
+The same browser grader scores all levels.
 Only samples with a prompt for the chosen level are included. Use `--sample-id` to rerun a specific sample.
 
 ```sh
