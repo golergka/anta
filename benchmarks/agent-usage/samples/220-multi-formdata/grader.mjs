@@ -3,17 +3,23 @@ import { runGrader } from '../../runner/suite.mjs'
 await runGrader(async ({ page, check, isAnta }) => {
   const form = page.locator('form')
   const trigger = form.locator('a-input')
+  const nativePicker = form.locator('select[multiple]')
   const picker = form.locator('a-menu')
   const use = await isAnta(picker, 'a-menu')
   const submit = page.getByRole('button', { name: /^Submit\b/i })
   const receipt = page.locator('output, [role="status"], [aria-live]').filter({ visible: true }).first()
   const selected = await check('The picker accepts two choices', async () => {
-    for (const label of ['Spanish', 'English']) {
-      const option = page.getByText(label, { exact: true }).filter({ visible: true }).last()
-      if (!await option.isVisible()) await trigger.click()
-      await option.click()
+    if (await nativePicker.count()) {
+      await nativePicker.selectOption({ label: 'Spanish' })
+      await nativePicker.selectOption([{ label: 'Spanish' }, { label: 'English' }])
+    } else {
+      for (const label of ['Spanish', 'English']) {
+        const option = page.getByText(label, { exact: true }).filter({ visible: true }).last()
+        if (!await option.isVisible()) await trigger.click()
+        await option.click()
+      }
+      await page.keyboard.press('Escape')
     }
-    await page.keyboard.press('Escape')
     const values = await form.evaluate(element => Array.from(new FormData(element).values()))
     return values.includes('en') && values.includes('es')
   })

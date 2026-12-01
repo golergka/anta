@@ -3,6 +3,7 @@ import { runGrader } from '../../runner/suite.mjs'
 await runGrader(async ({ page, check, isAnta, note }) => {
   const form = page.locator('form')
   const trigger = form.locator('a-input')
+  const nativePicker = form.locator('select')
   const picker = form.locator('a-menu')
   const save = page.getByRole('button', { name: /^Save\b/i })
   const receipt = page.locator('output, [role="status"], [aria-live]').filter({ visible: true }).first()
@@ -13,6 +14,10 @@ await runGrader(async ({ page, check, isAnta, note }) => {
     }, true)
   })
   const selected = await check('Canada can be selected', async () => {
+    if (await nativePicker.count()) {
+      await nativePicker.selectOption({ label: 'Canada' })
+      return await nativePicker.locator('option:checked').textContent() === 'Canada'
+    }
     await trigger.click()
     await page.getByText('Canada', { exact: true }).filter({ visible: true }).last().click()
     return (await trigger.evaluate(element => element.value ?? '')).includes('Canada')
