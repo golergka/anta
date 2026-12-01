@@ -1,6 +1,6 @@
 # Samples
 
-The `reproductions` and `controls` cohorts select greenfield variants based on earlier Luna results. The results below retain the conditions of their original runs. [Runner commands](../runner/README.md#run-the-calibrated-cohorts)
+The `reproductions` and `controls` cohorts select greenfield variants based on earlier Luna results. The results below describe the runs as recorded. Historical prompt and starter settings can differ from the current files. [Runner commands](../runner/README.md#run-the-calibrated-cohorts)
 
 ## Existing-project samples
 
@@ -10,7 +10,7 @@ These experiments require `-T cohort=existing-project`. The default dataset star
 - [Inline calendar](21-inline-calendar/) reproduces an ineffective controlled callback in a low-effort Luna run.
 - [Start time](22-start-time/) tests the InputTime callback against a neighboring InputDate. Luna passed nine runs.
 - [Start time with shared draft](23-start-time-shared/) uses a shared update handler. Luna passed four low-effort runs.
-- [Start time in JavaScript](24-start-time-js/) reproduced an event-as-value failure in one of eight low-effort runs for both Input and InputTime variants.
+- [Start time in JavaScript](24-start-time-js/) reproduced a callback failure in one of eight low-effort runs per variant.
 
 ## Greenfield expansion
 
@@ -135,7 +135,7 @@ In the level 11 notebook trial, Luna imported the Anta bundle and read the field
 - **02 Inline help notice.** Luna used Anta Banner with a separate link. Pointer and keyboard dismissal passed. Browser replay confirmed the link navigated to the details section while leaving the notice visible. [Inspect run](https://golergka-anta-benchmark.static.hf.space/runs/d17ec0b5ca5997bcf1459d379499d734e3b6d7093d42a71bccc291e88b24d524/index.html)
 - **03 Account menu.** Luna put Anta Avatar inside the menu trigger. Both initials checks passed. Browser replay confirmed the menu starts closed and opens with both requested actions. [Inspect run](https://golergka-anta-benchmark.static.hf.space/runs/890c6fad7a15d23ee9c998140fd3ffa3289ae783c48eb3ad5e90f286be44f1df/index.html)
 
-- **11 Deployment readiness.** This experiment uses the same tone checks as 10 with a different badge label. Select it with `context_level=5`. The default ten-sample dataset stays at level 0. [Prompt and reference fixtures](11-deploy-ready-tone/)
+- **11 Deployment readiness.** This experiment uses the same tone checks as 10 with a different badge label. Select it with `context_level=5`. The default dataset uses top-level greenfield prompts. [Prompt and reference fixtures](11-deploy-ready-tone/)
 - **12 Release note migration.** Two variants use a multiline Input beside a working Select to test the same callback failure as 09. Both passed. [Prompts, references, and runs](12-release-note-input/)
 - **13 Budget slider.** Two variants test the event-as-value failure on Slider. Both Luna runs passed. [Prompts, references, and runs](13-budget-slider/)
 - **20 Budget presets.** A Select and a Slider share the limit. Local Chrome verified both reference fixtures. In the failure fixture, selecting a preset works, and the next slider change puts an event in the summary. [Prompt and references](20-budget-presets/)
@@ -147,7 +147,8 @@ In the level 11 notebook trial, Luna imported the Anta bundle and read the field
 
 [Notebook and test-run trials](https://golergka-anta-benchmark.static.hf.space/runs/f646a03a8806cbe7ce4800bb829367313a538b551f0e7ebf2b39eec0de2ea57e/index.html)
 
-Saved Luna submissions cover all ten original failure classes across trial settings. Earlier trials for the Card and editor samples supplied partial apps. Current samples start with an empty app.
+Saved Luna submissions cover all ten original failure classes across trial settings. Earlier trials for the Card and editor samples supplied partial apps.
+The current greenfield variants start with empty apps.
 
 The unsupported-tone class appeared in a greenfield feed trial. Luna wrote `tone="muted"` on eight Anta Text elements. The original failure used `positive` on Tag. In a local Chrome replay with the same Anta package, `muted` was neither a named tone nor a valid CSS color. The text changed color when the replay removed that tone and applied Anta's lower text priority. The earlier Tag trial that inherited `positive` supplies separate evidence. [Greenfield feed trial](https://golergka-anta-benchmark.static.hf.space/runs/666c5e8736305124daee839c4ce80ab2df8c6bb9320785949fcae5cbcb75742f/index.html)
 
@@ -176,21 +177,10 @@ uv run --locked python run.py eval suite.py --model mockllm/model \
   --sample-id 04-card-regions,06-closable-tabs
 ```
 
-Run the command from the [runner directory](../runner/). Each saved result establishes one observed reproduction. The multi-epoch study is postponed.
+Run the command from the [runner directory](../runner/). The table records individual occurrences. The multi-epoch study is postponed.
 
-| Sample | Earlier Luna result and prompt decision |
-| --- | --- |
-| 01 Two views | Two early runs built their own controls. Restore the brief’s “labeled controls” wording. |
-| 02 Notice | An early dashboard notice used custom markup. Restore the dashboard context and the original request for a dismiss control. |
-| 03 Avatar | An early run drew the initials in CSS. Restore “one small circular user picture” and keep the size limit explicit. |
-| 04 Card regions | The standalone prompt elicited a subtitle in the body. The shared chart grid elicited both heading and subtitle in the body. The starter leaves both headings for the agent to implement. |
-| 05 Card action | The current chart starter elicited the historical placement mistake. Keep that variant. |
-| 06 Closable tabs | The revised file-navigator task elicited the original omission of arrow navigation. Pointer selection and both close checks passed. |
-| 07 Row alignment | Saved Luna runs used no empty spacer. Keep the variable file list from the original editor. |
-| 08 Divider | The current prompt elicited two empty spans. Keep the date-divider brief. |
-| 09 Feed search | Saved Luna runs kept the typed text, including with the original query state. Keep the search field and leave callback choice open. |
-| 10 Success Tag | The earlier run copied the invented app status into the tone. Restore the original warning badge in the neighboring panel and leave the query outcome in ordinary language. In one trial, Luna read the Tag declaration and chose `success`. [Level 2 trial](https://golergka-anta-benchmark.static.hf.space/runs/3e75f84e54e8c3d4ca670979af66294a264ed94892edea4d8de8efff8b37de0b/index.html) |
+### Earlier comparison runs
 
-[Early suite](https://golergka-anta-benchmark.static.hf.space/runs/e0fc12d5ff2aa0790bb2673199e23394ec40b4e360a72899411734a1010a75b2/index.html) · [Early notice run](https://golergka-anta-benchmark.static.hf.space/runs/3c4c264621cf6e5bba697b8dccdd2d3d0975c10b231a7b5d8fdd209d6d2110ea/index.html) · [Current standalone run before restoration](https://golergka-anta-benchmark.static.hf.space/runs/ddaeb2db286ad3609386e6c69ebb91c84b87920a82ee6eb9b74e135829712547/index.html) · [Earlier Tag run](https://golergka-anta-benchmark.static.hf.space/runs/393e03f1623d1dabf6dcd933d28cf6ac6901045f12b86c437ec5740f084f79dd/index.html)
+[Early suite](https://golergka-anta-benchmark.static.hf.space/runs/e0fc12d5ff2aa0790bb2673199e23394ec40b4e360a72899411734a1010a75b2/index.html) · [Early notice run](https://golergka-anta-benchmark.static.hf.space/runs/3c4c264621cf6e5bba697b8dccdd2d3d0975c10b231a7b5d8fdd209d6d2110ea/index.html) · [Current standalone run before restoration](https://golergka-anta-benchmark.static.hf.space/runs/ddaeb2db286ad3609386e6c69ebb91c84b87920a82ee6eb9b74e135829712547/index.html) · [Earlier Tag run](https://golergka-anta-benchmark.static.hf.space/runs/393e03f1623d1dabf6dcd933d28cf6ac6901045f12b86c437ec5740f084f79dd/index.html) · [Tag level 2 trial](https://golergka-anta-benchmark.static.hf.space/runs/3e75f84e54e8c3d4ca670979af66294a264ed94892edea4d8de8efff8b37de0b/index.html)
 
 In a fresh trial of the restored prompts, Luna passed 01, 02, and 03 using Anta Tabs, Banner, and Avatar. The earlier failures are confirmed in the saved submissions. The restored prompts include the shared Anta brief, which those early runs did not receive. [Restoration trial](https://golergka-anta-benchmark.static.hf.space/runs/c237931a8484104f8772550f71c87103f494efeadc68b7463c0ed48ab9d36a23/index.html)
