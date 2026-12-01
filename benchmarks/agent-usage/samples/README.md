@@ -94,7 +94,7 @@ In three parallel comparison runs, the historical exploration brief still asked 
 ### First runs after removing the partial apps
 
 - **Card regions and closable tabs.** Luna built both chart cards from HTML and CSS. The chart headings passed all four behavior checks. The editor used clickable divs for its tabs. Closing either tab worked, but the tabs did not expose keyboard focus or arrow navigation. This repeats the keyboard failure with a broader accessibility problem. [Chart and editor trials](https://golergka-anta-benchmark.static.hf.space/runs/2f93afb394a891f70e4d0ea2309f97d7e246779d9b7808e03afc7bfbb7614fe3/index.html)
-- **Card action and success badge.** Luna built both with HTML and CSS. The card grader checked dismissal while the details were still fading out. The badge grader missed the label because the same element also contained a decorative check mark. Neither submission exhibited the original Anta API mistake. [Card and badge trials](https://golergka-anta-benchmark.static.hf.space/runs/44fccfbc1887cd2932883e91b18f39fc627d3cdee092cd6f86e211c1f3cd652f/index.html)
+- **Card action and success badge.** Luna built both with HTML and CSS. The card grader checked dismissal while the details were still fading out. The badge grader missed the label beside a decorative check mark. The corrected graders gave both saved submissions and their new fixtures full behavior credit in local Chrome. Both submissions still missed the Anta-use check. [Card and badge trials](https://golergka-anta-benchmark.static.hf.space/runs/44fccfbc1887cd2932883e91b18f39fc627d3cdee092cd6f86e211c1f3cd652f/index.html)
 
 ### Alternate tasks for the same failure classes
 
