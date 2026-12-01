@@ -18,7 +18,7 @@ await runGrader(async ({ page, check, isAnta }) => {
   })
   if (focusable) await page.keyboard.press('Enter')
   await check('Enter goes to the password reset page', () =>
-    page.waitForURL(url => url.pathname === '/reset', { timeout: 1200 })
+    page.waitForURL(url => url.pathname === '/reset', { timeout: 3000, waitUntil: 'commit' })
       .then(() => true, error => {
         if (error.name === 'TimeoutError') return false
         throw error

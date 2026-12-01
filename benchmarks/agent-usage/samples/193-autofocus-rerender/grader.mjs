@@ -11,7 +11,6 @@ await runGrader(async ({ page, check, isAnta }) => {
   const edit = page.getByRole('button', { name: /^Edit$/i })
   const name = labeledInput(page, /^Name$/i)
   const refresh = page.getByRole('button', { name: /^Refresh$/i })
-  const close = page.getByRole('button', { name: /^Close$/i })
   const status = visibleText(page, /\bRefreshed\b/i)
   await check('Opening focuses Name', async () => {
     await edit.click()
@@ -27,8 +26,7 @@ await runGrader(async ({ page, check, isAnta }) => {
       && await hasFocus(refresh)
   })
   await check('Closing restores focus to Edit', async () => {
-    if (await close.count() === 1) await close.click()
-    else await page.keyboard.press('Escape')
+    await page.keyboard.press('Escape')
     await name.waitFor({ state: 'hidden' })
     return hasFocus(edit)
   })
