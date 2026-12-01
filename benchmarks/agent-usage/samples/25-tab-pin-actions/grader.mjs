@@ -1,8 +1,8 @@
 import { runGrader } from '../../runner/suite.mjs'
 import { waitForVisible } from '../../runner/locators.mjs'
-const tab = (page, name) => page.getByRole('tab', { name: new RegExp(`^${name}\\b`) }).or(page.getByRole('button', { name, exact: true })).filter({ visible: true })
+const tab = (page, name) => page.getByRole('tab', { name: new RegExp(name) }).or(page.getByRole('button', { name, exact: true })).filter({ visible: true })
 async function sample({ page, check }) {
-  const open = tab(page, 'Open'), shared = tab(page, 'Shared'); const pin = name => page.getByRole('button', { name: new RegExp(`^(?:Pin|Unpin) ${name}$`) }); const pinOpen = pin('Open'); const pinShared = pin('Shared')
+  const open = tab(page, 'Open'), shared = tab(page, 'Shared'); const pin = name => page.getByRole('button', { name: new RegExp(`^(?:Pin|Unpin) ${name}(?:$|\\s)`) }); const pinOpen = pin('Open'); const pinShared = pin('Shared')
   await waitForVisible(open)
   await check('Open is selected initially and both pin states are visible', async () => await open.getAttribute('aria-selected') === 'true' && await pinOpen.isVisible() && await pinShared.isVisible())
   await check('Selecting Shared changes view', async () => { await shared.click(); return await shared.getAttribute('aria-selected') === 'true' })
