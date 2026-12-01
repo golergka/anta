@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
-from dotenv import load_dotenv
+from dotenv import dotenv_values, load_dotenv
 from huggingface_hub import HfApi, get_token
 
 from publish import publish
@@ -26,16 +26,19 @@ def remove(name):
 
 
 def host_auth():
-    home = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))
+    configured_home = os.environ.get("ANTA_CODEX_HOME") or dotenv_values(HERE / ".env").get(
+        "ANTA_CODEX_HOME"
+    )
+    home = Path(configured_home or os.environ.get("CODEX_HOME", Path.home() / ".codex")).expanduser()
     try:
         auth = json.loads((home / "auth.json").read_text())
     except FileNotFoundError:
-        return None
-    if auth.get("auth_mode") != "chatgpt" or not auth.get("tokens"):
-        return None
-    source = auth["tokens"]
+        auth = {}
+    source = auth.get("tokens") or {}
     fields = ("access_token", "id_token", "account_id")
-    if not all(source.get(field) for field in fields):
+    if auth.get("auth_mode") != "chatgpt" or not all(source.get(field) for field in fields):
+        if configured_home:
+            raise SystemExit(f"Sign in to Codex with ChatGPT in ANTA_CODEX_HOME ({home}).")
         return None
     # The controller gets a short-lived session. The host owns token refresh.
     return {

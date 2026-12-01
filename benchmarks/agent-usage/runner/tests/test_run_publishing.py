@@ -1,5 +1,6 @@
 """Check evaluation naming and publication without running an agent."""
 
+import json
 import os
 import subprocess
 import sys
@@ -19,6 +20,33 @@ def fake_infrastructure(_auth_volume, _manifest):
 
 
 class RunPublishing(unittest.TestCase):
+    def test_runner_config_selects_codex_home_and_prevents_fallback(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            default_home = root / "default"
+            default_home.mkdir()
+            alternate_home = root / "alternate"
+            alternate_home.mkdir()
+            for home in (default_home, alternate_home):
+                (home / "auth.json").write_text(json.dumps({
+                    "auth_mode": "chatgpt",
+                    "tokens": {
+                        "access_token": "access",
+                        "id_token": "id",
+                        "account_id": home.name,
+                        "refresh_token": "refresh",
+                    },
+                }))
+            (root / ".env").write_text(f"ANTA_CODEX_HOME={alternate_home}\n")
+
+            with patch.object(run, "HERE", root), patch.dict(os.environ, {"CODEX_HOME": str(default_home)}, clear=True):
+                tokens = run.host_auth()["tokens"]
+                self.assertEqual(tokens["account_id"], "alternate")
+                self.assertEqual(tokens["refresh_token"], "")
+                (alternate_home / "auth.json").unlink()
+                with self.assertRaisesRegex(SystemExit, "ANTA_CODEX_HOME"):
+                    run.host_auth()
+
     def test_named_evaluation_publishes_only_its_own_log(self):
         with TemporaryDirectory() as directory:
             parent = Path(directory)
