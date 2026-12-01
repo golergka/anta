@@ -6,6 +6,7 @@ The `reproductions` and `controls` cohorts select variants based on earlier Luna
 
 - [Responsive service-health card](40-responsive-card/) reproduced a rebuilt Card and clipped layout.
 - [Reviewable export notice](41-reviewable-banner/) reproduced incorrect message state after reopening.
+- [Independent toolbar toggles](144-toolbar-toggles/) passed as a correct-behavior control.
 
 ## New candidate trials
 

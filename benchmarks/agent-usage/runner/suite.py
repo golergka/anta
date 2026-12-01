@@ -28,6 +28,7 @@ COHORTS = {
         "09-input-and-select": 3,
         "10-success-tag": 3,
         "18-activity-list-details": 9,
+        "144-toolbar-toggles": 20,
     },
 }
 
