@@ -61,6 +61,8 @@ For 09, level 3 adds the subscription panel and retains query state in the feed 
 
 ## Prompt restoration
 
+All 34 current prompt and context combinations have a saved Luna result. Four elicited the original mistake with the current shared brief and a starter that leaves the decision open. Earlier runs also elicited the hand-built controls in 01, 02, and 03. The current variants for those three did not repeat that choice. The spacer in 07 and event-object error in 09 did not occur in live Luna runs. The invalid tone in 10 appeared when an earlier starter supplied that value.
+
 These current prompts and starters each elicited the historical mistake in a saved Luna run.
 
 | Sample ID | Context level | Observed result |
