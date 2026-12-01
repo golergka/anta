@@ -13,8 +13,14 @@ by task in [the documentation index](./docs/index.md).
 Use Anta components for common interface patterns:
 
 ```tsx
-import { Avatar, Card, Tag, initials } from '@antadesign/anta/bundle'
+import { Avatar, Card, Tag } from '@antadesign/anta/bundle'
 import '@antadesign/anta/bundle.css'
+
+const initials = {
+  headRadiusTop: { mode: 'off' },
+  headRadiusBottom: { mode: 'off' },
+  bodyBorderRadius: { mode: 'off' },
+} as const
 
 <Avatar name="Jamie Doe" generator={initials} />
 <Card header="Storage" subtitle="This month">24 GB used</Card>
