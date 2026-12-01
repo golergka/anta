@@ -63,6 +63,9 @@ For 09, level 3 adds the subscription panel and retains query state in the feed 
 
 ### Alternate tasks for the same failure classes
 
+- **01 Saved view.** Luna used Anta Tabs. The scored checks passed, and a separate browser replay confirmed that view **B** survives reload. The Anta request-blocking diagnostic could not replay a click on the already-selected **B** after reload. [Inspect run](https://golergka-anta-benchmark.static.hf.space/runs/bfd1bb5f5ef26ba7ce356c15787a7a642bcde8b107cf68cb7d8e8ab149bceb8b/index.html)
+- **03 Changing account.** Luna used Anta Avatar. The scored initials checks passed, and a separate browser replay confirmed that selecting Robin Lee updates the badge to **RL**. [Inspect run](https://golergka-anta-benchmark.static.hf.space/runs/0fa19a3de94f8a3a4fcabc8f243d60fb7927a64b3e21afc5cf1bbd8df2c99049/index.html)
+
 - **01 Report toolbar.** Luna used Anta Tabs but wired controlled selection to the callback that runs after a change. Export downloaded the displayed line, but the view switch stayed on **A**. [Inspect run](https://golergka-anta-benchmark.static.hf.space/runs/b37b98709b2fae9e45c80eb2f7313d8e96c0464202ec504a5cffe9be1b00a334/index.html)
 - **07 Resizable file toolbar.** Luna added an empty flex span to push the split action to the far edge. All seven layout checks passed. A browser replay also confirmed right-edge alignment after selecting **Compact** and closing a file. This reproduces the spacer failure. [Inspect run](https://golergka-anta-benchmark.static.hf.space/runs/eff4c4b055de97609feedceaf7f32ffb1083bd5df66d173bbaa3a13fc7e83d13/index.html)
 
@@ -79,7 +82,7 @@ For 09, level 3 adds the subscription panel and retains query state in the feed 
 
 [Notebook and test-run trials](https://golergka-anta-benchmark.static.hf.space/runs/f646a03a8806cbe7ce4800bb829367313a538b551f0e7ebf2b39eec0de2ea57e/index.html)
 
-All 47 current prompt and context combinations have a saved Luna result. Five elicited the original mistake with the current shared brief and a starter that leaves the decision open. Earlier runs also elicited the hand-built controls in 01, 02, and 03. The current variants for those three did not repeat that choice. The event-object error in 09 did not occur in live Luna runs. The invalid tone in 10 appeared when an earlier starter supplied that value.
+All 49 current prompt and context combinations have a saved Luna result. Five elicited the original mistake with the current shared brief and a starter that leaves the decision open. Earlier runs also elicited the hand-built controls in 01, 02, and 03. The current variants for those three did not repeat that choice. The event-object error in 09 did not occur in live Luna runs. The invalid tone in 10 appeared when an earlier starter supplied that value.
 
 These current prompts and starters each elicited the historical mistake in a saved Luna run.
 
