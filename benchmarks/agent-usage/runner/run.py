@@ -18,6 +18,7 @@ from publish import publish
 from workspace import HERE, docker, load_manifest, load_runtime
 
 DEFAULT_AUTH_VOLUME = "anta-benchmark-codex-auth"
+DEFAULT_AGENT_MODEL = "gpt-5.6-luna"
 
 
 def remove(name):
@@ -140,6 +141,9 @@ def main():
     parser.add_argument("--no-publish", action="store_true", help="Keep the run local")
     parser.add_argument("--log-dir", type=Path, help="Parent directory for evaluation logs")
     parser.add_argument("--tags", help="Additional comma-separated Inspect tags")
+    parser.add_argument("--agent-model", help="Codex model (default: gpt-5.6-luna)")
+    parser.add_argument("--model", help=argparse.SUPPRESS)
+    parser.add_argument("-T", "--task-arg", action="append", default=[])
     parser.add_argument("action", choices=["login", "eval"])
     args, remaining = parser.parse_known_args()
     api = None
@@ -147,6 +151,18 @@ def main():
         name = (args.name or "").strip()
         if not name or "," in name or "\n" in name or "\r" in name:
             parser.error("Give this run a non-empty --name without commas or line breaks.")
+        legacy_models = [item.partition("=")[2] for item in args.task_arg if item.startswith("agent_model=")]
+        if len(legacy_models) > 1 or (legacy_models and args.agent_model and legacy_models[0] != args.agent_model):
+            parser.error("Supply one consistent Codex model.")
+        agent_model = (args.agent_model or (legacy_models[0] if legacy_models else DEFAULT_AGENT_MODEL)).strip()
+        if not agent_model or any(char in agent_model for char in ",/ \t\r\n"):
+            parser.error("Give --agent-model one Codex model name.")
+        if args.model and args.model not in ("mockllm/model", f"codex/{agent_model}"):
+            parser.error("Use --agent-model to select the Codex model.")
+        task_args = [item for item in args.task_arg if not item.startswith("agent_model=")]
+        for item in [*task_args, f"agent_model={agent_model}"]:
+            remaining.extend(["-T", item])
+        remaining.extend(["--model", f"codex/{agent_model}"])
         if not args.no_publish:
             load_dotenv(HERE / ".env")
             space_id = os.getenv("ANTA_HF_SPACE")
@@ -199,7 +215,7 @@ def main():
         }
         eval_env.pop("HF_TOKEN", None)
         subprocess.run(
-            [str(Path(sys.executable).with_name("inspect")), "eval", *remaining],
+            [sys.executable, str(HERE / "inspect_codex.py"), "eval", *remaining],
             cwd=HERE,
             env=eval_env,
             check=True,
