@@ -63,7 +63,7 @@ python3 -m http.server 18765 --bind 127.0.0.1 --directory .build/artifacts
 Keep the server running while you open the link in Inspect. Set `ANTA_PREVIEW_ORIGIN` before the evaluation to use a different server origin.
 If the app build fails, the sample result includes the build error.
 
-## Run all ten samples
+## Run the default suite
 
 ```sh
 uv run --locked python run.py eval suite.py --model mockllm/model -T agent_model=gpt-5.6-luna --max-samples 3
@@ -82,11 +82,12 @@ uv run --locked python run.py eval suite.py --model mockllm/model \
   -T agent_model=gpt-5.6-luna -T cohort=reproductions --max-samples 3
 ```
 
+Use `cohort=existing-project` to select samples that supply a starting app.
 Omit `context_level` when selecting a cohort. See the [sample records](../samples/README.md) for the observed results.
 
 ## Reproduce exploration failures
 
-Context level 0 runs the ten standalone prompts. Higher levels describe a different task or add details from the original interface.
+Context level 0 runs every greenfield sample with a top-level prompt. Higher levels select prompt variants.
 The same browser grader scores all levels.
 Only samples with a prompt for the chosen level are included. Use `--sample-id` to rerun a specific sample.
 
@@ -113,7 +114,7 @@ uv run --locked python -m unittest discover -s tests -v
 ```
 
 The integration tests load passing and failing apps into fresh workers. They check the browser scores and the Inspect verdict.
-They require Docker and the prepared images. They use no Codex sign-in or model calls.
+They require the prepared Docker runtime image. They use no Codex sign-in or model calls.
 
 Set `ANTA_FIXTURE_SAMPLES` to a space-separated list of sample IDs to check one batch.
 
