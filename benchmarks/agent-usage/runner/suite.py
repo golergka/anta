@@ -43,6 +43,7 @@ COHORTS = {
         "321-queued-notifications": 20,
         "375-record-undo-notice": 21,
         "376-narrow-long-action": 20,
+        "377-two-rich-copies": 20,
     },
     "controls": {
         "02-dismissible-notice": 1,

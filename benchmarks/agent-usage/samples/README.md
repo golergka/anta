@@ -30,6 +30,8 @@ Luna made a callback mistake in one of eight low-effort runs per variant.
 - [Optional device serial](255-registration-toggle/) reproduced a visible serial value that never reached the receipt.
 - [Volume FormData](282-range-formdata/) passed as a control for keyboard changes reaching the form.
 - [Keyboard submit intent](313-enter-submit-intent/) passed as a control for Enter saving a draft and Publish remaining separate.
+- [Disabled radio and Enter](353-radio-disabled-enter/) passed as a control for skipping a disabled option and submitting the current choice.
+- [Separate toaster regions](380-isolated-toaster-regions/) passed as a control for keeping Activity and Settings notices independent.
 
 ## Greenfield expansion
 
@@ -65,6 +67,7 @@ Luna made a callback mistake in one of eight low-effort runs per variant.
 - [Independent notifications](321-queued-notifications/) reproduced a package stylesheet import that stopped both notices from rendering.
 - [Archive with per-record Undo](375-record-undo-notice/) reproduced a package stylesheet import that prevented the archive interface from rendering.
 - [Long warning action](376-narrow-long-action/) reproduced custom markup in place of the required Anta warning. Layout and both activation methods passed.
+- [Report summary and citation](377-two-rich-copies/) reproduced a summary that omitted the report heading from the clipboard. Citation copy passed.
 
 The [drafts](../drafts/) include incomplete form tasks and cases that need
 grader calibration. The wrapping toolbar grader depends on an attribute
