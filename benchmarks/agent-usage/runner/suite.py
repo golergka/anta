@@ -23,6 +23,7 @@ COHORTS = {
         "170-menu-registration": 20,
         "181-controlled-dialog-request": 21,
         "192-select-default-formdata": 20,
+        "193-autofocus-rerender": 20,
     },
     "controls": {
         "02-dismissible-notice": 1,
@@ -30,8 +31,10 @@ COHORTS = {
         "09-input-and-select": 3,
         "10-success-tag": 3,
         "18-activity-list-details": 9,
+        "47-card-footer-toggle": 21,
         "130-responsive-save-action": 20,
         "144-toolbar-toggles": 20,
+        "175-slider-registration": 20,
     },
 }
 

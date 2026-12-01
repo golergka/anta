@@ -4,7 +4,7 @@
 
 Test ownership of Card footer content and independent action behavior while preserving existing heading/body regions.
 
-[Agent prompt](contexts/20/prompt.md) · [Browser grader](grader.mjs)
+[Agent prompt](contexts/21/prompt.md) · [Browser grader](grader.mjs)
 
 ## Scoring
 
@@ -22,3 +22,9 @@ Based on the archived Card-region analysis and its documented footer API: https:
 ## Grader reference cases
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
+
+In context 21, Luna at low effort used the installed Card footer and passed
+all four behavior checks. Retain this as a control for Card composition.
+
+Anta revision `838ba990465cd85c7b7ef3b785f59c57c4274f9e`.
+Inspect run `2026-12-01T06-33-54-00-00_anta-benchmark_3rinfRAF6cu3tqwWsMakCQ.eval`.

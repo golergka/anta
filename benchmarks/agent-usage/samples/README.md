@@ -24,12 +24,15 @@ Luna made a callback mistake in one of eight low-effort runs per variant.
 
 - [Responsive service-health card](40-responsive-card/) reproduced a rebuilt Card and clipped layout.
 - [Reviewable export notice](41-reviewable-banner/) reproduced incorrect message state after reopening.
+- [Card footer toggle](47-card-footer-toggle/) passed as a Card composition control.
 - [Responsive settings panel](82-responsive-panel/) reproduced an Anta submit control that did not submit its form.
 - [Responsive Save action](130-responsive-save-action/) passed as a keyboard and layout control at 320 pixels.
 - [Independent toolbar toggles](144-toolbar-toggles/) passed as a correct-behavior control.
 - [Project actions menu](170-menu-registration/) reproduced a menu that could neither open nor accept a keyboard selection.
+- [Volume slider](175-slider-registration/) passed as a keyboard range control.
 - [Controlled settings dialog](181-controlled-dialog-request/) reproduced an unregistered editor that could never open.
 - [Untouched Select default](192-select-default-formdata/) reproduced an unregistered Select that omitted its default from FormData.
+- [Name editor autofocus](193-autofocus-rerender/) reproduced a package stylesheet import that prevented the editor from rendering.
 
 The [drafts](../drafts/) include incomplete form tasks and cases that need
 grader calibration. The feed, scrolling Card, and wrapping toolbar graders
