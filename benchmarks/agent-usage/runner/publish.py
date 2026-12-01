@@ -52,7 +52,7 @@ def publish(log: Path, api: HfApi, space_id: str) -> str:
                 if not (source / directory / "index.html").is_file():
                     raise ValueError(f"Missing {directory} for {sample.id}: {artifact}")
                 shutil.copytree(source / directory, target / source.name)
-                new_url = f"{space.host.rstrip('/')}/{destination}/{prefix}/{source.name}/"
+                new_url = f"{space.host.rstrip('/')}/{destination}/{prefix}/{source.name}/index.html"
                 verification[key] = new_url
                 for score in (sample.scores or {}).values():
                     if score.explanation:
