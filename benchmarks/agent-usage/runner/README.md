@@ -34,7 +34,8 @@ Docker saves that login in a private volume. Use `--auth-volume <name>` to selec
 Use `--max-samples 4` to run up to four samples at once.
 Use `-T agent_model=<model>` to select a model from the signed-in account.
 For `suite.py`, use `-T agent_effort=<effort>` to override the model's default reasoning effort.
-Give each evaluation a `--name`. Use `--no-publish` for a local run.
+Give each evaluation a `--name`. Inspect displays the name in its Tags column.
+Use `--no-publish` for a local run.
 Inspect writes scores to a new directory under `logs/`. Coloph writes agent
 records to `agent-runs/`.
 
