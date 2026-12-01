@@ -17,7 +17,7 @@ export interface InputChangeAttrs {
   value: string
   /** The field's `name` — handy for keyed updates: `s => ({ ...s, [name]: value })`.
    *  The one caller-provided field carried here, for that pattern; read anything
-   *  else (`id`, `type`, `className`) off `event.target`. */
+   *  else (`id`, `type`, `className`) from `event.currentTarget`. */
   name?: string
   /** `true` when the value is empty. */
   empty: boolean
