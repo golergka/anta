@@ -16,7 +16,7 @@ pnpm install --frozen-lockfile
 cd benchmarks/agent-usage/runner
 uv sync --locked
 uv run python prepare.py
-uv run python run.py eval smoke.py --model mockllm/model
+uv run python run.py eval smoke.py --name "Smoke test" --no-publish --model mockllm/model
 uv run inspect view
 ```
 
@@ -35,7 +35,7 @@ Inspect writes scores to `logs/` and Coloph writes agent records to `agent-runs/
 ## Run the two-view sample
 
 ```sh
-uv run --locked python run.py eval two_views.py --model mockllm/model -T agent_model=gpt-5.6-luna
+uv run --locked python run.py eval two_views.py --name "Two views" --model mockllm/model -T agent_model=gpt-5.6-luna
 ```
 
 Chromium checks component use and behavior in the worker. Each behavior check earns partial credit.
@@ -62,7 +62,7 @@ If the app build fails, the sample result includes the build error.
 ## Run all ten samples
 
 ```sh
-uv run --locked python run.py eval suite.py --model mockllm/model -T agent_model=gpt-5.6-luna --max-samples 3
+uv run --locked python run.py eval suite.py --name "Full benchmark" --model mockllm/model -T agent_model=gpt-5.6-luna --max-samples 3
 ```
 
 Inspect reports behavior, Anta use, and source scores. Each mean includes only samples that define that score.
@@ -74,7 +74,7 @@ The same browser grader scores all levels.
 Only samples with a prompt for the chosen level are included. Use `--sample-id` to rerun a specific sample.
 
 ```sh
-uv run --locked python run.py eval suite.py --model mockllm/model -T agent_model=gpt-5.6-luna -T context_level=1 --max-samples 2
+uv run --locked python run.py eval suite.py --name "Context level 1" --model mockllm/model -T agent_model=gpt-5.6-luna -T context_level=1 --max-samples 2
 ```
 
 See [the context designs](../samples/README.md) for the source evidence and the additions at each level.
@@ -102,29 +102,26 @@ ANTA_HF_SPACE=owner/space-name
 HF_TOKEN=your-token
 ```
 
-From the runner directory, pass one finished Inspect log to the publisher.
+Each evaluation requires `--name`. Inspect shows this name in the Tags column.
+The runner publishes each successful evaluation to the public Space by default.
+Use `--no-publish` to keep a named evaluation local.
+The runner creates a separate directory for each evaluation under `logs/`.
+Use `--log-dir` to select a different parent directory.
+
+To retry an upload, pass the finished Inspect log to the publisher.
 
 ```sh
-uv run --locked --extra publish python publish.py logs/your-run.eval
+uv run --locked python publish.py logs/run-.../your-run.eval
 ```
 
 The publisher prints a link to Inspect View on the Space's `hf.space` domain.
 The Space's root page lists all published runs in Inspect View.
 Each log has its own link. Later uploads keep earlier links and logs available.
 If the upload fails, run the publish command again with the same log.
-To rebuild the root page without publishing a run, use `python publish.py --refresh-index` with the same `uv run` options.
+To rebuild the root page without publishing a run, use `uv run --locked python publish.py --refresh-index`.
 The bundle contains the selected Inspect log, its viewer, the built apps, and source browsers.
 The publisher changes app and source links in the bundled log to the Space URLs.
 Keep the artifact directories until publication is complete.
-
-To publish after a successful evaluation, give the suite its own log directory.
-
-```sh
-mkdir -p logs
-run_logs=$(mktemp -d logs/run.XXXXXX) &&
-  uv run --locked python run.py eval suite.py --model mockllm/model -T agent_model=gpt-5.6-luna --max-samples 3 --log-dir "$run_logs" &&
-  uv run --locked --extra publish python publish.py "$run_logs"/*.eval
-```
 
 ## Isolation and limits
 
