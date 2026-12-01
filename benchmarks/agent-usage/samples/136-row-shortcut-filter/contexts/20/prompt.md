@@ -1,0 +1,1 @@
+Build a document row with a filter field and an icon-only **Open history** action. Hovering or focusing the action reveals **View document history**. Pressing **H** while the row is focused or hovered activates the action. Pressing H while typing in the document filter must only enter “h” and must not open history.

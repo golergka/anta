@@ -96,6 +96,14 @@ uv run --locked python run.py eval suite.py --model mockllm/model -T agent_model
 
 See [the context designs](../samples/README.md) for the source evidence and the additions at each level.
 
+After a trial, print one result per sample and epoch from the Inspect log.
+Compare the failed checks with the target mistake in the sample notes.
+Keep error and pass results in the trial record.
+
+```sh
+uv run --locked python calibration_results.py logs/my-batch/*.eval
+```
+
 ## Test the graders without inference
 
 After building the runtime image and preparing Anta, run:
@@ -106,6 +114,13 @@ uv run --locked python -m unittest discover -s tests -v
 
 The integration tests load passing and failing apps into fresh workers. They check the browser scores and the Inspect verdict.
 They require Docker and the prepared images. They use no Codex sign-in or model calls.
+
+Set `ANTA_FIXTURE_SAMPLES` to a space-separated list of sample IDs to check one batch.
+
+```sh
+ANTA_FIXTURE_SAMPLES='15-folder-disclosure 19-service-filter-tabs' \
+  uv run --locked python -m unittest discover -s tests -p test_graders.py -v
+```
 
 ## Publish a run
 

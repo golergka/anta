@@ -1,0 +1,1 @@
+Start from a form headed **Release date** with a Submit button and a receipt area. Add a date field named `date`, initially `2026-12-15`. Allow only `2026-12-15` and `2026-12-20`; on submit show the submitted ISO value. A Reset action must return to `2026-12-15`. Use actual browser date input or an equivalent accessible Anta date control.

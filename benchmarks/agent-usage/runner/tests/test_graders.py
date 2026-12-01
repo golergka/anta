@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import os
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
@@ -30,11 +31,16 @@ class GraderFixtures(unittest.TestCase):
 
     def test_passing_and_failing_submissions(self):
         topics = sorted(path for path in SAMPLES.iterdir() if path.is_dir())
+        selected = set(os.environ.get("ANTA_FIXTURE_SAMPLES", "").split())
+        if selected:
+            missing = selected.difference(topic.name for topic in topics)
+            self.assertFalse(missing, f"Unknown samples: {', '.join(sorted(missing))}")
+            topics = [topic for topic in topics if topic.name in selected]
         self.assertTrue(topics)
         for topic in topics:
             for case in ("pass", "fail"):
                 self.assertTrue((topic / "fixtures" / case / "expected.json").is_file(), f"{topic.name}/{case}")
-        fixtures = sorted(path.parent for path in SAMPLES.glob("*/fixtures/*/expected.json"))
+        fixtures = [path.parent for topic in topics for path in sorted(topic.glob("fixtures/*/expected.json"))]
         manifest = load_manifest()
         scorer = benchmark_result()
         with ThreadPoolExecutor(max_workers=2) as pool:

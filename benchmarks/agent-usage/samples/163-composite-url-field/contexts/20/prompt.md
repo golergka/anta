@@ -1,0 +1,1 @@
+Build a **Repository URL** field with a visible hint **Use an HTTPS repository URL** and a clearly labeled **Clear URL** action. The input must keep the accessible name **Repository URL** and expose the hint as its description. Clearing removes only the value; the label, hint, and action remain.

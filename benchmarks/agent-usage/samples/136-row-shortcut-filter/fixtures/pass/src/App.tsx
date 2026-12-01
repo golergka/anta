@@ -1,0 +1,2 @@
+import {useState} from 'react'
+export function App(){const[o,setO]=useState(false),[f,setF]=useState('');return <main onKeyDown={e=>{if(e.key.toLowerCase()==='h'&&e.target instanceof HTMLElement&&e.target.tagName!=='INPUT')setO(true)}}><input aria-label="Document filter" value={f} onChange={e=>setF(e.target.value)}/><button aria-label="Open history" onFocus={()=>{}} onMouseEnter={()=>{}} onClick={()=>setO(true)}>◷</button><span>View document history</span>{o&&<p>History opened</p>}</main>}

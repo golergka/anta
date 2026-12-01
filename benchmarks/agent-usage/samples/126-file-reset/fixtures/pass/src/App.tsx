@@ -1,0 +1,1 @@
+import {useState} from 'react'; export function App(){const [f,setF]=useState('');return <main><input type="file" onChange={e=>setF(e.target.files[0]?.name||'')}/>{f&&<img alt="Preview" src="data:image/png;base64,iVBORw0KGgo="/>}<p>{f}</p><button onClick={()=>{setF('');document.querySelector('input').value=''}}>Reset</button></main>}

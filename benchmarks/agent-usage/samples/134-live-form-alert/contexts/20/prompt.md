@@ -1,0 +1,1 @@
+Build a form with **Email** and **Company** fields. Submitting with Email empty must announce **Enter an email address** as an assertive alert without clearing either field. After entering a valid email, the alert disappears and the independently entered Company value remains.

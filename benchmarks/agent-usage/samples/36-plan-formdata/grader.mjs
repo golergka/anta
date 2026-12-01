@@ -1,0 +1,3 @@
+import { runGrader } from '../../runner/suite.mjs'
+async function sample({page,check}){const select=page.getByRole('button',{name:/Starter|Team|Enterprise/}).first();await check('default is Starter',async()=>await select.getAttribute('aria-label').then(v=>/Starter/.test(v??'')));await select.focus();await page.keyboard.press('ArrowDown');await page.keyboard.press('Enter');await check('keyboard changes selected plan',async()=>await select.getAttribute('aria-label').then(v=>/Team/.test(v??'')));await page.getByRole('button',{name:'Submit'}).click();await check('receipt contains named FormData value',async()=>await page.getByRole('status').getByText('plan=team',{exact:true}).isVisible());return false}
+await runGrader(sample)

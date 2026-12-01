@@ -1,0 +1,1 @@
+import {useState} from 'react'; export function App(){const [step,setStep]=useState(1),[n,setN]=useState('');return <main><p>Step {step}</p>{step===1?<input aria-label="Name" value={n} onChange={e=>setN(e.target.value)}/>:<input aria-label="Team"/>}<button onClick={()=>n&&setStep(2)}>Next</button>{step===2&&<button onClick={()=>setStep(1)}>Back</button>}</main>}

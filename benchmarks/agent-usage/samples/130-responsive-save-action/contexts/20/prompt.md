@@ -1,0 +1,1 @@
+Build a responsive toolbar with a labeled **Save** action and a visible **⌘S** shortcut hint. At narrow width the hint may move or hide, but Save must remain a clearly named, keyboard-focusable action and must show **Saved** when activated.

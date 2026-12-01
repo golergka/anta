@@ -1,0 +1,1 @@
+Build an editor toolbar from an empty React app with independent Bold, Italic, and Code toggles. Each toggle exposes its pressed state, works by pointer and keyboard, and changing one does not clear the others.

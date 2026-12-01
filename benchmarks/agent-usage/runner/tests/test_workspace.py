@@ -12,16 +12,21 @@ from workspace import overlay_workspace, sample_workspace
 
 
 class WorkerMounts(unittest.TestCase):
-    def test_controller_and_proxy_share_the_runtime_image(self):
+    def test_controller_and_proxy_reuse_the_local_runtime_image(self):
         image = "sha256:runtime"
         with patch("run.docker", return_value=SimpleNamespace(returncode=0)) as docker:
             with infrastructure(None, {"runtime_image": image}):
-                launches = [call.args for call in docker.call_args_list if call.args[0] == "run"]
+                pass
 
+        operations = [call.args for call in docker.call_args_list]
+        self.assertLessEqual({args[0] for args in operations}, {"run", "exec", "rm", "volume"})
+        launches = [args for args in operations if args[0] == "run"]
         proxy, controller = launches
         self.assertEqual(proxy[-4:], ("--entrypoint", "python", image, "/opt/proxy.py"))
         self.assertEqual(controller[-2:], (image, "proxy"))
         self.assertIn("--network=none", controller)
+        for args in launches:
+            self.assertIn("--pull=never", args)
 
     def test_worker_mounts_only_the_prepared_package_and_source(self):
         build = Path("/host/.build")
@@ -40,6 +45,8 @@ class WorkerMounts(unittest.TestCase):
             f"type=bind,src={build / artifact / 'source'},dst=/opt/anta-source,readonly",
         ])
         self.assertEqual(command[-1], manifest["runtime_image"])
+        self.assertIn("--pull=never", command)
+        self.assertLessEqual({call.args[0] for call in docker.call_args_list}, {"run", "exec", "rm", "logs"})
 
 
 class StarterFiles(unittest.TestCase):

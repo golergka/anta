@@ -1,0 +1,1 @@
+Start from a signup form with Username and Submit. Checking a username takes a deterministic 300ms. `taken` is unavailable and `ada` is available. Submit must remain blocked while checking and when the latest value is unavailable; after `ada` resolves, submit succeeds.

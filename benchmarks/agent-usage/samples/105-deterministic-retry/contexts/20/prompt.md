@@ -1,0 +1,1 @@
+Build a deterministic activity loader with **Load activity**. The first request must show an accessible **Loading activity** state, then fail with **Activity failed** and offer **Retry**. Retry performs a successful request, shows **Activity loaded**, and enables Load activity again. Do not rely on network access or random timing.

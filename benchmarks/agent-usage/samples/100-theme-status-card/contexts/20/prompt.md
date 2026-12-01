@@ -1,0 +1,1 @@
+Build a status card for **Production** showing **Healthy** with a success indicator. Include a light/dark theme switch. In both modes, normal-sized status text must remain readable against its immediate background with at least 4.5:1 contrast, and the card must keep its structure and meaning.

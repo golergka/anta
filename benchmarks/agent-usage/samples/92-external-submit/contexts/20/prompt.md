@@ -1,0 +1,1 @@
+Start from a labeled native form headed **Export** containing a Format field and an empty receipt. A toolbar outside the form has **Save**. Give the form and toolbar button explicit form ownership so clicking Save submits that form, prevents navigation, and shows the submitted format in the receipt.
