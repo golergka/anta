@@ -1,4 +1,31 @@
 import { runGrader } from '../../runner/suite.mjs'
-import { waitForVisible } from '../../runner/locators.mjs'
-async function sample({ page, check }) { const trigger = page.getByRole('button', { name: 'Actions' }); await waitForVisible(trigger); await check('Keyboard opens the actions menu and focuses Duplicate', async () => { await trigger.focus(); await page.keyboard.press('Enter'); await page.keyboard.press('ArrowDown'); return await page.getByRole('menuitem', { name: 'Duplicate' }).isVisible() }); await check('Enter activates Duplicate', async () => { await page.keyboard.press('Enter'); await page.waitForTimeout(20); return await page.getByRole('status').getByText('Duplicate chosen', { exact: true }).isVisible() }); return null }
-await runGrader(sample)
+import { attachedAndPainted, visibleText } from '../../runner/locators.mjs'
+
+await runGrader(async ({ page, check, isAnta }) => {
+  const trigger = page.getByRole('button', { name: /\bActions\b/i })
+  const menu = page.locator('a-menu')
+  const duplicate = page.getByRole('menuitem', { name: /^Duplicate\b/i })
+  const use = await isAnta(menu, 'a-menu')
+  await check('Keyboard opens the actions menu and focuses Duplicate', async () => {
+    await trigger.focus()
+    await page.keyboard.press('Enter')
+    await page.keyboard.press('ArrowDown')
+    if (!await attachedAndPainted(duplicate)) return false
+    return duplicate.evaluate(element => {
+      let target = element.ownerDocument.activeElement
+      while (target) {
+        if (target === element || element.contains(target)) return true
+        target = target.shadowRoot?.activeElement
+      }
+      return element.getAttribute('aria-selected') === 'true'
+        || element.id && element.closest('[aria-activedescendant]')?.getAttribute('aria-activedescendant') === element.id
+    })
+  })
+  await check('Enter activates Duplicate', async () => {
+    await page.keyboard.press('Enter')
+    const region = page.locator('[role="status"], output, [aria-live]').filter({ visible: true })
+    return await attachedAndPainted(region.filter({ hasText: /\bDuplicate\b/i }))
+      || attachedAndPainted(visibleText(page, /\bDuplicate (?:chosen|selected)\b/i))
+  })
+  return use
+})

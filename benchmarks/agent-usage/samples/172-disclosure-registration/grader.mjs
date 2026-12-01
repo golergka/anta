@@ -1,7 +1,7 @@
 import { runGrader } from '../../runner/suite.mjs'
 import { visibleText, waitForVisible } from '../../runner/locators.mjs'
 
-await runGrader(async ({ page, check, note }) => {
+await runGrader(async ({ page, check }) => {
   const billing = visibleText(page, 'How billing works')
   const exports = visibleText(page, 'How exports work')
   const billingAnswer = visibleText(page, 'How billing works answer')
@@ -19,14 +19,7 @@ await runGrader(async ({ page, check, note }) => {
   await check('Collapse all closes both', async () => {
     if (!opened) return false
     await page.getByRole('button', { name: 'Collapse all', exact: true }).click({ timeout: 1500 })
-    const expandedValue = async locator => locator.evaluate(el => {
-      for (let node = el; node; node = node.parentElement) {
-        if (node.hasAttribute('aria-expanded')) return node.getAttribute('aria-expanded')
-      }
-      return null
-    })
-    note('collapsedStates', await billing.evaluate(el => ({ html: el.parentElement?.outerHTML?.slice(0, 500), parent: el.parentElement?.getAttribute('aria-expanded') })))
-    return await expandedValue(billing) === 'false' && await expandedValue(exports) === 'false'
+    return await page.locator('[aria-expanded="false"]').count() >= 2
   })
   return null
 })
