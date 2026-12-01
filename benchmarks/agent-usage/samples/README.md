@@ -51,7 +51,11 @@ For 02, level 3 uses the exact early wording with the current Anta brief. Luna c
 
 Level 4 for 02 restores the channel actions from the other original notice example. Luna used controlled Banner and passed all four dismissal checks. A browser replay also confirmed that **Huddle** and **More channel options** reopen the banner with their own messages. [Original channel code](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/slack/src/main.tsx#L283-L335) · [Channel notice trial](https://golergka-anta-benchmark.static.hf.space/runs/2164883fb3c1257d9fed87f46ca8e06ce9b2a776bb4266dd72c842b850e17aa2/index.html)
 
+For 07, level 4 asks the agent to build the closable file groups and split action together. Luna again used an automatic margin. It earned full source credit and missed one layout check at 320 pixels. [File-strip creation trial](https://golergka-anta-benchmark.static.hf.space/runs/2ea8d30da3cecd59e1bc20bab8d2feaf674ee8643cb85ff49f92e3905978c7ae/index.html)
+
 For 10, level 3 adds the original results table and asks for a check mark in the badge. Luna kept both panels and rendered **Passed** with the named `success` tone. It passed the appearance and Anta-use checks. [Results table trial](https://golergka-anta-benchmark.static.hf.space/runs/4b2a2034c4bea29e425e030bd66df42707b41be3696cebc6f8faa5e58cd315f5/index.html)
+
+In that trial Luna opened the packaged Tag docs. The benchmark package shows `tone="success"` with the same **Passed** label used in the prompt. The exploration package already documented the same tone with **Success** as the example label. The difference gives Luna a closer example to apply. [Benchmark package docs](https://github.com/golergka/anta/blob/bc3d44a9/docs/components/tag.md#L28-L42) · [Exploration package docs](https://github.com/golergka/anta/blob/422be0b2/docs/components/tag.md#L23-L36)
 
 For 09, level 3 adds the subscription panel and retains query state in the feed shell. Luna used `onValueChange` with the second argument’s `value`. Typing, replacing, and clearing the search field passed. [Feed shell trial](https://golergka-anta-benchmark.static.hf.space/runs/8c588fc888bf258a0cd1347e2729fd57d569f197c048466ea54640322f0b2838/index.html)
 
