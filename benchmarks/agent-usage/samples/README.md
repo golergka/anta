@@ -61,6 +61,14 @@ For 09, level 3 adds the subscription panel and retains query state in the feed 
 
 ## Prompt restoration
 
+The first comparison without a shared Anta instruction reproduced two component-choice failures. Luna built the view switch and initials badge by hand, and both passed their behavior checks. Luna still used Anta Banner for the notice. Each comparison used the same sample text as the corresponding run with the shared instruction.
+
+[Two views without a preamble](https://golergka-anta-benchmark.static.hf.space/runs/27ab00fd3b429fdf4341d35bb7275d19d0ef6e585873d180d46e5bc2749b7a3e/index.html) · [Notice without a preamble](https://golergka-anta-benchmark.static.hf.space/runs/7c1969fc8e6ae52fc85b078d9ff225f5c36260ace10fc5ad96aa2e7dc3c31c6b/index.html) · [Avatar without a preamble](https://golergka-anta-benchmark.static.hf.space/runs/2f32c05126f2abb5f233c5d7ecf47d2df0bf151a802331651a36a404467d292c/index.html)
+
+In three parallel comparison runs, the historical exploration brief still asked Luna to use built-in Anta components where appropriate. Luna used Anta Tabs, Banner, and Avatar and passed all scored checks.
+
+[Exploration brief for Tabs](https://golergka-anta-benchmark.static.hf.space/runs/fe5cba51882d0f4bf5904d7c7aa3dcdadcd1c5362a4b8ae969ad0e6597df3cad/index.html) · [Exploration brief for Banner](https://golergka-anta-benchmark.static.hf.space/runs/682a71d9e1821befb2f381008183b33223b8c71eed7d01f7ce07dbca774f8393/index.html) · [Exploration brief for Avatar](https://golergka-anta-benchmark.static.hf.space/runs/3d45464676917e6707192df1c0edaa24c1e07f12525365ded656cf49743404bf/index.html)
+
 ### Alternate tasks for the same failure classes
 
 - **02 Delivery card notice.** Luna put an Anta Banner inside the card and passed all dismissal checks. A separate browser replay confirmed that dismissal preserved the schedule title and delivery list. [Inspect run](https://golergka-anta-benchmark.static.hf.space/runs/0088fca1f8a1b1631c077c270987584c29685001a77734aefe842e335476cc39/index.html)
@@ -85,7 +93,7 @@ For 09, level 3 adds the subscription panel and retains query state in the feed 
 
 [Notebook and test-run trials](https://golergka-anta-benchmark.static.hf.space/runs/f646a03a8806cbe7ce4800bb829367313a538b551f0e7ebf2b39eec0de2ea57e/index.html)
 
-All 51 current prompt and context combinations have a saved Luna result. Five elicited the original mistake with the current shared brief and a starter that leaves the decision open. Earlier runs also elicited the hand-built controls in 01, 02, and 03. The current variants for those three did not repeat that choice. The event-object error in 09 did not occur in live Luna runs. The invalid tone in 10 appeared when an earlier starter supplied that value.
+Before removing the shared brief, 51 prompt and context combinations had a saved Luna result. Five elicited the original mistake with the shared brief and a starter that leaves the decision open. The no-preamble trials bring the clean live total to seven classes across both brief settings. Earlier runs also elicited the hand-built notice in 02. The event-object error in 09 did not occur in live Luna runs. The invalid tone in 10 appeared when an earlier starter supplied that value.
 
 These current prompts and starters each elicited the historical mistake in a saved Luna run.
 
