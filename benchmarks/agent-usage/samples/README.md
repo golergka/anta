@@ -26,6 +26,8 @@ Luna made a callback mistake in one of eight low-effort runs per variant.
 - [Activity search tabs](231-activity-tabs/) reproduced registration of the strip without its tab elements.
 - [Invoice terms](233-invoice-terms-select/) reproduced a picker that submitted its default but could not change it.
 - [Optional device serial](255-registration-toggle/) reproduced a visible serial value that never reached the receipt.
+- [Volume FormData](282-range-formdata/) passed as a control for keyboard changes reaching the form.
+- [Keyboard submit intent](313-enter-submit-intent/) passed as a control for Enter saving a draft and Publish remaining separate.
 
 ## Greenfield expansion
 
@@ -49,6 +51,7 @@ Luna made a callback mistake in one of eight low-effort runs per variant.
 - [Disabled menu item](242-menu-disabled-skip/) passed as a keyboard control.
 - [Replacement menu trigger](243-menu-trigger-replace/) reproduced a trigger relabeling without the requested element replacement.
 - [Report section URL](270-expander-route-state/) reproduced a disclosure that could load a route but could never change it.
+- [Dialog reopen focus](271-dialog-refocus-draft/) passed as a control for restoring the saved draft and focus.
 - [Activity view URL](272-tabs-filter-route/) reproduced an unregistered tab strip that prevented route switching and filtering.
 
 The [drafts](../drafts/) include incomplete form tasks and cases that need

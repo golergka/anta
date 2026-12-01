@@ -45,6 +45,7 @@ COHORTS = {
         "144-toolbar-toggles": 20,
         "175-slider-registration": 20,
         "242-menu-disabled-skip": 20,
+        "271-dialog-refocus-draft": 20,
     },
 }
 

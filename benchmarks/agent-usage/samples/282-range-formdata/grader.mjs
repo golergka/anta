@@ -1,0 +1,23 @@
+import { runGrader } from '../../runner/suite.mjs'
+import { attachedAndPainted, visibleText } from '../../runner/locators.mjs'
+
+await runGrader(async ({ page, check, isAnta, note }) => {
+  const slider = page.getByRole('slider', { name: /^Volume\b/i })
+  const form = page.locator('form')
+  const use = await isAnta(page.locator('a-slider'), 'a-slider')
+  await check('Keyboard changes displayed value', async () => {
+    await slider.press('ArrowRight')
+    await slider.press('ArrowRight')
+    return attachedAndPainted(visibleText(page, /^(?:Volume:\s*)?42%?$/i))
+  })
+  await check('Receipt serializes changed number', async () => {
+    const data = await form.evaluate(element => new FormData(element).get('volume'))
+    await page.getByRole('button', { name: /^Submit\b/i }).click()
+    const receipt = page.locator('output,[aria-label="FormData receipt"]').filter({ visible: true }).first()
+    const text = await receipt.innerText()
+    note('submittedVolume', data)
+    note('receipt', text)
+    return data === '42' && /\b42\b/.test(text)
+  })
+  return use
+})
