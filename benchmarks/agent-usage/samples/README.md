@@ -122,6 +122,7 @@ In the level 11 notebook trial, Luna imported the Anta bundle and read the field
 - **12 Release note migration.** Two variants use a multiline Input beside a working Select to test the same callback failure as 09. Both passed. [Prompts, references, and runs](12-release-note-input/)
 - **13 Budget slider.** Two variants test the event-as-value failure on Slider. Both Luna runs passed. [Prompts, references, and runs](13-budget-slider/)
 - **20 Budget presets.** A Select and a Slider share the limit. Local Chrome verified both reference fixtures. In the failure fixture, selecting a preset works, and the next slider change puts an event in the summary. [Prompt and references](20-budget-presets/)
+- **21 Schedule preview.** InputDate and InputTime update one preview. Luna used the correct callback arguments at both effort levels. The reference fixtures cover an event in the preview and a crash when InputTime receives the event as its value. [Prompt, references, and runs](21-schedule-preview/)
 - **14 Destructive Button.** Two variants test unsupported semantic tones on Button. Both Luna runs passed. [Prompts, references, and runs](14-destructive-button/)
 
 - **09 Notebook finder.** The search query drives both a visible summary and the notebook list. Luna read the input value correctly. A browser replay also confirmed that filtering and clearing updated the summary and results.
