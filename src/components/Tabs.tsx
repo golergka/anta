@@ -31,7 +31,8 @@ export interface TabOption extends OptionPresentationProps {
   /** Visible label. The string shorthand for the tab's content; for richer content
    *  pass `children` instead (`label` wins when both are set). */
   label?: React.ReactNode
-  /** Tab content when you need more than a string — used if `label` is omitted. */
+  /** Decorative tab content used when `label` is omitted.
+   * Place close buttons and other actions outside the tab list. */
   children?: React.ReactNode
   /** Leading icon shape, rendered before the label. */
   icon?: IconShape
@@ -89,7 +90,8 @@ export interface TabsProps extends Omit<BaseProps, "onChange"> {
   onStateChange?: (event: StateChangeEvent, detail: StateDetail) => void
   /** Fired *after* the active tab changes — a native `change` event. */
   onChange?: (event: Event) => void
-  /** Like `onChange`, but with a `{ value }` snapshot as the 2nd argument. */
+  /** Report the applied value in the second argument.
+   * Use `onStateChange` to update a controlled tab selection. */
   onValueChange?: (event: Event, attrs: TabsChangeAttrs) => void
   /** Focus entered the strip (any tab) — wired to `focusin` (focus lands on a tab,
    *  not the tablist). */

@@ -1,0 +1,2 @@
+.details { height: 0; opacity: 0; overflow: hidden; transition: height .2s ease, opacity .2s ease; }
+.details.open { height: 24px; opacity: 1; }

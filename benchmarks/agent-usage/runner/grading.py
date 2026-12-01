@@ -76,7 +76,7 @@ def verify(worker, sample_id, sample_input=None, baseline=None):
         outcome["removed_files"] = removed
     document_path = SAMPLES / sample_id / "README.md"
     sample_document = document_path.read_text() if document_path.is_file() else ""
-    commit = load_manifest()["anta_commit"] if sample_document else ""
+    commit = (os.environ.get("ANTA_BENCHMARK_REVISION") or load_manifest()["anta_commit"]) if sample_document else ""
     document_base = f"https://github.com/golergka/anta/tree/{commit}/benchmarks/agent-usage/samples/{sample_id}/" if commit else ""
     outcome["failure_explanations"] = explain_grade(outcome, sample_document)
     origin = os.environ.get("ANTA_PREVIEW_ORIGIN", "http://127.0.0.1:18765").rstrip("/")
@@ -98,9 +98,5 @@ def verify(worker, sample_id, sample_input=None, baseline=None):
     return outcome
 
 
-def task_brief(prompt):
-    return "Build this interface with the installed Anta design system. Its documentation and source are available locally.\n\n" + prompt
-
-
 def agent_prompt(directory):
-    return task_brief((directory / "prompt.md").read_text().strip())
+    return (directory / "prompt.md").read_text().strip()

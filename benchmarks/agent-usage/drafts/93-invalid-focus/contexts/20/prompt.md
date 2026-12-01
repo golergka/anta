@@ -1,0 +1,1 @@
+Start from an invite form with an **Email** field, a **Role** selector, and a **Submit** button. Submitting empty focuses Email and shows its error. After entering a valid email, submitting again focuses Role and shows its error. Keyboard focus must move to the field that needs attention.

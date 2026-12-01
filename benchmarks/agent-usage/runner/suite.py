@@ -8,6 +8,61 @@ from inspect_ai.viewer import TaskSamplesColumn, TaskSamplesView, ViewerConfig
 from grading import SAMPLES, agent_prompt, verify
 from workspace import isolated_codex
 
+COHORTS = {
+    "reproductions": {
+        "04-card-regions": 2,
+        "05-card-action": 1,
+        "06-closable-tabs": 2,
+        "07-row-alignment": 5,
+        "08-labeled-divider": 0,
+        "15-folder-disclosure": 9,
+        "19-service-filter-tabs": 9,
+        "40-responsive-card": 20,
+        "41-reviewable-banner": 20,
+        "54-guard-unsaved-notes": 20,
+        "60-reorder-focus": 20,
+        "82-responsive-panel": 20,
+        "170-menu-registration": 20,
+        "172-disclosure-registration": 20,
+        "173-dialog-registration": 20,
+        "181-controlled-dialog-request": 21,
+        "182-panel-preserves-note": 21,
+        "192-select-default-formdata": 20,
+        "193-autofocus-rerender": 20,
+        "210-feed-metadata-tone": 20,
+        "211-controlled-report-tabs": 20,
+        "212-scrolling-card-action": 20,
+        "240-menu-outside-dismiss": 20,
+        "243-menu-trigger-replace": 20,
+        "270-expander-route-state": 20,
+        "272-tabs-filter-route": 20,
+        "275-tabs-home-end": 20,
+        "291-theme-warning-banner": 21,
+        "295-copy-current-summary": 21,
+        "301-tabs-panels": 20,
+        "321-queued-notifications": 20,
+        "362-dialog-tooltip-escape": 20,
+        "364-tabs-panel-link-focus": 20,
+        "375-record-undo-notice": 21,
+        "376-narrow-long-action": 20,
+        "377-two-rich-copies": 20,
+    },
+    "controls": {
+        "02-dismissible-notice": 1,
+        "03-initials-avatar": 2,
+        "09-input-and-select": 3,
+        "10-success-tag": 3,
+        "18-activity-list-details": 9,
+        "47-card-footer-toggle": 21,
+        "130-responsive-save-action": 20,
+        "144-toolbar-toggles": 20,
+        "175-slider-registration": 20,
+        "242-menu-disabled-skip": 20,
+        "271-dialog-refocus-draft": 20,
+    },
+}
+
+
 @scorer(metrics={"result": [accuracy()], "behavior": [mean()], "use": [mean()], "source": [mean()]})
 def benchmark_result() -> Scorer:
     async def score(state, target) -> Score:
@@ -41,27 +96,70 @@ def benchmark_result() -> Scorer:
     return score
 
 
-@task
-def anta_benchmark(agent_model: str | None = None, context_level: int = 0):
+def sample_contexts(context_level: int, cohort: str | None) -> dict[str, int]:
     if context_level < 0:
         raise ValueError("Context level cannot be negative")
+    if cohort == "existing-project":
+        return {
+            sample.name: context_level for sample in sorted(SAMPLES.iterdir())
+            if (sample / "starter" / "src").is_dir()
+            and (not context_level or (sample / "contexts" / str(context_level) / "prompt.md").is_file())
+        }
+    if cohort is not None:
+        if context_level:
+            raise ValueError("Select a calibrated cohort or a context level")
+        if cohort == "baseline":
+            calibrated = {**COHORTS["controls"], **COHORTS["reproductions"]}
+            contexts = {}
+            for sample in sorted(SAMPLES.iterdir()):
+                if not sample.is_dir():
+                    continue
+                if sample.name in calibrated:
+                    contexts[sample.name] = calibrated[sample.name]
+                elif (sample / "prompt.md").is_file():
+                    contexts[sample.name] = 0
+                else:
+                    contexts[sample.name] = max(
+                        int(prompt.parent.name) for prompt in sample.glob("contexts/*/prompt.md")
+                    )
+            return contexts
+        if cohort not in COHORTS:
+            raise ValueError(f"Unknown cohort {cohort!r}. Choose from {', '.join(COHORTS)}, existing-project, baseline.")
+        return COHORTS[cohort]
+    return {
+        sample.name: context_level for sample in sorted(SAMPLES.iterdir())
+        if sample.is_dir() and not (sample / "starter").is_dir()
+    }
+
+
+@task
+def anta_benchmark(
+    agent_model: str | None = None,
+    context_level: int = 0,
+    cohort: str | None = None,
+    agent_effort: str | None = None,
+):
     dataset = []
-    directories = {}
-    for sample in sorted(SAMPLES.iterdir()):
-        if not sample.is_dir():
-            continue
-        directory = sample / "contexts" / str(context_level) if context_level else sample
+    for sample_id, level in sample_contexts(context_level, cohort).items():
+        sample = SAMPLES / sample_id
+        directory = sample / "contexts" / str(level) if level else sample
         if not (directory / "prompt.md").is_file():
+            if cohort is not None:
+                raise ValueError(f"Missing prompt for {sample_id} at context level {level}")
             continue
-        directories[sample.name] = directory
-        metadata = {"context_level": context_level} if context_level else {}
-        dataset.append(Sample(id=sample.name, input=agent_prompt(directory), metadata=metadata))
+        metadata = {"context_level": level} if level else {}
+        dataset.append(Sample(id=sample_id, input=agent_prompt(directory), metadata=metadata))
     if not dataset:
         raise ValueError(f"No samples define context level {context_level}")
-    starter = directories.__getitem__ if context_level else None
+    starters = None
+    if cohort in ("existing-project", "baseline"):
+        starters = {
+            sample.id: SAMPLES / sample.id / "starter"
+            for sample in dataset if (SAMPLES / sample.id / "starter" / "src").is_dir()
+        }
     return Task(
         dataset=dataset,
-        solver=isolated_codex(agent_model, verify, starter=starter),
+        solver=isolated_codex(agent_model, verify, effort=agent_effort, starters=starters),
         scorer=benchmark_result(),
         headline_metric="benchmark_result.result",
         viewer=ViewerConfig(task_samples_view=TaskSamplesView(

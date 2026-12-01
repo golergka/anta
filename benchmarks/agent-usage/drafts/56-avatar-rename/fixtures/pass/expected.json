@@ -1,0 +1,9 @@
+{
+  "use": true,
+  "behavior": true,
+  "steps": {
+    "starts with the existing name and portrait": true,
+    "editing updates the displayed and accessible name": true,
+    "the generated portrait stays the same": true
+  }
+}

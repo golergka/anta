@@ -1,11 +1,80 @@
-# Benchmark samples
+# Write benchmark samples
 
-- Keep sample-specific files together in `samples/<id>/`. Put the model’s task in `prompt.md` and private authoring notes in `README.md`.
-- In each sample document, link to two integration fixtures labeled **Reference failure** and **Reference pass**. Keep both links outside the agent prompt.
-- Run both fixtures through the production grader. Each fixture directory contains the app source and its expected scores.
-- Make the failure fixture reproduce the recorded mistake. Check which requirements it still meets. Give the pass fixture full credit for a valid implementation.
-- Keep additional fixtures when they protect a valid alternative or distinguish two failures with similar symptoms.
-- Use Luna for benchmark submissions. Use Sol or Terra for review as requested. Ask before running a different submission model.
-- Extract the smallest task that preserves the original decision. Use the specificity of the production request. Keep hints about the expected mistake, API, and grader private.
-- Restore surrounding context from the inside out. Add one evidenced detail after each unsuccessful trial. Record what changed and what Luna did.
-- Keep worked examples of the scored decision, grader code, and reference fixtures out of the model’s workspace. Give it only the common starter and the app source required for that trial.
+## Find the production failure
+
+1. Read the original request, agent transcript, and source revision. Record the
+   Anta version, the decision the agent made, and its visible or source-level
+   consequence. Record which files, examples, and APIs the agent used. Label
+   any explanation that the evidence does not establish.
+2. Define the failure class by the decision and its consequence. For example, an
+   Anta callback sends an event to a consumer that expects a value. Another
+   component can exercise that class if it exposes the same mistake.
+3. Record the failure, the outcomes that still worked, and valid alternatives in
+   the sample's private `README.md`. Do this before writing the grader.
+
+## Write the task
+
+- Put all files for a sample in `samples/<id>/`. Put the default task in `prompt.md`.
+  Put each variant in `contexts/<level>/prompt.md`. A sample with only variants
+  can omit the default prompt. Keep incomplete samples in `drafts/` until
+  the grader and both reference fixtures are ready.
+- Start with the smallest greenfield task that preserves the production decision.
+  Keep the request's level of detail. Remove unrelated screens, branding, and
+  requirements.
+- Describe the interface and observable behavior in product terms. Use names
+  such as “date picker” or “status badge.” Leave Anta component and API choices
+  open. Keep package names, component names, failure hints, and grader rules
+  out of every task prompt.
+- The runner tells every coding agent to use the installed Anta design system
+  in its shared developer instructions. Keep that instruction in the runner.
+- Start greenfield samples with an empty app and the installed Anta reference.
+  If the experiment requires existing code, use `starter/src/` and the explicit
+  `existing-project` cohort. Keep graders and reference fixtures out of the
+  coding agent's workspace.
+
+## Write and test the grader
+
+1. Describe the shortest browser or source check for each outcome in the
+   sample's `README.md`. Ask a reviewer to identify plausible false passes and
+   false failures before implementing a check with ambiguous criteria.
+2. Grade behavior separately from Anta use or app-authored markup. Use the
+   behavior of the visible control as evidence. Wait for the resulting UI state
+   when an action changes it. Require particular markup only when it demonstrates
+   the failure class. Give valid alternatives full credit.
+3. Link two integration fixtures as **Reference failure** and **Reference pass**.
+   Keep both links in the sample's `README.md`. Put app source and expected
+   scores in each fixture. The failure fixture must preserve the outcomes that
+   still work. Add a fixture when it protects a valid alternative or
+   distinguishes a second failure with the same symptom.
+4. Run both fixtures through the production grader. If a live grade disagrees
+   with the submission, replay the saved app before changing the prompt.
+   [Grader test command](runner/README.md#test-the-graders-without-inference)
+
+## Run and refine the sample
+
+1. Use Luna for benchmark submissions. Use Sol or Terra for review as requested.
+   Ask before running a different submission model.
+2. Read the coding transcript and submitted source in Inspect. Record the
+   prompt variant, model, effort, Anta revision, and run link in a calibration
+   record outside the sample descriptions. Record a target failure, partial match, different failure,
+   pass, or execution error. A fixture shows what the grader detects. A fresh
+   submission shows what the task elicits.
+3. If the agent passes or fails for another reason, find the decision it made
+   differently. Compare the API and examples it read with the original
+   revision. Change one factor per variant and run independent variants in
+   parallel.
+4. Restore context from the nearest dependency outward. Start with a caller,
+   neighboring control, or state transition that matters to the decision.
+   Keep each layer only while it tests a specific explanation. For example, add
+   a live preview to expose the value that a form stores. If another task poses
+   the same decision with less context, try that task.
+5. If a run demonstrates the target failure, save its source and run link.
+   Record whether it repeats the original instance or demonstrates the same
+   class in another task. Keep passes as controls or evidence of a miss.
+6. To estimate a reproduction rate, freeze the prompt, environment, grader,
+   model, and effort. Count all completed attempts and record execution errors
+   separately. A single observed failure establishes occurrence.
+
+When the user sets a Docker disk limit, measure host allocation above idle.
+Include builds, caches, and container writes. Leave room for writes during
+cancellation.

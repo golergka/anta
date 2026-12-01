@@ -1,0 +1,8 @@
+{
+  "use": true,
+  "behavior": false,
+  "steps": {
+    "typed query is retained": true,
+    "related result is visible": false
+  }
+}

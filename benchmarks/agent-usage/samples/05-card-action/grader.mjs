@@ -78,7 +78,8 @@ async function cardAction({ page, check, isAnta }) {
   })
   await check('second click hides details', async () => {
     await toggle.click()
-    return await details.count() === 0
+    await details.waitFor({ state: 'hidden' })
+    return true
   })
   return use
 }

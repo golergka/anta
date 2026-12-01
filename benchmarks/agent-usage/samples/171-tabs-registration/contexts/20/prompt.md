@@ -1,0 +1,1 @@
+In an empty React app, build Overview, Activity, and Settings views. Start on Overview. Include a separate **Jump to Activity** action that selects Activity. Left and Right change focus and selection; Home reaches Overview and End reaches Settings. Show the selected view heading.

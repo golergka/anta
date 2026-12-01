@@ -1,5 +1,6 @@
 {
   "name": "@antadesign/anta",
+  "description": "UI components and design tokens. Find components by task in docs/index.md in the installed package.",
   "version": "0.3.39",
   "license": "SEE LICENSE IN LICENSE.md",
   "type": "module",

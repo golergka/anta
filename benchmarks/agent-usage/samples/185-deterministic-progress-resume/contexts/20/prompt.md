@@ -1,0 +1,1 @@
+Build a deterministic **Indexing files** task starting at 40%. Show an accessible numeric progress value and a **Cancel indexing** action. Cancel must freeze the numeric value and show **Indexing canceled**. **Resume indexing** must restart from that same frozen value and advance again.

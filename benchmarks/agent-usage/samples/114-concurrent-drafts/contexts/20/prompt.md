@@ -1,0 +1,1 @@
+Build two inline-editable profile rows from an empty React app: **Team name: Atlas** and **Region: East**. Open both edits and type drafts **Orion** and **West** without committing either. Press Enter in the Team name field. Commit only Atlas → Orion, keep the Region draft West open, then press Enter in Region and commit East → West.

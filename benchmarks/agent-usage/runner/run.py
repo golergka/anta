@@ -11,11 +11,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
-from dotenv import load_dotenv
+from dotenv import dotenv_values, load_dotenv
 from huggingface_hub import HfApi, get_token
 
 from publish import publish
-from workspace import HERE, docker, load_manifest
+from workspace import HERE, docker, load_manifest, load_runtime
 
 DEFAULT_AUTH_VOLUME = "anta-benchmark-codex-auth"
 DEFAULT_AGENT_MODEL = "gpt-5.6-luna"
@@ -26,16 +26,19 @@ def remove(name):
 
 
 def host_auth():
-    home = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))
+    configured_home = os.environ.get("ANTA_CODEX_HOME") or dotenv_values(HERE / ".env").get(
+        "ANTA_CODEX_HOME"
+    )
+    home = Path(configured_home or os.environ.get("CODEX_HOME", Path.home() / ".codex")).expanduser()
     try:
         auth = json.loads((home / "auth.json").read_text())
     except FileNotFoundError:
-        return None
-    if auth.get("auth_mode") != "chatgpt" or not auth.get("tokens"):
-        return None
-    source = auth["tokens"]
+        auth = {}
+    source = auth.get("tokens") or {}
     fields = ("access_token", "id_token", "account_id")
-    if not all(source.get(field) for field in fields):
+    if auth.get("auth_mode") != "chatgpt" or not all(source.get(field) for field in fields):
+        if configured_home:
+            raise SystemExit(f"Sign in to Codex with ChatGPT in ANTA_CODEX_HOME ({home}).")
         return None
     # The controller gets a short-lived session. The host owns token refresh.
     return {
@@ -59,8 +62,7 @@ def install_host_auth(controller, auth):
 
 
 @contextmanager
-def infrastructure(auth_volume):
-    manifest = load_manifest()
+def infrastructure(auth_volume, manifest):
     prefix = "anta-benchmark-" + uuid4().hex
     volume, controller, proxy = (
         f"{prefix}-{role}" for role in ("egress", "codex", "proxy")
@@ -85,8 +87,9 @@ def infrastructure(auth_volume):
             "--read-only",
             "--mount",
             mount,
-            manifest["controller_image"],
+            "--entrypoint",
             "python",
+            manifest["runtime_image"],
             "/opt/proxy.py",
         )
         cleanup.callback(remove, proxy)
@@ -111,7 +114,8 @@ def infrastructure(auth_volume):
             "--mount",
             mount + ",readonly",
             *auth_mount,
-            manifest["controller_image"],
+            manifest["runtime_image"],
+            "proxy",
         )
         cleanup.callback(remove, controller)
         deadline = time.monotonic() + 10
@@ -179,7 +183,8 @@ def main():
         remaining += ["--log-dir", str(log_dir), "--tags", tags, "--metadata", f"run_name={name}"]
     auth = host_auth() if args.action == "eval" and args.auth_volume is None else None
     auth_volume = None if auth else args.auth_volume or DEFAULT_AUTH_VOLUME
-    with infrastructure(auth_volume) as controller:
+    manifest = load_manifest() if args.action == "eval" else load_runtime()
+    with infrastructure(auth_volume, manifest) as controller:
         if args.action == "login":
             subprocess.run(
                 [
@@ -206,7 +211,11 @@ def main():
             or "Logged in using ChatGPT" not in status.stdout + status.stderr
         ):
             raise SystemExit("Sign in to the host Codex CLI or run uv run python run.py login.")
-        eval_env = {**os.environ, "ANTA_CONTROLLER": controller}
+        eval_env = {
+            **os.environ,
+            "ANTA_CONTROLLER": controller,
+            "ANTA_BENCHMARK_MANIFEST": json.dumps(manifest),
+        }
         eval_env.pop("HF_TOKEN", None)
         subprocess.run(
             [sys.executable, str(HERE / "inspect_codex.py"), "eval", *remaining],

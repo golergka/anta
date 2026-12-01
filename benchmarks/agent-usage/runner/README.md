@@ -15,28 +15,39 @@ From the repository root, run:
 pnpm install --frozen-lockfile
 cd benchmarks/agent-usage/runner
 uv sync --locked
+uv run python build_runtime.py
 uv run python prepare.py
-uv run python run.py eval smoke.py --name "Smoke test" --no-publish
+uv run python run.py eval --name "Smoke sample" --no-publish smoke.py
 uv run inspect view
 ```
 
-Run `prepare.py` again after changes to Anta, the starter app, or the container images.
+Run `prepare.py` after changes to Anta. It builds and packs Anta on the host.
+Run `build_runtime.py` after changes to the container setup, starter, or dependency pins.
+Reuse the runtime and Anta package for prompt and grader edits.
 On a host with an existing Codex CLI sign-in, the runner reads its ChatGPT session from `auth.json`.
 It passes the session to the temporary controller and keeps the refresh token on the host.
 If the host session expires, renew it in the host CLI.
+
+To use a separate login for evaluations, set `ANTA_CODEX_HOME` in `runner/.env`.
+Set its value to the directory that contains that login's `auth.json`.
+If the configured directory has no ChatGPT login, the evaluation stops.
 
 On a host without a file-based CLI sign-in, enable device code login and run `uv run python run.py login`.
 Docker saves that login in a private volume. Use `--auth-volume <name>` to select a specific volume.
 
 Use `--max-samples 4` to run up to four samples at once.
 The runner uses `gpt-5.6-luna` by default. Use `--agent-model <model>` to select another Codex model.
-Inspect shows the requested model as `codex/<model>`. Codex, not Inspect, makes the model calls.
-Inspect writes scores to `logs/` and Coloph writes agent records to `agent-runs/`.
+Inspect labels the run `codex/<model>`. The Codex controller makes the model calls.
+For `suite.py`, use `-T agent_effort=<effort>` to override the model's default reasoning effort.
+Give each evaluation a `--name`. Inspect displays the name in its Tags column.
+Use `--no-publish` for a local run.
+Inspect writes scores to a new directory under `logs/`. Coloph writes agent
+records to `agent-runs/`.
 
 ## Run the two-view sample
 
 ```sh
-uv run --locked python run.py eval two_views.py --name "Two views"
+uv run --locked python run.py eval --name "Two views" --no-publish two_views.py
 ```
 
 Chromium checks component use and behavior in the worker. Each behavior check earns partial credit.
@@ -60,36 +71,82 @@ python3 -m http.server 18765 --bind 127.0.0.1 --directory .build/artifacts
 Keep the server running while you open the link in Inspect. Set `ANTA_PREVIEW_ORIGIN` before the evaluation to use a different server origin.
 If the app build fails, the sample result includes the build error.
 
-## Run all ten samples
+## Run the default suite
 
 ```sh
-uv run --locked python run.py eval suite.py --name "Full benchmark" --max-samples 3
+uv run --locked python run.py eval --name "Default suite" --no-publish suite.py --max-samples 3
 ```
 
 Inspect reports behavior, Anta use, and source scores. Each mean includes only samples that define that score.
 
+## Run the calibrated cohorts
+
+Use `cohort=baseline` to run one prompt for every runnable sample. The
+baseline uses the calibrated prompt when available. For other samples, it
+uses the top-level prompt or the highest context level if there is no
+top-level prompt. Existing-project samples keep their own starters.
+
+```sh
+uv run --locked python run.py eval --name "Anta baseline" suite.py \
+  -T agent_effort=low \
+  -T cohort=baseline --max-samples 4
+```
+
+To build Anta from a separate checkout, pass its path to
+`prepare.py --source-root`. Inspect records the Anta revision and package hash.
+
+Use `cohort=reproductions` to select variants with prior evidence of a target mistake.
+Use `cohort=controls` to select variants with prior evidence of the requested behavior. Some earlier runs supplied app code.
+Each cohort selects the recorded context for each task. Every submission receives the same grading rules as a context-level run.
+
+```sh
+uv run --locked python run.py eval --name "Reproduction cohort" --no-publish suite.py \
+  -T cohort=reproductions --max-samples 3
+```
+
+Use `cohort=existing-project` to select samples that supply a starting app.
+Omit `context_level` for the `reproductions` and `controls` cohorts. For an
+existing-project prompt variant, pass both `-T cohort=existing-project` and
+`-T context_level=<level>`. [Sample records](../samples/README.md)
+
 ## Reproduce exploration failures
 
-Context level 0 runs the ten standalone prompts. Higher levels add a small piece of the original interface.
-The same browser grader scores all levels.
+The default suite runs every greenfield sample with a top-level prompt.
+Higher context levels select prompt variants. The same browser grader scores
+all variants of a sample.
 Only samples with a prompt for the chosen level are included. Use `--sample-id` to rerun a specific sample.
 
 ```sh
-uv run --locked python run.py eval suite.py --name "Context level 1" -T context_level=1 --max-samples 2
+uv run --locked python run.py eval --name "Context level 1" --no-publish suite.py -T context_level=1 --max-samples 2
 ```
 
 See [the context designs](../samples/README.md) for the source evidence and the additions at each level.
 
+After a trial, print one result per sample and epoch from the Inspect log.
+Compare the failed checks with the target mistake in the sample notes.
+Keep error and pass results in the trial record.
+
+```sh
+uv run --locked python calibration_results.py logs/my-batch/*.eval
+```
+
 ## Test the graders without inference
 
-After preparing the images, run:
+After building the runtime image and preparing Anta, run:
 
 ```sh
 uv run --locked python -m unittest discover -s tests -v
 ```
 
 The integration tests load passing and failing apps into fresh workers. They check the browser scores and the Inspect verdict.
-They require Docker and the prepared images. They use no Codex sign-in or model calls.
+They require the prepared Docker runtime image. They use no Codex sign-in or model calls.
+
+Set `ANTA_FIXTURE_SAMPLES` to a space-separated list of sample IDs to check one batch.
+
+```sh
+ANTA_FIXTURE_SAMPLES='15-folder-disclosure 19-service-filter-tabs' \
+  uv run --locked python -m unittest discover -s tests -p test_graders.py -v
+```
 
 ## Publish a run
 
@@ -103,26 +160,29 @@ ANTA_HF_SPACE=owner/space-name
 HF_TOKEN=your-token
 ```
 
-Each evaluation requires `--name`. Inspect shows this name in the Tags column.
-The runner publishes each successful evaluation to the public Space by default.
-Use `--no-publish` to keep a named evaluation local.
-The runner creates a separate directory for each evaluation under `logs/`.
-Use `--log-dir` to select a different parent directory.
-
-To retry an upload, pass the finished Inspect log to the publisher.
+From the runner directory, pass one finished Inspect log to the publisher.
 
 ```sh
-uv run --locked python publish.py logs/run-.../your-run.eval
+uv run --locked python publish.py logs/run-id/your-run.eval
 ```
 
 The publisher prints a link to Inspect View on the Space's `hf.space` domain.
 The Space's root page lists all published runs in Inspect View.
 Each log has its own link. Later uploads keep earlier links and logs available.
 If the upload fails, run the publish command again with the same log.
-To rebuild the root page without publishing a run, use `uv run --locked python publish.py --refresh-index`.
+To rebuild the root page without publishing a run, run `uv run --locked python publish.py --refresh-index`.
 The bundle contains the selected Inspect log, its viewer, the built apps, and source browsers.
 The publisher changes app and source links in the bundled log to the Space URLs.
 Keep the artifact directories until publication is complete.
+
+By default, the runner publishes after Inspect exits successfully. It checks
+the Space before starting the evaluation. Use `--log-dir` to choose the parent
+directory for the run logs.
+
+```sh
+uv run --locked python run.py eval --name "Default suite" suite.py \
+  --max-samples 3
+```
 
 ## Isolation and limits
 
@@ -136,7 +196,10 @@ The worker has loopback networking only. It gets a writable React and TypeScript
 and read-only Anta dependencies, docs, types, and source.
 Anta source is available at `/opt/anta-source`.
 
-The worker image installs React, React DOM, TypeScript, Vite, and the packed Anta package at build time.
-Docker supplies those dependencies through a read-only volume. The worker has no host checkout mount.
-A contextual task can supply app source from its starter’s `src/` directory. The runner copies grading scripts after the agent turn ends.
+The controller, proxy, and workers use one image. It contains the locked dependencies, including React, TypeScript, and Vite.
+Workers use Chromium Headless Shell for browser grading.
+Workers share those image layers. The runner mounts the prepared Anta package and source snapshot read-only.
+The starter lists Anta as an optional peer. The mount supplies it without a registry install.
+The worker has no host checkout mount.
+Default tasks start with the empty app. Pass `-T cohort=existing-project` to run tasks that supply an app in `starter/src/`. The runner overlays that source before the agent starts. The runner copies grading scripts after the agent turn ends.
 The grader integration tests load their own fixtures in separate workers.

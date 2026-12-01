@@ -1,0 +1,7 @@
+# Separate activity and settings notices
+
+Luna used separate Anta toaster stores for Activity and Settings. Saving
+added only the Settings notice. Dismissing that notice left the Activity
+notice visible. This existing-project control uses the default context.
+
+[Shared stores](fixtures/fail/) · [Passing reference](fixtures/pass/)

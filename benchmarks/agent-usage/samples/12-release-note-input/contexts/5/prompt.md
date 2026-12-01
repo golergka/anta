@@ -1,1 +1,1 @@
-Replace the native **Release note** field with a multiline Anta Input. While the writer types, show the draft in the **Preview** region. Keep the **Audience** selector and its behavior.
+Build a release-note editor. Use a multiline text field named **Release note** and a selector named **Audience** with **Internal** and **Public** options. Show the draft in the **Preview** region while the writer types.

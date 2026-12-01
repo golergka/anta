@@ -26,3 +26,5 @@ An [Anta Design Exploration dashboard card](https://github.com/golergka/anta-des
 ## Grader reference cases
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
+
+[Animated details](fixtures/fail-animated-details) tests behavior credit when the details panel takes time to close.

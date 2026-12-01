@@ -1,0 +1,1 @@
+Start from an addresses form with two rows, **Home** and **Work**, each with a labeled Street field and Remove action. Removing Work must return focus to Home’s Street field, because Home is the remaining neighboring row. Keep Home intact.

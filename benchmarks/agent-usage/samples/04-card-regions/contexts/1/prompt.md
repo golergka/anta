@@ -1,1 +1,1 @@
-The request-volume chart is already in place. Add the heading **Request volume** with **Requests per second** beneath it. Keep the **3.56k** reading below them.
+Build a request-volume chart card. Show **Request volume**, then **Requests per second**, then the reading **3.56k**. Put a small trend chart below the reading.

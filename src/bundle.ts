@@ -3,6 +3,7 @@
  * stylesheet over granular imports. It registers every custom element and
  * re-exports the JSX API from `@antadesign/anta/bundle`.
  *
+ * Find components by task in `docs/index.md` in the installed Anta package.
  * Pair it with `@antadesign/anta/bundle.css`.
  */
 import "./tokens.css"

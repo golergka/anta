@@ -1,0 +1,7 @@
+{
+  "use": true,
+  "steps": {
+    "pointer retries": true,
+    "keyboard retries": true
+  }
+}

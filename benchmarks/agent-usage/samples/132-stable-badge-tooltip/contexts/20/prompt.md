@@ -1,0 +1,1 @@
+Show a status badge **Synced** beside **Last sync: 2 minutes ago**. On both pointer hover and keyboard focus, reveal **Synced from main branch**. The badge must remain recognizable as Synced while the explanation is shown and after it hides.

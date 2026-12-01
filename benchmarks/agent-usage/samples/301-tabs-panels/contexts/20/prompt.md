@@ -1,0 +1,1 @@
+In an empty React app, build tabs for Overview and Activity with separate visible panels. Selecting Activity must preserve the tab strip’s selected state and reveal only the Activity panel; returning to Overview must hide Activity content and reveal Overview content.

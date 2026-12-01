@@ -1,5 +1,6 @@
 """Check evaluation naming and publication without running an agent."""
 
+import json
 import os
 import subprocess
 import sys
@@ -14,11 +15,38 @@ import run
 
 
 @contextmanager
-def fake_infrastructure(_):
+def fake_infrastructure(_auth_volume, _manifest):
     yield "controller"
 
 
 class RunPublishing(unittest.TestCase):
+    def test_runner_config_selects_codex_home_and_prevents_fallback(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            default_home = root / "default"
+            default_home.mkdir()
+            alternate_home = root / "alternate"
+            alternate_home.mkdir()
+            for home in (default_home, alternate_home):
+                (home / "auth.json").write_text(json.dumps({
+                    "auth_mode": "chatgpt",
+                    "tokens": {
+                        "access_token": "access",
+                        "id_token": "id",
+                        "account_id": home.name,
+                        "refresh_token": "refresh",
+                    },
+                }))
+            (root / ".env").write_text(f"ANTA_CODEX_HOME={alternate_home}\n")
+
+            with patch.object(run, "HERE", root), patch.dict(os.environ, {"CODEX_HOME": str(default_home)}, clear=True):
+                tokens = run.host_auth()["tokens"]
+                self.assertEqual(tokens["account_id"], "alternate")
+                self.assertEqual(tokens["refresh_token"], "")
+                (alternate_home / "auth.json").unlink()
+                with self.assertRaisesRegex(SystemExit, "ANTA_CODEX_HOME"):
+                    run.host_auth()
+
     def test_named_evaluation_publishes_only_its_own_log(self):
         with TemporaryDirectory() as directory:
             parent = Path(directory)
@@ -31,6 +59,7 @@ class RunPublishing(unittest.TestCase):
                 self.assertEqual(command[command.index("--tags") + 1], "Baseline run,experiment")
                 self.assertIn("run_name=Baseline run", command)
                 self.assertNotIn("HF_TOKEN", kwargs["env"])
+                self.assertEqual(kwargs["env"]["ANTA_BENCHMARK_MANIFEST"], '{"anta_commit": "test"}')
                 self.assertEqual(command[command.index("--model") + 1], "codex/gpt-5.6-luna")
                 self.assertIn("agent_model=gpt-5.6-luna", command)
 
@@ -39,6 +68,7 @@ class RunPublishing(unittest.TestCase):
                  patch.object(run, "get_token", return_value="secret"), patch.object(run, "HfApi", return_value=api), \
                  patch.object(run, "load_dotenv"), patch.object(run, "host_auth", return_value=None), \
                  patch.object(run, "infrastructure", fake_infrastructure), \
+                 patch.object(run, "load_manifest", return_value={"anta_commit": "test"}), \
                  patch.object(run, "docker", return_value=SimpleNamespace(returncode=0, stdout="Logged in using ChatGPT", stderr="")), \
                  patch.object(run.subprocess, "run", side_effect=evaluate), patch.object(run, "publish", return_value="published") as publish:
                 run.main()
@@ -54,12 +84,13 @@ class RunPublishing(unittest.TestCase):
 
     def test_failed_evaluation_does_not_publish(self):
         with TemporaryDirectory() as directory:
-            argv = ["run.py", "eval", "suite.py", "--name", "Failed", "--log-dir", directory]
+            argv = ["run.py", "eval", "suite.py", "--name", "Failing run", "--log-dir", directory]
             api = SimpleNamespace(space_info=lambda _: SimpleNamespace(sdk="static", host="https://example.com", private=False))
-            with patch.object(sys, "argv", argv), patch.dict(os.environ, {"ANTA_HF_SPACE": "a/b"}), \
-                 patch.object(run, "get_token", return_value="secret"), patch.object(run, "HfApi", return_value=api), \
-                 patch.object(run, "load_dotenv"), patch.object(run, "host_auth", return_value=None), \
+            with patch.object(sys, "argv", argv), patch.object(run, "host_auth", return_value=None), \
+                 patch.dict(os.environ, {"ANTA_HF_SPACE": "a/b"}), patch.object(run, "load_dotenv"), \
+                 patch.object(run, "get_token", return_value="test"), patch.object(run, "HfApi", return_value=api), \
                  patch.object(run, "infrastructure", fake_infrastructure), \
+                 patch.object(run, "load_manifest", return_value={"anta_commit": "test"}), \
                  patch.object(run, "docker", return_value=SimpleNamespace(returncode=0, stdout="Logged in using ChatGPT", stderr="")), \
                  patch.object(run.subprocess, "run", side_effect=subprocess.CalledProcessError(1, "inspect")), \
                  patch.object(run, "publish") as publish, self.assertRaises(subprocess.CalledProcessError):
@@ -71,6 +102,7 @@ class RunPublishing(unittest.TestCase):
             argv = ["run.py", "eval", "suite.py", "--name", "Local", "--no-publish", "--log-dir", directory]
             with patch.object(sys, "argv", argv), patch.object(run, "host_auth", return_value=None), \
                  patch.object(run, "infrastructure", fake_infrastructure), \
+                 patch.object(run, "load_manifest", return_value={"anta_commit": "test"}), \
                  patch.object(run, "docker", return_value=SimpleNamespace(returncode=0, stdout="Logged in using ChatGPT", stderr="")), \
                  patch.object(run.subprocess, "run"), patch.object(run, "HfApi") as api, \
                  patch.object(run, "publish") as publish:

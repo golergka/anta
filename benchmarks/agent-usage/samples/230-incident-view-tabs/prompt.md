@@ -1,0 +1,1 @@
+Use the existing incident list. Add tabs with **Open** and **Resolved** views above it, starting on **Open**. Selecting a view must update the heading, filtered rows, selected state, and visible count while preserving the existing **Search incidents** query. Keyboard and pointer selection must both work.

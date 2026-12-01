@@ -7,13 +7,25 @@
     "build": "tsc --noEmit && vite build --configLoader native"
   },
   "dependencies": {
+    "clsx": "2.1.1",
+    "es-toolkit": "1.52.0",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "tabbable": "6.5.0",
+    "temporal-polyfill": "1.0.5"
   },
   "devDependencies": {
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "typescript": "7.0.2",
     "vite": "8.4.0"
+  },
+  "peerDependencies": {
+    "@antadesign/anta": "*"
+  },
+  "peerDependenciesMeta": {
+    "@antadesign/anta": {
+      "optional": true
+    }
   }
 }

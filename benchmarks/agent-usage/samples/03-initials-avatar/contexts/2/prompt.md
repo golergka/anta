@@ -1,1 +1,1 @@
-Add a 30-pixel circular user picture beside **Jamie Doe** in the sidebar account row. Put the initials on a pale violet background. Use a darker violet for the letters.
+Build a sidebar account row for **Jamie Doe**, an **Admin**. Put the user’s initials in a 30-pixel circle beside the name. Use a pale violet background and darker violet letters.

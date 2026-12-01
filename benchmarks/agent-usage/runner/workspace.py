@@ -15,10 +15,11 @@ from coloph_agent_inspect.codex import codex_solver
 from coloph_agent_runtime import CodexRunOptions
 from inspect_ai.solver import solver
 
-from app_server import AppServer, SampleClient
+from app_server import SHARED_INSTRUCTIONS, AppServer, SampleClient
 
 HERE = Path(__file__).resolve().parent
-MANIFEST = HERE / ".build" / "manifest.json"
+BUILD = HERE / ".build"
+RUNTIME_MANIFEST = BUILD / "runtime.json"
 WORKSPACE = Path("/workspace")
 shared_server = None
 
@@ -33,17 +34,25 @@ def docker(*args, timeout=40, capture=True, check=True):
     )
 
 
+def load_runtime():
+    if RUNTIME_MANIFEST.is_file():
+        runtime = json.loads(RUNTIME_MANIFEST.read_text())
+        if "runtime_image" in runtime:
+            return runtime
+    raise RuntimeError("Run uv run python build_runtime.py to build the shared benchmark image")
+
+
 def load_manifest():
-    if MANIFEST.is_file():
-        manifest = json.loads(MANIFEST.read_text())
-        if {"worker_image", "controller_image"} <= manifest.keys():
-            return manifest
-    raise RuntimeError("Run uv run python prepare.py to build the benchmark images")
+    prepared = BUILD / "package.json"
+    if not prepared.is_file():
+        raise RuntimeError("Run uv run python prepare.py to package Anta")
+    return {**json.loads(prepared.read_text()), **load_runtime()}
 
 
 @contextmanager
 def sample_workspace(manifest):
     worker = "anta-worker-" + uuid4().hex
+    artifact = BUILD / manifest["anta_artifact"]
     try:
         docker(
             "run",
@@ -60,8 +69,10 @@ def sample_workspace(manifest):
             "--pids-limit=256",
             "--network=none",
             "--mount",
-            "type=volume,dst=/workspace/node_modules,readonly",
-            manifest["worker_image"],
+            f"type=bind,src={artifact / 'package'},dst=/workspace/node_modules/@antadesign/anta,readonly",
+            "--mount",
+            f"type=bind,src={artifact / 'source'},dst=/opt/anta-source,readonly",
+            manifest["runtime_image"],
         )
         deadline = time.monotonic() + 15
         while time.monotonic() < deadline:
@@ -145,10 +156,10 @@ async def executor_connection(controller, worker):
 
 
 def overlay_workspace(worker, directory):
-    """Install a trusted starter or test fixture as the worker user."""
+    """Install a trusted grader fixture as the worker user."""
     source = directory / "src"
     if source.is_symlink():
-        raise ValueError("Sample source must be a directory inside the starter")
+        raise ValueError("Fixture source must be a directory inside the fixture")
     if not source.exists():
         return
     files = sorted(source.rglob("*"))
@@ -172,23 +183,24 @@ def overlay_workspace(worker, directory):
 
 
 @solver
-def isolated_codex(agent_model, verify, timeout=180, starter=None):
+def isolated_codex(agent_model, verify, timeout=180, *, effort=None, starters=None):
     async def solve(state, generate):
         global shared_server
         controller = os.getenv("ANTA_CONTROLLER")
         if not controller:
             raise RuntimeError("Run Inspect through uv run python run.py eval")
-        manifest = load_manifest()
+        manifest = json.loads(os.environ["ANTA_BENCHMARK_MANIFEST"])
         if shared_server is None:
             shared_server = AppServer(controller)
         with sample_workspace(manifest) as worker:
-            if starter is not None:
-                await asyncio.to_thread(overlay_workspace, worker, starter(state.sample_id))
+            if starters is not None and (starter := starters.get(state.sample_id)) is not None:
+                await asyncio.to_thread(overlay_workspace, worker, starter)
             from grading import capture_source
             baseline = await asyncio.to_thread(capture_source, worker)
             state.metadata.update(manifest)
             state.metadata.update(
-                inference="chatgpt", worker=worker, controller=controller
+                inference="chatgpt", worker=worker, controller=controller,
+                developer_instructions=SHARED_INSTRUCTIONS,
             )
             async with executor_connection(controller, worker) as url:
                 run = codex_solver(
@@ -197,6 +209,7 @@ def isolated_codex(agent_model, verify, timeout=180, starter=None):
                     client=SampleClient(shared_server, worker, url),
                     options=CodexRunOptions(
                         model=agent_model,
+                        effort=effort,
                         timeout_seconds=timeout,
                         sandbox="danger-full-access",
                         ephemeral=True,

@@ -1,0 +1,1 @@
+In the existing integration form, add a checkbox labeled **Register this device** and a text field labeled **Serial number**. When unchecked, Submit must omit the serial number. When checked, an empty serial must block submit with an accessible error; entering `SN-42` and submitting must show **Serial: SN-42**.

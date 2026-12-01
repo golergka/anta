@@ -1,0 +1,9 @@
+{
+  "use": true,
+  "behavior": false,
+  "steps": {
+    "save submits save": false,
+    "save and close submits close": false,
+    "empty title blocks submission": true
+  }
+}

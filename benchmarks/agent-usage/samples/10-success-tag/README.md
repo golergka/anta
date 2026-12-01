@@ -27,3 +27,5 @@ An [Anta Design Exploration editor](https://github.com/golergka/anta-design-expl
 ## Grader reference cases
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
+
+[Custom badge with a check mark](fixtures/fail-custom-checkmark) tests appearance credit for a green badge with a decorative icon.

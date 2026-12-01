@@ -1,1 +1,1 @@
-Add one small circular user picture beside **Jamie Doe** in the sidebar account row. Use the person’s initials inside the circle. Keep the picture within 48 pixels.
+Build a sidebar account row for **Jamie Doe**, an **Admin**. Put a circular user picture beside the name. Use the person’s initials in the circle. Keep the picture within 48 pixels.

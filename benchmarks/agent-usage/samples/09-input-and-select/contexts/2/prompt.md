@@ -1,1 +1,1 @@
-Add a search field labeled **Search** above the trending topics in the feed sidebar. Keep the existing topics below it.
+Build a feed sidebar with a search field labeled **Search**. Below it, show **Trending topics** with **The creative process**, **Open source**, and **Architecture**.

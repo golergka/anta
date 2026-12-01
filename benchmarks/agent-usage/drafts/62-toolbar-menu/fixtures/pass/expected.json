@@ -1,0 +1,9 @@
+{
+  "use": true,
+  "behavior": true,
+  "steps": {
+    "actions menu opens": true,
+    "archive action updates display": true,
+    "duplicate action updates display": true
+  }
+}

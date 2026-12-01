@@ -1,10 +1,13 @@
-import { CLEAR_TRIGGER } from '../input-events'
+import { CLEAR_TRIGGER, type FieldValueEvent } from '../input-events'
 import { useNativeEventProps } from '../native-event-props'
 import type { BaseProps, DOMEventHandlers } from '../general_types'
+import type { AInputTimeElement } from '../elements/a-input-time'
 import type { IconShape } from '../elements/a-icon.shapes'
 import { nativeStateChange, neutralToneAttr, toneStyle, roundStyle, roundAttr } from '../anta_helpers'
 import { Button } from './Button'
 import { Icon } from './Icon'
+
+type ValueEvent = FieldValueEvent<AInputTimeElement>
 
 /** Convenience snapshot passed as the 2nd argument to `onValueChange`. */
 export interface InputTimeChangeAttrs {
@@ -42,8 +45,13 @@ export interface InputTimeProps extends BaseProps, DOMEventHandlers {
   /** Size variant. small=24px, medium=28px, large=32px tall.
    *  @defaultValue medium */
   size?: 'small' | 'medium' | 'large'
-  /** Controlled value — 24-hour `"HH:mm"`. Pair with `onValueChange`. Reset and
-   * restoration preserve it; releasing control retains the current time. */
+  /** Controlled time in 24-hour `"HH:mm"` format.
+   * Reset and restoration preserve it. Release retains the current time.
+   * @example
+   * ```tsx
+   * <InputTime label="Start time" value={time} onValueChange={(_event, { value }) => setTime(value)} />
+   * ```
+   */
   value?: string
   /** Initial value for the uncontrolled case (24-hour `"HH:mm"`). */
   defaultValue?: string
@@ -83,11 +91,10 @@ export interface InputTimeProps extends BaseProps, DOMEventHandlers {
   round?: boolean | number | string
   /** Focus this field when its containing `Dialog` opens. */
   autoFocus?: boolean
-  /** Fires on every edit (`input`), with the native event + an `attrs` snapshot
-   *  (`value`, `name`, `empty`, `valid`, `validationMessage`). Also fires on
-   *  `change` (blur) and on clear. Read-only blur is silent unless committing
-   *  an edit made before the field became read-only. */
-  onValueChange?: (event: any, attrs: InputTimeChangeAttrs) => void
+  /** Receive the native event first and the current field data second.
+   * Update a controlled time field from `attrs.value`.
+   * Runs on input, commit, and clear. Read-only blur only commits a pending edit. */
+  onValueChange?: (event: ValueEvent, attrs: InputTimeChangeAttrs) => void
   /** Fires before clearing. Call `preventDefault()` synchronously to keep the value. */
   onClearClick?: (e: CustomEvent) => void
   /** Fires after the built-in clear button has cleared the field. */
@@ -174,8 +181,8 @@ export const InputTime = ({
   ...rest
 }: InputTimeProps) => {
   const eventProps = useNativeEventProps({
-    oninput: onValueChange ? (e: any) => onValueChange(e, attrsOf(e)) : undefined,
-    onchange: onValueChange ? (e: any) => onValueChange(e, attrsOf(e)) : undefined,
+    oninput: onValueChange ? (e: ValueEvent) => onValueChange(e, attrsOf(e)) : undefined,
+    onchange: onValueChange ? (e: ValueEvent) => onValueChange(e, attrsOf(e)) : undefined,
     onclearclick: onClearClick ? (e: any) => onClearClick(nativeStateChange(e).event) : undefined,
     onclearinput: onClearInput ? (e: any) => onClearInput(nativeStateChange(e).event) : undefined,
   })

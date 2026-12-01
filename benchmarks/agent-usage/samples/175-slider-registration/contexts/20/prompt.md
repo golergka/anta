@@ -1,0 +1,1 @@
+In an empty React app, build a Volume slider with minimum 0, maximum 100, step 10, and default 40. Show the value. With the slider focused, ArrowRight changes it to 50, Home changes it to 0, and End changes it to 100.

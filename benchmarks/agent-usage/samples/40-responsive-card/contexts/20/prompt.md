@@ -1,0 +1,1 @@
+Build a compact service-health card. Show **API health**, **Last 24 hours**, and **99.98%**, with a **View report** action. Activating it shows **Report opened**. At narrow width, keep the title and action readable and usable without clipping.

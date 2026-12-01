@@ -1,0 +1,9 @@
+{
+  "use": true,
+  "behavior": false,
+  "steps": {
+    "starts with email": true,
+    "selects sms": false,
+    "reset restores email": true
+  }
+}
