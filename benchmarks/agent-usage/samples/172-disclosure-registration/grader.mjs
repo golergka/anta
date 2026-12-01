@@ -6,8 +6,6 @@ await runGrader(async ({ page, check }) => {
   const exports = visibleText(page, 'How exports work')
   const billingAnswer = visibleText(page, 'How billing works answer')
   const exportsAnswer = visibleText(page, 'How exports work answer')
-  const billingAnswerNode = page.getByText('How billing works answer', { exact: true })
-  const exportsAnswerNode = page.getByText('How exports work answer', { exact: true })
   const opened = await check('Enter and Space open each disclosure', async () => {
     await billing.focus({ timeout: 1500 })
     await page.keyboard.press('Enter')
@@ -19,13 +17,10 @@ await runGrader(async ({ page, check }) => {
   await check('Collapse all closes both', async () => {
     if (!opened) return false
     await page.getByRole('button', { name: 'Collapse all', exact: true }).click({ timeout: 1500 })
-    const expandedValue = async locator => locator.evaluate(el => {
-      for (let node = el; node; node = node.parentElement) {
-        if (node.hasAttribute('aria-expanded')) return node.getAttribute('aria-expanded')
-      }
-      return null
-    })
-    return await expandedValue(billing) === 'false' && await expandedValue(exports) === 'false'
+    for (const name of ['How billing works', 'How exports work']) {
+      await page.getByRole('button', { name, exact: true, expanded: false }).waitFor({ timeout: 1500 })
+    }
+    return true
   })
   return null
 })

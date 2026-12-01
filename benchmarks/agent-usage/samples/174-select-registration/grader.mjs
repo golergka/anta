@@ -1,9 +1,11 @@
 import { runGrader } from '../../runner/suite.mjs'
 
 await runGrader(async ({ page, check }) => {
-  const select = page.locator('a-input[aria-haspopup="menu"]').first()
-  const bob = page.getByRole('menuitemradio', { name: 'Bob', exact: true })
-    .or(page.getByRole('menuitem', { name: 'Bob', exact: true })).first()
+  const select = page.getByRole('combobox', { name: 'Assignee' })
+    .or(page.getByRole('button', { name: /Assignee|^Alice$/ }))
+    .or(page.locator('a-input[aria-haspopup]'))
+    .filter({ visible: true }).first()
+  const bob = page.getByRole('option', { name: 'Bob', exact: true })
     .or(page.getByRole('menuitemradio', { name: 'Bob', exact: true }))
     .or(page.getByRole('menuitem', { name: 'Bob', exact: true }))
   await check('ArrowDown and Enter select Bob', async () => {
