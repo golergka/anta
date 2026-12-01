@@ -12,6 +12,7 @@ changes are not listed.
 
 ### Fixed
 
+- Stylesheets imported from the package's `dist` path resolve to the published CSS files.
 - [Slider](/slider/) keeps committed drag values within the current bounds when they change mid-drag.
 
 ## 0.3.39 — November 22, 2026
