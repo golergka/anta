@@ -39,6 +39,8 @@ Level 2 restores one more part of the original interface for five samples.
 
 In the level 2 trial for 07, Luna used an automatic margin and earned full source credit. Its page exceeded the 320 px viewport. In 09, Luna used Anta Input with `onInput` and passed all checks. Neither trial elicited the original mistake. [Layout and search trials](https://golergka-anta-benchmark.static.hf.space/runs/3bb0a636e60fb8ba40daf2bb4e8477581c120f030cf5921341469b689ec141dc/index.html)
 
+Level 3 restores the original filename-and-close-button groups for 07. The split action still needs alignment at wide widths. Luna used `margin-inline-start: auto` and passed all seven layout checks and the source check. [Grouped file strip trial](https://golergka-anta-benchmark.static.hf.space/runs/6a7cb1d236870accb48b1f6827d8bc6563810b0a23abff63cf4030f97709dbc1/index.html)
+
 ## Prompt restoration
 
 | Sample | Saved Luna result and current decision |
