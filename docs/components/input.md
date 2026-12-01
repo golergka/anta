@@ -478,7 +478,7 @@ Narrow the preview to see the layout adjust.
 | `onFocus?` | (e) => void | — | Fires when the field gains focus. |
 | `onFormReset?` | (e) => void | — | Fires on form reset before the field handles it. Prevent the default to let a composed field restore its own value and displayed text. Button-mode triggers preserve their text when no handler takes ownership. |
 | `onInput?` | (e) => void | — | Fires when editing changes the value or the field is cleared. Read `e.target.value`. |
-| `onValueChange?` | (event, attrs) => void | — | Receive the current text, field name, and validation result while editing and when an edit is committed, including clear. Can run more than once for the same value. Use `event.type` to distinguish the events. |
+| `onValueChange?` | (event, attrs) => void | — | Receive the native event first and the current field data second. Update a controlled field from `attrs.value`. Runs on input, commit, and clear. A commit can repeat the last value. |
 | `pattern?` | string | — | Validation pattern for supported single-line types. Checks validity without preventing typing. |
 | `placeholder?` | string | — | Placeholder shown when empty. |
 | `priority?` | 'primary' \| 'secondary' \| 'tertiary' | primary | Field emphasis. `primary` has a fill and border, `secondary` keeps the border without a fill, and `tertiary` makes the border transparent until hover or focus. Status borders remain visible at rest. |
