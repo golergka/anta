@@ -1,0 +1,1 @@
+export function App(){return <main><select aria-label="Account"><option value="alice">Alice</option><option value="bob">Bob</option></select><select aria-label="Theme"><option value="light">Light</option><option value="dark">Dark</option></select><input aria-label="Email notifications" type="checkbox"/></main>}

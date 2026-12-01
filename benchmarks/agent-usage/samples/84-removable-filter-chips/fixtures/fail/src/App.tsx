@@ -1,0 +1,1 @@
+export function App(){return <main><div><span>Owner: Maya</span> <button>Remove Owner: Maya</button><span>Status: Failed</span> <button onClick={()=>{}}>Remove Status: Failed</button></div><p>3 matching tasks</p></main>}

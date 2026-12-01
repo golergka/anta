@@ -1,0 +1,1 @@
+Build a document row for **Draft: Q4 plan** with a destructive **Delete draft** action and a short hover/focus explanation. Activating Delete draft must open a persistent accessible confirmation with **Delete draft** and **Cancel** actions. Cancel leaves the row; confirming removes it.

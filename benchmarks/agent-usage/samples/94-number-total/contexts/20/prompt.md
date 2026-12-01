@@ -1,0 +1,1 @@
+Start from an order form headed **Seats** with a quantity field and unit price of $25. Values 1–10 are valid. Show the total as quantity changes; reject 11 on submit with an error, then accept 2 and show **Total: $50**. Numeric ordering must be correct (`10` is valid and greater than `2`).

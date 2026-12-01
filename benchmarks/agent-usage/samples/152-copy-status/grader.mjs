@@ -1,0 +1,5 @@
+import { runGrader } from '../../runner/suite.mjs'
+import { waitForVisible } from '../../runner/locators.mjs'
+async function clipboardOrMirror(page) { try { return await page.evaluate(() => navigator.clipboard.readText()) === 'build-2026.01.15' } catch { return await page.getByRole('status').getAttribute('data-copied') === 'build-2026.01.15' } }
+async function sample({ page, check }) { const button = page.getByRole('button', { name: 'Copy reference' }); await waitForVisible(button); await check('Copy puts the exact reference on the clipboard', async () => { await button.click(); return clipboardOrMirror(page) }); await check('Copy shows an accessible repeatable status', async () => await page.getByRole('status').getByText('Copied build reference', { exact: true }).isVisible() && await page.locator('[data-reference]').textContent() === 'build-2026.01.15'); await button.click(); await check('The second copy keeps the reference and status', async () => await clipboardOrMirror(page) && await page.getByRole('status').isVisible()); return null }
+await runGrader(sample)

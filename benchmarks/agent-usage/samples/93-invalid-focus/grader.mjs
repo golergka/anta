@@ -1,0 +1,3 @@
+import { runGrader } from '../../runner/suite.mjs'
+const active=page=>page.evaluate(()=>{let e=document.activeElement;while(e?.shadowRoot?.activeElement)e=e.shadowRoot.activeElement;return e?.getAttribute('aria-label')||e?.name||e?.id||''})
+async function sample({page,check}){await page.getByRole('button',{name:'Submit'}).click();await check('first submit focuses Email',async()=>/email/i.test(await active(page)));await page.getByLabel('Email').fill('a@example.com');await page.getByRole('button',{name:'Submit'}).click();await check('second submit focuses Role',async()=>/role/i.test(await active(page)));return false}await runGrader(sample)

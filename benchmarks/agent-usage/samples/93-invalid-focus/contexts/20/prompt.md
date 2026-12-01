@@ -1,0 +1,1 @@
+Start from an invite form with labeled **Email** Input, **Role** Select, and Submit. Submitting empty focuses Email and shows its error. After entering a valid email, submitting again focuses Role and shows its error. Use actual focus behavior; shadow-DOM focus must count.

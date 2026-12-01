@@ -1,0 +1,1 @@
+import {useState} from 'react'; export function App(){const [w,setW]=useState(true);return <main><input aria-label="Home Street"/><>{w&&<><input aria-label="Work Street"/><button onClick={()=>setW(false)}>Remove Work</button></>}</></main>}

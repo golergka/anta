@@ -1,0 +1,1 @@
+Build a scrollable report containing a focusable chart preview and surrounding text. When the chart has focus, wheel input must increase or decrease a monotonic **Zoom 110%** readout. Wheel input over surrounding report text must scroll normally. After Tab moves focus away, wheel input over the chart must scroll rather than zoom.

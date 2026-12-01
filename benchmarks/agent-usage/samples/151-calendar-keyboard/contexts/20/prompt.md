@@ -1,0 +1,1 @@
+Build an inline January 2026 calendar from an empty React app. Start with Friday January 2 selected and focused. Weekends are disabled. ArrowRight from January 2 must skip disabled Saturday and Sunday and focus Monday January 5; Enter commits January 5 and updates **Selected: January 5, 2026**. Keep the calendar visible and accessible.

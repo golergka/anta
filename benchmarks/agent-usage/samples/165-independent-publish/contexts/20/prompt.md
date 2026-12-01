@@ -1,0 +1,1 @@
+Build a publish control with separate **Publish now** and **Schedule publish** actions. Publish now immediately shows **Published**. Schedule publish opens a scheduling surface with **Choose date** and **Confirm schedule**; opening or confirming the schedule must not show Published until the scheduled confirmation is explicitly completed.

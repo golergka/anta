@@ -1,0 +1,1 @@
+import {useState} from 'react'; export function App(){const [v,setV]=useState('1');return <main><input aria-label="Quantity" value={v} onChange={e=>setV(e.target.value)}/><button>Submit</button><p>Total: ${v*25}</p></main>}

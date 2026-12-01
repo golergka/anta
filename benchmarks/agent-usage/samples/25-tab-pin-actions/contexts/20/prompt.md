@@ -1,0 +1,1 @@
+Build a project-actions page from an empty React app. Start with **Open** selected and show two views, Open and Shared. Each view has a separate **Pin Open** or **Pin Shared** toggle beside its tab. Toggling a pin must update only that view's pinned state and must not switch the selected view. The selected view and both pin states must be visible.

@@ -1,0 +1,1 @@
+Build a deployment list from an empty React app with **Staging** and **Production** rows. Clicking a row opens its details. Each row also has a separate Star action; starring a row must not open it or change the current detail.

@@ -1,0 +1,1 @@
+Start from a two-step onboarding form. Step 1 has required Name; Next must not advance while empty. After entering Ada, Next shows Step 2 with required Team. Back must restore Ada, and final Submit must show both values.
