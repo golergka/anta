@@ -1,0 +1,1 @@
+Show a status badge beside the test run name. Label it **Passed** when the run has finished with zero failures, **Failed** when it has finished with failures, and **Running** while a run is in progress. Style each badge to communicate its outcome. Keep the three example runs selectable.
