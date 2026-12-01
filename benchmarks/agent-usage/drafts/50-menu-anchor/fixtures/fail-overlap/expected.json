@@ -1,0 +1,14 @@
+{
+  "use": true,
+  "behavior": false,
+  "steps": {
+    "Help works without opening options": false,
+    "picker opens its options": true,
+    "selection still works": true
+  },
+  "diagnostics": {
+    "helpAction": {
+      "optionsOpen": true
+    }
+  }
+}

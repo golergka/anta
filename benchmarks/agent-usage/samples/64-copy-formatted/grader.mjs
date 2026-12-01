@@ -13,17 +13,19 @@ await runGrader(async ({ page, check, isAnta, note }) => {
     } })
   })
   const button = page.getByRole('button', { name: 'Copy release' })
+  await check('existing copy format control remains', async () =>
+    page.getByRole('button', { name: 'Copy format' }).isVisible())
   await check('copies release text', async () => {
     await button.click()
     await page.waitForTimeout(100)
     const text = await page.evaluate(() => window.__copiedPlain)
     note('copiedPlain', text)
-    return text.includes('Spring release') && text.includes('search') && text.includes('reports')
+    return text.includes('Spring release') && text.includes('search') && text.includes('reports') && !text.includes('Copy format')
   })
   await check('preserves formatting', async () => {
     const html = await page.evaluate(() => window.__copiedHtml)
     note('copiedHtml', html)
-    return /<strong\b[^>]*>New<\/strong>/i.test(html) && /<em\b[^>]*>faster<\/em>/i.test(html)
+    return /<strong\b[^>]*>New<\/strong>/i.test(html) && /<em\b[^>]*>faster<\/em>/i.test(html) && !html.includes('Copy format')
   })
   return isAnta(button.locator('a-copy'), 'a-copy')
 })

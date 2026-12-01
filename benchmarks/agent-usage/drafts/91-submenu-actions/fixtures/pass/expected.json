@@ -1,0 +1,9 @@
+{
+  "use": true,
+  "behavior": true,
+  "steps": {
+    "open action works": true,
+    "CSV action works": true,
+    "JSON action works": true
+  }
+}

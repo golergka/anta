@@ -1,0 +1,1 @@
+Add an Export action to the Actions menu, with the keyboard shortcut Alt+Shift+E shown beside it. Activating the menu item or pressing Alt+Shift+E anywhere on this page should update Last action to “Export requested”.

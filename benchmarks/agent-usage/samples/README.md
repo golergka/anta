@@ -20,9 +20,6 @@ inline calendar failed to apply a controlled date change. Luna passed nine
 start-time runs and four runs with a shared draft. In the JavaScript form,
 Luna made a callback mistake in one of eight low-effort runs per variant.
 
-- [Alert switch preview](40-switch-preview/) reproduced a state request that the preview never applied.
-- [Setup Steps preview](40-steps-preview/) reproduced a controlled callback that left the preview on its initial step.
-- [Checkbox reset preview](53-checkbox-reset-preview/) reproduced a controlled checkbox that reset correctly but could not toggle.
 - [Formatted release copy](64-copy-formatted/) reproduced an external copy action that left the clipboard empty.
 - [Multiple language values](220-multi-formdata/) reproduced a native picker in place of the required Anta Select.
 - [External form action](221-external-select/) reproduced a native selector in place of the required Anta Select.
@@ -35,6 +32,18 @@ Luna made a callback mistake in one of eight low-effort runs per variant.
 - [Keyboard submit intent](313-enter-submit-intent/) passed as a control for Enter saving a draft and Publish remaining separate.
 - [Disabled radio and Enter](353-radio-disabled-enter/) passed as a control for skipping a disabled option and submitting the current choice.
 - [Separate toaster regions](380-isolated-toaster-regions/) passed as a control for keeping Activity and Settings notices independent.
+- [Brightness slider](40-brightness-rail/) checks click-to-jump and keyboard adjustment.
+- [Team filter search](40-facet-search-spaces/) checks Select filtering with surrounding spaces.
+- [Contact channel preview](40-radio-preview/) checks controlled Radio selection and reset.
+- [Settings panel card](40-tab-panel-card/) checks tab panels with a card surface.
+- [Incident summary](40-text-expand-collapse/) checks repeated Text expansion and collapse.
+- [Filter menu](55-menu-apply-cancel/) checks Apply and Cancel inside an Anta menu.
+- [Card header action](70-card-header-action/) checks a narrow header with an action.
+- [Timeline input](72-capture-feed/) checks capture of wheel input in both directions.
+- [Granular retry button](74-granular-retry/) checks Button registration with separate imports.
+- [Granular country Select](76-granular-select/) checks registration of Select's menu.
+- [Tab hover explanation](86-tab-help-precedent/) checks an explanation for a short tab label.
+- [Selected-only switch tone](1100-switch-tone/) checks the selected and unselected appearances.
 
 ## Greenfield expansion
 
@@ -235,8 +244,8 @@ The latest greenfield Card trials had different outcomes. An unsupported CSS imp
 For a targeted run, pass the context level and the sample ID to the runner. For example, this selects the current level 2 prompts for the two samples.
 
 ```sh
-uv run --locked python run.py eval --name "Card and tabs trial" --no-publish suite.py --model mockllm/model \
-  -T agent_model=gpt-5.6-luna -T context_level=2 \
+uv run --locked python run.py eval --name "Card and tabs trial" --no-publish suite.py \
+  -T context_level=2 \
   --sample-id 04-card-regions,06-closable-tabs
 ```
 

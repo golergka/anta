@@ -2,8 +2,8 @@
   "use": true,
   "behavior": true,
   "steps": {
-    "typed query is retained": true,
-    "related result is visible": true,
-    "choosing a result updates the field": true
+    "starts in normal view": true,
+    "maximizes with the existing button": true,
+    "restores without losing the note": true
   }
 }

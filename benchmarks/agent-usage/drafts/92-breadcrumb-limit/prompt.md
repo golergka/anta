@@ -1,0 +1,1 @@
+Add a breadcrumb trail labeled “Report location” using the prepared report path. Show no more than three controls at once, counting the More control. Keep the current report visible and every other path entry reachable through the trail.

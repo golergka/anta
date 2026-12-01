@@ -32,6 +32,8 @@ class RunPublishing(unittest.TestCase):
                 self.assertIn("run_name=Baseline run", command)
                 self.assertNotIn("HF_TOKEN", kwargs["env"])
                 self.assertEqual(kwargs["env"]["ANTA_BENCHMARK_MANIFEST"], '{"anta_commit": "test"}')
+                self.assertEqual(command[command.index("--model") + 1], "codex/gpt-5.6-luna")
+                self.assertIn("agent_model=gpt-5.6-luna", command)
 
             argv = ["run.py", "eval", "suite.py", "--name", "Baseline run", "--tags", "experiment", "--log-dir", directory]
             with patch.object(sys, "argv", argv), patch.dict(os.environ, {"ANTA_HF_SPACE": "a/b", "HF_TOKEN": "secret"}), \
@@ -79,6 +81,28 @@ class RunPublishing(unittest.TestCase):
                 run.main()
             api.assert_not_called()
             publish.assert_not_called()
+
+    def test_selected_model_is_used_for_inspect_and_codex(self):
+        with TemporaryDirectory() as directory:
+            argv = ["run.py", "eval", "suite.py", "--name", "Named", "--no-publish", "--log-dir", directory,
+                    "--agent-model", "example-model", "-T", "context_level=2"]
+            with patch.object(sys, "argv", argv), patch.object(run, "host_auth", return_value=None), \
+                 patch.object(run, "infrastructure", fake_infrastructure), \
+                 patch.object(run, "docker", return_value=SimpleNamespace(returncode=0, stdout="Logged in using ChatGPT", stderr="")), \
+                 patch.object(run.subprocess, "run") as evaluate:
+                run.main()
+            command = evaluate.call_args.args[0]
+            self.assertEqual(command[command.index("--model") + 1], "codex/example-model")
+            self.assertIn("agent_model=example-model", command)
+            self.assertIn("context_level=2", command)
+
+    def test_conflicting_models_fail_before_infrastructure(self):
+        argv = ["run.py", "eval", "suite.py", "--name", "Named", "--no-publish",
+                "--agent-model", "one", "-T", "agent_model=two"]
+        with patch.object(sys, "argv", argv), patch.object(run, "infrastructure") as infrastructure, \
+             self.assertRaises(SystemExit):
+            run.main()
+        infrastructure.assert_not_called()
 
 
 if __name__ == "__main__":

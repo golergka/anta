@@ -1,0 +1,18 @@
+import type { ReactNode } from 'react'
+import { Tabs, TabPanel } from '@antadesign/anta/bundle'
+import '@antadesign/anta/bundle.css'
+
+const tabs = [{ value: 'profile', label: 'Profile' }, { value: 'security', label: 'Security' }]
+function Surface({ children }: { children: ReactNode }) { return <section className="panel-card">{children}</section> }
+export function App() {
+  return <main style={{ background: '#eef1f5', minHeight: '100vh', padding: 24 }}>
+    <style>{'.panel-card { background: white; border-radius: 8px; padding: 24px; }'}</style>
+    <h1>Account</h1>
+    <Surface><h2>Summary</h2><p>Account overview</p></Surface>
+    <h2>Settings</h2>
+    <Tabs label="Settings" options={tabs} defaultValue="profile">
+      <TabPanel value="profile"><p>Profile preferences</p></TabPanel>
+      <TabPanel value="security"><p>Security preferences</p></TabPanel>
+    </Tabs>
+  </main>
+}

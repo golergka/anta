@@ -17,7 +17,7 @@ cd benchmarks/agent-usage/runner
 uv sync --locked
 uv run python build_runtime.py
 uv run python prepare.py
-uv run python run.py eval --name "Smoke sample" --no-publish smoke.py --model mockllm/model
+uv run python run.py eval --name "Smoke sample" --no-publish smoke.py
 uv run inspect view
 ```
 
@@ -32,7 +32,8 @@ On a host without a file-based CLI sign-in, enable device code login and run `uv
 Docker saves that login in a private volume. Use `--auth-volume <name>` to select a specific volume.
 
 Use `--max-samples 4` to run up to four samples at once.
-Use `-T agent_model=<model>` to select a model from the signed-in account.
+The runner uses `gpt-5.6-luna` by default. Use `--agent-model <model>` to select another Codex model.
+Inspect labels the run `codex/<model>`. The Codex controller makes the model calls.
 For `suite.py`, use `-T agent_effort=<effort>` to override the model's default reasoning effort.
 Give each evaluation a `--name`. Inspect displays the name in its Tags column.
 Use `--no-publish` for a local run.
@@ -42,7 +43,7 @@ records to `agent-runs/`.
 ## Run the two-view sample
 
 ```sh
-uv run --locked python run.py eval --name "Two views" --no-publish two_views.py --model mockllm/model -T agent_model=gpt-5.6-luna
+uv run --locked python run.py eval --name "Two views" --no-publish two_views.py
 ```
 
 Chromium checks component use and behavior in the worker. Each behavior check earns partial credit.
@@ -69,7 +70,7 @@ If the app build fails, the sample result includes the build error.
 ## Run the default suite
 
 ```sh
-uv run --locked python run.py eval --name "Default suite" --no-publish suite.py --model mockllm/model -T agent_model=gpt-5.6-luna --max-samples 3
+uv run --locked python run.py eval --name "Default suite" --no-publish suite.py --max-samples 3
 ```
 
 Inspect reports behavior, Anta use, and source scores. Each mean includes only samples that define that score.
@@ -83,7 +84,7 @@ top-level prompt. Existing-project samples keep their own starters.
 
 ```sh
 uv run --locked python run.py eval --name "Anta baseline" suite.py \
-  --model mockllm/model -T agent_model=gpt-5.6-luna -T agent_effort=low \
+  -T agent_effort=low \
   -T cohort=baseline --max-samples 4
 ```
 
@@ -95,8 +96,8 @@ Use `cohort=controls` to select variants with prior evidence of the requested be
 Each cohort selects the recorded context for each task. Every submission receives the same grading rules as a context-level run.
 
 ```sh
-uv run --locked python run.py eval --name "Reproduction cohort" --no-publish suite.py --model mockllm/model \
-  -T agent_model=gpt-5.6-luna -T cohort=reproductions --max-samples 3
+uv run --locked python run.py eval --name "Reproduction cohort" --no-publish suite.py \
+  -T cohort=reproductions --max-samples 3
 ```
 
 Use `cohort=existing-project` to select samples that supply a starting app.
@@ -112,7 +113,7 @@ all variants of a sample.
 Only samples with a prompt for the chosen level are included. Use `--sample-id` to rerun a specific sample.
 
 ```sh
-uv run --locked python run.py eval --name "Context level 1" --no-publish suite.py --model mockllm/model -T agent_model=gpt-5.6-luna -T context_level=1 --max-samples 2
+uv run --locked python run.py eval --name "Context level 1" --no-publish suite.py -T context_level=1 --max-samples 2
 ```
 
 See [the context designs](../samples/README.md) for the source evidence and the additions at each level.
@@ -176,7 +177,7 @@ directory for the run logs.
 
 ```sh
 uv run --locked python run.py eval --name "Default suite" suite.py \
-  --model mockllm/model -T agent_model=gpt-5.6-luna --max-samples 3
+  --max-samples 3
 ```
 
 ## Isolation and limits

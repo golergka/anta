@@ -3,7 +3,7 @@
   "behavior": false,
   "steps": {
     "starts with email": true,
-    "selects sms": true,
-    "reset restores email": false
+    "selects sms": false,
+    "reset restores email": true
   }
 }
