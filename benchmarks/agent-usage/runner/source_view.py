@@ -1,15 +1,21 @@
 """Build a static, read-only browser for a sample's submitted source."""
 
+import json
 from html import escape
 from pathlib import Path
+from urllib.parse import urljoin, urlparse
 
+from markdown_it import MarkdownIt
 from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexers import TextLexer, get_lexer_for_filename
 from pygments.util import ClassNotFound
 
 
-def write_source_view(destination: Path, files: dict[str, str], omitted: list[str]):
+from grade_explanation import explain_grade
+
+
+def write_source_view(destination: Path, files: dict[str, str], omitted: list[str], *, sample_document="", agent_prompt="", grade=None, document_base=""):
     formatter = HtmlFormatter(linenos="table", cssclass="highlight")
     paths = sorted(files, key=lambda path: (path != "src/App.tsx", path))
     links, sections = [], []
@@ -25,6 +31,35 @@ def write_source_view(destination: Path, files: dict[str, str], omitted: list[st
     warning = ""
     if omitted:
         warning = '<p class="warning">Source files not shown: ' + escape(", ".join(omitted)) + "</p>"
+    context = ""
+    if sample_document:
+        markdown = MarkdownIt("commonmark", {"html": False})
+        tokens = markdown.parse(sample_document)
+        for token in tokens:
+            for child in token.children or []:
+                if child.type == "link_open":
+                    href = child.attrGet("href") or ""
+                    if document_base and not urlparse(href).scheme and not href.startswith("#"):
+                        child.attrSet("href", urljoin(document_base, href))
+        rendered = markdown.renderer.render(tokens, markdown.options, {})
+        prompt = f'<h3>Prompt given to the agent</h3>{markdown.render(agent_prompt)}' if agent_prompt else ""
+        context += f'<details><summary>Sample document</summary><div class="detail-content">{prompt}{rendered}</div></details>'
+    if grade is not None:
+        failures = explain_grade(grade, sample_document)
+        summary = "Failed" if failures else "Passed"
+        items = ''.join(f'<li>{escape(failure)}</li>' for failure in failures)
+        result = f'<ul>{items}</ul>' if failures else '<p>All applicable checks passed.</p>'
+        scores = []
+        if "behaviorScore" in grade:
+            scores.append(f'Behavior: {grade["behaviorScore"]:.0%}')
+        if grade.get("use") is not None:
+            scores.append('Anta use: ' + ('passed' if grade['use'] else 'failed'))
+        if grade.get("sourceScore") is not None:
+            scores.append(f'Source: {grade["sourceScore"]:.0%}')
+        score_line = f'<p>{escape(" · ".join(scores))}</p>' if scores else ""
+        recorded_grade = {key: value for key, value in grade.items() if key not in {"artifact", "source_url", "preview_url"}}
+        raw = escape(json.dumps(recorded_grade, indent=2, ensure_ascii=False))
+        context += f'<details><summary>Grader result · {summary}</summary><div class="detail-content">{score_line}{result}<details><summary>Full grader data</summary><pre>{raw}</pre></details></div></details>'
     page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Submitted source</title>
 <style>{formatter.get_style_defs('.highlight')}
@@ -36,8 +71,9 @@ section{{background:white;border:1px solid #d0d7de;border-radius:8px;margin-bott
 h2{{margin:0;padding:12px 16px;font:600 14px ui-monospace,monospace;background:#f6f8fa;border-bottom:1px solid #d0d7de}}
 .highlight{{overflow:auto;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}}.highlight table{{border-spacing:0}}
 .highlight pre{{margin:0;padding:14px 16px}}.linenos{{color:#8c959f;text-align:right;user-select:none;border-right:1px solid #eaeef2}}
+.context{{padding:20px 28px 0}}details{{background:white;border:1px solid #d0d7de;border-radius:8px;margin-bottom:12px}}summary{{cursor:pointer;padding:12px 16px;font-weight:600}}.detail-content{{padding:0 16px 16px;overflow-wrap:anywhere}}.detail-content pre{{overflow:auto;white-space:pre-wrap}}
 .warning{{color:#9a6700}}@media(max-width:700px){{.layout{{display:block;padding:16px}}nav{{position:static;margin-bottom:20px}}}}
 </style></head><body><header><h1>Submitted source</h1><p>Read-only snapshot from the sample worker.</p></header>
-<div class="layout"><nav aria-label="Source files">{''.join(links)}</nav><main>{warning}{''.join(sections) or '<p>No source files were captured.</p>'}</main></div></body></html>'''
+<div class="context">{context}</div><div class="layout"><nav aria-label="Source files">{''.join(links)}</nav><main>{warning}{''.join(sections) or '<p>No source files were captured.</p>'}</main></div></body></html>'''
     destination.mkdir(parents=True, exist_ok=True)
     (destination / "index.html").write_text(page, encoding="utf-8")

@@ -5,7 +5,8 @@ import os
 import subprocess
 
 from source_view import write_source_view
-from workspace import HERE, docker
+from grade_explanation import explain_grade
+from workspace import HERE, docker, load_manifest
 
 CAPTURE_SOURCE = r'''
 import json, os
@@ -30,7 +31,7 @@ print(json.dumps({'files': files, 'omitted': omitted}))
 '''
 
 
-def grade(worker, script, modules=(), args=()):
+def grade(worker, script, modules=(), args=(), *, sample_id=None, sample_input=None):
     artifact = HERE / ".build" / "artifacts" / worker
     artifact.mkdir(parents=True)
     # Include unchanged starter files as well as agent edits.
@@ -39,7 +40,6 @@ def grade(worker, script, modules=(), args=()):
         output = artifact / file
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(contents, encoding="utf-8")
-    write_source_view(artifact / "source", captured["files"], captured["omitted"])
     directory = docker("exec", worker, "mktemp", "-d").stdout.strip()
     for module in {script, "browser.mjs", *modules}:
         docker("cp", str(HERE / module), f"{worker}:{directory}/{module}")
@@ -50,6 +50,11 @@ def grade(worker, script, modules=(), args=()):
         details = getattr(error, "stderr", None) or str(error)
         raise RuntimeError(f"{script} failed: {details}") from error
     outcome["artifact"] = str(artifact.relative_to(HERE))
+    document_path = HERE.parent / "prompts" / f"{sample_id}.md" if sample_id else None
+    sample_document = document_path.read_text() if document_path and document_path.is_file() else ""
+    commit = load_manifest()["anta_commit"] if sample_document else ""
+    document_base = f"https://github.com/golergka/anta/tree/{commit}/benchmarks/agent-usage/prompts/" if commit else ""
+    outcome["failure_explanations"] = explain_grade(outcome, sample_document)
     origin = os.environ.get("ANTA_PREVIEW_ORIGIN", "http://127.0.0.1:18765").rstrip("/")
     outcome["source_url"] = f"{origin}/{worker}/source/"
     # Build the actual submitted app before the isolated worker is removed.
@@ -63,6 +68,8 @@ def grade(worker, script, modules=(), args=()):
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
         outcome["preview_error"] = str(error)
     (artifact / "grade.json").write_text(json.dumps(outcome, indent=2) + "\n")
+    write_source_view(artifact / "source", captured["files"], captured["omitted"],
+                      sample_document=sample_document, agent_prompt=sample_input or "", grade=outcome, document_base=document_base)
     return outcome
 
 

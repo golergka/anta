@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 
 from source_view import write_source_view
+from grade_explanation import explain_grade
 
 
 class SourceViewTest(unittest.TestCase):
@@ -19,6 +20,32 @@ class SourceViewTest(unittest.TestCase):
             self.assertIn('class="highlight"', page)
             self.assertNotIn('<script>alert(1)</script>', page)
             self.assertIn("src/large.ts", page)
+
+    def test_context_and_failed_checks_are_readable(self):
+        document = '# Sample\n\n## Scoring\n\n- **Use.** Use Anta Tabs.\n\n[Fixture](../runner/tests/fixtures/a)\n'
+        grade = {"use": False, "behaviorScore": 0.5,
+                 "steps": {"initial": {"text": False}, "click B": {"error": "not found"}},
+                 "sourceScore": 0}
+        reasons = explain_grade(grade, document)
+        self.assertTrue(any("Use Anta Tabs" in reason for reason in reasons))
+        self.assertTrue(any("initial: only One must be visible" in reason for reason in reasons))
+        self.assertTrue(any("click B: check could not complete (not found)" in reason for reason in reasons))
+        self.assertTrue(any("source requirement" in reason for reason in reasons))
+        with tempfile.TemporaryDirectory() as temp:
+            write_source_view(Path(temp), {}, [], sample_document=document,
+                              agent_prompt="<script>bad</script>", grade=grade,
+                              document_base="https://example.com/repo/prompts/")
+            page = (Path(temp) / "index.html").read_text()
+            self.assertIn("<summary>Sample document</summary>", page)
+            self.assertIn("<summary>Grader result · Failed</summary>", page)
+            self.assertIn("Behavior check failed: initial: only One must be visible.", page)
+            self.assertNotIn("<script>bad</script>", page)
+            self.assertIn('href="https://example.com/repo/runner/tests/fixtures/a"', page)
+
+    def test_missing_and_flat_checks_have_explanations(self):
+        self.assertIn("choice offers A and B", explain_grade({"behaviorScore": 0, "steps": {"choice offers A and B": False}})[0])
+        self.assertIn("did not identify", explain_grade({"behaviorScore": 0, "steps": {}})[0])
+        self.assertEqual(explain_grade({"use": None, "behaviorScore": 1}), [])
 
 
 if __name__ == "__main__":

@@ -13,11 +13,11 @@ from workspace import HERE, isolated_codex
 MODULES = ("grade-02-04.mjs", "grade-05-07.mjs", "grade-08-10.mjs")
 
 
-def verify(worker, sample_id):
+def verify(worker, sample_id, sample_input=None):
     if sample_id == "01-two-views":
-        return grade(worker, "two_views.mjs")
+        return grade(worker, "two_views.mjs", sample_id=sample_id, sample_input=sample_input)
     module = MODULES[(int(sample_id[:2]) - 2) // 3]
-    return grade(worker, "suite.mjs", (module,), (sample_id, module))
+    return grade(worker, "suite.mjs", (module,), (sample_id, module), sample_id=sample_id, sample_input=sample_input)
 
 
 @scorer(metrics={"use": [mean()], "behavior": [mean()], "source": [mean()]})
@@ -45,7 +45,8 @@ def benchmark_result() -> Scorer:
             failures.append("Anta use")
         if grade.get("sourceScore", 1) != 1:
             failures.append("source")
-        explanation = f"Failed checks in {', '.join(failures)}." if failures else "All applicable checks passed."
+        details = grade.get("failure_explanations", [])
+        explanation = "\n\n".join(details) if details else (f"Failed checks in {', '.join(failures)}." if failures else "All applicable checks passed.")
         if grade.get("preview_url"):
             explanation += f"\n\n[Open interactive app]({grade['preview_url']})"
         elif grade.get("preview_error"):

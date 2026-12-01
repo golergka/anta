@@ -50,3 +50,5 @@ class GraderFixtures(unittest.TestCase):
                     state = SimpleNamespace(metadata={"verification": grade})
                     verdict = asyncio.run(scorer(state, None)).value
                     self.assertEqual(verdict, INCORRECT if fixture.name.startswith("fail") else CORRECT)
+                    if verdict == INCORRECT:
+                        self.assertTrue(grade["failure_explanations"], f"Missing explanation: {fixture}")

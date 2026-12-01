@@ -10,8 +10,8 @@ from grading import agent_prompt, grade
 from workspace import isolated_codex
 
 
-def verify(worker, _sample_id=None):
-    return grade(worker, "two_views.mjs")
+def verify(worker, sample_id="01-two-views", sample_input=None):
+    return grade(worker, "two_views.mjs", sample_id=sample_id, sample_input=sample_input)
 
 
 @scorer(metrics={"use": [mean()], "behavior": [mean()]})
@@ -20,7 +20,7 @@ def two_views_score():
         grade = state.metadata["verification"]
         return Score(
             value={"use": int(grade["use"]), "behavior": grade["behaviorScore"]},
-            explanation=(f"[Open interactive app]({grade['preview_url']})\n\n" if grade.get("preview_url") else "") + (f"[Browse submitted source]({grade['source_url']})\n\n" if grade.get("source_url") else "") + json.dumps(grade, indent=2),
+            explanation="\n\n".join(grade.get("failure_explanations") or ["All applicable checks passed."]) + (f"\n\n[Open interactive app]({grade['preview_url']})" if grade.get("preview_url") else "") + (f"\n\n[Browse submitted source]({grade['source_url']})" if grade.get("source_url") else "") + "\n\n" + json.dumps(grade, indent=2),
         )
 
     return score

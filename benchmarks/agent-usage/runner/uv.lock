@@ -254,6 +254,7 @@ source = { virtual = "." }
 dependencies = [
     { name = "coloph-agent-inspect" },
     { name = "coloph-agent-runtime" },
+    { name = "markdown-it-py" },
     { name = "pygments" },
 ]
 
@@ -268,6 +269,7 @@ requires-dist = [
     { name = "coloph-agent-inspect", url = "https://github.com/golergka/coloph-agent-inspect/releases/download/v0.1.1/coloph_agent_inspect-0.1.1-py3-none-any.whl" },
     { name = "coloph-agent-runtime", url = "https://github.com/golergka/coloph-agent-runtime/releases/download/v0.3.0/coloph_agent_runtime-0.3.0-py3-none-any.whl" },
     { name = "huggingface-hub", marker = "extra == 'publish'", specifier = "==2.5.0" },
+    { name = "markdown-it-py", specifier = "==4.3.0" },
     { name = "pygments", specifier = "==2.21.0" },
     { name = "python-dotenv", marker = "extra == 'publish'", specifier = "==1.2.4" },
 ]
