@@ -20,6 +20,8 @@ COHORTS = {
         "40-responsive-card": 20,
         "41-reviewable-banner": 20,
         "82-responsive-panel": 20,
+        "170-menu-registration": 20,
+        "181-controlled-dialog-request": 21,
         "192-select-default-formdata": 20,
     },
     "controls": {
