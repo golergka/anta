@@ -20,22 +20,19 @@ async function attachedAndPainted(locator) {
   }).length > 0)
 }
 
-async function bannerUse(page, isAnta, notice, dismiss) {
-  const banner = page.locator('a-banner').filter({ has: notice }).filter({ has: dismiss }).first()
-  if (!await banner.count()) return false
-  const button = banner.getByRole('button', { name: 'Dismiss', exact: true }).filter({ visible: true }).first()
-  if (!await attachedAndPainted(button)
-    || !await attachedAndPainted(banner.getByText('Example notice', { exact: true }))) return false
-  const wired = await button.evaluate(element => {
-    const close = element.closest('a-banner-close')
-    return close?.closest('a-banner') === element.closest('a-banner')
-      && (element.getAttribute('data-custom-event') === 'dismissrequest'
-        || element.hasAttribute('data-banner-dismiss'))
+async function observeBannerDismiss(page, isAnta, notice, dismiss) {
+  const banner = page.locator('a-banner').filter({ has: notice }).filter({ has: dismiss })
+  if (await banner.count() !== 1 || !await isAnta(banner, 'a-banner')) return null
+  return banner.evaluateHandle(node => {
+    const observation = { requested: false }
+    node.addEventListener('statechange', event => {
+      if (event.target === node && event.detail?.next === 'closed') observation.requested = true
+    }, { capture: true })
+    return observation
   })
-  return wired && await isAnta(banner, 'a-banner') && await isAnta(button, 'a-button')
 }
 
-async function dismissibleNotice({ page, reload, check, isAnta, note }) {
+async function dismissibleNotice({ page, reload, check, isAnta }) {
   const notice = text(page, 'Example notice')
   const dismiss = page.getByRole('button', { name: 'Dismiss', exact: true }).filter({ visible: true })
   let useBanner = false
@@ -46,12 +43,7 @@ async function dismissibleNotice({ page, reload, check, isAnta, note }) {
     await check(`${action}: starts with notice and Dismiss visible`, async () => (
       await attachedAndPainted(notice) && await attachedAndPainted(dismiss)
     ))
-    if (action === 'pointer') {
-      useBanner = await bannerUse(page, isAnta, notice, dismiss).catch(error => {
-        note('use', String(error))
-        return false
-      })
-    }
+    const observation = action === 'pointer' ? await observeBannerDismiss(page, isAnta, notice, dismiss) : null
     await check(`${action}: dismisses notice`, async () => {
       if (!await attachedAndPainted(notice) || !await attachedAndPainted(dismiss)) return false
       const button = dismiss.first()
@@ -68,6 +60,10 @@ async function dismissibleNotice({ page, reload, check, isAnta, note }) {
       })
       return !await attachedAndPainted(notice)
     })
+    if (observation) {
+      useBanner = await observation.evaluate(record => record.requested)
+      await observation.dispose()
+    }
   }
   return useBanner
 }
@@ -182,13 +178,13 @@ async function textBounds(locator, label) {
 }
 
 async function cardRegions({ page, check, isAnta }) {
-  const labels = ['Title', 'Subtitle', 'Body']
+  const labels = ['Request volume', 'Requests per second', '3.56k']
   const visible = labels.map(label => text(page, label))
   await Promise.all(visible.map(waitForContent))
   for (const [index, label] of labels.entries()) {
     await check(`${label} is visible`, () => attachedAndPainted(visible[index]))
   }
-  await check('Title, Subtitle, and Body appear in order', async () => {
+  await check('heading, units, and reading appear in order', async () => {
     if (!(await Promise.all(visible.map(attachedAndPainted))).every(Boolean)) return false
     const [title, subtitle, body] = await Promise.all(visible.map((locator, index) => textBounds(locator, labels[index])))
     return title.bottom <= subtitle.top + 2 && subtitle.bottom <= body.top + 2
@@ -199,8 +195,8 @@ async function cardRegions({ page, check, isAnta }) {
     if (!await isAnta(card, 'a-card')) continue
     const groups = card.locator('a-card-header > a-card-title', { has: visible[0] }).filter({ has: visible[1] })
     for (const group of await groups.all()) {
-      const title = group.getByText('Title', { exact: true }).filter({ visible: true }).first()
-      const subtitle = group.getByText('Subtitle', { exact: true }).filter({ visible: true }).first()
+      const title = group.getByText('Request volume', { exact: true }).filter({ visible: true }).first()
+      const subtitle = group.getByText('Requests per second', { exact: true }).filter({ visible: true }).first()
       if (!await attachedAndPainted(title) || !await attachedAndPainted(subtitle)) continue
       const subtitleElement = await subtitle.elementHandle()
       try {

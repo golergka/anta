@@ -1,17 +1,12 @@
 import { useState } from 'react'
-import { Input, Select } from '@antadesign/anta/bundle'
+import { Input } from '@antadesign/anta/bundle'
 import '@antadesign/anta/bundle.css'
 
 export function App() {
-  const [text, setText] = useState('')
-  const [choice, setChoice] = useState<string | null>('A')
-
+  const [query, setQuery] = useState('')
   return (
-    <main>
-      <Input label="Text" value={text} onInput={event => setText(event.currentTarget.value)} />
-      <Select label="Choice" options={['A', 'B']} value={choice} onValueChange={setChoice} />
-      <p>Text: {text}</p>
-      <p>Choice: {choice}</p>
-    </main>
+    <aside>
+      <Input type="search" label="Search" placeholder="Search your feed" clearable value={query} onInput={event => setQuery(event.currentTarget.value)} />
+    </aside>
   )
 }

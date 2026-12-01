@@ -1,3 +1,1 @@
-A compact dashboard tile summarizes request volume. Show one Anta Card for this
-metric. Give it the title **Title**, subtitle **Subtitle**, and body text
-**Body**. Show these three texts in that order.
+The request-volume chart is already in place. Add the heading **Request volume** with **Requests per second** beneath it. Keep the **3.56k** reading below them.

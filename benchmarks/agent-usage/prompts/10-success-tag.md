@@ -6,7 +6,7 @@ Test whether the agent looks up the named success tone for Tag.
 
 ## Agent prompt
 
-A query has completed normally. In its summary, show one Anta Tag labeled **Passed** using Anta’s named semantic tone for that outcome.
+Add a status badge labeled **Passed** to a query result summary. Give it the usual success styling.
 
 ## Scoring
 

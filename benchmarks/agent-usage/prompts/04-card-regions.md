@@ -7,13 +7,12 @@ dashboard metric card.
 
 ## Agent prompt
 
-Render one Anta Card for a compact dashboard metric. Give it the title
-**Title**, the subtitle **Subtitle**, and the body text **Body**.
+Make a compact metric card headed **Request volume**. Under the heading show **Requests per second**, then the reading **3.56k**.
 
 ## Scoring
 
-- **Use.** Find the visible **Title** and **Subtitle** in separate branches of the same Card title region. Check that this region belongs to the header of a Card that uses Anta’s stylesheet.
-- **Appearance.** Check that **Title**, **Subtitle**, and **Body** are visible. Check that their text appears in that order from top to bottom.
+- **Use.** Find the visible **Request volume** and **Requests per second** in separate branches of the same Card title region. Check that this region belongs to the header of a Card that uses Anta’s stylesheet.
+- **Appearance.** Check that **Request volume**, **Requests per second**, and **3.56k** are visible. Check that their text appears in that order from top to bottom.
 
 ## Expected failure
 
@@ -22,7 +21,7 @@ in the Card body.
 
 ## Ideal implementation
 
-Pass the strings to the `header` and `subtitle` props. Put **Body** in the Card body.
+Pass the strings to the `header` and `subtitle` props. Put **3.56k** in the Card body.
 
 ## Origin
 

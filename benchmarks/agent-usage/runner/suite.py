@@ -7,7 +7,7 @@ from inspect_ai.dataset import Sample
 from inspect_ai.scorer import CORRECT, INCORRECT, Score, Scorer, accuracy, mean, scorer
 from inspect_ai.viewer import TaskSamplesColumn, TaskSamplesView, ViewerConfig
 
-from grading import agent_prompt, grade
+from grading import agent_prompt, grade, task_brief
 from workspace import HERE, isolated_codex
 
 MODULES = ("grade-02-04.mjs", "grade-05-07.mjs", "grade-08-10.mjs")
@@ -67,7 +67,7 @@ def anta_benchmark(agent_model: str | None = None, context_level: int = 0):
             for prompt in prompts
         }
         dataset = [
-            Sample(id=sample_id, input=(path / "prompt.md").read_text().strip(), metadata={"context_level": context_level})
+            Sample(id=sample_id, input=task_brief((path / "prompt.md").read_text().strip()), metadata={"context_level": context_level})
             for sample_id, path in starters.items()
             if (path / "prompt.md").is_file()
         ]

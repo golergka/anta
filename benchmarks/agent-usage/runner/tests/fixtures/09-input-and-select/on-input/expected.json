@@ -1,4 +1,7 @@
 {
   "use": true,
-  "behaviorScore": 1
+  "behavior": true,
+  "diagnostics": {
+    "eventInField": false
+  }
 }

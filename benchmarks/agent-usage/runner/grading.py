@@ -45,6 +45,10 @@ def grade(worker, script, modules=(), args=()):
     return outcome
 
 
+def task_brief(prompt):
+    return "Build this interface with the installed Anta design system. Its documentation and source are available locally.\n\n" + prompt
+
+
 def agent_prompt(file):
     sample = (HERE.parent / "prompts" / file).read_text()
-    return sample.split("## Agent prompt\n", 1)[1].split("\n## ", 1)[0].strip()
+    return task_brief(sample.split("## Agent prompt\n", 1)[1].split("\n## ", 1)[0].strip())

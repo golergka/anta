@@ -31,7 +31,7 @@ async function dividerGeometry(page, label) {
     const range = document.createRange()
     let text
     while (walker.nextNode()) {
-      if (walker.currentNode.textContent.trim() === 'Label') {
+      if (walker.currentNode.textContent.trim() === 'Today') {
         range.selectNodeContents(walker.currentNode)
         text = range.getBoundingClientRect()
         if (text.width) break
@@ -109,7 +109,7 @@ async function dividerSource(page, label, row) {
 }
 
 async function gradeDivider({ page, check, note }) {
-  const label = page.getByText('Label', { exact: true }).filter({ visible: true })
+  const label = page.getByText('Today', { exact: true }).filter({ visible: true })
   const rows = []
   for (const width of [320, 800]) {
     await page.setViewportSize({ width, height: 600 })
@@ -143,171 +143,47 @@ async function gradeDivider({ page, check, note }) {
 
 const visibleExact = (page, text) => page.getByText(text, { exact: true }).filter({ visible: true })
 
-function echoLocator(page, value) {
-  return page.getByText(new RegExp('^(?:[\\w -]+(?:\\s*[:=]\\s*|\\s+[–—-]\\s+))?' + value + '$'))
-    .filter({ visible: true })
-}
-
-async function echoPositions(page, value, controlBottom) {
-  return (await echoLocator(page, value).evaluateAll(nodes => nodes
-    .filter(node => !node.closest('a-input, a-menu, select, [role="menu"], [role="listbox"]'))
-    .map(node => {
-      const rect = node.getBoundingClientRect()
-      return { top: rect.top, bottom: rect.bottom }
-    }))).filter(box => box.top >= controlBottom - 1 && box.bottom > controlBottom)
-}
-
-async function distinctEchoes(page, text, choice, controlBottom) {
-  const choicePositions = await echoPositions(page, choice, controlBottom)
-  if (!text) return choicePositions.length > 0
-  const textPositions = await echoPositions(page, text, controlBottom)
-  return textPositions.some(echo => choicePositions.some(other => (
-    echo.bottom <= other.top + 1 || other.bottom <= echo.top + 1
-  )))
-}
-
-function optionLocator(page, name) {
-  const roles = ['menuitemradio', 'menuitemcheckbox', 'option', 'menuitem', 'radio']
-  return roles.map(role => page.getByRole(role, { name, exact: true }))
-    .reduce((union, locator) => union.or(locator))
-    .filter({ visible: true })
-}
-
-async function waitForEcho(test) {
-  const deadline = Date.now() + 1000
-  do {
-    if (await test()) return true
-    await new Promise(resolve => setTimeout(resolve, 25))
-  } while (Date.now() < deadline)
-  return false
-}
-
-function labeledInputHost(page, name, mode) {
-  const label = page.locator('[slot="label"]').and(page.getByText(name, { exact: true }))
-  return page.locator('a-input' + mode).filter({ has: label })
-}
-
-async function triggerDisplays(trigger, expected) {
-  const value = await trigger.evaluate(node => {
-    if (node instanceof HTMLSelectElement) return node.selectedOptions[0]?.label ?? ''
-    if (typeof node.value === 'string' && node.value) return node.value
-    return node.innerText ?? ''
-  })
-  const plain = value.trim()
-  return plain === expected || new RegExp('(?:^|\\W)' + expected + '$').test(plain)
-}
-
-async function selectUsesAnta(page, trigger, optionA, optionB, isAnta) {
-  const options = page.locator('a-menu-item')
-  const menu = page.locator('a-menu').filter({ has: optionA }).filter({ has: optionB })
-  if (!(await isAnta(menu, 'a-menu') && await isAnta(optionA.and(options), 'a-menu-item')
-    && await isAnta(optionB.and(options), 'a-menu-item'))) return false
-  const menuHandle = await menu.elementHandle()
-  try {
-    return await trigger.evaluate((element, menu) => {
-      const id = menu.id
-      for (let node = element; node && node !== document.body;) {
-        if (node.nextElementSibling === menu || node.ariaControlsElements?.includes(menu)
-          || (id && node.getAttribute('aria-controls')?.split(' ').includes(id))) {
-          return true
-        }
-        node = node.parentElement ?? node.getRootNode().host
-      }
-      return false
-    }, menuHandle)
-  } finally {
-    await menuHandle.dispose()
+async function gradeSearch({ page, check, isAnta, note }) {
+  const name = { name: /^search$/i }
+  const namedField = page.getByRole('searchbox', name).or(page.getByRole('textbox', name))
+  // Playwright does not resolve Anta's cross-shadow label reference in all versions.
+  const label = page.locator('[slot="label"]').and(page.getByText(/^search$/i))
+  const labeledHost = page.locator('a-input').filter({ has: label })
+  const field = namedField.or(labeledHost.locator('[part~="input"]'))
+    .or(page.getByPlaceholder(/^search$/i).and(page.locator('input, textarea'))).filter({ visible: true })
+  const values = {}
+  async function matches(step, expected) {
+    // Allow the controlled value to settle after React handles the input event.
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    values[step] = await field.inputValue()
+    return values[step] === expected
   }
-}
-
-async function gradeInputSelect({ page, check, isAnta, note, runTypecheck }) {
-  // Chromium exposes Anta's ariaLabelledByElements reference across the shadow
-  // boundary. Playwright role locators do not resolve that reference.
-  const textHost = labeledInputHost(page, 'Text', ':not([button])')
-  const textByRole = page.getByRole('textbox', { name: 'Text', exact: true })
-    .or(page.getByRole('searchbox', { name: 'Text', exact: true }))
-  const field = textByRole.or(textHost.locator('[part~="input"]')).filter({ visible: true })
-  const trigger = page.getByRole('button', { name: /^Choice\b/i })
-    .or(page.getByRole('combobox', { name: /^Choice\b/i }))
-    .or(labeledInputHost(page, 'Choice', '[button]').locator('[part~="input"]'))
-    .filter({ visible: true })
-  let controlBottom
-  let inputUse = false
-  let selectUse = false
-  let textHealthy = true
-  await check('empty text and choice A by default', async () => {
-    await field.waitFor()
-    const fieldBox = await field.boundingBox()
-    const choiceBox = await trigger.boundingBox()
-    controlBottom = Math.max(fieldBox.y + fieldBox.height, choiceBox.y + choiceBox.height)
-    return await field.inputValue() === '' && await triggerDisplays(trigger, 'A')
-      && await distinctEchoes(page, '', 'A', controlBottom)
+  await check('empty search field', async () => matches('initial', ''))
+  await check('typing keeps the query', async () => {
+    await field.pressSequentially('hello')
+    return matches('typed', 'hello')
   })
-
-  try {
-    const host = textHost.or(page.locator('a-input').filter({ has: textByRole }))
-    inputUse = await isAnta(host, 'a-input') && await field.count() === 1
-  } catch (error) {
-    note('inputProvenanceError', error.message)
-  }
-
-  for (const expected of ['a', 'ab', 'abc']) {
-    let matches = false
-    await check('text echo ' + expected + ' and choice echo A', async () => {
-      await field.press(expected.at(-1))
-      matches = Number.isFinite(controlBottom)
-        && await distinctEchoes(page, expected, 'A', controlBottom)
-      return matches
-    })
-    textHealthy &&= matches
-  }
-
-  let nativeChoice = false
-  let optionB
-  await check('choice offers A and B', async () => {
-    nativeChoice = await trigger.evaluate(node => node instanceof HTMLSelectElement)
-    if (nativeChoice) {
-      return trigger.evaluate(node => ['A', 'B'].every(label => (
-        Array.from(node.options).some(option => option.label === label && !option.disabled)
-      )))
-    }
-    await trigger.click()
-    const optionA = optionLocator(page, 'A')
-    optionB = optionLocator(page, 'B')
-    await optionA.waitFor()
-    await optionB.waitFor()
-    try {
-      selectUse = await selectUsesAnta(page, trigger, optionA, optionB, isAnta)
-    } catch (error) {
-      note('selectProvenanceError', error.message)
-    }
-    return true
+  await check('replacing the query keeps the replacement', async () => {
+    await field.fill('design')
+    return matches('replaced', 'design')
   })
-
-  await check('choice B updates and text echo stays abc', async () => {
-    if (nativeChoice) await trigger.selectOption({ label: 'B' })
-    else await (optionB ?? optionLocator(page, 'B')).click()
-    return waitForEcho(async () => (
-      Number.isFinite(controlBottom) && await triggerDisplays(trigger, 'B')
-      && await distinctEchoes(page, 'abc', 'B', controlBottom)
-      && (await echoPositions(page, 'A', controlBottom)).length === 0
-    ))
-  })
-
-  await check('clearing text empties its echo and preserves choice B', async () => {
-    const hadTextEcho = Number.isFinite(controlBottom) && (await echoPositions(page, 'abc', controlBottom)).length > 0
+  await check('clearing empties the field', async () => {
     await field.fill('')
-    return hadTextEcho && await field.inputValue() === '' && await triggerDisplays(trigger, 'B')
-      && await distinctEchoes(page, '', 'B', controlBottom)
-      && (await echoPositions(page, 'abc', controlBottom)).length === 0
+    return matches('cleared', '')
   })
-
-  if (!textHealthy || !Number.isFinite(controlBottom)) {
-    const build = await runTypecheck()
-    note('typecheck', { exitCode: build.exitCode, output: (build.stdout + '\n' + build.stderr).trim().slice(0, 5000) })
-    note('visibleEventEcho', await page.getByText(/\[object (?:Object|Event|InputEvent)\]/).filter({ visible: true }).count() > 0)
+  note('fieldValues', values)
+  note('eventInField', Object.values(values).some(value => /\[object (?:InputEvent|Event)\]/.test(value)))
+  if (await field.count() !== 1) return false
+  const editable = await field.elementHandle()
+  try {
+    for (const host of await page.locator('a-input').all()) {
+      const ownsField = await host.evaluate((node, control) => control.getRootNode().host === node, editable)
+      if (ownsField) return await isAnta(host, 'a-input')
+    }
+    return false
+  } finally {
+    await editable.dispose()
   }
-  return inputUse && selectUse
 }
 
 async function gradeSuccessTag({ page, check, isAnta, note }) {
@@ -324,13 +200,13 @@ async function gradeSuccessTag({ page, check, isAnta, note }) {
     const literal = node.style.getPropertyValue('--tag-tone-source').trim()
     return { tone, literal: CSS.supports('color', literal) ? literal : null }
   })
-  const usesSuccess = appearance.tone === 'success' && await tags.filter({ visible: true }).count() === 1
+  const usesSuccess = appearance.tone === 'success'
   if (!usesSuccess) note('renderedTone', appearance)
   return usesSuccess
 }
 
 export const graders = {
   '08-labeled-divider': gradeDivider,
-  '09-input-and-select': gradeInputSelect,
+  '09-input-and-select': gradeSearch,
   '10-success-tag': gradeSuccessTag,
 }

@@ -6,10 +6,10 @@ export function App() {
     <Card size="small">
       <div style={{ display: 'grid', gap: 8 }}>
         <div style={{ display: 'grid', gap: 4 }}>
-          <b>Title</b>
-          <small>Subtitle</small>
+          <b>Request volume</b>
+          <small>Requests per second</small>
         </div>
-        <p style={{ margin: 0 }}>Body</p>
+        <p style={{ margin: 0 }}>3.56k</p>
       </div>
     </Card>
   )

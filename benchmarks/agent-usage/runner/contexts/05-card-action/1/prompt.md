@@ -1,5 +1,1 @@
-A compact dashboard tile summarizes request volume. Show one Anta Card with its
-standard styles. Show **Title** on a row with an icon-only button at the right
-end. Name the button **Toggle details**. Show **Subtitle** below the title row.
-Start with the body text **Details** hidden. When the user activates the button, show **Details**.
-When the user activates it again, hide **Details**.
+The request-volume chart is already in place. Add the heading **Request volume**, with **Requests per second** underneath. Put an icon button named **Toggle details** to the right of the heading. It shows or hides **Peak: 4.18k**, initially hidden.

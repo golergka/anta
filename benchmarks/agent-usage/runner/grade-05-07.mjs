@@ -60,14 +60,13 @@ async function isIconOnly(button) {
 }
 
 async function cardAction({ page, check, isAnta }) {
-  const title = visibleText(page, 'Title')
-  const subtitle = visibleText(page, 'Subtitle')
+  const title = visibleText(page, 'Request volume')
+  const subtitle = visibleText(page, 'Requests per second')
   const toggle = buttonNamed(page, 'Toggle details')
-  const details = visibleText(page, 'Details')
+  const details = visibleText(page, 'Peak: 4.18k')
   const card = page.locator('a-card').filter({ has: title }).filter({ visible: true })
   const header = card.locator(':scope > a-card-content > a-card-header')
   const titleRegion = header.locator(':scope > a-card-title')
-  const body = card.locator(':scope > a-card-content > a-card-body')
   await Promise.all([title, subtitle, toggle].map(waitForVisible))
   const visible = await hasOne(card) && await hasOne(title) && await hasOne(subtitle) && await hasOne(toggle)
   const use = visible && await isAnta(card, 'a-card') &&
@@ -77,7 +76,7 @@ async function cardAction({ page, check, isAnta }) {
     await titleRegion.evaluate(region => {
       const branch = text => [...region.children].find(child => child.textContent.trim() === text) ??
         [...region.children].find(child => child.textContent.includes(text))
-      return branch('Title') !== branch('Subtitle') && Boolean(branch('Subtitle'))
+      return branch('Request volume') !== branch('Requests per second') && Boolean(branch('Requests per second'))
     })
 
   await check('icon-only action', async () => await hasOne(toggle) && isIconOnly(toggle))
@@ -91,10 +90,10 @@ async function cardAction({ page, check, isAnta }) {
       subheading.y >= Math.max(heading.y + heading.height, action.y + action.height) - 2)
   })
   await check('details start hidden', async () => await details.count() === 0)
-  await check('first click shows details in card body', async () => {
+  await check('first click shows details', async () => {
     await toggle.click()
     await waitForVisible(details)
-    return await hasOne(details.and(body.locator('*')).or(details.and(body)))
+    return await hasOne(details)
   })
   await check('second click hides details', async () => {
     await toggle.click()
@@ -103,148 +102,92 @@ async function cardAction({ page, check, isAnta }) {
   return use
 }
 
-const tabNamed = (page, name) => page.getByRole('tab', { name, exact: true }).filter({ visible: true })
+const fileContents = { 'main.sql': 'SELECT 1;', 'schema.yml': 'version: 1' }
 
-async function selectedTabs(session) {
-  const { nodes } = await session.send('Accessibility.getFullAXTree')
-  return nodes.filter(node => !node.ignored && node.role?.value === 'tab' &&
-    node.properties?.some(property => property.name === 'selected' && property.value?.value === true)
-  ).map(node => node.name?.value)
+function fileControl(page, file) {
+  // Match filenames even when an icon or a nested close control contributes to the name.
+  const name = new RegExp('^' + file.replace('.', '\\.'), 'i')
+  return page.getByRole('tab', { name }).or(page.getByRole('button', { name }))
+    .or(page.getByText(file, { exact: true }).locator('xpath=ancestor-or-self::*[self::button or @role="tab" or @role="button"][1]'))
+    .filter({ visible: true }).first()
 }
 
-async function isSelected(session, expected) {
-  const selected = await selectedTabs(session)
-  return selected.length === 1 && selected[0] === expected
+function closeControl(page, file) {
+  const name = new RegExp('(?:close|dismiss|remove).*' + file.replace('.', '\\.') + '|' +
+    file.replace('.', '\\.') + '.*(?:close|dismiss|remove)', 'i')
+  const named = page.getByRole('button', { name })
+  // Some editors label the button simply “Close”, next to its filename.
+  const adjacent = fileControl(page, file).locator('xpath=..').getByRole('button', { name: /^(?:close|dismiss|remove|×|✕|x)$/i })
+  return named.or(adjacent).filter({ visible: true }).first()
 }
 
-async function hasFocus(locator) {
-  return await hasOne(locator) && locator.evaluate(element => {
-    const active = element.getRootNode().activeElement
-    return Boolean(active && (active === element || element.contains(active) ||
-      active.ariaActiveDescendantElement === element ||
-      (element.id && active.getAttribute('aria-activedescendant') === element.id)))
+async function showsFile(page, file) {
+  const other = Object.keys(fileContents).find(key => key !== file)
+  const shows = text => page.evaluate(value => {
+    const normalize = raw => raw.replace(/\s+/g, ' ').trim()
+    if (normalize(document.body.innerText).includes(value)) return true
+    return [...document.querySelectorAll('textarea, input')].some(node =>
+      node.checkVisibility() && normalize(node.value).includes(value))
+  }, text)
+  return await shows(fileContents[file]) && !await shows(fileContents[other])
+}
+
+async function closableTabs({ page, check, reload, note }) {
+  const [first, second] = Object.keys(fileContents)
+  const initial = fileControl(page, first)
+  await waitForVisible(initial)
+  await check('initial file content', () => showsFile(page, first))
+  await check('pointer selects second file', async () => {
+    await fileControl(page, second).click()
+    return showsFile(page, second)
   })
-}
-
-async function tabTo(page, locator) {
-  for (let attempt = 0; attempt < 12; attempt++) {
-    if (await hasFocus(locator)) return true
-    await page.keyboard.press('Tab')
-  }
-  return hasFocus(locator)
-}
-
-async function showsLabel(page, expected) {
-  const other = expected === 'A' ? 'B' : 'A'
-  const row = page.getByRole('tablist').filter({ has: tabNamed(page, expected) })
-  const rowBox = await row.boundingBox()
-  if (!rowBox) return false
-  const below = async label => {
-    const locators = await visibleText(page, label).all()
-    const boxes = await Promise.all(locators.map(locator => locator.boundingBox()))
-    return boxes.filter(box => box && box.y >= rowBox.y + rowBox.height - 2).length
-  }
-  return await below(expected) === 1 && await below(other) === 0
-}
-
-async function checkTabState({ check, page, session }, step, expected, focus, applicable = true) {
-  await check(`${step}: selected ${expected}`, () => applicable && isSelected(session, expected))
-  await check(`${step}: label below the tabs`, () => applicable && showsLabel(page, expected))
-  if (focus) {
-    await check(`${step}: focus on ${expected}`, () => applicable && hasFocus(tabNamed(page, expected)))
-  }
-}
-
-async function clickTab(locator) {
-  if (!await hasOne(locator)) return false
-  try {
-    await locator.click({ timeout: 1000 })
-    return true
-  } catch (error) {
-    if (error.name !== 'TimeoutError') throw error
-    return false
-  }
-}
-
-async function closeWithKeyboard(page, control) {
-  const reached = await tabTo(page, control)
-  if (reached) await page.keyboard.press('Enter')
-  return reached
-}
-
-async function closableTabs(context) {
-  const { page, check, reload, session } = context
-  const tabs = { A: tabNamed(page, 'A'), B: tabNamed(page, 'B') }
-  const close = { A: buttonNamed(page, 'Close A'), B: buttonNamed(page, 'Close B') }
-  const fresh = async () => {
+  for (const [key, from, to] of [['ArrowRight', first, second], ['ArrowLeft', second, first]]) {
     await reload()
-    await waitForVisible(tabs.A)
-  }
-  await waitForVisible(tabs.A)
-  await check('A and B have tab roles in one tablist', async () =>
-    await hasOne(tabs.A) && await hasOne(tabs.B) &&
-    hasOne(page.getByRole('tablist').filter({ has: tabs.A }).filter({ has: tabs.B })))
-  await check('close buttons separate from tabs', async () =>
-    await hasOne(close.A) && await hasOne(close.B) &&
-    !await inRegion(close.A, '[role="tab"]') && !await inRegion(close.B, '[role="tab"]'))
-
-  await checkTabState(context, 'initial', 'A', false)
-  for (const name of ['B', 'A']) {
-    const clicked = await clickTab(tabs[name])
-    await checkTabState(context, `click ${name}`, name, false, clicked)
-  }
-
-  await fresh()
-  const reachedA = await check('A reachable by Tab', () => tabTo(page, tabs.A))
-  const canTestRight = reachedA && await isSelected(session, 'A')
-  if (canTestRight) await page.keyboard.press('ArrowRight')
-  await checkTabState(context, 'arrow right', 'B', true, canTestRight)
-
-  let reachedB = await hasFocus(tabs.B)
-  if (!reachedB || !await isSelected(session, 'B')) {
-    await fresh()
-    reachedB = await clickTab(tabs.B) && await tabTo(page, tabs.B)
-  }
-  const canTestLeft = reachedB && await isSelected(session, 'B')
-  if (canTestLeft) await page.keyboard.press('ArrowLeft')
-  await checkTabState(context, 'arrow left', 'A', true, canTestLeft)
-
-  for (const removed of ['B', 'A']) {
-    await fresh()
-    const remaining = removed === 'A' ? 'B' : 'A'
-    const step = `close ${removed} first`
-    let activated = false
-    await check(`${step}: close control reachable by Tab`, async () => {
-      activated = await closeWithKeyboard(page, close[removed])
-      return activated
+    const start = fileControl(page, from)
+    const target = fileControl(page, to)
+    await check(key + ' navigates to neighboring file', async () => {
+      await start.click()
+      await start.focus()
+      await page.keyboard.press(key)
+      const focused = await target.evaluate(node => {
+        const active = node.getRootNode().activeElement
+        return active === node || node.contains(active) || active?.ariaActiveDescendantElement === node
+      })
+      if (!focused) return false
+      // Both automatic activation and the standard manual-activation tab pattern work.
+      if (!await showsFile(page, to)) await page.keyboard.press('Enter')
+      return showsFile(page, to)
     })
-    const closed = await check(`${step}: closed tab and close control absent`, async () => activated &&
-      await tabs[removed].count() === 0 && await close[removed].count() === 0)
-    await checkTabState(context, step, remaining, true, closed)
-
-    let finished = false
-    await check(`${step}: final close control reachable by Tab`, async () => {
-      finished = closed && await closeWithKeyboard(page, close[remaining])
-      return finished
-    })
-    await check(`${step}: empty state after the last close`, async () => finished &&
-      await page.getByRole('tab').count() === 0 &&
-      await close.A.count() === 0 && await close.B.count() === 0 &&
-      await hasOne(visibleText(page, 'No tabs')))
   }
+  for (const file of [first, second]) {
+    await reload()
+    const other = file === first ? second : first
+    await check('close ' + file + ' keeps the other file open', async () => {
+      await fileControl(page, file).hover()
+      await closeControl(page, file).click()
+      return !await fileControl(page, file).count() && await showsFile(page, other)
+    })
+  }
+  note('tabRolesAfterClose', await page.getByRole('tab').count())
   return null
 }
 
 async function observeRow(page) {
-  const start = visibleText(page, 'Start')
-  const end = visibleText(page, 'End')
-  await Promise.all([start, end].map(waitForVisible))
-  if (!await hasOne(start) || !await hasOne(end)) return null
+  const end = page.getByRole('button', { name: /split editor/i }).filter({ visible: true })
+  await waitForVisible(end)
+  if (!await hasOne(end)) return null
+  const strip = end.locator('xpath=ancestor::*')
+    .filter({ has: visibleText(page, 'main.sql') })
+    .filter({ has: visibleText(page, 'schema.yml') }).last()
+  const firstFile = visibleText(strip, 'main.sql')
+  const start = visibleText(strip, 'schema.yml')
+  if (!await hasOne(firstFile) || !await hasOne(start)) return null
   const endElement = await end.elementHandle()
+  const leadingElement = await firstFile.elementHandle()
   try {
-    return await start.evaluate((first, second) => {
+    return await start.evaluate((first, { second, leading }) => {
       let row = first.parentElement
-      while (row && (!row.contains(second) || getComputedStyle(row).display === 'contents')) {
+      while (row && (!row.contains(second) || !row.contains(leading) || getComputedStyle(row).display === 'contents')) {
         row = row.parentElement
       }
       if (!row) return null
@@ -265,7 +208,11 @@ async function observeRow(page) {
       }
 
       const firstBox = textBounds(first)
-      const secondBox = textBounds(second)
+      const secondBox = second.getBoundingClientRect().toJSON()
+      const controlBounds = node => (node.closest('button, [role="tab"], [role="button"], a[href]') ?? node)
+        .getBoundingClientRect().toJSON()
+      const leadingBox = controlBounds(leading)
+      const trailingFileBox = controlBounds(first)
       const rowBox = row.getBoundingClientRect()
       let parent = row.parentElement
       while (parent && getComputedStyle(parent).display === 'contents') parent = parent.parentElement
@@ -296,19 +243,21 @@ async function observeRow(page) {
         if (painted) continue
         const original = node.getAttribute('style')
         node.style.setProperty('display', 'none', 'important')
-        const changedGap = textBounds(second).left - textBounds(first).right
+        const changedGap = second.getBoundingClientRect().left - textBounds(first).right
         if (original === null) node.removeAttribute('style')
         else node.setAttribute('style', original)
         if (Math.abs(changedGap - gap) > 1) spacers.push(node.localName)
       }
       return {
-        first: firstBox, second: secondBox, fills, spans: rowBox.width,
-        aligned: Math.abs(firstBox.left - left) <= 3 && Math.abs(secondBox.right - right) <= 3,
+        first: firstBox, second: secondBox, leading: leadingBox, fills, spans: rowBox.width,
+        aligned: leadingBox.left - left < 40 && Math.abs(secondBox.right - right) <= 24 &&
+          (width <= 320 || trailingFileBox.left - leadingBox.right < secondBox.left - trailingFileBox.right),
         spacers,
       }
-    }, endElement)
+    }, { second: endElement, leading: leadingElement })
   } finally {
     await endElement?.dispose()
+    await leadingElement?.dispose()
   }
 }
 
@@ -320,9 +269,9 @@ async function rowAlignment({ page, check, note }) {
     await page.setViewportSize({ width, height: 600 })
     const row = await observeRow(page)
     await check(`labels share a row at ${width}px`, async () => Boolean(row &&
-      sameRow(row.first, row.second) && row.first.x + row.first.width <= row.second.x + 2))
+      sameRow(row.leading, row.first) && sameRow(row.first, row.second) && row.first.x + row.first.width <= row.second.x + 2))
     await check(`row fills available width at ${width}px`, async () => row?.fills === true)
-    await check(`labels align to content edges at ${width}px`, async () => row?.aligned === true)
+    await check(`file group and action align to opposite sides at ${width}px`, async () => row?.aligned === true)
     widths.push(row?.spans)
     spacers[width] = row?.spacers ?? null
   }

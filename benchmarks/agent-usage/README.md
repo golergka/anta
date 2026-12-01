@@ -4,7 +4,7 @@ The ten samples cover Anta component choice, component APIs, and interface behav
 
 ## Run the benchmark
 
-Follow the [runner setup and commands](runner/README.md). Each sample runs in a fresh React and TypeScript starter with a read-only copy of Anta, its docs, types, and source. The agent receives only the text under **Agent prompt**. The grader keeps the scoring rules and expected failure.
+Follow the [runner setup and commands](runner/README.md). Each sample runs in a fresh React and TypeScript starter with a read-only copy of Anta, its docs, types, and source. The agent receives a common request to build with the installed Anta design system, followed by the sample’s **Agent prompt**. The grader keeps the scoring rules and expected failure.
 
 Pin the starter, browser, model, and Anta commit when you compare runs. Keep the exploration project and other Anta versions out of the worker.
 
@@ -21,8 +21,8 @@ The sample grid puts **Result** first. It shows `C` for pass or `I` for fail. **
 
 1. Find the original request, agent transcript, and source revision. Record what the agent read, wrote, tested, and later corrected. Distinguish observed actions from possible explanations.
 2. Write the sample before the grader. Describe the user task, the specific mistake, its consequences, and valid alternatives. Keep grading details outside the agent prompt.
-3. Preserve the decision the original agent faced. Start at the relevant point in the task, with the same component choices still open.
+3. Extract the smallest user task that leaves the original decision open. Remove product names, neighboring panels, and unrelated requirements. Match the original request’s level of detail. Keep behaviors that the original request left implicit in the private grading notes.
 4. Link a reference failure and a reference pass from the sample document. Each directory contains the implementation and the expected grade. Run both through the production grader.
 5. Run Luna and read its transcript alongside the grade. Record exact matches, partial matches, unrelated failures, and passes. A failing reference fixture checks the grader. Only a fresh submission can demonstrate that the task elicits the mistake.
-6. If Luna avoids the mistake, restore one documented detail, such as a neighboring component or an existing caller. Repeat with the same grader. Record when a starter shows the pattern being tested.
+6. If Luna avoids the mistake, inspect the transcript. Restore one detail from the nearest relevant context, such as the caller that consumes the value. Work outward one layer per trial. Keep a layer only when the evidence supports its inclusion. Leave worked examples of the scored decision out of the starter.
 7. Before reporting a reproduction rate, freeze the prompt, starter, grader, package, and model. Run fresh attempts and report the count, including passes.

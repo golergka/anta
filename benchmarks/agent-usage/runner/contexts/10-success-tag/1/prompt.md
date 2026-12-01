@@ -1,2 +1,1 @@
-A query returned rows without errors. Show one Anta Tag labeled **Passed**
-in the query summary. Use Anta's named tone for a positive result.
+Add a status badge labeled **Passed** next to the existing query summary. Give it the usual success styling.

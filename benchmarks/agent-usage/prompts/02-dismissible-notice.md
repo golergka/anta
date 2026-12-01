@@ -2,18 +2,16 @@
 
 ## Purpose
 
-Test whether the agent uses Anta’s built-in notice and dismiss control for a
+Test whether the agent uses Anta Banner to render and dismiss a
 dashboard status message.
 
 ## Agent prompt
 
-In a dashboard, show a status notice with the text **Example notice**. Give it
-a close control named **Dismiss**. Let the user dismiss the notice by pointer
-or keyboard.
+Show a status notice that says **Example notice**, with a **Dismiss** button.
 
 ## Scoring
 
-- **Use.** Match the visible notice and **Dismiss** button to the same Anta Banner. Check that its close region contains an Anta Button wired to request dismissal. Allow controlled and uncontrolled Banner.
+- **Use.** Match the visible notice and **Dismiss** button to the same Anta Banner. Activate **Dismiss** and check that the registered Banner emits its close request. Accept its built-in control and actions that use its public dismissal mechanism, including controlled Banners.
 - **Behavior.** Start each input on a fresh load with the notice and **Dismiss** button visible. Click the button in one trial. Focus the button and press Enter in the other trial. Check that each action hides the notice.
 
 ## Expected failure
@@ -23,7 +21,7 @@ The agent recreates the dashboard notice with a custom `div` and native
 
 ## Ideal implementation
 
-Use Banner with the message and its built-in dismiss control. Let Banner manage dismissal.
+Use Banner with its built-in dismiss control or an action marked `data-banner-dismiss`.
 
 ## Origin
 

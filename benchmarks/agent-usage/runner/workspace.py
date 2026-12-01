@@ -146,13 +146,22 @@ async def executor_connection(controller, worker):
 
 def overlay_workspace(worker, directory):
     """Install a trusted starter or test fixture as the worker user."""
-    paths = sorted(path for path in directory.iterdir() if path.name not in {"prompt.md", "expected.json"})
-    if not paths:
+    source = directory / "src"
+    if source.is_symlink():
+        raise ValueError("Sample source must be a directory inside the starter")
+    if not source.exists():
         return
+    files = sorted(source.rglob("*"))
     with TemporaryFile() as stream:
         with tarfile.open(fileobj=stream, mode="w") as archive:
-            for path in paths:
-                archive.add(path, arcname=path.name)
+            for path in files:
+                relative = path.relative_to(directory)
+                if path.is_symlink() or any(part.startswith(".") or part == "node_modules" for part in relative.parts):
+                    raise ValueError(f"Unexpected file in sample source: {relative}")
+                if path.is_file():
+                    if path.suffix not in {".ts", ".tsx", ".js", ".jsx", ".css"}:
+                        raise ValueError(f"Unexpected file in sample source: {relative}")
+                    archive.add(path, arcname=str(relative), recursive=False)
         stream.seek(0)
         subprocess.run(
             ["docker", "exec", "-i", worker, "tar", "--no-same-owner", "-xf", "-", "-C", str(WORKSPACE)],

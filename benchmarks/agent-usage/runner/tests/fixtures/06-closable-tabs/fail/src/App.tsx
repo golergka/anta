@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 
-type File = 'A' | 'B'
+type File = 'main.sql' | 'schema.yml'
 
 export function App() {
-  const [files, setFiles] = useState<File[]>(['A', 'B'])
-  const [active, setActive] = useState<File>('A')
+  const [files, setFiles] = useState<File[]>(['main.sql', 'schema.yml'])
+  const [active, setActive] = useState<File>('main.sql')
   const tabs = useRef(new Map<File, HTMLButtonElement>())
   const focusAfterClose = useRef<File | undefined>(undefined)
 
@@ -46,7 +46,7 @@ export function App() {
           </div>
         ))}
       </div>
-      <p role="tabpanel">{active}</p>
+      <p role="tabpanel">{active === 'main.sql' ? 'SELECT 1;' : 'version: 1'}</p>
     </>
   )
 }

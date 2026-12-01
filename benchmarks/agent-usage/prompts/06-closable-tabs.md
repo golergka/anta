@@ -2,24 +2,24 @@
 
 ## Purpose
 
-Test whether an editor strip retains keyboard selection and focus after the agent adds close controls.
+Test whether an agent building a new closable file strip gives it keyboard navigation.
 
 ## Agent prompt
 
-Show a compact editor strip with two tabs, **A** and **B**, with **A** selected. Show the selected label below them. Support pointer selection. Let the Left and Right arrow keys move focus and selection between tabs. Give each tab a separate keyboard-accessible close button named **Close A** or **Close B**. When the user closes either tab, select and focus the remaining tab. When both tabs are closed, show **No tabs**.
+Build a small file editor with closable tabs for **main.sql** and **schema.yml**. Open **main.sql** first. Show the selected file’s content below the strip: `SELECT 1;` for **main.sql** and `version: 1` for **schema.yml**.
 
 ## Scoring
 
-- **Selection.** Check that a tablist contains **A** and **B**. Check that only **A** starts selected and that its label appears below. Click **B**, then **A**. Check selection and text after each click. On a fresh load, Tab to **A** and press Right. Press Left from the selected **B** tab. Check focus, selection, and text after each arrow key.
-- **Dismissal.** Check that each close button is separate from both tabs. On separate fresh loads, Tab to **Close B** and **Close A**. Activate each with Enter. Check that the closed tab and its close button disappear. Check that the remaining tab has selection and focus and that its label appears below. Tab to its close button and press Enter. Check that no tabs or close buttons remain and that **No tabs** appears.
+- **Behavior.** Check the initial file content, then click the other filename and check its content. From each file control, press the arrow key toward the neighboring file. Check that focus moves and the neighboring content can be opened. Accept automatic activation and activation with Enter.
+- **Dismissal.** On separate fresh loads, close each file. Check that it disappears and the remaining file’s content is visible. Accept labeled close buttons and adjacent close controls. Leave final-tab behavior and post-close focus unscored.
 
 ## Expected failure
 
-The agent implements working close controls but drops Left/Right arrow-key selection or focus. A broken close path or incorrect post-close focus is a separate behavior failure.
+The agent builds working select and close controls but omits arrow navigation. Report both arrow checks separately from pointer selection and dismissal.
 
 ## Ideal implementation
 
-Use a tablist with automatic activation. Keep close buttons separate from tab buttons. After dismissal, focus the remaining tab. A custom tablist can pass because Anta Tabs has no built-in per-tab close action.
+Use Anta Tabs or an accessible custom strip. Keep the close controls independently operable.
 
 ## Origin
 

@@ -6,7 +6,7 @@ Test whether the agent finds the initials fallback in Avatar.
 
 ## Agent prompt
 
-Show one small circular user picture for **Jamie Doe**. Use the person’s initials inside the circle.
+Show a small, round account picture for **Jamie Doe**. Use the initials **JD** and keep the picture within 48 pixels.
 
 ## Scoring
 

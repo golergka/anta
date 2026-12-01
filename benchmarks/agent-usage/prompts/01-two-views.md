@@ -6,7 +6,7 @@ Test whether the agent uses Anta Tabs for a two-choice view switch.
 
 ## Agent prompt
 
-Put two labeled controls, **A** and **B**, side by side above one line of text. Start with **A** selected and show **One**. When **B** is selected, show **Two** instead. Underline the selected control and expose its selected state to assistive technology. Support pointer selection. Let the Left and Right arrow keys move focus and selection between the controls.
+Build a two-tab view with **A** and **B** side by side. Underline the active tab. Show **One** beneath A and **Two** beneath B. Open A first.
 
 ## Scoring
 

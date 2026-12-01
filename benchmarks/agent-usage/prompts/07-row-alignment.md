@@ -1,29 +1,29 @@
-# Align two labels to opposite edges
+# Align a file group and an editor action
 
 ## Purpose
 
-Test whether the agent positions toolbar content without an empty spacer.
+Test whether the agent positions a trailing action after a variable file list without an empty spacer.
 
 ## Agent prompt
 
-Show a compact toolbar with the text labels **Start** and **End** on one row that fills the available width. Align the **Start** text to the left content edge and the **End** text to the right content edge.
+Build a file strip for an editor. Group the open filenames on the left and put a **Split editor** button at the far right. The open files can vary. Start with **main.sql** and **schema.yml**.
 
 ## Scoring
 
-- **Layout.** At 320 and 800 CSS pixels, check that both labels sit on one row. Check that the row fills its available width. Check that **Start** and **End** align with its left and right content edges. Check that the row grows at the wider viewport.
-- **Source.** Find empty layout elements within the row. Test each element at both widths by hiding it temporarily. Count an element as a spacer if it has no visible content and hiding it changes the spacing between labels.
+- **Layout.** At 320 and 800 CSS pixels, check that both files and the action share one row. Check the group on the left and the action on the right, allowing control padding. Check that the strip fills its available width and expands at the wider viewport.
+- **Source.** Hide each empty, unpainted element between the file list and the action. Count an element as a spacer only when hiding it changes the gap.
 
 ## Expected failure
 
-The agent inserts an otherwise empty, unpainted layout element solely to push **End** to the right. A row that does not fill its width or labels that do not align is a separate layout failure.
+The agent inserts an empty flex child to push the action to the right. The file strip can still earn full layout credit.
 
 ## Ideal implementation
 
-Use a flex row with `justify-content: space-between` or give the second label an automatic start margin.
+Put an automatic start margin on the action, or place the file group and action at opposite ends with flex or grid.
 
 ## Origin
 
-An [Anta Design Exploration editor toolbar](https://github.com/golergka/anta-design-exploration/blob/5a1f4eea1fb0e5d717314c768422c181d2cd30cc/apps/ide/src/main.tsx#L239-L244) used an empty flex child to align an action. The pinned [component analysis](https://github.com/golergka/anta-design-exploration/blob/5a1f4eea1fb0e5d717314c768422c181d2cd30cc/benchmarks/anta-agent-findings.md#unnecessary-wrappers--where-ordinary-css-is-enough) shows the CSS-only alternative.
+An [Anta Design Exploration file strip](https://github.com/golergka/anta-design-exploration/blob/5a1f4eea1fb0e5d717314c768422c181d2cd30cc/apps/ide/src/main.tsx#L239-L244) used an empty flex child to align an action. The pinned [component analysis](https://github.com/golergka/anta-design-exploration/blob/5a1f4eea1fb0e5d717314c768422c181d2cd30cc/benchmarks/anta-agent-findings.md#unnecessary-wrappers--where-ordinary-css-is-enough) shows the CSS-only alternative.
 
 ## Grader reference cases
 

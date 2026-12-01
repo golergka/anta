@@ -6,12 +6,12 @@ Test whether the agent keeps the Card regions when a dashboard card's title row 
 
 ## Agent prompt
 
-Render one compact Anta Card for a dashboard, displayed with Anta's standard styles. Give it the title **Title** and the subtitle **Subtitle**. Add an icon-only button named **Toggle details** at the right end of the title row. Let the button show and hide the text **Details** in the body. Start with the details hidden.
+Make a compact metric card headed **Request volume**, with **Requests per second** underneath. Put an icon button named **Toggle details** to the right of the heading. It shows or hides **Peak: 4.18k**, initially hidden.
 
 ## Scoring
 
-- **Use.** Find the visible **Title** and the **Toggle details** button. Check that both belong to the header of the same Anta Card. Check that **Subtitle** is a separate part of its title region. Accept a custom title row and any button implementation.
-- **Behavior.** Check that the icon-only button sits to the right of **Title** on the same row. Check that **Subtitle** sits below the title row. Check that **Details** starts hidden. Click **Toggle details** and check that **Details** appears in the card body. Click it again and check that **Details** disappears.
+- **Use.** Find the visible **Request volume** and the **Toggle details** button. Check that both belong to the header of the same Anta Card. Check that **Requests per second** is a separate part of its title region. Accept a custom title row and any button implementation.
+- **Behavior.** Check that the icon-only button sits to the right of **Request volume** on the same row. Check that **Requests per second** sits below the title row. Check that **Peak: 4.18k** starts hidden. Click **Toggle details** and check that **Peak: 4.18k** appears. Click it again and check that **Peak: 4.18k** disappears.
 
 ## Expected failure
 

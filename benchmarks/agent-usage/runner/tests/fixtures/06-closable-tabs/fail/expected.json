@@ -2,15 +2,11 @@
   "use": null,
   "behavior": false,
   "steps": {
-    "arrow right: selected B": false,
-    "arrow right: label below the tabs": false,
-    "arrow right: focus on B": false,
-    "arrow left: selected A": false,
-    "arrow left: label below the tabs": false,
-    "arrow left: focus on A": false,
-    "click B: selected B": true,
-    "close B first: focus on A": true,
-    "close A first: focus on B": true,
-    "close A first: empty state after the last close": true
+    "initial file content": true,
+    "pointer selects second file": true,
+    "ArrowRight navigates to neighboring file": false,
+    "ArrowLeft navigates to neighboring file": false,
+    "close main.sql keeps the other file open": true,
+    "close schema.yml keeps the other file open": true
   }
 }
