@@ -119,6 +119,7 @@ The next level 10 run used the updated starter. Luna built the cards and badge f
 - **11 Deployment readiness.** This experiment uses the same tone checks as 10 with a different badge label. Select it with `context_level=5`. The default ten-sample dataset stays at level 0. [Prompt and reference fixtures](11-deploy-ready-tone/)
 - **12 Release note migration.** Two variants use a multiline Input beside a working Select to test the same callback failure as 09. Both passed. [Prompts, references, and runs](12-release-note-input/)
 - **13 Budget slider.** Two variants test the event-as-value failure on Slider. Both Luna runs passed. [Prompts, references, and runs](13-budget-slider/)
+- **20 Budget presets.** A Select and a Slider share the limit. Local Chrome verified both reference fixtures. In the failure fixture, selecting a preset works, and the next slider change puts an event in the summary. [Prompt and references](20-budget-presets/)
 - **14 Destructive Button.** Two variants test unsupported semantic tones on Button. Both Luna runs passed. [Prompts, references, and runs](14-destructive-button/)
 
 - **09 Notebook finder.** The search query drives both a visible summary and the notebook list. Luna read the input value correctly. A browser replay also confirmed that filtering and clearing updated the summary and results.
