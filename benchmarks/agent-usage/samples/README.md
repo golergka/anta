@@ -11,9 +11,21 @@ These experiments require `-T cohort=existing-project`. The default dataset star
 - [Start time](22-start-time/) checks the InputTime callback alongside InputDate.
 - [Start time with shared draft](23-start-time-shared/) uses a shared update handler.
 - [Start time in JavaScript](24-start-time-js/) checks time callbacks in a JavaScript form.
-
 - [Multiple language values](220-multi-formdata/) checks that Select submits each selected code.
 - [External form action](221-external-select/) checks whether a toolbar Save action submits the selected country.
+- [Brightness slider](40-brightness-rail/) checks click-to-jump and keyboard adjustment.
+- [Team filter search](40-facet-search-spaces/) checks Select filtering with surrounding spaces.
+- [Contact channel preview](40-radio-preview/) checks controlled Radio selection and reset.
+- [Settings panel card](40-tab-panel-card/) checks tab panels with a card surface.
+- [Incident summary](40-text-expand-collapse/) checks repeated Text expansion and collapse.
+- [Filter menu](55-menu-apply-cancel/) checks Apply and Cancel inside an Anta menu.
+- [Formatted release notes](64-copy-formatted/) checks rich-text copy from a separate article.
+- [Card header action](70-card-header-action/) checks a narrow header with an action.
+- [Timeline input](72-capture-feed/) checks capture of wheel input in both directions.
+- [Granular retry button](74-granular-retry/) checks Button registration with separate imports.
+- [Granular country Select](76-granular-select/) checks registration of Select's menu.
+- [Tab hover explanation](86-tab-help-precedent/) checks an explanation for a short tab label.
+- [Selected-only switch tone](1100-switch-tone/) checks the selected and unselected appearances.
 
 ## Greenfield expansion
 

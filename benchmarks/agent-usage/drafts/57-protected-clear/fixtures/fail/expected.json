@@ -1,0 +1,9 @@
+{
+  "use": true,
+  "behavior": false,
+  "steps": {
+    "text remains editable under protection": true,
+    "protected clear preserves text": false,
+    "unprotected clear empties text": true
+  }
+}

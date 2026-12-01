@@ -1,0 +1,2 @@
+.countdown { display:block; width:180px; height:4px; background:#222; transform-origin:left; animation: countdown 8s linear forwards; }
+@keyframes countdown { from { transform:scaleX(1); } to { transform:scaleX(0); } }

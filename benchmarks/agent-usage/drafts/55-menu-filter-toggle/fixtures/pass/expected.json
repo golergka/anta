@@ -1,0 +1,11 @@
+{
+  "use": true,
+  "behavior": true,
+  "steps": {
+    "menu opens with both filters": true,
+    "first toggle updates and leaves the menu open": true,
+    "Escape dismisses menu": true,
+    "second toggle adds the other filter": true,
+    "Refresh still works": true
+  }
+}

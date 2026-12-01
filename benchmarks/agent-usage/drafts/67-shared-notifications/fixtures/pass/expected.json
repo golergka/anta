@@ -1,0 +1,8 @@
+{
+  "use": true,
+  "behavior": true,
+  "steps": {
+    "existing activity panel works": true,
+    "status appears in notification area": true
+  }
+}

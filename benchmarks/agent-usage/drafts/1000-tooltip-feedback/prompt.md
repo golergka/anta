@@ -1,0 +1,1 @@
+Add a hover explanation to “Release notes” with the text “Changes in this release” and a “Mark helpful” button inside it. Pressing the button increases the helpful count. Keep clicks inside the explanation from selecting the card. Keep the existing guide link and card selection working.

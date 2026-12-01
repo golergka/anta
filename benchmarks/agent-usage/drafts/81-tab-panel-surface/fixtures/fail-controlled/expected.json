@@ -1,0 +1,12 @@
+{
+  "use": true,
+  "behavior": false,
+  "steps": {
+    "tab strip stays outside the card": true,
+    "profile starts visible": true,
+    "profile has card treatment": true,
+    "security tab shows its content": false,
+    "security has card treatment": false,
+    "profile tab restores its content": true
+  }
+}
