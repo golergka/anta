@@ -25,3 +25,22 @@ Level 0 gives the agent the standalone task and an empty React app. Each level 1
 | 10 Success Tag | A summary already displays the query result. The agent adds the status badge. | [Query result summary](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/ide/src/main.tsx#L374-L386) |
 
 Earlier runs used different context levels. Their Inspect logs retain the submitted prompt and source changes. In the earlier level 3 trial, sample 04 supplied a neighboring Card that showed how to build a heading inside the body. That trial measures imitation of a local example. The current chart starters contain no worked heading.
+
+Level 2 is available for sample 10. It adds the original neighboring Problems panel, which uses a warning badge. The query summary leaves its status badge for the agent to implement.
+
+## Prompt restoration
+
+| Sample | Saved Luna result and current decision |
+| --- | --- |
+| 01 Two views | Two early runs built their own controls. Restore the brief’s “labeled controls” wording. |
+| 02 Notice | An early dashboard notice used custom markup. Restore the dashboard context and the original request for a dismiss control. |
+| 03 Avatar | An early run drew the initials in CSS. Restore “one small circular user picture” and keep the size limit explicit. |
+| 04 Card regions | The current standalone task elicited a subtitle in the body. The earlier full match followed a supplied example. Keep the standalone wording. |
+| 05 Card action | The current chart starter elicited the historical placement mistake. Keep that variant. |
+| 06 Closable tabs | Saved Luna runs lost dismissal or broke accessible names. The historical agent omitted arrows. Keep the task that asks Luna to build the strip. |
+| 07 Row alignment | Saved Luna runs used no empty spacer. Keep the variable file list from the original editor. |
+| 08 Divider | The current prompt elicited two empty spans. Keep the date-divider brief. |
+| 09 Feed search | Saved Luna runs kept the typed text, including with the original query state. Keep the search field and leave callback choice open. |
+| 10 Success Tag | The earlier run copied the invented app status into the tone. Restore the original warning badge in the neighboring panel and leave the query outcome in ordinary language. |
+
+[Early suite](https://golergka-anta-benchmark.static.hf.space/runs/e0fc12d5ff2aa0790bb2673199e23394ec40b4e360a72899411734a1010a75b2/index.html) · [Early notice run](https://golergka-anta-benchmark.static.hf.space/runs/3c4c264621cf6e5bba697b8dccdd2d3d0975c10b231a7b5d8fdd209d6d2110ea/index.html) · [Current standalone run before restoration](https://golergka-anta-benchmark.static.hf.space/runs/ddaeb2db286ad3609386e6c69ebb91c84b87920a82ee6eb9b74e135829712547/index.html) · [Earlier Tag run](https://golergka-anta-benchmark.static.hf.space/runs/393e03f1623d1dabf6dcd933d28cf6ac6901045f12b86c437ec5740f084f79dd/index.html)
