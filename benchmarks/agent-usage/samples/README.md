@@ -46,6 +46,7 @@ Luna made a callback mistake in one of eight low-effort runs per variant.
 - [Delete confirmation](173-dialog-registration/) reproduced a modal that opened without focusing Cancel.
 - [Volume slider](175-slider-registration/) passed as a keyboard range control.
 - [Controlled settings dialog](181-controlled-dialog-request/) reproduced an unregistered editor that could never open.
+- [Maximized note panel](182-panel-preserves-note/) reproduced unregistered components that left the note and panel actions unavailable.
 - [Untouched Select default](192-select-default-formdata/) reproduced an unregistered Select that omitted its default from FormData.
 - [Name editor autofocus](193-autofocus-rerender/) reproduced a package stylesheet import that prevented the editor from rendering.
 - [Feed metadata](210-feed-metadata-tone/) reproduced low-contrast timestamps and native markup in place of Anta Text.
@@ -58,6 +59,8 @@ Luna made a callback mistake in one of eight low-effort runs per variant.
 - [Dialog reopen focus](271-dialog-refocus-draft/) passed as a control for restoring the saved draft and focus.
 - [Activity view URL](272-tabs-filter-route/) reproduced an unregistered tab strip that prevented route switching and filtering.
 - [Tabs Home and End](275-tabs-home-end/) reproduced inactive keyboard navigation and missing associated panels.
+- [Subscription warning themes](291-theme-warning-banner/) reproduced an unregistered Banner with readable text in both themes.
+- [Refreshed result clipboard](295-copy-current-summary/) reproduced a copy action that left the clipboard empty.
 - [Tabs panel visibility](301-tabs-panels/) reproduced a tab strip that could not select and reveal either panel.
 - [Independent notifications](321-queued-notifications/) reproduced a package stylesheet import that stopped both notices from rendering.
 
