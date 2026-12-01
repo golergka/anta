@@ -41,7 +41,7 @@ def verify(worker, sample_id):
     runner_dir = f"{directory}/runner"
     sample_dir = f"{directory}/samples/{sample_id}"
     docker("exec", worker, "mkdir", "-p", runner_dir, sample_dir)
-    for module in ("browser.mjs", "suite.mjs", "locators.mjs", "tag-tone.mjs"):
+    for module in ("browser.mjs", "suite.mjs", "locators.mjs", "tag-tone.mjs", "input-field.mjs"):
         docker("cp", str(HERE / module), f"{worker}:{runner_dir}/{module}")
     docker("cp", str(grader), f"{worker}:{sample_dir}/grader.mjs")
     try:

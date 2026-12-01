@@ -1,13 +1,8 @@
 import { runGrader } from '../../runner/suite.mjs'
+import { labeledInput, isAntaInput } from '../../runner/input-field.mjs'
 
 async function gradeSearch({ page, check, isAnta, note }) {
-  const name = { name: /^search$/i }
-  const namedField = page.getByRole('searchbox', name).or(page.getByRole('textbox', name))
-  // Playwright does not resolve Anta's cross-shadow label reference in all versions.
-  const label = page.locator('[slot="label"]').and(page.getByText(/^search$/i))
-  const labeledHost = page.locator('a-input').filter({ has: label })
-  const field = namedField.or(labeledHost.locator('[part~="input"]'))
-    .or(page.getByPlaceholder(/^search$/i).and(page.locator('input, textarea'))).filter({ visible: true })
+  const field = labeledInput(page, /^search$/i)
   const values = {}
   async function matches(step, expected) {
     // Allow the controlled value to settle after React handles the input event.
@@ -30,17 +25,7 @@ async function gradeSearch({ page, check, isAnta, note }) {
   })
   note('fieldValues', values)
   note('eventInField', Object.values(values).some(value => /\[object (?:InputEvent|Event)\]/.test(value)))
-  if (await field.count() !== 1) return false
-  const editable = await field.elementHandle()
-  try {
-    for (const host of await page.locator('a-input').all()) {
-      const ownsField = await host.evaluate((node, control) => control.getRootNode().host === node, editable)
-      if (ownsField) return await isAnta(host, 'a-input')
-    }
-    return false
-  } finally {
-    await editable.dispose()
-  }
+  return isAntaInput(page, field, isAnta)
 }
 
 await runGrader(gradeSearch)
