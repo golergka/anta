@@ -16,7 +16,8 @@
 
 - Put all files for a sample in `samples/<id>/`. Put the default task in `prompt.md`.
   Put each variant in `contexts/<level>/prompt.md`. A sample with only variants
-  can omit the default prompt.
+  can omit the default prompt. Keep incomplete samples in `drafts/` until
+  the grader and both reference fixtures are ready.
 - Start with the smallest greenfield task that preserves the production decision.
   Keep the request's level of detail. Remove unrelated screens, branding, and
   requirements.

@@ -24,6 +24,9 @@ Luna made a callback mistake in one of eight low-effort runs per variant.
 - [Responsive settings panel](82-responsive-panel/) reproduced an Anta submit control that did not submit its form.
 - [Independent toolbar toggles](144-toolbar-toggles/) passed as a correct-behavior control.
 
+Four [form sample drafts](../drafts/) retain the original prompts and partial
+apps. They need graders and reference fixtures before they enter a cohort.
+
 ## New candidate trials
 
 These trials used `gpt-5.6-luna` and the Anta package built at `bc3d44a9`.
