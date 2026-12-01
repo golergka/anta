@@ -25,6 +25,7 @@ Luna made a callback mistake in one of eight low-effort runs per variant.
 - [Incident filters](230-incident-view-tabs/) reproduced a custom tab strip in place of the required Anta Tabs.
 - [Activity search tabs](231-activity-tabs/) reproduced registration of the strip without its tab elements.
 - [Invoice terms](233-invoice-terms-select/) reproduced a picker that submitted its default but could not change it.
+- [Optional device serial](255-registration-toggle/) reproduced a visible serial value that never reached the receipt.
 
 ## Greenfield expansion
 
