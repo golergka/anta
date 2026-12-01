@@ -1,1 +1,9 @@
-{"use":false,"behaviorScore":0.5}
+{
+  "use": true,
+  "behaviorScore": 0.3333333333333333,
+  "steps": {
+    "Password recovery action can receive keyboard focus": true,
+    "Enter goes to the password reset page": false,
+    "Password recovery does not validate or submit the form": false
+  }
+}

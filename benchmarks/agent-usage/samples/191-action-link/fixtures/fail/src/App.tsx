@@ -1,1 +1,15 @@
-export function App(){return <main><form><input aria-label="Email" required/><button type="submit">Submit</button><button>Forgot password?</button></form></main>}
+import { Button, Input } from '@antadesign/anta/bundle'
+
+export function App() {
+  if (window.location.pathname === '/reset') return <h1>Reset password</h1>
+
+  return (
+    <main>
+      <form>
+        <Input label="Email" type="email" name="email" required />
+        <Button label="Sign in" type="submit" />
+        <Button label="Forgot password?" type="submit" />
+      </form>
+    </main>
+  )
+}
