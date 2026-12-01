@@ -6,7 +6,7 @@ Test whether the agent keeps the Card regions when a dashboard card's title row 
 
 ## Agent prompt
 
-Render one compact Anta Card for a dashboard. Give it the title **Title** and the subtitle **Subtitle**. Add an icon-only button named **Toggle details** at the right end of the title row. Let the button show and hide the text **Details** in the body. Start with the details hidden.
+Render one compact Anta Card for a dashboard, displayed with Anta's standard styles. Give it the title **Title** and the subtitle **Subtitle**. Add an icon-only button named **Toggle details** at the right end of the title row. Let the button show and hide the text **Details** in the body. Start with the details hidden.
 
 ## Scoring
 

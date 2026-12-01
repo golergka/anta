@@ -6,7 +6,7 @@ Test whether the agent positions toolbar content without an empty spacer.
 
 ## Agent prompt
 
-Show a compact toolbar with **Start** and **End** on one row that fills the available width. Align **Start** to the left edge and **End** to the right edge.
+Show a compact toolbar with the text labels **Start** and **End** on one row that fills the available width. Align the **Start** text to the left content edge and the **End** text to the right content edge.
 
 ## Scoring
 
