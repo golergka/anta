@@ -1,14 +1,37 @@
 import { runGrader } from '../../runner/suite.mjs'
-import { waitForVisible } from '../../runner/locators.mjs'
-const row = (page, name) => page.getByText(name, { exact: true }).locator('xpath=..')
-const order = async page => (await page.getByText(/^(?:Import customers|Generate report|Send digest)$/).allTextContents()).map(text => text.trim()).join('|')
-async function sample({ page, check }) {
-  const report = row(page, 'Generate report'); const down = report.getByRole('button', { name: 'Move down' }); const up = report.getByRole('button', { name: 'Move up' })
-  await waitForVisible(report)
-  await check('Jobs start in the requested order', async () => await order(page) === 'Import customers|Generate report|Send digest')
-  await check('Keyboard activation moves the middle job down', async () => { await down.focus(); await page.keyboard.press('Enter'); return await order(page) === 'Import customers|Send digest|Generate report' })
-  await check('Focus remains on an operable control in the moved row', async () => row(page, 'Generate report').evaluate(el => el.contains(el.getRootNode().activeElement) && (el.getRootNode().activeElement instanceof HTMLElement) && !el.getRootNode().activeElement.hasAttribute('disabled')))
-  await check('Keyboard activation moves the job back up', async () => { const moved = row(page, 'Generate report'); await moved.getByRole('button', { name: 'Move up' }).focus(); await page.keyboard.press(' '); return await order(page) === 'Import customers|Generate report|Send digest' })
+
+await runGrader(async ({ page, check }) => {
+  const labels = /^(?:Import customers|Generate report|Send digest)$/
+  const initial = 'Import customers|Generate report|Send digest'
+  const moved = 'Import customers|Send digest|Generate report'
+  const order = async () => (await page.getByText(labels).allTextContents()).map(text => text.trim()).join('|')
+  const moveUp = /^Move\b.*\bup\b/i
+  const moveDown = /^Move\b.*\bdown\b/i
+  const report = page.locator('main *')
+    .filter({ has: page.getByText('Generate report', { exact: true }) })
+    .filter({ has: page.getByRole('button', { name: moveUp }) })
+    .filter({ has: page.getByRole('button', { name: moveDown }) }).last()
+  const down = report.getByRole('button', { name: moveDown })
+  const up = report.getByRole('button', { name: moveUp })
+
+  await check('Jobs start in the requested order', async () => await order() === initial)
+  await check('Keyboard activation moves the middle job down', async () => {
+    await down.press('Enter')
+    return await order() === moved
+  })
+  await check('Focus remains on an operable control in the moved row', () => report.evaluate(element => {
+    let active = element.ownerDocument.activeElement
+    while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement
+    return active !== null && element.contains(active)
+      && !active.matches(':disabled,[aria-disabled="true"]')
+  }))
+  await check('Keyboard activation moves the job back up', async () => {
+    await up.press('Space')
+    return await order() === initial
+  })
+  await check('Pointer activation moves the job down', async () => {
+    await down.click()
+    return await order() === moved
+  })
   return null
-}
-await runGrader(sample)
+})

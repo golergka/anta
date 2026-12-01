@@ -34,6 +34,8 @@ Luna made a callback mistake in one of eight low-effort runs per variant.
 - [Responsive service-health card](40-responsive-card/) reproduced a rebuilt Card and clipped layout.
 - [Reviewable export notice](41-reviewable-banner/) reproduced incorrect message state after reopening.
 - [Card footer toggle](47-card-footer-toggle/) passed as a Card composition control.
+- [Unsaved notes](54-guard-unsaved-notes/) reproduced the initial note appearing as a label instead of a field value.
+- [Queued-job reorder](60-reorder-focus/) reproduced focus loss when a move disabled the currently focused button.
 - [Responsive settings panel](82-responsive-panel/) reproduced an Anta submit control that did not submit its form.
 - [Responsive Save action](130-responsive-save-action/) passed as a keyboard and layout control at 320 pixels.
 - [Independent toolbar toggles](144-toolbar-toggles/) passed as a correct-behavior control.

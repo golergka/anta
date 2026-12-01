@@ -1,55 +1,49 @@
 import { runGrader } from '../../runner/suite.mjs'
 import { labeledInput } from '../../runner/input-field.mjs'
-import { waitForVisible } from '../../runner/locators.mjs'
+import { attachedAndPainted, visibleText } from '../../runner/locators.mjs'
 
-await runGrader(async ({ page, check, reload }) => {
+await runGrader(async ({ page, check }) => {
   const title = /^Notes$/i
   const disclosure = page.getByRole('button', { name: title })
     .or(page.locator('details > summary').filter({ hasText: title })).filter({ visible: true })
-  const note = labeledInput(page, 'Note')
-  const warning = page.getByText('Save or discard your changes', { exact: true })
-  const save = page.getByRole('button', { name: 'Save', exact: true })
-  const discard = page.getByRole('button', { name: 'Discard', exact: true })
-  const original = 'Call client'
+  const labeledNote = labeledInput(page, /^Note$/i)
+  const note = labeledNote.or(page.locator('textarea').filter({ visible: true })).first()
+  const warning = visibleText(page, /^Save or discard your changes\.?$/i)
+  const save = page.getByRole('button', { name: /^Save$/i })
+  const discard = page.getByRole('button', { name: /^Discard$/i })
   const edited = 'Send estimate'
-  const open = () => note.evaluateAll(elements => elements.some(element => {
-    for (let node = element; node; node = node.assignedSlot ?? node.parentElement ?? node.getRootNode().host) {
-      if (node.inert || node.matches('details:not([open])')) return false
-    }
-    return true
-  }))
 
-  await waitForVisible(disclosure)
+  await check('Notes starts expanded with Call client in the named field', async () =>
+    await labeledNote.count() === 1 && await labeledNote.inputValue() === 'Call client')
   await check('Clean notes close and reopen from the keyboard', async () => {
-    if (!await open() || await note.inputValue() !== original) return false
+    const original = await note.inputValue()
     await disclosure.press('Enter')
-    if (await open() || await warning.isVisible()) return false
+    if (await note.isVisible() || await attachedAndPainted(warning)) return false
     await disclosure.press('Enter')
-    return await open() && await note.inputValue() === original
+    return await note.inputValue() === original
   })
 
-  async function askToClose() {
-    await note.fill(edited)
+  async function requestClose(value) {
+    if (!await note.isVisible()) await disclosure.click()
+    await note.fill(value)
     await disclosure.click()
-    return await warning.isVisible() && await open() && await note.inputValue() === edited
+    return await attachedAndPainted(warning) && await note.isVisible() && await note.inputValue() === value
   }
 
-  await reload()
-  await check('An edited note stays open and unchanged while the choice is pending', askToClose)
+  await check('An edited note stays open and unchanged while the choice is pending', () => requestClose(edited))
   await check('Save closes and keeps the edited note when reopened', async () => {
     await save.click()
-    if (await open()) return false
+    if (await note.isVisible()) return false
     await disclosure.click()
-    return await open() && await note.inputValue() === edited
+    return await note.inputValue() === edited
   })
-
-  await reload()
   await check('Discard closes and restores the saved note when reopened', async () => {
-    if (!await askToClose()) return false
+    const saved = await note.inputValue()
+    if (!await requestClose('Confirm dates')) return false
     await discard.click()
-    if (await open()) return false
+    if (await note.isVisible()) return false
     await disclosure.click()
-    return await open() && await note.inputValue() === original
+    return await note.inputValue() === saved
   })
   return null
 })

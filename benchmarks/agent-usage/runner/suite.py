@@ -19,6 +19,8 @@ COHORTS = {
         "19-service-filter-tabs": 9,
         "40-responsive-card": 20,
         "41-reviewable-banner": 20,
+        "54-guard-unsaved-notes": 20,
+        "60-reorder-focus": 20,
         "82-responsive-panel": 20,
         "170-menu-registration": 20,
         "172-disclosure-registration": 20,
