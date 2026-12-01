@@ -8,7 +8,7 @@ The `reproductions` and `controls` cohorts select greenfield variants based on e
 - [Inline calendar](21-inline-calendar/) reproduces an ineffective controlled callback in a low-effort Luna run.
 - [Start time](22-start-time/) tests the InputTime callback against a neighboring InputDate. Luna passed nine runs.
 - [Start time with shared draft](23-start-time-shared/) uses a shared update handler. Luna passed four low-effort runs.
-- [Start time in JavaScript](24-start-time-js/) reproduced an event-as-value failure with Anta Input in one of eight low-effort runs.
+- [Start time in JavaScript](24-start-time-js/) reproduced an event-as-value failure in one of eight low-effort runs for both Input and InputTime variants.
 
 ## New candidate trials
 
