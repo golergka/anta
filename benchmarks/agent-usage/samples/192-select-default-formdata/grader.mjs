@@ -1,1 +1,17 @@
-import {runGrader} from '../../runner/suite.mjs'; async function sample({page,check,isAnta}){await page.getByRole('button',{name:'Submit'}).click();await check('untouched default serializes',async()=>await page.getByRole('status').getByText('standard',{exact:true}).isVisible());return isAnta(page.locator('a-input').first(),'a-input')}await runGrader(sample)
+import { runGrader } from '../../runner/suite.mjs'
+import { attachedAndPainted } from '../../runner/locators.mjs'
+
+await runGrader(async ({ page, check, isAnta }) => {
+  const picker = page.locator('a-menu')
+  const receipt = page.locator('output, [role="status"], [aria-live]')
+    .filter({ hasText: /\bstandard\b/i }).filter({ visible: true })
+  const use = await isAnta(picker, 'a-menu')
+  await check('Untouched default serializes on submit', async () => {
+    await page.getByRole('button', { name: /^Submit\b/i }).click()
+    await receipt.first().waitFor({ state: 'visible', timeout: 800 }).catch(error => {
+      if (error.name !== 'TimeoutError') throw error
+    })
+    return await attachedAndPainted(receipt)
+  })
+  return use
+})

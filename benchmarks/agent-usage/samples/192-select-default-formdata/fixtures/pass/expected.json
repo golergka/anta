@@ -1,1 +1,5 @@
-{"use":true,"behaviorScore":1}
+{
+  "use": true,
+  "behaviorScore": 1,
+  "steps": { "Untouched default serializes on submit": true }
+}

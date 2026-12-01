@@ -17,6 +17,7 @@ These experiments require `-T cohort=existing-project`. The default dataset star
 - [Responsive service-health card](40-responsive-card/) reproduced a rebuilt Card and clipped layout.
 - [Reviewable export notice](41-reviewable-banner/) reproduced incorrect message state after reopening.
 - [Responsive settings panel](82-responsive-panel/) reproduced an Anta submit control that did not submit its form.
+- [Responsive Save action](130-responsive-save-action/) passed as a keyboard and layout control at 320 pixels.
 - [Independent toolbar toggles](144-toolbar-toggles/) passed as a correct-behavior control.
 
 ## New candidate trials
