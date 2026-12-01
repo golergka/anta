@@ -1,1 +1,4 @@
-The existing profile form is in the main content area. Add a Country selector to it. A Save action lives in the toolbar outside the form; activating Save must submit the profile form and show the selected country in the receipt.
+Add an Anta **Country** selector to the existing profile form. Offer United
+States (`us`) and Canada (`ca`), starting with United States. Put **Save** in
+the toolbar outside the form. Save must submit the profile form and show the
+selected country code in the receipt.
