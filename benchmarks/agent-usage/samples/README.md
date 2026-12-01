@@ -6,11 +6,11 @@ The `reproductions` and `controls` cohorts select greenfield variants based on e
 
 These experiments require `-T cohort=existing-project`. The default dataset starts with empty apps.
 
-- [Profile country trigger](20-profile-country/) reproduces missing form integration in a low-effort Luna run.
-- [Inline calendar](21-inline-calendar/) reproduces an ineffective controlled callback in a low-effort Luna run.
-- [Start time](22-start-time/) tests the InputTime callback against a neighboring InputDate. Luna passed nine runs.
-- [Start time with shared draft](23-start-time-shared/) uses a shared update handler. Luna passed four low-effort runs.
-- [Start time in JavaScript](24-start-time-js/) reproduced a callback failure in one of eight low-effort runs per variant.
+- [Profile country trigger](20-profile-country/) checks form submission with a custom Select trigger.
+- [Inline calendar](21-inline-calendar/) checks controlled date selection.
+- [Start time](22-start-time/) checks the InputTime callback alongside InputDate.
+- [Start time with shared draft](23-start-time-shared/) uses a shared update handler.
+- [Start time in JavaScript](24-start-time-js/) checks time callbacks in a JavaScript form.
 
 ## Greenfield expansion
 
