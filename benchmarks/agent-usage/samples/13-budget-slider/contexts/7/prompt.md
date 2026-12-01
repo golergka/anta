@@ -1,0 +1,1 @@
+Replace the **Budget limit** picker with an Anta slider from 0 to 100 in steps of 5. Keep the current budget summary and **Reset budget** action. The summary should change as the user adjusts the slider.

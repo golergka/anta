@@ -1,0 +1,7 @@
+{
+  "use": true,
+  "behaviorScore": 0.5,
+  "diagnostics": {
+    "eventInSummary": true
+  }
+}
