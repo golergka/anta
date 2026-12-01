@@ -1,0 +1,1 @@
+Show a status notice with the text **Example notice** below the dashboard heading. Give it a close control named **Dismiss**. Show the notice when the dashboard opens and when the user activates **Refresh**.
