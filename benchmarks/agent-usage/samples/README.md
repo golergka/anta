@@ -63,6 +63,8 @@ For 09, level 3 adds the subscription panel and retains query state in the feed 
 
 ### Alternate tasks for the same failure classes
 
+- **11 Deployment readiness.** This experiment uses the same tone checks as 10 with a different badge label. Select it with `context_level=5`. The default ten-sample dataset stays at level 0. [Prompt and reference fixtures](11-deploy-ready-tone/)
+
 - **09 Notebook finder.** The search query drives both a visible summary and the notebook list. Luna read the input value correctly. A browser replay also confirmed that filtering and clearing updated the summary and results.
 - **10 Test-run badge.** The agent maps three run outcomes to badge styles. Luna chose the named `success` tone for a run with zero failures. A browser replay confirmed the running and failed outcomes too.
 

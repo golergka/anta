@@ -55,7 +55,7 @@ def anta_benchmark(agent_model: str | None = None, context_level: int = 0):
         if not sample.is_dir():
             continue
         directory = sample / "contexts" / str(context_level) if context_level else sample
-        if context_level and not (directory / "prompt.md").is_file():
+        if not (directory / "prompt.md").is_file():
             continue
         directories[sample.name] = directory
         metadata = {"context_level": context_level} if context_level else {}
