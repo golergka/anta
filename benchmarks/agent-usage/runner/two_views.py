@@ -1,7 +1,5 @@
 """Run and score the first authored benchmark sample."""
 
-import json
-
 from inspect_ai import Task, task
 from inspect_ai.dataset import Sample
 from inspect_ai.scorer import Score, mean, scorer
@@ -20,7 +18,7 @@ def two_views_score():
         grade = state.metadata["verification"]
         return Score(
             value={"use": int(grade["use"]), "behavior": grade["behaviorScore"]},
-            explanation="\n\n".join(grade.get("failure_explanations") or ["All applicable checks passed."]) + (f"\n\n[Open interactive app]({grade['preview_url']})" if grade.get("preview_url") else "") + (f"\n\n[Browse submitted source]({grade['source_url']})" if grade.get("source_url") else "") + "\n\n" + json.dumps(grade, indent=2),
+            explanation="\n\n".join(grade.get("failure_explanations") or ["All applicable checks passed."]) + (f"\n\n[Open interactive app]({grade['preview_url']})" if grade.get("preview_url") else "") + (f"\n\n[Browse submitted source]({grade['source_url']})" if grade.get("source_url") else ""),
         )
 
     return score

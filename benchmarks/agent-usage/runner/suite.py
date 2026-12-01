@@ -1,7 +1,5 @@
 """Run the authored Anta benchmark samples in Inspect."""
 
-import json
-
 from inspect_ai import Task, task
 from inspect_ai.dataset import Sample
 from inspect_ai.scorer import CORRECT, INCORRECT, Score, Scorer, accuracy, mean, scorer
@@ -29,7 +27,7 @@ def suite_score():
             "use": float("nan") if grade["use"] is None else int(grade["use"]),
             "source": grade.get("sourceScore", float("nan")),
         }
-        return Score(value=values, explanation=json.dumps(grade, indent=2))
+        return Score(value=values, explanation="Metric breakdown. See the benchmark result above for details.")
 
     return score
 

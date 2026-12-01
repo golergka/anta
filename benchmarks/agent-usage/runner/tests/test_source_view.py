@@ -24,8 +24,8 @@ class SourceViewTest(unittest.TestCase):
     def test_context_and_failed_checks_are_readable(self):
         document = '# Sample\n\n## Scoring\n\n- **Use.** Use Anta Tabs.\n\n[Fixture](../runner/tests/fixtures/a)\n'
         grade = {"use": False, "behaviorScore": 0.5,
-                 "steps": {"initial": {"text": False}, "click B": {"error": "not found"}},
-                 "sourceScore": 0}
+                 "steps": {"initial": {"text": False, "selection": True}, "click B": {"error": "not found"}},
+                 "sourceScore": 0, "diagnostics": {"visibleEventEcho": True}, "browserErrors": ["Runtime error"]}
         reasons = explain_grade(grade, document)
         self.assertTrue(any("Use Anta Tabs" in reason for reason in reasons))
         self.assertTrue(any("initial: only One must be visible" in reason for reason in reasons))
@@ -39,6 +39,13 @@ class SourceViewTest(unittest.TestCase):
             self.assertIn("<summary>Sample document</summary>", page)
             self.assertIn("<summary>Grader result · Failed</summary>", page)
             self.assertIn("Behavior check failed: initial: only One must be visible.", page)
+            self.assertIn("<summary>Individual checks</summary>", page)
+            self.assertIn("<td>Failed</td>", page)
+            self.assertIn("<td>Passed</td>", page)
+            self.assertIn("click B — not found", page)
+            self.assertIn("<summary>Grader observations</summary>", page)
+            self.assertIn("Runtime error", page)
+            self.assertNotIn("Full grader data", page)
             self.assertNotIn("<script>bad</script>", page)
             self.assertIn('href="https://example.com/repo/runner/tests/fixtures/a"', page)
 
