@@ -1,4 +1,9 @@
 {
   "use": true,
-  "behavior": false
+  "behavior": false,
+  "steps": {
+    "starts in normal view": true,
+    "maximizes with the existing button": false,
+    "restores without losing the note": true
+  }
 }

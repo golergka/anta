@@ -1,4 +1,9 @@
 {
   "use": true,
-  "behavior": true
+  "behavior": true,
+  "steps": {
+    "starts closed": true,
+    "external action opens section": true,
+    "header closes section and updates status": true
+  }
 }
