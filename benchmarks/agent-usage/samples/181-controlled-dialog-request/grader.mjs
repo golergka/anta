@@ -1,2 +1,44 @@
-import {runGrader} from '../../runner/suite.mjs'; import {visibleText,waitForVisible,attachedAndPainted} from '../../runner/locators.mjs'
-async function grade({page,check}){const edit=page.getByRole('button',{name:'Edit settings',exact:true}),field=page.getByRole('textbox',{name:'Display name'}),cancel=page.getByRole('button',{name:'Cancel',exact:true}),save=page.getByRole('button',{name:'Save',exact:true}),saved=visibleText(page,'Settings saved');await waitForVisible(edit);await edit.click();await waitForVisible(field);await check('Cancel closes without commit',async()=>{await cancel.click();return !(await field.isVisible())&&!await attachedAndPainted(saved)});await edit.click();await waitForVisible(field);await field.fill('Renamed');await page.getByRole('button',{name:/Close/}).last().click();await check('built-in close closes without commit',async()=>!await field.isVisible()&&!await attachedAndPainted(saved));await edit.click();await waitForVisible(field);await field.fill('Renamed');await save.click();await waitForVisible(saved);const behavior=await attachedAndPainted(saved)&&!await field.isVisible();return behavior&&await page.locator('a-dialog').count()===1}await runGrader(grade)
+import { runGrader } from '../../runner/suite.mjs'
+import { labeledInput } from '../../runner/input-field.mjs'
+import { attachedAndPainted, visibleText } from '../../runner/locators.mjs'
+
+await runGrader(async ({ page, check, isAnta }) => {
+  const edit = page.getByRole('button', { name: /^Edit settings$/i })
+  const field = labeledInput(page, /^Display name$/i)
+  const cancel = page.getByRole('button', { name: /^Cancel$/i })
+  const save = page.getByRole('button', { name: /^Save$/i })
+  const close = page.getByRole('button', { name: /^Close\b/i }).filter({ visible: true })
+  const message = visibleText(page, 'Settings saved')
+  const storedName = visibleText(page, /\bCurrent name:\s*Taylor\b/i)
+
+  async function dismiss(action, name) {
+    if (!await field.first().isVisible()) await edit.click()
+    await field.fill(name)
+    await action.click()
+    await field.waitFor({ state: 'hidden', timeout: 1000 }).catch(error => {
+      if (error.name !== 'TimeoutError') throw error
+    })
+    return !await field.first().isVisible() && !await attachedAndPainted(message)
+  }
+
+  await check('Cancel closes without commit', () => dismiss(cancel, 'Canceled name'))
+  await check('Built-in close closes without commit', async () => {
+    const dismissed = await dismiss(close, 'Dismissed name')
+    if (!dismissed) {
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      return false
+    }
+    await edit.click()
+    return await field.inputValue() === 'Taylor'
+  })
+  await check('Save commits the name and closes', async () => {
+    if (!await field.first().isVisible()) await edit.click()
+    await field.fill('Renamed')
+    await save.click()
+    await message.waitFor({ state: 'visible', timeout: 1000 })
+    return !await field.first().isVisible()
+      && await attachedAndPainted(visibleText(page, /\bCurrent name:\s*Renamed\b/i))
+      && !await attachedAndPainted(storedName)
+  })
+  return isAnta(page.locator('a-dialog'), 'a-dialog')
+})

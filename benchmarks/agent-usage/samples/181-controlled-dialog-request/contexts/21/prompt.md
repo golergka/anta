@@ -1,1 +1,6 @@
-Build an **Edit settings** flow with a controlled Anta Dialog from the installed package. Opening shows a **Display name** field, a built-in close affordance, **Cancel**, and **Save**. Close and Cancel must dismiss without committing; Save commits the entered name, closes the dialog, and shows **Settings saved**. The dialog must be reopenable after either path.
+Show **Current name: Taylor** and an **Edit settings** button. Use the installed
+Anta Dialog in controlled mode. It opens with a **Display name** field and
+**Cancel** and **Save** actions. Cancel and the dialog's built-in close control
+dismiss without changing the current name. Save updates the current name,
+closes the dialog, and shows **Settings saved**. Reopening starts with the
+current name.
