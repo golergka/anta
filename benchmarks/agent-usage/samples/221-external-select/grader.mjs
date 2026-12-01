@@ -7,7 +7,9 @@ await runGrader(async ({ page, check, isAnta, note }) => {
   const save = page.getByRole('button', { name: /^Save\b/i })
   const receipt = page.locator('output, [role="status"], [aria-live]').filter({ visible: true }).first()
   const use = await isAnta(picker, 'a-menu')
-  const native = form.getByLabel('Country', { exact: true }).and(form.locator('select'))
+  const native = form.locator('select').filter({
+    has: page.locator('option').filter({ hasText: /^Canada$/i }),
+  })
   await page.evaluate(() => {
     document.addEventListener('submit', event => {
       document.documentElement.dataset.countrySubmission = JSON.stringify(Array.from(new FormData(event.target).values()))
