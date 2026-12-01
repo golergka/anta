@@ -193,6 +193,9 @@ def isolated_codex(agent_model, verify, timeout=180, *, effort=None):
         if shared_server is None:
             shared_server = AppServer(controller)
         with sample_workspace(manifest) as worker:
+            starter = HERE.parent / "samples" / str(state.sample_id) / "starter"
+            if starter.is_dir():
+                overlay_workspace(worker, starter)
             state.metadata.update(manifest)
             state.metadata.update(
                 inference="chatgpt", worker=worker, controller=controller
