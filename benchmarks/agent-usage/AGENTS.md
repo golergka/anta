@@ -8,5 +8,5 @@
 - Use Luna for benchmark submissions. Use Sol or Terra for review as requested. Ask before running a different submission model.
 - Extract the smallest task that preserves the original decision. Use the specificity of the production request. Keep hints about the expected mistake, API, and grader private.
 - Restore surrounding context from the inside out in the prompt. Add one evidenced detail after each unsuccessful trial. Record what changed and what Luna did.
-- Start every sample with an empty app. Describe the interface and behavior in the prompt. Keep original app code, worked examples, graders, and reference fixtures out of the model’s workspace.
+- Start greenfield samples with an empty app. Use the explicit `existing-project` cohort for samples with a starting app in `starter/src/`. Keep graders and reference fixtures out of the model’s workspace.
 - When the user sets a Docker disk limit, measure host allocation above idle. Include builds, caches, and container writes. Leave room for writes during cancellation.

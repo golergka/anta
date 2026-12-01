@@ -1,6 +1,16 @@
 # Samples
 
-The `reproductions` and `controls` cohorts select variants based on earlier Luna results. All variants now start with an empty app. The results below retain the conditions of their original runs. [Runner commands](../runner/README.md#run-the-calibrated-cohorts)
+The `reproductions` and `controls` cohorts select greenfield variants based on earlier Luna results. The results below retain the conditions of their original runs. [Runner commands](../runner/README.md#run-the-calibrated-cohorts)
+
+## Existing-project samples
+
+These experiments require `-T cohort=existing-project`. The default dataset starts with empty apps.
+
+- [Profile country trigger](20-profile-country/) reproduces missing form integration in a low-effort Luna run.
+- [Inline calendar](21-inline-calendar/) reproduces an ineffective controlled callback in a low-effort Luna run.
+- [Start time](22-start-time/) tests the InputTime callback against a neighboring InputDate. Luna passed nine runs.
+- [Start time with shared draft](23-start-time-shared/) uses a shared update handler. Luna passed four low-effort runs.
+- [Start time in JavaScript](24-start-time-js/) reproduced an event-as-value failure with Anta Input in one of eight low-effort runs.
 
 ## Greenfield expansion
 

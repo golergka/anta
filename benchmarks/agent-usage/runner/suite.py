@@ -69,10 +69,15 @@ def sample_contexts(context_level: int, cohort: str | None) -> dict[str, int]:
     if cohort is not None:
         if context_level:
             raise ValueError("Select a cohort or a context level")
+        if cohort == "existing-project":
+            return {sample.name: 0 for sample in sorted(SAMPLES.iterdir()) if (sample / "starter" / "src").is_dir()}
         if cohort not in COHORTS:
-            raise ValueError(f"Unknown cohort {cohort!r}. Choose from {', '.join(COHORTS)}.")
+            raise ValueError(f"Unknown cohort {cohort!r}. Choose from {', '.join(COHORTS)}, existing-project.")
         return COHORTS[cohort]
-    return {sample.name: context_level for sample in sorted(SAMPLES.iterdir()) if sample.is_dir()}
+    return {
+        sample.name: context_level for sample in sorted(SAMPLES.iterdir())
+        if sample.is_dir() and not (sample / "starter").is_dir()
+    }
 
 
 @task
@@ -94,9 +99,10 @@ def anta_benchmark(
         dataset.append(Sample(id=sample_id, input=agent_prompt(directory), metadata=metadata))
     if not dataset:
         raise ValueError(f"No samples define context level {context_level}")
+    starters = {sample.id: SAMPLES / sample.id / "starter" for sample in dataset} if cohort == "existing-project" else None
     return Task(
         dataset=dataset,
-        solver=isolated_codex(agent_model, verify, effort=agent_effort),
+        solver=isolated_codex(agent_model, verify, effort=agent_effort, starters=starters),
         scorer=benchmark_result(),
         headline_metric="benchmark_result.result",
         viewer=ViewerConfig(task_samples_view=TaskSamplesView(
