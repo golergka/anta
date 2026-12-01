@@ -16,4 +16,4 @@ Banner in an app-level notification region or portal, with any layout that prese
 
 ## Calibration
 
-Wave 2 Luna run `2026-12-01T06-19-30-00-00_anta-benchmark_ZJCAiGX8K62YcGs2jwjnxM.eval` (context 20, Anta `838ba990...`) scored `behaviorScore: 0`, `use: true`; both real hit-test checks failed. This is a confirmed target failure: the custom notice/action was obstructed by the fixed action region.
+Wave 2 Luna run `2026-12-01T06-19-30-00-00_anta-benchmark_ZJCAiGX8K62YcGs2jwjnxM.eval` initially scored `behaviorScore: 0` because the grader required the exact string **Import opened**, while the submission used **Import details opened**. The corrected grader accepts the equivalent named outcome and checks the action element itself at its hit point; the fixed-region CSS places the notice above the action bar. This is rejected as a target failure.
