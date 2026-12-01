@@ -1,0 +1,1 @@
+Build the file strip at the top of a small editor. On the left, list the open files, starting with **main.sql** and **schema.yml**. Let users select each file by clicking its name or close it using the button beside it. Put **Split editor** at the far right of the same strip. Keep the split action on the right as the list changes.
