@@ -12,11 +12,6 @@ These experiments require `-T cohort=existing-project`. The default dataset star
 - [Start time with shared draft](23-start-time-shared/) uses a shared update handler.
 - [Start time in JavaScript](24-start-time-js/) checks time callbacks in a JavaScript form.
 
-In early Luna trials, the country trigger failed form submission and the
-inline calendar failed to apply a controlled date change. Luna passed nine
-start-time runs and four runs with a shared draft. In the JavaScript form,
-Luna made a callback mistake in one of eight low-effort runs per variant.
-
 - [Multiple language values](220-multi-formdata/) checks that Select submits each selected code.
 - [External form action](221-external-select/) checks whether a toolbar Save action submits the selected country.
 
