@@ -34,6 +34,8 @@ grader calibration. The feed, scrolling Card, and wrapping toolbar graders
 depend on attributes that the prompts do not ask for. The region selector,
 project note, and plan receipt graders fail their passing fixtures.
 Six form and navigation drafts also need their reference grades calibrated.
+The package suggestions, disclosure preview, and panel status drafts need
+passing references that work with the current grader.
 
 ## New candidate trials
 
