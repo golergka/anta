@@ -189,7 +189,7 @@ In three parallel comparison runs, the historical exploration brief still asked 
 
 Level 10 asks for the relevant Anta component in each prompt. The Card tasks leave the layout API open. The notebook finder changes the query through typing, recent searches, and Clear. The run history asks for three distinct Tag appearances. These variants use the same graders and start from an empty app.
 
-The first level 10 run used a starter with no Anta entry in `package.json`. Anta was mounted, but Luna used native HTML in all four submissions. The starter now lists Anta as a peer dependency. [First level 10 run](https://golergka-anta-benchmark.static.hf.space/runs/d8a994bf37a5d10619f00fc8eec524916180686fcb3d9c93f1967546d512f7c9/index.html)
+The first level 10 run used a starter with no Anta entry in `package.json`. Anta was mounted, but Luna used native HTML in all four submissions. The runner now declares Anta as a direct dependency before each agent turn. [First level 10 run](https://golergka-anta-benchmark.static.hf.space/runs/d8a994bf37a5d10619f00fc8eec524916180686fcb3d9c93f1967546d512f7c9/index.html)
 
 The next level 10 run used the updated starter. Luna built the cards and badge from native HTML. It imported Input without registering the custom element, so the field was unusable. Level 11 names the installed package in each task and leaves the component API open. [Second level 10 run](https://golergka-anta-benchmark.static.hf.space/runs/91bc69a4fb3b198ffa4bfce432e7eb1045a195b967399e54ccc02929871a1c37/index.html)
 

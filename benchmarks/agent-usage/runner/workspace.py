@@ -3,6 +3,7 @@
 import asyncio
 import json
 import os
+import re
 import subprocess
 import tarfile
 import time
@@ -22,6 +23,32 @@ BUILD = HERE / ".build"
 RUNTIME_MANIFEST = BUILD / "runtime.json"
 WORKSPACE = Path("/workspace")
 shared_server = None
+
+SET_PROJECT_NAME = r"""
+import json
+import re
+import sys
+from html import escape
+from pathlib import Path
+
+name, title = sys.argv[1:3]
+for filename in ("package.json", "package-lock.json"):
+    path = Path(filename)
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    manifest["name"] = name
+    if filename == "package-lock.json":
+        manifest["packages"][""]["name"] = name
+    path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+index = Path("index.html")
+page, replacements = re.subn(
+    r"<title>[^<]*</title>", lambda _: f"<title>{escape(title)}</title>",
+    index.read_text(encoding="utf-8"), count=1,
+)
+if not replacements:
+    raise ValueError("The starter index.html has no title")
+index.write_text(page, encoding="utf-8")
+"""
 
 
 def docker(*args, timeout=40, capture=True, check=True):
@@ -53,6 +80,8 @@ def load_manifest():
 def sample_workspace(manifest):
     worker = "anta-worker-" + uuid4().hex
     artifact = BUILD / manifest["anta_artifact"]
+    if not (artifact / "starter" / ".anta.tgz").is_file():
+        raise RuntimeError("Run uv run python prepare.py to refresh the prepared Anta package")
     try:
         docker(
             "run",
@@ -72,6 +101,8 @@ def sample_workspace(manifest):
             f"type=bind,src={artifact / 'package'},dst=/workspace/node_modules/@antadesign/anta,readonly",
             "--mount",
             f"type=bind,src={artifact / 'source'},dst=/opt/anta-source,readonly",
+            "--mount",
+            f"type=bind,src={artifact / 'starter'},dst=/opt/anta-starter,readonly",
             manifest["runtime_image"],
         )
         deadline = time.monotonic() + 15
@@ -92,6 +123,10 @@ def sample_workspace(manifest):
             time.sleep(0.1)
         else:
             raise RuntimeError(f"Worker did not start: {docker('logs', worker).stderr}")
+        docker(
+            "exec", worker, "sh", "-ec",
+            "cp /opt/anta-starter/package*.json . && ln -s /opt/anta-starter/.anta.tgz .anta.tgz",
+        )
         yield worker
     finally:
         result = docker("rm", "-fv", worker, check=False)
@@ -156,12 +191,24 @@ async def executor_connection(controller, worker):
 
 
 def overlay_workspace(worker, directory):
-    """Install a trusted grader fixture as the worker user."""
+    """Install app source and optional project names as the worker user."""
     source = directory / "src"
     if source.is_symlink():
         raise ValueError("Fixture source must be a directory inside the fixture")
     if not source.exists():
         return
+    project_path = directory / "project.json"
+    project = None
+    if project_path.is_symlink():
+        raise ValueError(f"Project metadata must be a file inside the starter: {project_path}")
+    if project_path.exists():
+        project = json.loads(project_path.read_text(encoding="utf-8"))
+        name = project.get("name") if isinstance(project, dict) else None
+        title = project.get("title") if isinstance(project, dict) else None
+        if not isinstance(name, str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name):
+            raise ValueError(f"Expected a lowercase package name in {project_path}")
+        if not isinstance(title, str) or not title.strip():
+            raise ValueError(f"Expected a browser title in {project_path}")
     files = sorted(source.rglob("*"))
     with TemporaryFile() as stream:
         with tarfile.open(fileobj=stream, mode="w") as archive:
@@ -180,6 +227,8 @@ def overlay_workspace(worker, directory):
             timeout=30,
             check=True,
         )
+    if project is not None:
+        docker("exec", worker, "python", "-c", SET_PROJECT_NAME, name, title)
 
 
 @solver

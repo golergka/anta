@@ -38,7 +38,8 @@ def prepare(source_root=ROOT):
         with tarfile.open(tarball) as archive:
             archive.extractall(snapshot, filter="data")
         package = json.loads((snapshot / "package" / "package.json").read_text())
-        runtime = json.loads((HERE / "starter" / "package.json").read_text())
+        template = HERE / "starter"
+        runtime = json.loads((template / "package.json").read_text())
         missing = {
             name: version for name, version in package.get("dependencies", {}).items()
             if runtime["dependencies"].get(name) != version
@@ -48,10 +49,24 @@ def prepare(source_root=ROOT):
 
         source = snapshot / "source"
         shutil.copytree(source_root / "src", source)
+        starter = snapshot / "starter"
+        starter.mkdir()
+        tarball.rename(starter / ".anta.tgz")
+        manifests = [starter / name for name in ("package.json", "package-lock.json")]
+        for path in manifests:
+            shutil.copyfile(template / path.name, path)
+        subprocess.run(
+            [
+                "npm", "install", "--save-prod", "--package-lock-only",
+                "--offline", "--ignore-scripts", "--no-audit", "--no-fund", "./.anta.tgz",
+            ],
+            cwd=starter,
+            check=True,
+        )
         digest = hashlib.sha256(package_digest.encode())
-        for path in sorted(source.rglob("*")):
+        for path in [*manifests, *sorted(source.rglob("*"))]:
             if path.is_file():
-                digest.update(path.relative_to(source).as_posix().encode() + b"\0")
+                digest.update(path.relative_to(snapshot).as_posix().encode() + b"\0")
                 with path.open("rb") as stream:
                     digest.update(hashlib.file_digest(stream, "sha256").digest())
         artifact = BUILD / "packages" / digest.hexdigest()
