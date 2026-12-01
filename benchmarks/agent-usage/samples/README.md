@@ -33,6 +33,8 @@ Level 2 restores one more part of the original interface for four samples.
 - **09 Feed search.** The sidebar already shows trending topics. The task is to add a search field above them. [Original sidebar](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/x/src/main.tsx#L307-L348)
 - **10 Success Tag.** The neighboring Problems panel uses a warning badge. The query summary leaves its status badge for the agent to implement.
 
+In the level 2 trial for 07, Luna used an automatic margin and earned full source credit. Its page exceeded the 320 px viewport. In 09, Luna used Anta Input with `onInput` and passed all checks. Neither trial elicited the original mistake. [Layout and search trials](https://golergka-anta-benchmark.static.hf.space/runs/3bb0a636e60fb8ba40daf2bb4e8477581c120f030cf5921341469b689ec141dc/index.html)
+
 ## Prompt restoration
 
 | Sample | Saved Luna result and current decision |
