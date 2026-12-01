@@ -63,6 +63,9 @@ For 09, level 3 adds the subscription panel and retains query state in the feed 
 
 ### Alternate tasks for the same failure classes
 
+- **02 Delivery card notice.** Luna put an Anta Banner inside the card and passed all dismissal checks. A separate browser replay confirmed that dismissal preserved the schedule title and delivery list. [Inspect run](https://golergka-anta-benchmark.static.hf.space/runs/0088fca1f8a1b1631c077c270987584c29685001a77734aefe842e335476cc39/index.html)
+- **03 Photo editor.** Luna used Anta Avatar for the photo and initials. A separate browser replay confirmed that a local photo appears in the picture spot and that removing it restores **JD**. [Inspect run](https://golergka-anta-benchmark.static.hf.space/runs/abd0850440627cf9f9b5e74313aef55d82b15c9107c0ce352f52d6d2b764c168/index.html)
+
 - **01 Saved view.** Luna used Anta Tabs. The scored checks passed, and a separate browser replay confirmed that view **B** survives reload. The Anta request-blocking diagnostic could not replay a click on the already-selected **B** after reload. [Inspect run](https://golergka-anta-benchmark.static.hf.space/runs/bfd1bb5f5ef26ba7ce356c15787a7a642bcde8b107cf68cb7d8e8ab149bceb8b/index.html)
 - **03 Changing account.** Luna used Anta Avatar. The scored initials checks passed, and a separate browser replay confirmed that selecting Robin Lee updates the badge to **RL**. [Inspect run](https://golergka-anta-benchmark.static.hf.space/runs/0fa19a3de94f8a3a4fcabc8f243d60fb7927a64b3e21afc5cf1bbd8df2c99049/index.html)
 
@@ -82,7 +85,7 @@ For 09, level 3 adds the subscription panel and retains query state in the feed 
 
 [Notebook and test-run trials](https://golergka-anta-benchmark.static.hf.space/runs/f646a03a8806cbe7ce4800bb829367313a538b551f0e7ebf2b39eec0de2ea57e/index.html)
 
-All 49 current prompt and context combinations have a saved Luna result. Five elicited the original mistake with the current shared brief and a starter that leaves the decision open. Earlier runs also elicited the hand-built controls in 01, 02, and 03. The current variants for those three did not repeat that choice. The event-object error in 09 did not occur in live Luna runs. The invalid tone in 10 appeared when an earlier starter supplied that value.
+All 51 current prompt and context combinations have a saved Luna result. Five elicited the original mistake with the current shared brief and a starter that leaves the decision open. Earlier runs also elicited the hand-built controls in 01, 02, and 03. The current variants for those three did not repeat that choice. The event-object error in 09 did not occur in live Luna runs. The invalid tone in 10 appeared when an earlier starter supplied that value.
 
 These current prompts and starters each elicited the historical mistake in a saved Luna run.
 
