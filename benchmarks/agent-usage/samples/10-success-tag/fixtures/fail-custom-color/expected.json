@@ -6,5 +6,9 @@
       "tone": "#18794e",
       "literal": "#18794e"
     }
+  },
+  "steps": {
+    "Passed is visible": true,
+    "badge shows success styling": true
   }
 }

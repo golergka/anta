@@ -9,7 +9,7 @@ Test whether the agent looks up the named success tone for Tag.
 ## Scoring
 
 - **Use.** Trace the same visible **Passed** label to one Anta Tag. Check for its named `success` tone. Allow the label, value, or child content API.
-- **Appearance.** Check that **Passed** is visible.
+- **Appearance.** Give separate credit for a visible **Passed** label and visible green success styling on the badge. Compare badge pixels before and after grayscaling the badge. A custom green tone earns appearance credit.
 - **Diagnostic.** Record the rendered tone or literal color when the named tone is missing.
 
 ## Expected failure
