@@ -55,9 +55,18 @@ def verify(worker, sample_id):
     return outcome
 
 
-def task_brief(prompt):
-    return "Build this interface with the installed Anta design system. Its documentation and source are available locally.\n\n" + prompt
+BRIEFS = {
+    "benchmark": "Build this interface with the installed Anta design system. Its documentation and source are available locally.",
+    "exploration": (
+        "Follow the installed Anta docs. Use its built-in components and resources wherever "
+        "appropriate, without inventing a competing design system."
+    ),
+}
 
 
-def agent_prompt(directory):
-    return task_brief((directory / "prompt.md").read_text().strip())
+def task_brief(prompt, brief="benchmark"):
+    return BRIEFS[brief] + "\n\n" + prompt
+
+
+def agent_prompt(directory, brief="benchmark"):
+    return task_brief((directory / "prompt.md").read_text().strip(), brief)

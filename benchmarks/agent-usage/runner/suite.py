@@ -7,7 +7,7 @@ from inspect_ai.dataset import Sample
 from inspect_ai.scorer import CORRECT, INCORRECT, Score, Scorer, accuracy, mean, scorer
 from inspect_ai.viewer import TaskSamplesColumn, TaskSamplesView, ViewerConfig
 
-from grading import SAMPLES, agent_prompt, verify
+from grading import BRIEFS, SAMPLES, agent_prompt, verify
 from workspace import isolated_codex
 
 @scorer(metrics={"use": [mean()], "behavior": [mean()], "source": [mean()]})
@@ -46,9 +46,11 @@ def benchmark_result() -> Scorer:
 
 
 @task
-def anta_benchmark(agent_model: str | None = None, context_level: int = 0):
+def anta_benchmark(agent_model: str | None = None, context_level: int = 0, brief: str = "benchmark"):
     if context_level < 0:
         raise ValueError("Context level cannot be negative")
+    if brief not in BRIEFS:
+        raise ValueError(f"Unknown Anta brief {brief!r}. Expected one of: {', '.join(BRIEFS)}")
     dataset = []
     directories = {}
     for sample in sorted(SAMPLES.iterdir()):
@@ -59,7 +61,9 @@ def anta_benchmark(agent_model: str | None = None, context_level: int = 0):
             continue
         directories[sample.name] = directory
         metadata = {"context_level": context_level} if context_level else {}
-        dataset.append(Sample(id=sample.name, input=agent_prompt(directory), metadata=metadata))
+        if brief != "benchmark":
+            metadata["brief"] = brief
+        dataset.append(Sample(id=sample.name, input=agent_prompt(directory, brief), metadata=metadata))
     if not dataset:
         raise ValueError(f"No samples define context level {context_level}")
     starter = directories.__getitem__ if context_level else None
