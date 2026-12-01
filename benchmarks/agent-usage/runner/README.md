@@ -136,6 +136,7 @@ Anta source is available at `/opt/anta-source`.
 
 The worker image contains the locked dependencies, including React, TypeScript, and Vite.
 Workers share those image layers. The runner mounts the prepared Anta package and source snapshot read-only.
+The starter lists Anta as an optional peer. The mount supplies it without a registry install.
 The worker has no host checkout mount.
 Every task starts with the same empty app. Context levels and cohorts select prompts. The runner copies grading scripts after the agent turn ends.
 The grader integration tests load their own fixtures in separate workers.
