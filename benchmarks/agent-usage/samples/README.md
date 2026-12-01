@@ -53,6 +53,8 @@ Luna made a callback mistake in one of eight low-effort runs per variant.
 - [Report section URL](270-expander-route-state/) reproduced a disclosure that could load a route but could never change it.
 - [Dialog reopen focus](271-dialog-refocus-draft/) passed as a control for restoring the saved draft and focus.
 - [Activity view URL](272-tabs-filter-route/) reproduced an unregistered tab strip that prevented route switching and filtering.
+- [Tabs Home and End](275-tabs-home-end/) reproduced inactive keyboard navigation and missing associated panels.
+- [Tabs panel visibility](301-tabs-panels/) reproduced a tab strip that could not select and reveal either panel.
 
 The [drafts](../drafts/) include incomplete form tasks and cases that need
 grader calibration. The wrapping toolbar grader depends on an attribute
