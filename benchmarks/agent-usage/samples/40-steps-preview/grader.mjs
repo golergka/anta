@@ -1,6 +1,7 @@
 import { runGrader } from '../../runner/suite.mjs'
 
 await runGrader(async ({ page, check, isAnta }) => {
+  // Steps is a presentational wrapper; its registered Anta host is the nested a-tabs.
   const steps = page.locator('a-tabs')
   const preview = page.locator('output')
   await check('starts at details', async () => (await preview.textContent()) === 'details')

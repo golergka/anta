@@ -18,6 +18,8 @@ start-time runs and four runs with a shared draft. In the JavaScript form,
 Luna made a callback mistake in one of eight low-effort runs per variant.
 
 - [Alert switch preview](40-switch-preview/) reproduced a state request that the preview never applied.
+- [Setup Steps preview](40-steps-preview/) reproduced a controlled callback that left the preview on its initial step.
+- [Checkbox reset preview](53-checkbox-reset-preview/) reproduced a controlled checkbox that reset correctly but could not toggle.
 - [Formatted release copy](64-copy-formatted/) reproduced an external copy action that left the clipboard empty.
 - [Multiple language values](220-multi-formdata/) reproduced a native picker in place of the required Anta Select.
 - [External form action](221-external-select/) reproduced a native selector in place of the required Anta Select.

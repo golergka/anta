@@ -1,7 +1,7 @@
 import { runGrader } from '../../runner/suite.mjs'
 await runGrader(async ({ page, check, isAnta }) => {
   const checkbox = page.locator('a-checkbox')
-  const status = page.locator('p, output, [role=status]').filter({ hasText: /\b(?:enabled|disabled)\b/i }).first()
+  const status = page.locator('p, output, [role=status], [aria-live]').filter({ hasText: /\b(?:enabled|disabled)\b/i }).first()
   await check('starts enabled', async () => /\benabled\b/i.test(await status.textContent() || ''))
   await check('toggle updates preview', async () => {
     await checkbox.click()
