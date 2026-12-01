@@ -45,8 +45,8 @@ async function closableTabs({ page, check, reload, note }) {
     const start = fileControl(page, from)
     const target = fileControl(page, to)
     await check(key + ' navigates to neighboring file', async () => {
-      await start.click()
       await start.focus()
+      if (!await showsFile(page, from)) await page.keyboard.press('Enter')
       await page.keyboard.press(key)
       const focused = await target.evaluate(node => {
         const active = node.getRootNode().activeElement
@@ -62,8 +62,9 @@ async function closableTabs({ page, check, reload, note }) {
     await reload()
     const other = file === first ? second : first
     await check('close ' + file + ' keeps the other file open', async () => {
-      await fileControl(page, file).hover()
-      await closeControl(page, file).click()
+      const close = closeControl(page, file)
+      if (!await close.isVisible()) await fileControl(page, file).hover()
+      await close.click()
       return !await fileControl(page, file).count() && await showsFile(page, other)
     })
   }
