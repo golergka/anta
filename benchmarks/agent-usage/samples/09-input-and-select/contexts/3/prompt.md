@@ -1,1 +1,1 @@
-Add a compact search field above **Subscribe to Premium** in the feed sidebar. Use **Search** as its accessible name and placeholder. Keep the sidebar and its existing actions working.
+Build a feed with a compact sidebar search field. Use **Search** as its accessible name and placeholder. Below it, show **Subscribe to Premium** with a **Subscribe** action. The action opens a Premium view with a **Back to feed** button.

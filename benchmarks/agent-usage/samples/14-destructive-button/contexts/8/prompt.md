@@ -1,1 +1,1 @@
-Update the existing access settings actions. Keep **Save changes** as the normal primary action. Give **Remove access** the design system’s standard appearance for a destructive action. Keep the current button behavior.
+Build an access settings panel with **Save changes** as the primary action. It shows **Changes saved** when clicked. Give **Remove access** the design system’s standard appearance for a destructive action. Clicking it opens a confirmation titled **Confirm removal**.

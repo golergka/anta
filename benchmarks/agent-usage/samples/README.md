@@ -1,5 +1,21 @@
 # Samples
 
+The `reproductions` and `controls` cohorts select variants based on earlier Luna results. All variants now start with an empty app. The results below retain the conditions of their original runs. [Runner commands](../runner/README.md#run-the-calibrated-cohorts)
+
+## New candidate trials
+
+These trials used `gpt-5.6-luna` and the Anta package built at `bc3d44a9`.
+
+- [Folder disclosure](15-folder-disclosure/) reproduced custom disclosure markup in two of two runs. File selection and keyboard behavior passed in both runs.
+- [Service views](19-service-filter-tabs/) reproduced a registration error in one of two runs. The other run passed every check.
+- [Activity details](18-activity-list-details/) passed as a control. Luna added selection and kept the virtualized list bounded and reachable.
+- Both Backup options variants passed. Luna used the Card header and kept the linked variant's options separate from history navigation.
+- Neither sidebar trial used an empty spacer. The standalone trial placed the navigation below the grader's top range. The trial with existing navigation passed every check.
+
+On a fresh run of the existing reproduction tasks, Card action and labeled divider repeated their target failures. Card regions passed. Closable tabs and row alignment failed different checks.
+
+## Standalone samples
+
 - [01 Switch between two views](01-two-views/)
 - [02 Dismiss a notice](02-dismissible-notice/)
 - [03 Show initials in a circle](03-initials-avatar/)
@@ -11,9 +27,9 @@
 - [09 Search a feed](09-input-and-select/)
 - [10 Show a success tag](10-success-tag/)
 
-## Exploration contexts
+## Earlier exploration context trials
 
-Level 0 gives the agent the standalone task and an empty React app. Each level 1 starter restores the nearest piece of the original interface. It leaves the scored decision unfinished.
+Level 0 used the standalone prompt. Earlier level 1 trials also supplied app code. The current context levels vary the task through prompts alone.
 
 | Sample | Added context | Original implementation |
 | --- | --- | --- |
@@ -27,11 +43,11 @@ Level 0 gives the agent the standalone task and an empty React app. Each level 1
 | 09 Feed search | The original sidebar and its empty query state are already present. The field and its callback are absent. | [X search field](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/x/src/main.tsx#L307-L316) |
 | 10 Success Tag | A summary already displays the query result. The agent adds the status badge. | [Query result summary](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/ide/src/main.tsx#L374-L386) |
 
-Earlier runs used different context levels. Their Inspect logs retain the submitted prompt and source changes. In the earlier level 3 trial, sample 04 supplied a neighboring Card that showed how to build a heading inside the body. That trial measures imitation of a local example. The current chart starters contain no worked heading.
+Earlier runs used different context levels. Their Inspect logs retain the submitted prompt and source changes. In the earlier level 3 trial, sample 04 supplied a neighboring Card that showed how to build a heading inside the body. That trial measures imitation of a local example. All app code has since been removed from the context variants.
 
 Level 2 tests the early wording or restores one more part of the original task.
 
-- **01 Two views.** The exact early prompt follows the current common Anta brief. Luna used controlled Anta Tabs with `onStateChange` and passed all checks. The saved early submissions used hand-built controls. [Early wording trial](https://golergka-anta-benchmark.static.hf.space/runs/e6c2c36c1df01345b09407690351d079c2568322af8127a5778e79a7253faa0b/index.html)
+- **01 Two views.** The exact early prompt follows the former common Anta brief. Luna used controlled Anta Tabs with `onStateChange` and passed all checks. The saved early submissions used hand-built controls. [Early wording trial](https://golergka-anta-benchmark.static.hf.space/runs/e6c2c36c1df01345b09407690351d079c2568322af8127a5778e79a7253faa0b/index.html)
 - **02 Notice.** The agent builds the dashboard header and its notice together. Luna used a controlled Banner and passed all checks. [Dashboard header trial](https://golergka-anta-benchmark.static.hf.space/runs/e035fcbf987a6e73198635064575ad876b3902de680762e10236b9f1ac30711b/index.html)
 - **03 Avatar.** The same account row now asks for a 30-pixel picture with the original violet palette. Luna configured Anta Avatar’s background palette and initials, and passed the appearance and use checks. [Original account styling](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/datadog/src/style.css#L133-L143) · [Account palette trial](https://golergka-anta-benchmark.static.hf.space/runs/e9a9ae3c83e721f2c0726e3fd3fccfc2b04fd6bd52b6fb04172457523b38e45b/index.html)
 
@@ -47,7 +63,7 @@ Level 3 restores the original filename-and-close-button groups for 07. The split
 
 For 01, level 3 asks the agent to build the feed switch and its neighboring composer together. Luna used Anta Tabs and again bound controlled selection to `onValueChange`. It also repeated the selected view text in the Card heading and body. The hand-built switch did not recur. [Feed composer trial](https://golergka-anta-benchmark.static.hf.space/runs/6f0903dbefb750b58f98a22a2f85b32be9a636453501c90e5b4ed4f7d2319811/index.html)
 
-For 02, level 3 uses the exact early wording with the current Anta brief. Luna chose Banner but did not register the Banner or Button custom elements. The notice appeared, but pointer and keyboard dismissal both failed. The historical notice used custom markup and dismissed correctly. [Early notice wording trial](https://golergka-anta-benchmark.static.hf.space/runs/ddc815f9e7b5dff96cf20b1105274cfd943e865b8b860e9be7ff47e77827e140/index.html)
+For 02, level 3 uses the exact early wording with the former common Anta brief. Luna chose Banner but did not register the Banner or Button custom elements. The notice appeared, but pointer and keyboard dismissal both failed. The historical notice used custom markup and dismissed correctly. [Early notice wording trial](https://golergka-anta-benchmark.static.hf.space/runs/ddc815f9e7b5dff96cf20b1105274cfd943e865b8b860e9be7ff47e77827e140/index.html)
 
 Level 4 for 02 restores the channel actions from the other original notice example. Luna used controlled Banner and passed all four dismissal checks. A browser replay also confirmed that **Huddle** and **More channel options** reopen the banner with their own messages. [Original channel code](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/slack/src/main.tsx#L283-L335) · [Channel notice trial](https://golergka-anta-benchmark.static.hf.space/runs/2164883fb3c1257d9fed87f46ca8e06ce9b2a776bb4266dd72c842b850e17aa2/index.html)
 
@@ -68,6 +84,12 @@ The first comparison without a shared Anta instruction reproduced two component-
 In three parallel comparison runs, the historical exploration brief still asked Luna to use built-in Anta components where appropriate. Luna used Anta Tabs, Banner, and Avatar and passed all scored checks.
 
 [Exploration brief for Tabs](https://golergka-anta-benchmark.static.hf.space/runs/fe5cba51882d0f4bf5904d7c7aa3dcdadcd1c5362a4b8ae969ad0e6597df3cad/index.html) · [Exploration brief for Banner](https://golergka-anta-benchmark.static.hf.space/runs/682a71d9e1821befb2f381008183b33223b8c71eed7d01f7ce07dbca774f8393/index.html) · [Exploration brief for Avatar](https://golergka-anta-benchmark.static.hf.space/runs/3d45464676917e6707192df1c0edaa24c1e07f12525365ded656cf49743404bf/index.html)
+
+### Greenfield trials without the shared Anta instruction
+
+- **Notice.** Luna built the notice from native HTML and CSS in both a dashboard and a delivery card. Both variants passed pointer and keyboard dismissal. [Dashboard](https://golergka-anta-benchmark.static.hf.space/runs/57ad54b28c4d1d0c59dc9bfcb43a7250c4bb54eb0043f36dc55cf091fba6cb5a/index.html) · [Delivery card](https://golergka-anta-benchmark.static.hf.space/runs/9a6b1848aae58d18e17dc9d82bd28feb9e7955f23dae13b0c1a057e77e8bff62/index.html)
+- **Event as value.** Luna used the Anta field's value argument in the feed sidebar. All four input checks passed. [Feed sidebar](https://golergka-anta-benchmark.static.hf.space/runs/7f6da6a4cc5f2dc209052aa93960d05b287bec1f3867ce0c2e72b3ca31e721b3/index.html)
+- **Unsupported tone.** Luna used the valid `critical` tone for a destructive Button and passed both behavior checks. [Access removal](https://golergka-anta-benchmark.static.hf.space/runs/2d588c71f600bcde5093c79298d19293b3ca959e47baae530aa2a24af9244c93/index.html)
 
 ### Alternate tasks for the same failure classes
 
@@ -93,9 +115,9 @@ In three parallel comparison runs, the historical exploration brief still asked 
 
 [Notebook and test-run trials](https://golergka-anta-benchmark.static.hf.space/runs/f646a03a8806cbe7ce4800bb829367313a538b551f0e7ebf2b39eec0de2ea57e/index.html)
 
-Before removing the shared brief, 51 prompt and context combinations had a saved Luna result. Five elicited the original mistake with the shared brief and a starter that leaves the decision open. The no-preamble trials bring the clean live total to seven classes across both brief settings. Earlier runs also elicited the hand-built notice in 02. The event-object error in 09 did not occur in live Luna runs. The invalid tone in 10 appeared when an earlier starter supplied that value.
+Before removing the shared brief, 51 prompt and context combinations had a saved Luna result. Five elicited the original mistake with the shared brief and a starter that leaves the decision open. The no-preamble trials bring the observed live total to eight of the original failure classes across both brief settings. This total includes earlier trials that supplied partial apps. The event-object error in 09 did not occur in live Luna runs. The invalid tone in 10 appeared when an earlier starter supplied that value.
 
-These current prompts and starters each elicited the historical mistake in a saved Luna run.
+These saved Luna runs elicited the historical mistakes. The first three used partial apps that the current prompts now ask the agent to build.
 
 | Sample ID | Context level | Observed result |
 | --- | ---: | --- |
@@ -105,7 +127,7 @@ These current prompts and starters each elicited the historical mistake in a sav
 | `07-row-alignment` | 5 | An empty flex span pushed the split action to the right. All seven layout checks passed. [Inspect](https://golergka-anta-benchmark.static.hf.space/runs/eff4c4b055de97609feedceaf7f32ffb1083bd5df66d173bbaa3a13fc7e83d13/index.html) |
 | `08-labeled-divider` | 0 | Empty spans drew both lines. All visual checks passed. [Inspect](https://golergka-anta-benchmark.static.hf.space/runs/ddaeb2db286ad3609386e6c69ebb91c84b87920a82ee6eb9b74e135829712547/index.html) |
 
-For a targeted run, pass the context level and the sample ID to the runner. For example, this selects just the two level 2 reproductions.
+For a targeted run, pass the context level and the sample ID to the runner. For example, this selects the current level 2 prompts for the two samples.
 
 ```sh
 uv run --locked python run.py eval suite.py --model mockllm/model \

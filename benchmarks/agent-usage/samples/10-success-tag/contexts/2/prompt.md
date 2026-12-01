@@ -1,1 +1,1 @@
-Add a **Passed** badge to the **Query results** summary. Use the standard badge styling for a query that returned rows without errors.
+Build an output panel with **Problems** and **Query results** views. Open **Query results** first and show **5 rows returned** with a **Passed** badge. Use the standard badge styling for a query that returned rows without errors. Show **3 issues** in **Problems**.

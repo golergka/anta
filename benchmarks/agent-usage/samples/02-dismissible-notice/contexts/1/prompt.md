@@ -1,1 +1,1 @@
-Show a status notice with the text **Example notice** below the dashboard heading. Give it a close control named **Dismiss**. Show the notice when the dashboard opens and when the user activates **Refresh**.
+Build a **System overview** dashboard with a **Refresh** button. Show **Example notice** under the heading when the dashboard opens. Give the notice a close control named **Dismiss**. Refresh shows the notice again after dismissal.

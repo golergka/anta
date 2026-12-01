@@ -50,9 +50,22 @@ uv run --locked python run.py eval suite.py --model mockllm/model -T agent_model
 
 Inspect reports behavior, Anta use, and source scores. Each mean includes only samples that define that score.
 
+## Run the calibrated cohorts
+
+Use `cohort=reproductions` to select variants with prior evidence of a target mistake.
+Use `cohort=controls` to select variants with prior evidence of the requested behavior. Some earlier runs supplied app code.
+Each cohort selects the recorded context for each task. Every submission receives the same grading rules as a context-level run.
+
+```sh
+uv run --locked python run.py eval suite.py --model mockllm/model \
+  -T agent_model=gpt-5.6-luna -T cohort=reproductions --max-samples 3
+```
+
+Omit `context_level` when selecting a cohort. See the [sample records](../samples/README.md) for the observed results.
+
 ## Reproduce exploration failures
 
-Context level 0 runs the ten standalone prompts. Higher levels add a small piece of the original interface.
+Context level 0 runs the ten standalone prompts. Higher levels describe a different task or add details from the original interface.
 The same browser grader scores all levels.
 Only samples with a prompt for the chosen level are included. Use `--sample-id` to rerun a specific sample.
 
@@ -120,5 +133,5 @@ Anta source is available at `/opt/anta-source`.
 
 The worker image installs React, React DOM, TypeScript, Vite, and the packed Anta package at build time.
 Docker supplies those dependencies through a read-only volume. The worker has no host checkout mount.
-A contextual task can supply app source from its starter’s `src/` directory. The runner copies grading scripts after the agent turn ends.
+Every task starts with the same empty app. Context levels and cohorts select prompts. The runner copies grading scripts after the agent turn ends.
 The grader integration tests load their own fixtures in separate workers.

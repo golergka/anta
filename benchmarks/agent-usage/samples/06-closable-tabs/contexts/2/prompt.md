@@ -1,1 +1,1 @@
-Add closable tabs above the editor. Start with **main.sql** and **schema.yml** open, with **main.sql** selected. Show the selected file’s existing contents without editing them. Keep the sidebar working so users can reopen a closed file.
+Build a small file editor with closable tabs and a sidebar that can reopen closed files. Start with **main.sql** and **schema.yml** open, with **main.sql** selected. Show `SELECT 1;` for **main.sql** and `version: 1` for **schema.yml**.

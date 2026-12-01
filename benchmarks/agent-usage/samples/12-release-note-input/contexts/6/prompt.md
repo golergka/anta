@@ -1,1 +1,1 @@
-Use a multiline Anta Input for **Release note**. Keep the live **Preview** and the existing separate drafts for the **Internal** and **Public** audiences. Changing **Audience** should still show that audience’s draft.
+Build a release-note editor with a multiline Anta Input named **Release note**. Use an Anta Select named **Audience** to switch between **Internal** and **Public**. Store a separate draft for each audience and show the current draft in a live **Preview** region.

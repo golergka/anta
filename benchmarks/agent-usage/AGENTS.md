@@ -7,5 +7,5 @@
 - Keep additional fixtures when they protect a valid alternative or distinguish two failures with similar symptoms.
 - Use Luna for benchmark submissions. Use Sol or Terra for review as requested. Ask before running a different submission model.
 - Extract the smallest task that preserves the original decision. Use the specificity of the production request. Keep hints about the expected mistake, API, and grader private.
-- Restore surrounding context from the inside out. Add one evidenced detail after each unsuccessful trial. Record what changed and what Luna did.
-- Keep worked examples of the scored decision, grader code, and reference fixtures out of the model’s workspace. Give it only the common starter and the app source required for that trial.
+- Restore surrounding context from the inside out in the prompt. Add one evidenced detail after each unsuccessful trial. Record what changed and what Luna did.
+- Start every sample with an empty app. Describe the interface and behavior in the prompt. Keep original app code, worked examples, graders, and reference fixtures out of the model’s workspace.

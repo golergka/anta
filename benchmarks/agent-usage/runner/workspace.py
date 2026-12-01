@@ -145,10 +145,10 @@ async def executor_connection(controller, worker):
 
 
 def overlay_workspace(worker, directory):
-    """Install a trusted starter or test fixture as the worker user."""
+    """Install a trusted grader fixture as the worker user."""
     source = directory / "src"
     if source.is_symlink():
-        raise ValueError("Sample source must be a directory inside the starter")
+        raise ValueError("Fixture source must be a directory inside the fixture")
     if not source.exists():
         return
     files = sorted(source.rglob("*"))
@@ -172,7 +172,7 @@ def overlay_workspace(worker, directory):
 
 
 @solver
-def isolated_codex(agent_model, verify, timeout=180, starter=None):
+def isolated_codex(agent_model, verify, timeout=180):
     async def solve(state, generate):
         global shared_server
         controller = os.getenv("ANTA_CONTROLLER")
@@ -182,8 +182,6 @@ def isolated_codex(agent_model, verify, timeout=180, starter=None):
         if shared_server is None:
             shared_server = AppServer(controller)
         with sample_workspace(manifest) as worker:
-            if starter is not None:
-                await asyncio.to_thread(overlay_workspace, worker, starter(state.sample_id))
             state.metadata.update(manifest)
             state.metadata.update(
                 inference="chatgpt", worker=worker, controller=controller

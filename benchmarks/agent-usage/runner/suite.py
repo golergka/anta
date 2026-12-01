@@ -7,8 +7,28 @@ from inspect_ai.dataset import Sample
 from inspect_ai.scorer import CORRECT, INCORRECT, Score, Scorer, accuracy, mean, scorer
 from inspect_ai.viewer import TaskSamplesColumn, TaskSamplesView, ViewerConfig
 
-from grading import BRIEFS, SAMPLES, agent_prompt, verify
+from grading import SAMPLES, agent_prompt, verify
 from workspace import isolated_codex
+
+COHORTS = {
+    "reproductions": {
+        "04-card-regions": 2,
+        "05-card-action": 1,
+        "06-closable-tabs": 2,
+        "07-row-alignment": 5,
+        "08-labeled-divider": 0,
+        "15-folder-disclosure": 9,
+        "19-service-filter-tabs": 9,
+    },
+    "controls": {
+        "02-dismissible-notice": 1,
+        "03-initials-avatar": 2,
+        "09-input-and-select": 3,
+        "10-success-tag": 3,
+        "18-activity-list-details": 9,
+    },
+}
+
 
 @scorer(metrics={"use": [mean()], "behavior": [mean()], "source": [mean()]})
 def suite_score():
@@ -45,31 +65,35 @@ def benchmark_result() -> Scorer:
     return score
 
 
-@task
-def anta_benchmark(agent_model: str | None = None, context_level: int = 0, brief: str = "benchmark"):
+def sample_contexts(context_level: int, cohort: str | None) -> dict[str, int]:
     if context_level < 0:
         raise ValueError("Context level cannot be negative")
-    if brief not in BRIEFS:
-        raise ValueError(f"Unknown Anta brief {brief!r}. Expected one of: {', '.join(BRIEFS)}")
+    if cohort is not None:
+        if context_level:
+            raise ValueError("Select a cohort or a context level")
+        if cohort not in COHORTS:
+            raise ValueError(f"Unknown cohort {cohort!r}. Choose from {', '.join(COHORTS)}.")
+        return COHORTS[cohort]
+    return {sample.name: context_level for sample in sorted(SAMPLES.iterdir()) if sample.is_dir()}
+
+
+@task
+def anta_benchmark(agent_model: str | None = None, context_level: int = 0, cohort: str | None = None):
     dataset = []
-    directories = {}
-    for sample in sorted(SAMPLES.iterdir()):
-        if not sample.is_dir():
-            continue
-        directory = sample / "contexts" / str(context_level) if context_level else sample
+    for sample_id, level in sample_contexts(context_level, cohort).items():
+        sample = SAMPLES / sample_id
+        directory = sample / "contexts" / str(level) if level else sample
         if not (directory / "prompt.md").is_file():
+            if cohort is not None:
+                raise ValueError(f"Missing prompt for {sample_id} at context level {level}")
             continue
-        directories[sample.name] = directory
-        metadata = {"context_level": context_level} if context_level else {}
-        if brief != "benchmark":
-            metadata["brief"] = brief
-        dataset.append(Sample(id=sample.name, input=agent_prompt(directory, brief), metadata=metadata))
+        metadata = {"context_level": level} if level else {}
+        dataset.append(Sample(id=sample_id, input=agent_prompt(directory), metadata=metadata))
     if not dataset:
         raise ValueError(f"No samples define context level {context_level}")
-    starter = directories.__getitem__ if context_level else None
     return Task(
         dataset=dataset,
-        solver=isolated_codex(agent_model, verify, starter=starter),
+        solver=isolated_codex(agent_model, verify),
         scorer=[benchmark_result(), suite_score()],
         viewer=ViewerConfig(task_samples_view=TaskSamplesView(
             name="Anta benchmark",
