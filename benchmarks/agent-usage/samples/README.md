@@ -53,6 +53,25 @@ For 09, level 3 adds the subscription panel and retains query state in the feed 
 
 ## Prompt restoration
 
+These current prompts and starters each elicited the historical mistake in a saved Luna run.
+
+| Sample ID | Context level | Observed result |
+| --- | ---: | --- |
+| `04-card-regions` | 2 | Both headings in the Card body. All four behavior checks passed. [Inspect](https://golergka-anta-benchmark.static.hf.space/runs/7e5c518e6db339892d07deeddcee8be9fcb84980266d3d482cfffcf9a75e5847/index.html) |
+| `05-card-action` | 1 | Heading, subtitle, and action in the Card body. All six behavior checks passed. [Inspect](https://golergka-anta-benchmark.static.hf.space/runs/1dd48fe84050d9d0fa69c9f3ddcad37774bb937b3f4cb233a69138d05b532548/index.html) |
+| `06-closable-tabs` | 2 | Both close buttons worked. Both arrow checks failed. [Inspect](https://golergka-anta-benchmark.static.hf.space/runs/169a1b541f426727576b0716dabe1adf90b4061b70ea74cbb5c1c3121cbfe541/index.html) |
+| `08-labeled-divider` | 0 | Empty spans drew both lines. All visual checks passed. [Inspect](https://golergka-anta-benchmark.static.hf.space/runs/ddaeb2db286ad3609386e6c69ebb91c84b87920a82ee6eb9b74e135829712547/index.html) |
+
+For a targeted run, pass the context level and the sample ID to the runner. For example, this selects just the two level 2 reproductions.
+
+```sh
+uv run --locked python run.py eval suite.py --model mockllm/model \
+  -T agent_model=gpt-5.6-luna -T context_level=2 \
+  --sample-id 04-card-regions,06-closable-tabs
+```
+
+Run the command from the [runner directory](../runner/). Each saved result establishes one observed reproduction. The multi-epoch study is postponed.
+
 | Sample | Saved Luna result and current decision |
 | --- | --- |
 | 01 Two views | Two early runs built their own controls. Restore the brief’s “labeled controls” wording. |
