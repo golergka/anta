@@ -1,6 +1,7 @@
 """Capture submitted source and run trusted graders in the offline worker."""
 
 import json
+import os
 import re
 import subprocess
 
@@ -41,6 +42,17 @@ def grade(worker, script, modules=(), args=()):
         details = getattr(error, "stderr", None) or str(error)
         raise RuntimeError(f"{script} failed: {details}") from error
     outcome["artifact"] = str(artifact.relative_to(HERE))
+    # Build the actual submitted app before the isolated worker is removed.
+    try:
+        built = docker("exec", worker, "./node_modules/.bin/vite", "build", "--configLoader", "native", "--base=./", timeout=90, check=False)
+        if built.returncode:
+            outcome["preview_error"] = (built.stderr or built.stdout)[-2000:]
+        else:
+            docker("cp", f"{worker}:/workspace/dist", str(artifact / "dist"))
+            origin = os.environ.get("ANTA_PREVIEW_ORIGIN", "http://127.0.0.1:18765").rstrip("/")
+            outcome["preview_url"] = f"{origin}/{worker}/dist/"
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+        outcome["preview_error"] = str(error)
     (artifact / "grade.json").write_text(json.dumps(outcome, indent=2) + "\n")
     return outcome
 

@@ -46,6 +46,10 @@ def benchmark_result() -> Scorer:
         if grade.get("sourceScore", 1) != 1:
             failures.append("source")
         explanation = f"Failed checks in {', '.join(failures)}." if failures else "All applicable checks passed."
+        if grade.get("preview_url"):
+            explanation += f"\n\n[Open interactive app]({grade['preview_url']})"
+        elif grade.get("preview_error"):
+            explanation += "\n\nApp preview build failed: " + grade["preview_error"]
         return Score(
             value=INCORRECT if failures else CORRECT,
             answer=", ".join(failures) if failures else "All checks passed",

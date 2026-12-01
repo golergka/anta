@@ -42,6 +42,18 @@ Chromium checks component use and behavior in the worker. Each behavior check ea
 The prompt describes the UI. The use score measures whether the agent chooses Anta Tabs on its own.
 Find submitted source and the detailed grade in the sample’s artifact directory under `.build/artifacts/`.
 
+## Open an app from Inspect
+
+The benchmark builds each submitted app after grading. The sample result links to the interactive app.
+Start the local app server from the runner directory:
+
+```sh
+python3 -m http.server 18765 --bind 127.0.0.1 --directory .build/artifacts
+```
+
+Keep the server running while you open the link in Inspect. Set `ANTA_PREVIEW_ORIGIN` before the evaluation to use a different server origin.
+If the app build fails, the sample result includes the build error.
+
 ## Run all ten samples
 
 ```sh
@@ -96,7 +108,9 @@ uv run --locked --extra publish python publish.py logs/your-run.eval
 The publisher prints a link to Inspect View on the Space's `hf.space` domain.
 Each log has its own link. Later uploads keep earlier links and logs available.
 If the upload fails, run the publish command again with the same log.
-The bundle contains the selected Inspect log and its viewer.
+The bundle contains the selected Inspect log, its viewer, and the built apps.
+The publisher changes app links in the bundled log to the Space URLs.
+Keep the artifact directories until publication is complete.
 
 To publish after a successful evaluation, give the suite its own log directory.
 
