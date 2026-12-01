@@ -45,8 +45,13 @@ export interface InputTimeProps extends BaseProps, DOMEventHandlers {
   /** Size variant. small=24px, medium=28px, large=32px tall.
    *  @defaultValue medium */
   size?: 'small' | 'medium' | 'large'
-  /** Controlled value — 24-hour `"HH:mm"`. Pair with `onValueChange`. Reset and
-   * restoration preserve it; releasing control retains the current time. */
+  /** Controlled time in 24-hour `"HH:mm"` format.
+   * Reset and restoration preserve it. Release retains the current time.
+   * @example
+   * ```tsx
+   * <InputTime label="Start time" value={time} onValueChange={(_event, { value }) => setTime(value)} />
+   * ```
+   */
   value?: string
   /** Initial value for the uncontrolled case (24-hour `"HH:mm"`). */
   defaultValue?: string
@@ -88,12 +93,7 @@ export interface InputTimeProps extends BaseProps, DOMEventHandlers {
   autoFocus?: boolean
   /** Receive the native event first and the current field data second.
    * Update a controlled time field from `attrs.value`.
-   * Runs on input, commit, and clear. Read-only blur only commits a pending edit.
-   * @example
-   * ```tsx
-   * <InputTime label="Start time" value={time} onValueChange={(_event, { value }) => setTime(value)} />
-   * ```
-   */
+   * Runs on input, commit, and clear. Read-only blur only commits a pending edit. */
   onValueChange?: (event: ValueEvent, attrs: InputTimeChangeAttrs) => void
   /** Fires before clearing. Call `preventDefault()` synchronously to keep the value. */
   onClearClick?: (e: CustomEvent) => void

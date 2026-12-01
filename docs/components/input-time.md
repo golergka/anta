@@ -111,7 +111,7 @@ const [keep, setKeep] = useState(false)
 | `onClearClick?` | (e) => void | — | Fires before clearing. Call `preventDefault()` synchronously to keep the value. |
 | `onClearInput?` | (e) => void | — | Fires after the built-in clear button has cleared the field. |
 | `onFocus?` | (e) => void | — | Fires when the field gains focus. |
-| `onValueChange?` | (event, attrs) => void | — | Fires on every edit (`input`), with the native event + an `attrs` snapshot (`value`, `name`, `empty`, `valid`, `validationMessage`). Also fires on `change` (blur) and on clear. Read-only blur is silent unless committing an edit made before the field became read-only. |
+| `onValueChange?` | (event, attrs) => void | — | Receive the native event first and the current field data second. Update a controlled time field from `attrs.value`. Runs on input, commit, and clear. Read-only blur only commits a pending edit. |
 | `readOnly?` | boolean | — | Keep the time selectable and focusable while preventing edits. Blur emits `change` only if an edit was pending when the field became read-only. |
 | `required?` | boolean | — | Mark the field required (drives native validity). |
 | `round?` | boolean \| number \| string | — | Fully-round the field, or a custom radius (`number` px / CSS length). |
@@ -120,7 +120,7 @@ const [keep, setKeep] = useState(false)
 | `statusIcon?` | (string & {}) \| false \| IconShape | — | Glyph before the `hint` when `status` is set (per-status default; pass a shape to override, or `false` to drop it). |
 | `tone?` | string | — | Custom accent color — any literal CSS color tints the resting + hover border (focus ring stays `--focus-ring`); `status` overrides for validation. |
 | `trailing?` | ReactNode | — | Content pinned to the end of the field (after the clear button). |
-| `value?` | string | — | Controlled value — 24-hour `"HH:mm"`. Pair with `onValueChange`. Reset and restoration preserve it; releasing control retains the current time. |
+| `value?` | string | — | Controlled time in 24-hour `"HH:mm"` format. Reset and restoration preserve it. Release retains the current time. |
 
 ## Web Component
 
