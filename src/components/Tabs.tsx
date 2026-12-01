@@ -31,7 +31,8 @@ export interface TabOption extends OptionPresentationProps {
   /** Visible label. The string shorthand for the tab's content; for richer content
    *  pass `children` instead (`label` wins when both are set). */
   label?: React.ReactNode
-  /** Tab content when you need more than a string — used if `label` is omitted. */
+  /** Decorative tab content used when `label` is omitted.
+   * Place close buttons and other actions outside the tab list. */
   children?: React.ReactNode
   /** Leading icon shape, rendered before the label. */
   icon?: IconShape

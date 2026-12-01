@@ -269,6 +269,7 @@ requires-dist = [
     { name = "pygments", specifier = "==2.21.0" },
     { name = "python-dotenv", specifier = "==1.2.4" },
 ]
+provides-extras = ["publish"]
 
 [[package]]
 name = "anyio"

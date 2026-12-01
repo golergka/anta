@@ -3,22 +3,22 @@ import { runGrader } from '../../runner/suite.mjs'
 await runGrader(async ({ page, check, isAnta, note }) => {
   const form = page.locator('form')
   const trigger = form.locator('a-input')
+  const nativePicker = form.locator('select').filter({
+    has: page.locator('option').filter({ hasText: /^Canada$/i }),
+  })
   const picker = form.locator('a-menu')
   const save = page.getByRole('button', { name: /^Save\b/i })
   const receipt = page.locator('output, [role="status"], [aria-live]').filter({ visible: true }).first()
   const use = await isAnta(picker, 'a-menu')
-  const native = form.locator('select').filter({
-    has: page.locator('option').filter({ hasText: /^Canada$/i }),
-  })
   await page.evaluate(() => {
     document.addEventListener('submit', event => {
       document.documentElement.dataset.countrySubmission = JSON.stringify(Array.from(new FormData(event.target).values()))
     }, true)
   })
   const selected = await check('Canada can be selected', async () => {
-    if (await native.count() === 1) {
-      await native.selectOption({ label: 'Canada' })
-      return await native.inputValue() === 'ca'
+    if (await nativePicker.count()) {
+      await nativePicker.selectOption({ label: 'Canada' })
+      return await nativePicker.locator('option:checked').textContent() === 'Canada'
     }
     await trigger.click()
     await page.getByText('Canada', { exact: true }).filter({ visible: true }).last().click()
