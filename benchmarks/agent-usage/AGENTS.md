@@ -29,6 +29,10 @@
   If the experiment requires existing code, use `starter/src/` and the explicit
   `existing-project` cohort. Keep graders and reference fixtures out of the
   coding agent's workspace.
+- Use `starter/project.json` to name an existing app. Set `name` to a lowercase
+  package name with hyphens between words. Set `title` to the browser title.
+  Base both names on the existing app. Keep sample IDs, component choices, and
+  expected fixes out of both names. Greenfield samples use `starter-project`.
 
 ## Write and test the grader
 
