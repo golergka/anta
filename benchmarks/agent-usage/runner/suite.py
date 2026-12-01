@@ -41,6 +41,8 @@ COHORTS = {
         "295-copy-current-summary": 21,
         "301-tabs-panels": 20,
         "321-queued-notifications": 20,
+        "375-record-undo-notice": 21,
+        "376-narrow-long-action": 20,
     },
     "controls": {
         "02-dismissible-notice": 1,

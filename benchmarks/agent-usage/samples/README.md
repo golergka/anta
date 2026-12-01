@@ -63,6 +63,8 @@ Luna made a callback mistake in one of eight low-effort runs per variant.
 - [Refreshed result clipboard](295-copy-current-summary/) reproduced a copy action that left the clipboard empty.
 - [Tabs panel visibility](301-tabs-panels/) reproduced a tab strip that could not select and reveal either panel.
 - [Independent notifications](321-queued-notifications/) reproduced a package stylesheet import that stopped both notices from rendering.
+- [Archive with per-record Undo](375-record-undo-notice/) reproduced a package stylesheet import that prevented the archive interface from rendering.
+- [Long warning action](376-narrow-long-action/) reproduced custom markup in place of the required Anta warning. Layout and both activation methods passed.
 
 The [drafts](../drafts/) include incomplete form tasks and cases that need
 grader calibration. The wrapping toolbar grader depends on an attribute
