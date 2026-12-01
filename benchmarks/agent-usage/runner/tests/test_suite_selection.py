@@ -54,3 +54,17 @@ class SuiteSelection(unittest.TestCase):
     def test_cohort_rejects_a_global_context(self):
         with self.assertRaisesRegex(ValueError, "Select a calibrated cohort or a context level"):
             suite.anta_benchmark(context_level=2, cohort="reproductions")
+
+    def test_baseline_selects_one_prompt_per_sample_and_uses_its_starter(self):
+        with patch.object(suite, "isolated_codex", wraps=suite.isolated_codex) as solver:
+            task = suite.anta_benchmark(cohort="baseline")
+
+        ids = [sample.id for sample in task.dataset]
+        self.assertEqual(ids, sorted(p.name for p in suite.SAMPLES.iterdir() if p.is_dir()))
+        starters = solver.call_args.kwargs["starters"]
+        self.assertEqual(set(starters), {
+            sample_id for sample_id in ids if (suite.SAMPLES / sample_id / "starter" / "src").is_dir()
+        })
+        contexts = {sample.id: sample.metadata.get("context_level", 0) for sample in task.dataset}
+        self.assertEqual(contexts["04-card-regions"], suite.COHORTS["reproductions"]["04-card-regions"])
+        self.assertEqual(contexts["24-start-time-js"], 0)

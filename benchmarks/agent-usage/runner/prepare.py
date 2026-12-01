@@ -1,5 +1,6 @@
 """Build and package Anta on the host for offline benchmark workers."""
 
+import argparse
 import hashlib
 import json
 import shutil
@@ -13,12 +14,12 @@ ROOT = HERE.parents[2]
 BUILD = HERE / ".build"
 
 
-def prepare():
+def prepare(source_root=ROOT):
     commit = subprocess.check_output(
-        ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
+        ["git", "rev-parse", "HEAD"], cwd=source_root, text=True
     ).strip()
-    dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT))
-    subprocess.run(["pnpm", "run", "build"], cwd=ROOT, check=True)
+    dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=source_root))
+    subprocess.run(["pnpm", "run", "build"], cwd=source_root, check=True)
     BUILD.mkdir(exist_ok=True)
     with TemporaryDirectory(prefix="anta-preparation-", dir=BUILD) as temporary:
         staging = Path(temporary)
@@ -26,7 +27,7 @@ def prepare():
             [
                 "npm", "pack", "--ignore-scripts", "--json", "--pack-destination", temporary,
             ],
-            cwd=ROOT,
+            cwd=source_root,
             text=True,
         )
         tarball = staging / json.loads(packed)[0]["filename"]
@@ -46,7 +47,7 @@ def prepare():
             raise RuntimeError(f"Update the runtime dependency pins and lockfile for {missing}")
 
         source = snapshot / "source"
-        shutil.copytree(ROOT / "src", source)
+        shutil.copytree(source_root / "src", source)
         digest = hashlib.sha256(package_digest.encode())
         for path in sorted(source.rglob("*")):
             if path.is_file():
@@ -73,4 +74,6 @@ def prepare():
 
 
 if __name__ == "__main__":
-    prepare()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source-root", type=Path, default=ROOT, help="Anta checkout to build")
+    prepare(parser.parse_args().source_root.resolve())

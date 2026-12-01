@@ -85,8 +85,23 @@ def sample_contexts(context_level: int, cohort: str | None) -> dict[str, int]:
     if cohort is not None:
         if context_level:
             raise ValueError("Select a calibrated cohort or a context level")
+        if cohort == "baseline":
+            calibrated = {**COHORTS["controls"], **COHORTS["reproductions"]}
+            contexts = {}
+            for sample in sorted(SAMPLES.iterdir()):
+                if not sample.is_dir():
+                    continue
+                if sample.name in calibrated:
+                    contexts[sample.name] = calibrated[sample.name]
+                elif (sample / "prompt.md").is_file():
+                    contexts[sample.name] = 0
+                else:
+                    contexts[sample.name] = max(
+                        int(prompt.parent.name) for prompt in sample.glob("contexts/*/prompt.md")
+                    )
+            return contexts
         if cohort not in COHORTS:
-            raise ValueError(f"Unknown cohort {cohort!r}. Choose from {', '.join(COHORTS)}, existing-project.")
+            raise ValueError(f"Unknown cohort {cohort!r}. Choose from {', '.join(COHORTS)}, existing-project, baseline.")
         return COHORTS[cohort]
     return {
         sample.name: context_level for sample in sorted(SAMPLES.iterdir())
@@ -113,7 +128,12 @@ def anta_benchmark(
         dataset.append(Sample(id=sample_id, input=agent_prompt(directory), metadata=metadata))
     if not dataset:
         raise ValueError(f"No samples define context level {context_level}")
-    starters = {sample.id: SAMPLES / sample.id / "starter" for sample in dataset} if cohort == "existing-project" else None
+    starters = None
+    if cohort in ("existing-project", "baseline"):
+        starters = {
+            sample.id: SAMPLES / sample.id / "starter"
+            for sample in dataset if (SAMPLES / sample.id / "starter" / "src").is_dir()
+        }
     return Task(
         dataset=dataset,
         solver=isolated_codex(agent_model, verify, effort=agent_effort, starters=starters),

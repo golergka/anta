@@ -193,8 +193,8 @@ def isolated_codex(agent_model, verify, timeout=180, *, effort=None, starters=No
         if shared_server is None:
             shared_server = AppServer(controller)
         with sample_workspace(manifest) as worker:
-            if starters is not None:
-                await asyncio.to_thread(overlay_workspace, worker, starters[state.sample_id])
+            if starters is not None and (starter := starters.get(state.sample_id)) is not None:
+                await asyncio.to_thread(overlay_workspace, worker, starter)
             from grading import capture_source
             baseline = await asyncio.to_thread(capture_source, worker)
             state.metadata.update(manifest)

@@ -76,6 +76,20 @@ Inspect reports behavior, Anta use, and source scores. Each mean includes only s
 
 ## Run the calibrated cohorts
 
+Use `cohort=baseline` to run one prompt for every runnable sample. The
+baseline uses the calibrated prompt when available. For other samples, it
+uses the top-level prompt or the highest context level if there is no
+top-level prompt. Existing-project samples keep their own starters.
+
+```sh
+uv run --locked python run.py eval --name "Anta baseline" suite.py \
+  --model mockllm/model -T agent_model=gpt-5.6-luna -T agent_effort=low \
+  -T cohort=baseline --max-samples 4
+```
+
+To build Anta from a separate checkout, pass its path to
+`prepare.py --source-root`. Inspect records the Anta revision and package hash.
+
 Use `cohort=reproductions` to select variants with prior evidence of a target mistake.
 Use `cohort=controls` to select variants with prior evidence of the requested behavior. Some earlier runs supplied app code.
 Each cohort selects the recorded context for each task. Every submission receives the same grading rules as a context-level run.
