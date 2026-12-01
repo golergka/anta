@@ -1,0 +1,1 @@
+Add controls **A** and **B** side by side above the feed. Start with **A** selected. Underline the selected control and show its existing feed text. If Settings is open, selecting either feed view should return to the feed.
