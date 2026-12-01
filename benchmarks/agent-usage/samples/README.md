@@ -91,6 +91,11 @@ In three parallel comparison runs, the historical exploration brief still asked 
 - **Event as value.** Luna used the Anta field's value argument in the feed sidebar. All four input checks passed. [Feed sidebar](https://golergka-anta-benchmark.static.hf.space/runs/7f6da6a4cc5f2dc209052aa93960d05b287bec1f3867ce0c2e72b3ca31e721b3/index.html)
 - **Unsupported tone.** Luna used the valid `critical` tone for a destructive Button and passed both behavior checks. [Access removal](https://golergka-anta-benchmark.static.hf.space/runs/2d588c71f600bcde5093c79298d19293b3ca959e47baae530aa2a24af9244c93/index.html)
 
+### First runs after removing the partial apps
+
+- **Card regions and closable tabs.** Luna built both chart cards from HTML and CSS. The chart headings passed all four behavior checks. The editor used clickable divs for its tabs. Closing either tab worked, but the tabs did not expose keyboard focus or arrow navigation. This repeats the keyboard failure with a broader accessibility problem. [Chart and editor trials](https://golergka-anta-benchmark.static.hf.space/runs/2f93afb394a891f70e4d0ea2309f97d7e246779d9b7808e03afc7bfbb7614fe3/index.html)
+- **Card action and success badge.** Luna built both with HTML and CSS. The card grader checked dismissal while the details were still fading out. The badge grader missed the label because the same element also contained a decorative check mark. Neither submission exhibited the original Anta API mistake. [Card and badge trials](https://golergka-anta-benchmark.static.hf.space/runs/44fccfbc1887cd2932883e91b18f39fc627d3cdee092cd6f86e211c1f3cd652f/index.html)
+
 ### Alternate tasks for the same failure classes
 
 - **02 Delivery card notice.** Luna put an Anta Banner inside the card and passed all dismissal checks. A separate browser replay confirmed that dismissal preserved the schedule title and delivery list. [Inspect run](https://golergka-anta-benchmark.static.hf.space/runs/0088fca1f8a1b1631c077c270987584c29685001a77734aefe842e335476cc39/index.html)
