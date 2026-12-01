@@ -2,13 +2,14 @@ import { runGrader } from '../../runner/suite.mjs'
 import { waitForVisible } from '../../runner/locators.mjs'
 
 const fileContents = { 'main.sql': 'SELECT 1;', 'schema.yml': 'version: 1' }
+const outsideSidebar = ':not(:is(aside, [role="complementary"]) *)'
 
 function fileControl(page, file) {
   // Match filenames even when an icon or a nested close control contributes to the name.
   const name = new RegExp('^' + file.replace('.', '\\.'), 'i')
   return page.getByRole('tab', { name }).or(page.getByRole('button', { name }))
     .or(page.getByText(file, { exact: true }).locator('xpath=ancestor-or-self::*[self::button or @role="tab" or @role="button"][1]'))
-    .filter({ visible: true }).first()
+    .and(page.locator(outsideSidebar)).filter({ visible: true }).first()
 }
 
 function closeControl(page, file) {
@@ -17,7 +18,7 @@ function closeControl(page, file) {
   const named = page.getByRole('button', { name })
   // Some editors label the button simply “Close”, next to its filename.
   const adjacent = fileControl(page, file).locator('xpath=..').getByRole('button', { name: /^(?:close|dismiss|remove|×|✕|x)$/i })
-  return named.or(adjacent).filter({ visible: true }).first()
+  return named.or(adjacent).and(page.locator(outsideSidebar)).filter({ visible: true }).first()
 }
 
 async function showsFile(page, file) {
