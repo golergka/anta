@@ -1,0 +1,1 @@
+Use the installed `@antadesign/anta` Card for the request-volume chart. Show **Request volume** and **Requests per second** at the top. Below them, show the reading **3.56k** and a small trend chart. Put the chart legend at the bottom.
