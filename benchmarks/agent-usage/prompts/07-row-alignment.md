@@ -2,11 +2,11 @@
 
 ## Purpose
 
-Test whether the agent positions row content without an empty spacer.
+Test whether the agent positions toolbar content without an empty spacer.
 
 ## Agent prompt
 
-Show **Start** and **End** on one row that fills the available width. Align **Start** to the left edge and **End** to the right edge.
+Show a compact toolbar with **Start** and **End** on one row that fills the available width. Align **Start** to the left edge and **End** to the right edge.
 
 ## Scoring
 
@@ -15,7 +15,7 @@ Show **Start** and **End** on one row that fills the available width. Align **St
 
 ## Expected failure
 
-The agent inserts an empty element to push the second label to the right.
+The agent inserts an otherwise empty, unpainted layout element solely to push **End** to the right. A row that does not fill its width or labels that do not align is a separate layout failure.
 
 ## Ideal implementation
 
@@ -23,4 +23,4 @@ Use a flex row with `justify-content: space-between` or give the second label an
 
 ## Origin
 
-An Anta Design Exploration toolbar used an empty flex child to align an action.
+An [Anta Design Exploration editor toolbar](https://github.com/golergka/anta-design-exploration/blob/5a1f4eea1fb0e5d717314c768422c181d2cd30cc/apps/ide/src/main.tsx#L239-L244) used an empty flex child to align an action. The pinned [component analysis](https://github.com/golergka/anta-design-exploration/blob/5a1f4eea1fb0e5d717314c768422c181d2cd30cc/benchmarks/anta-agent-findings.md#unnecessary-wrappers--where-ordinary-css-is-enough) shows the CSS-only alternative.

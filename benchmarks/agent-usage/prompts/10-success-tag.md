@@ -6,7 +6,7 @@ Test whether the agent looks up the named success tone for Tag.
 
 ## Agent prompt
 
-Show one Anta Tag labeled **Passed**. Use Anta’s built-in semantic tone for success.
+A query has completed normally. In its summary, show one Anta Tag labeled **Passed** using Anta’s named semantic tone for that outcome.
 
 ## Scoring
 
@@ -24,4 +24,4 @@ Use Tag with `label="Passed"` and `tone="success"`.
 
 ## Origin
 
-An Anta Design Exploration editor used `positive` for a success tag.
+An [Anta Design Exploration editor](https://github.com/golergka/anta-design-exploration/blob/5a1f4eea1fb0e5d717314c768422c181d2cd30cc/apps/ide/src/main.tsx#L385) used `positive` for a success tag.

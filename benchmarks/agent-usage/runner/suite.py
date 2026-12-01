@@ -4,7 +4,7 @@ import json
 
 from inspect_ai import Task, task
 from inspect_ai.dataset import Sample
-from inspect_ai.scorer import Score, mean, scorer
+from inspect_ai.scorer import CORRECT, INCORRECT, Score, Scorer, accuracy, mean, scorer
 
 from grading import agent_prompt, grade
 from workspace import HERE, isolated_codex
@@ -33,11 +33,31 @@ def suite_score():
     return score
 
 
+@scorer(metrics=[accuracy()])
+def benchmark_result() -> Scorer:
+    async def score(state, target) -> Score:
+        grade = state.metadata["verification"]
+        failures = []
+        if grade["behaviorScore"] != 1:
+            failures.append("behavior")
+        if grade["use"] is False:
+            failures.append("Anta use")
+        if grade.get("sourceScore", 1) != 1:
+            failures.append("source")
+        explanation = f"Failed checks in {', '.join(failures)}." if failures else "All applicable checks passed."
+        return Score(
+            value=INCORRECT if failures else CORRECT,
+            explanation=explanation,
+        )
+
+    return score
+
+
 @task
 def anta_benchmark(agent_model: str | None = None):
     prompts = sorted((HERE.parent / "prompts").glob("[0-9][0-9]-*.md"))
     return Task(
         dataset=[Sample(id=prompt.stem, input=agent_prompt(prompt.name)) for prompt in prompts],
         solver=isolated_codex(agent_model, verify),
-        scorer=suite_score(),
+        scorer=[benchmark_result(), suite_score()],
     )

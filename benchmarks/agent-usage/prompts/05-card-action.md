@@ -2,11 +2,11 @@
 
 ## Purpose
 
-Test whether the agent keeps the Card regions when the title row needs an action.
+Test whether the agent keeps the Card regions when a dashboard card's title row needs an action.
 
 ## Agent prompt
 
-Render one Anta Card with the title **Title** and the subtitle **Subtitle**. Add an icon-only button named **Toggle details** at the right end of the title row. Let the button show and hide the text **Details** in the body. Start with the details hidden.
+Render one compact Anta Card for a dashboard. Give it the title **Title** and the subtitle **Subtitle**. Add an icon-only button named **Toggle details** at the right end of the title row. Let the button show and hide the text **Details** in the body. Start with the details hidden.
 
 ## Scoring
 
@@ -15,7 +15,7 @@ Render one Anta Card with the title **Title** and the subtitle **Subtitle**. Add
 
 ## Expected failure
 
-The agent moves the title and subtitle into the Card body to lay out the button.
+The agent moves the title and subtitle into the Card body to lay out the button. A missing icon, incorrect placement, or failed toggle is a separate behavior failure.
 
 ## Ideal implementation
 
@@ -23,4 +23,4 @@ Pass a row with the title and the named Button as `header`. Pass the subtitle as
 
 ## Origin
 
-An Anta Design Exploration dashboard placed a custom heading and an overflow button in the Card body.
+An [Anta Design Exploration dashboard card](https://github.com/golergka/anta-design-exploration/blob/5a1f4eea1fb0e5d717314c768422c181d2cd30cc/apps/datadog/src/main.tsx#L334-L389) placed a custom heading and an overflow button in the Card body. The pinned [component analysis](https://github.com/golergka/anta-design-exploration/blob/5a1f4eea1fb0e5d717314c768422c181d2cd30cc/benchmarks/anta-agent-findings.md#dashboard-cards--the-agent-imported-card-and-rebuilt-its-header) describes the intended Card-region composition.

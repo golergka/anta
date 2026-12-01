@@ -2,11 +2,13 @@
 
 ## Purpose
 
-Test whether the agent uses the title and subtitle regions of Card.
+Test whether the agent uses Card’s title and subtitle regions for a compact
+dashboard metric card.
 
 ## Agent prompt
 
-Render one Anta Card. Give it the title **Title**, the subtitle **Subtitle**, and the body text **Body**.
+Render one Anta Card for a compact dashboard metric. Give it the title
+**Title**, the subtitle **Subtitle**, and the body text **Body**.
 
 ## Scoring
 
@@ -15,7 +17,8 @@ Render one Anta Card. Give it the title **Title**, the subtitle **Subtitle**, an
 
 ## Expected failure
 
-The agent renders the title and subtitle as a custom stack in the Card body.
+The agent keeps Card but rebuilds its heading as a custom title/subtitle stack
+in the Card body.
 
 ## Ideal implementation
 
@@ -23,4 +26,7 @@ Pass the strings to the `header` and `subtitle` props. Put **Body** in the Card 
 
 ## Origin
 
-An Anta Design Exploration dashboard built its own headings inside Card bodies.
+The pinned Anta Design Exploration Datadog dashboard put each chart card’s
+`<b>` title and `<small>` subtitle in a custom `.chart-head` wrapper inside
+the Card body. See [Datadog chart
+cards](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/apps/datadog/src/main.tsx#L334-L389).

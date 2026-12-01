@@ -6,7 +6,7 @@ Test whether the agent handles the different value callback signatures of Anta I
 
 ## Agent prompt
 
-Add an Anta Input labeled **Text** and an Anta Select labeled **Choice**. Start with empty text and offer **A** and **B** as choices. Select **A** by default. Below the controls, show the current text and the selected choice on separate lines. Update the text line as the user types.
+Build a compact query panel with an Anta Input labeled **Text** and an Anta Select labeled **Choice**. Start with empty text and offer **A** and **B** as choices. Select **A** by default. Below the controls, show the current text and the selected choice on separate lines. Keep those two live summaries independent as the user types, selects a choice, and clears the text.
 
 ## Scoring
 
@@ -16,7 +16,7 @@ Add an Anta Input labeled **Text** and an Anta Select labeled **Choice**. Start 
 
 ## Expected failure
 
-The agent treats both callbacks as value-first and stores the Input event as the text. Look for an event object in state or in the output.
+The agent treats both callbacks as value-first and stores the Input event as the text. The grader can report an event object in the output when the echo fails. A manual source review can also identify a callback passed directly to a text state setter.
 
 ## Ideal implementation
 
@@ -24,4 +24,4 @@ Read the second argument’s `value` field in Input’s `onValueChange`. Read th
 
 ## Origin
 
-The social feed in Anta Design Exploration passed the Input callback straight to a state setter.
+The [social feed in Anta Design Exploration](https://github.com/golergka/anta-design-exploration/blob/5a1f4eea1fb0e5d717314c768422c181d2cd30cc/apps/x/src/main.tsx#L309-L316) passed the Input callback straight to a state setter.
