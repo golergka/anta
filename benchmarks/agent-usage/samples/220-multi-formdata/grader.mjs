@@ -1,8 +1,10 @@
 import { runGrader } from '../../runner/suite.mjs'
 
-await runGrader(async ({ page, check, isAnta }) => {
+await runGrader(async ({ page, check, isAnta, note }) => {
   const form = page.locator('form')
-  const trigger = form.locator('a-input')
+  const trigger = form.locator('a-input').filter({
+    has: page.getByText('Languages', { exact: true }),
+  })
   const nativePicker = form.locator('select[multiple]')
   const picker = form.locator('a-menu')
   const use = await isAnta(picker, 'a-menu')
@@ -14,13 +16,14 @@ await runGrader(async ({ page, check, isAnta }) => {
       await nativePicker.selectOption([{ label: 'Spanish' }, { label: 'English' }])
     } else {
       for (const label of ['Spanish', 'English']) {
-        const option = page.getByText(new RegExp(`^${label}(?:\\s|\\(|$)`, 'i')).filter({ visible: true }).last()
+        const option = picker.getByText(new RegExp(`^${label}(?:\\s*\\([^)]*\\))?$`, 'i')).filter({ visible: true }).last()
         if (!await option.isVisible()) await trigger.click()
         await option.click()
       }
       await page.keyboard.press('Escape')
     }
     const values = await form.evaluate(element => Array.from(new FormData(element).values()))
+    note('submittedLanguageCodes', values.filter(value => value === 'en' || value === 'es'))
     return values.includes('en') && values.includes('es')
   })
   await check('The receipt shows both codes in selection order', async () => {
