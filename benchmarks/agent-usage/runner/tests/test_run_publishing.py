@@ -72,6 +72,7 @@ class RunPublishing(unittest.TestCase):
             argv = ["run.py", "eval", "suite.py", "--name", "Local", "--no-publish", "--log-dir", directory]
             with patch.object(sys, "argv", argv), patch.object(run, "host_auth", return_value=None), \
                  patch.object(run, "infrastructure", fake_infrastructure), \
+                 patch.object(run, "load_manifest", return_value={"anta_commit": "test"}), \
                  patch.object(run, "docker", return_value=SimpleNamespace(returncode=0, stdout="Logged in using ChatGPT", stderr="")), \
                  patch.object(run.subprocess, "run"), patch.object(run, "HfApi") as api, \
                  patch.object(run, "publish") as publish:
