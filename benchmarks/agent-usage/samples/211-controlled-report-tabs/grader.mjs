@@ -1,3 +1,28 @@
-import {runGrader} from '../../runner/suite.mjs'
-import {visibleText,waitForVisible} from '../../runner/locators.mjs'
-await runGrader(async({page,check,note})=>{const overview=visibleText(page,'Overview report'),log=visibleText(page,'Export log report'),exportButton=page.getByRole('button',{name:'Export current report',exact:true});await waitForVisible(overview);const tabs=page.getByRole('tab');const selected=tab=>tab.evaluate(el=>el.getAttribute('aria-selected')==='true'||el.hasAttribute('selected')||el.matches(':state(selected)'));note('tabCount',await tabs.count());await check('overview is selected',async()=>await selected(tabs.filter({hasText:'Overview'}))&&await overview.isVisible());await check('selecting export log changes view',async()=>{await tabs.filter({hasText:'Export log'}).click();await log.waitFor({state:'visible',timeout:2000});return await log.isVisible()&&await selected(tabs.filter({hasText:'Export log'}))});await exportButton.click();await check('export uses current view',async()=>await visibleText(page,'Exported Export log').isVisible());return await page.locator('a-tabs').count()>=1})
+import { runGrader } from '../../runner/suite.mjs'
+import { attachedAndPainted, visibleText } from '../../runner/locators.mjs'
+
+await runGrader(async ({ page, check, isAnta }) => {
+  const overview = page.getByRole('tab', { name: /^Overview$/i })
+  const log = page.getByRole('tab', { name: /^Export log$/i })
+  const exportButton = page.getByRole('button', { name: /^Export current report$/i })
+  const overviewReport = page.getByRole('heading', { name: /^Overview$/i })
+    .or(visibleText(page, 'Overview report'))
+  const logReport = page.getByRole('heading', { name: /^Export log$/i })
+    .or(visibleText(page, 'Export log report'))
+  const receipt = visibleText(page, /\b(?:Exported Export log|Export log view)\b/i)
+  const selected = locator => locator.evaluate(element =>
+    element.getAttribute('aria-selected') === 'true' || element.matches(':state(selected),[selected]'))
+
+  await check('Overview starts selected', async () =>
+    await attachedAndPainted(overviewReport) && await selected(overview))
+  await check('Selecting Export log updates the report', async () => {
+    await log.click()
+    return await attachedAndPainted(logReport) && await selected(log)
+      && !await attachedAndPainted(overviewReport)
+  })
+  await check('Keyboard export records the current view', async () => {
+    await exportButton.press('Enter')
+    return attachedAndPainted(receipt)
+  })
+  return isAnta(page.locator('a-tabs'), 'a-tabs')
+})
