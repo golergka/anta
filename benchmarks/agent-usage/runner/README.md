@@ -171,9 +171,15 @@ The Space's root page lists all published runs in Inspect View.
 Each log has its own link. Later uploads keep earlier links and logs available.
 If the upload fails, run the publish command again with the same log.
 To rebuild the root page without publishing a run, run `uv run --locked python publish.py --refresh-index`.
-The bundle contains the selected Inspect log, its viewer, the built apps, and source browsers.
+The bundle contains the Inspect log, viewer, built apps, and source browsers.
 The publisher changes app and source links in the bundled log to the Space URLs.
 Keep the artifact directories until publication is complete.
+
+Raw Codex session files can contain sensitive data in prompts and tool output.
+To include these files in the public bundle, first review the local session files.
+Then run `uv run --locked python publish.py --include-sessions <run.eval>`.
+The sample result links to the original session file.
+Keep the agent record directories until publication is complete.
 
 By default, the runner publishes after Inspect exits successfully. It checks
 the Space before starting the evaluation. Use `--log-dir` to choose the parent

@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 from dotenv import load_dotenv
 from huggingface_hub import CommitOperationAdd, HfApi, get_token
 from huggingface_hub.errors import HfHubHTTPError
+from inspect_ai.event import InfoEvent
 from inspect_ai.log import bundle_log_dir, read_eval_log, write_eval_log
 
 
@@ -55,7 +56,36 @@ def refresh_index(api: HfApi, space_id: str) -> None:
                     raise
 
 
-def publish(log: Path, api: HfApi, space_id: str) -> str:
+def stage_session(sample, records: Path, sessions: Path, base_url: str) -> None:
+    """Include a captured session and link it from the sample result."""
+    artifacts = sample.metadata.get("artifacts", {})
+    if not isinstance(artifacts, dict) or "session" not in artifacts:
+        return
+    directory = sample.metadata.get("record_directory")
+    if (not isinstance(directory, str) or not re.fullmatch(r"trial-[a-zA-Z0-9_-]+", directory)
+            or artifacts["session"] != "session.jsonl"):
+        raise ValueError(f"Invalid Codex session record for {sample.id}")
+    source = (records / directory / "session.jsonl").resolve()
+    if source.parent.parent != records.resolve() or not source.is_file():
+        raise ValueError(f"Missing Codex session file for {sample.id}: {directory}")
+    target = sessions / directory / "session.jsonl"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, target)
+    url = f"{base_url}/sessions/{directory}/session.jsonl"
+    sample.metadata["codex_session_url"] = url
+    link = f"[Download original Codex session]({url})"
+    for score in (sample.scores or {}).values():
+        if link not in (score.explanation or ""):
+            score.explanation = ((score.explanation or "").rstrip() + "\n\n" + link).lstrip()
+    for event in sample.events or []:
+        if event.event == "score" and link not in (event.score.explanation or ""):
+            event.score.explanation = ((event.score.explanation or "").rstrip() + "\n\n" + link).lstrip()
+    if sample.events is None:
+        sample.events = []
+    sample.events.append(InfoEvent(source="Codex session", data=link))
+
+
+def publish(log: Path, api: HfApi, space_id: str, *, include_sessions: bool = False) -> str:
     header = read_eval_log(str(log), header_only=True)
     if header.status == "started":
         raise ValueError("Wait for the Inspect run to finish before you publish it.")
@@ -76,7 +106,11 @@ def publish(log: Path, api: HfApi, space_id: str) -> str:
         record = read_eval_log(str(log), resolve_attachments=True)
         apps = staging / "apps"
         sources = staging / "sources"
+        sessions = staging / "sessions"
         for sample in record.samples or []:
+            if include_sessions:
+                stage_session(sample, Path(__file__).parent / "agent-runs", sessions,
+                              f"{space.host.rstrip('/')}/{destination}")
             verification = sample.metadata.get("verification", {})
             artifact = verification.get("artifact")
             if not artifact or not (verification.get("preview_url") or verification.get("source_url")):
@@ -110,6 +144,8 @@ def publish(log: Path, api: HfApi, space_id: str) -> str:
             shutil.copytree(apps, viewer / "apps")
         if sources.exists():
             shutil.copytree(sources, viewer / "sources")
+        if sessions.exists():
+            shutil.copytree(sessions, viewer / "sessions")
         if not (viewer / "logs" / snapshot.name).is_file():
             raise ValueError(f"Inspect did not include {log.name} in the viewer bundle.")
 
@@ -131,6 +167,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("log", type=Path, nargs="?", help="Path to one finished Inspect log.")
     parser.add_argument("--refresh-index", action="store_true", help="Rebuild the index of published runs.")
+    parser.add_argument("--include-sessions", action="store_true",
+                        help="Publish original Codex sessions with the run.")
     args = parser.parse_args()
 
     load_dotenv(Path(__file__).with_name(".env"))
@@ -141,8 +179,8 @@ def main() -> None:
     if not token:
         parser.error("Set HF_TOKEN in the runner .env or sign in with hf auth login.")
     if args.refresh_index:
-        if args.log:
-            parser.error("Use --refresh-index without a log.")
+        if args.log or args.include_sessions:
+            parser.error("Use --refresh-index on its own.")
         api = HfApi(token=token)
         space = api.space_info(space_id)
         if space.sdk != "static" or not space.host or space.private:
@@ -153,7 +191,7 @@ def main() -> None:
     if not args.log or not args.log.is_file() or args.log.suffix not in {".eval", ".json"}:
         parser.error("Supply one Inspect .eval or .json file.")
 
-    print(publish(args.log, HfApi(token=token), space_id))
+    print(publish(args.log, HfApi(token=token), space_id, include_sessions=args.include_sessions))
 
 
 if __name__ == "__main__":
