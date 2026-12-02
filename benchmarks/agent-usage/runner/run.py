@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import shlex
 import subprocess
 import sys
 import time
@@ -20,17 +21,34 @@ def remove(name):
     docker("rm", "-fv", name)
 
 
+def configured_codex_home():
+    env_file = HERE / ".env"
+    if not env_file.is_file():
+        return None
+    for line in env_file.read_text().splitlines():
+        name, separator, value = line.partition("=")
+        if separator and name.strip().removeprefix("export ").strip() == "CODEX_HOME":
+            values = shlex.split(value, comments=True)
+            if len(values) != 1 or not Path(values[0]).expanduser().is_absolute():
+                raise SystemExit("Set runner CODEX_HOME to an absolute directory.")
+            return Path(values[0]).expanduser()
+    return None
+
+
 def host_auth():
-    home = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))
+    configured_home = configured_codex_home()
+    home = configured_home or Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))
     try:
         auth = json.loads((home / "auth.json").read_text())
-    except FileNotFoundError:
+    except (FileNotFoundError, ValueError):
+        if configured_home:
+            raise SystemExit("Sign in to Codex with ChatGPT in the runner’s CODEX_HOME.") from None
         return None
-    if auth.get("auth_mode") != "chatgpt" or not auth.get("tokens"):
-        return None
-    source = auth["tokens"]
+    source = auth.get("tokens", {})
     fields = ("access_token", "id_token", "account_id")
-    if not all(source.get(field) for field in fields):
+    if auth.get("auth_mode") != "chatgpt" or not all(source.get(field) for field in fields):
+        if configured_home:
+            raise SystemExit("Sign in to Codex with ChatGPT in the runner’s CODEX_HOME.")
         return None
     # The controller gets a short-lived session. The host owns token refresh.
     return {
