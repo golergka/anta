@@ -7,8 +7,8 @@ dependencies = [
     "pygments==2.21.0",
     "huggingface-hub==2.5.0",
     "python-dotenv==1.2.4",
-    "coloph-agent-inspect @ git+https://github.com/golergka/coloph-agent-inspect.git@d76274a1d903389144516ce39e8f44a124889f36",
-    "coloph-agent-runtime @ git+https://github.com/golergka/coloph-agent-runtime.git@2a3829a199ef7874415c65b93c67da44189726fe",
+    "coloph-agent-inspect @ https://github.com/golergka/coloph-agent-inspect/releases/download/v0.1.5/coloph_agent_inspect-0.1.5-py3-none-any.whl",
+    "coloph-agent-runtime @ https://github.com/golergka/coloph-agent-runtime/releases/download/v0.3.1/coloph_agent_runtime-0.3.1-py3-none-any.whl",
 ]
 
 [project.optional-dependencies]

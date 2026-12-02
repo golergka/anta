@@ -262,8 +262,8 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "coloph-agent-inspect", git = "https://github.com/golergka/coloph-agent-inspect.git?rev=d76274a1d903389144516ce39e8f44a124889f36" },
-    { name = "coloph-agent-runtime", git = "https://github.com/golergka/coloph-agent-runtime.git?rev=2a3829a199ef7874415c65b93c67da44189726fe" },
+    { name = "coloph-agent-inspect", url = "https://github.com/golergka/coloph-agent-inspect/releases/download/v0.1.5/coloph_agent_inspect-0.1.5-py3-none-any.whl" },
+    { name = "coloph-agent-runtime", url = "https://github.com/golergka/coloph-agent-runtime/releases/download/v0.3.1/coloph_agent_runtime-0.3.1-py3-none-any.whl" },
     { name = "huggingface-hub", specifier = "==2.5.0" },
     { name = "markdown-it-py", specifier = "==4.3.0" },
     { name = "pygments", specifier = "==2.21.0" },
@@ -502,17 +502,42 @@ wheels = [
 
 [[package]]
 name = "coloph-agent-inspect"
-version = "0.1.4"
-source = { git = "https://github.com/golergka/coloph-agent-inspect.git?rev=d76274a1d903389144516ce39e8f44a124889f36#d76274a1d903389144516ce39e8f44a124889f36" }
+version = "0.1.5"
+source = { url = "https://github.com/golergka/coloph-agent-inspect/releases/download/v0.1.5/coloph_agent_inspect-0.1.5-py3-none-any.whl" }
 dependencies = [
     { name = "inspect-ai" },
     { name = "pydantic" },
 ]
+wheels = [
+    { url = "https://github.com/golergka/coloph-agent-inspect/releases/download/v0.1.5/coloph_agent_inspect-0.1.5-py3-none-any.whl", hash = "sha256:a6b98a5dc9412a03fd75339e868de20ce869ddfca2e36a3ea9c95aad95bff11a" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "coloph-agent-runtime", marker = "extra == 'codex'", url = "https://github.com/golergka/coloph-agent-runtime/releases/download/v0.3.1/coloph_agent_runtime-0.3.1-py3-none-any.whl" },
+    { name = "inspect-ai", specifier = ">=0.3.270,<0.4" },
+    { name = "pydantic", specifier = ">=2.12,<3" },
+]
+provides-extras = ["codex"]
 
 [[package]]
 name = "coloph-agent-runtime"
-version = "0.3.0"
-source = { git = "https://github.com/golergka/coloph-agent-runtime.git?rev=2a3829a199ef7874415c65b93c67da44189726fe#2a3829a199ef7874415c65b93c67da44189726fe" }
+version = "0.3.1"
+source = { url = "https://github.com/golergka/coloph-agent-runtime/releases/download/v0.3.1/coloph_agent_runtime-0.3.1-py3-none-any.whl" }
+wheels = [
+    { url = "https://github.com/golergka/coloph-agent-runtime/releases/download/v0.3.1/coloph_agent_runtime-0.3.1-py3-none-any.whl", hash = "sha256:70775f873e211ec6a6bdb5bcc62aad42f0b242c3506c03d86fd483b1f59dcb26" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "httpx", marker = "extra == 'gateway'", specifier = ">=0.28,<1" },
+    { name = "kubernetes", marker = "extra == 'kubernetes'", specifier = ">=32,<35" },
+    { name = "litellm", extras = ["proxy"], marker = "extra == 'gateway'", specifier = ">=1.89,<2" },
+    { name = "pyyaml", marker = "extra == 'gateway'", specifier = ">=6,<7" },
+    { name = "starlette", marker = "extra == 'gateway'", specifier = ">=1.0.1,<2" },
+    { name = "uvicorn", marker = "extra == 'gateway'", specifier = ">=0.41,<1" },
+]
+provides-extras = ["gateway", "kubernetes"]
 
 [[package]]
 name = "colorama"
