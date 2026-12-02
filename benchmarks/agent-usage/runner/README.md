@@ -28,9 +28,10 @@ On a host with an existing Codex CLI sign-in, the runner reads its ChatGPT sessi
 It passes the session to the temporary controller and keeps the refresh token on the host.
 The runner checks the session expiry before launch. Renew an expiring session in the host CLI.
 
-To use a separate login for evaluations, set `ANTA_CODEX_HOME` in `runner/.env`.
-Set its value to the directory that contains that login's `auth.json`.
-If the configured directory has no ChatGPT login, the evaluation stops.
+To use a separate login for evaluations, set `CODEX_HOME` in `runner/.env`.
+Use an absolute path to the directory that contains that login's `auth.json`.
+This setting takes precedence over the shell's `CODEX_HOME` and applies only
+to the benchmark runner. If the directory has no ChatGPT login, the run stops.
 
 On a host without a file-based CLI sign-in, enable device code login and run `uv run python run.py login`.
 Docker saves that login in a private volume. Use `--auth-volume <name>` to select a specific volume.

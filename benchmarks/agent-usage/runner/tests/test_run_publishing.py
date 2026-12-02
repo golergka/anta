@@ -47,7 +47,7 @@ class RunPublishing(unittest.TestCase):
                         "refresh_token": "refresh",
                     },
                 }))
-            (root / ".env").write_text(f"ANTA_CODEX_HOME={alternate_home}\n")
+            (root / ".env").write_text(f"CODEX_HOME={alternate_home}\n")
 
             with patch.object(run, "HERE", root), patch.dict(os.environ, {"CODEX_HOME": str(default_home)}, clear=True):
                 snapshot = run.host_auth()
@@ -58,7 +58,7 @@ class RunPublishing(unittest.TestCase):
                 self.assertEqual(tokens["account_id"], "alternate")
                 self.assertEqual(tokens["refresh_token"], "")
                 (alternate_home / "auth.json").unlink()
-                with self.assertRaisesRegex(SystemExit, "ANTA_CODEX_HOME"):
+                with self.assertRaisesRegex(SystemExit, "CODEX_HOME"):
                     run.host_auth()
 
     def test_named_evaluation_publishes_only_its_own_log(self):

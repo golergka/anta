@@ -26,17 +26,23 @@ def remove(name):
 
 
 def host_auth():
-    configured_home = os.environ.get("ANTA_CODEX_HOME") or dotenv_values(HERE / ".env").get(
-        "ANTA_CODEX_HOME"
+    config = dotenv_values(HERE / ".env")
+    configured_home = (
+        config.get("CODEX_HOME")
+        or os.environ.get("ANTA_CODEX_HOME")
+        or config.get("ANTA_CODEX_HOME")
     )
-    home = Path(configured_home or os.environ.get("CODEX_HOME", Path.home() / ".codex")).expanduser()
     try:
-        return CodexSubscriptionAuth.from_local(codex_home=home).controller_snapshot(min_valid_seconds=300)
+        local = (
+            CodexSubscriptionAuth.from_local(codex_home=Path(configured_home).expanduser())
+            if configured_home else CodexSubscriptionAuth.from_local()
+        )
+        return local.controller_snapshot(min_valid_seconds=300)
     except CodexSessionExpiredError as error:
         raise SystemExit(str(error)) from error
     except (FileNotFoundError, ValueError) as error:
         if configured_home:
-            raise SystemExit(f"Sign in to Codex with ChatGPT in ANTA_CODEX_HOME ({home}).") from error
+            raise SystemExit(f"Sign in to Codex with ChatGPT in the runner’s CODEX_HOME ({configured_home}).") from error
         return None
 
 
