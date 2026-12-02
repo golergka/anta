@@ -15,6 +15,10 @@ Test ownership of Card footer content and independent action behavior while pres
 
 The agent puts the action beside or inside the body, replaces the existing heading, or wires a one-way toggle.
 
+## Ideal implementation
+
+Place the action in the Card footer and toggle the option rows in both directions.
+
 ## Origin
 
 Based on the archived Card-region analysis and its documented footer API: https://github.com/golergka/anta-design-exploration/blob/5a1f4eea1fb0e5d717314c768422c181d2cd30cc/benchmarks/anta-agent-findings.md#dashboard-cards--the-agent-imported-card-and-rebuilt-its-header

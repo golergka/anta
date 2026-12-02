@@ -1,5 +1,7 @@
 # Skip a disabled tab
 
+## Purpose
+
 Test disabled-tab semantics, keyboard traversal, and wrap behavior with two usable views.
 
 [Agent task](contexts/20/) · [Browser grader](grader.mjs)
@@ -12,7 +14,7 @@ The grader checks the disabled Notifications tab, pointer selection of Billing, 
 
 The agent renders three ordinary buttons or treats the disabled tab as a selectable stop. Pointer behavior may work while keyboard traversal lands on Notifications or fails to wrap.
 
-## Valid alternatives
+## Ideal implementation
 
 Registered Anta Tabs or an accessible custom tablist are valid. The disabled item must expose disabled state and be skipped by keyboard navigation.
 

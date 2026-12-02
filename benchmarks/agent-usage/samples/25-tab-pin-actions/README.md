@@ -1,14 +1,29 @@
 # Keep tab actions independent
 
+## Purpose
+
 Test composed tabs with a pin toggle that must not select the tab.
 
 [Agent task](contexts/20/) · [Browser grader](grader.mjs)
+
+## Scoring
+
+The grader records these behavior checks:
+
+- Open is selected initially and both pin states are visible.
+- Selecting Shared changes view.
+- Pinning inactive Open leaves Shared selected.
+- Unpinning inactive Open leaves Shared selected.
+- Pinning Shared leaves Shared selected.
+- Pin controls are not nested inside tab activation controls.
+
+The grader source also defines any use, source, or diagnostic checks.
 
 ## Expected failure
 
 The agent nests the pin button in the tab activation target, so pinning also changes selection or creates inaccessible nested interactive markup.
 
-## Valid alternatives
+## Ideal implementation
 
 Anta Tabs with a separately operable action region or an accessible custom tab/action composition.
 

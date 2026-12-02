@@ -45,6 +45,33 @@
   Base both names on the existing app. Keep sample IDs, component choices, and
   expected fixes out of both names. Greenfield samples use `starter-project`.
 
+## Write the sample description
+
+Use the following headings in this order in every sample's `README.md`:
+
+1. **Purpose**: Explain the decision or behavior the sample tests. Link to each
+   agent task and to the grader.
+2. **Scoring**: Describe each behavior, library-use, and source check that
+   affects the score. Distinguish diagnostics from scored checks.
+3. **Expected failure**: Describe the mistake and its observable consequence.
+   Record any outcomes that still work. Identify a control as a control.
+4. **Ideal implementation**: Describe a valid solution and other accepted
+   alternatives. Do not imply that one implementation is mandatory unless the
+   grader requires it.
+5. **Origin**: Link to the production evidence and explain the connection to
+   this sample. If the origin is not established, say so; do not invent it.
+6. **Grader reference cases**: Link the reference failure and pass fixtures.
+   Explain what each fixture demonstrates. Link other fixtures when relevant.
+
+Use the sample title as the level-one heading and these headings at level two.
+Preserve existing evidence and links when updating a description. Check the
+prompt, grader, and fixtures before describing their behavior. Record uncertainty
+when the evidence does not establish a claim. Keep calibration records outside
+sample descriptions, as described in **Run and refine the sample**.
+Keep existing calibration notes when they are the only record of a trial.
+Run `python3 -m unittest discover -s benchmarks/agent-usage/runner/tests -p test_sample_descriptions.py`
+to check the headings and local links.
+
 ## Write and test the grader
 
 1. Describe the shortest browser or source check for each outcome in the

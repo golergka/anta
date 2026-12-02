@@ -1,14 +1,26 @@
 # Reselect the active report tab
 
+## Purpose
+
 Test an explicit reselect interaction when a detached detail panel is visible.
 
 [Agent task](contexts/20/) · [Browser grader](grader.mjs)
+
+## Scoring
+
+The grader records these behavior checks:
+
+- Summary starts selected with detached detail visible.
+- Selecting Details updates the selected panel.
+- Reselecting Details returns to overview and hides detached detail.
+
+The grader source also defines any use, source, or diagnostic checks.
 
 ## Expected failure
 
 The agent handles only value changes, so clicking the already-active tab leaves the detached detail panel open.
 
-## Valid alternatives
+## Ideal implementation
 
 Anta Tabs with a supported reselect path or an accessible custom tablist with explicit same-tab handling.
 
