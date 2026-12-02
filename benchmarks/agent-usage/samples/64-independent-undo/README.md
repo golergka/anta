@@ -13,3 +13,5 @@ Per-message keyed state or equivalent independent action state is valid; timing 
 ## Grader reference cases
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
+
+[Alternative passing fixture](fixtures/pass-alternative) covers nested row labels and alternate notice text.

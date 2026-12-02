@@ -8,3 +8,5 @@ Luna at context 21 imported private stylesheet paths. The unresolved import
 prevented the archive control and notification from rendering.
 
 [Reference failure](fixtures/fail/) · [Unresolved stylesheets](fixtures/fail-styles/) · [Reference pass](fixtures/pass/)
+
+The [native fixture](fixtures/fail-native-use/) verifies behavior independently of Anta use.

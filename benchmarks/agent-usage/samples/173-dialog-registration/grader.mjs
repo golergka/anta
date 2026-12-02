@@ -19,5 +19,19 @@ await runGrader(async ({ page, check, isAnta }) => {
     await dialog.waitFor({ state: 'hidden', timeout: 1800 })
     return focused(trigger)
   })
+  await check('Outside click closes the dialog', async () => {
+    if (!await dialog.isVisible()) await trigger.click()
+    await dialog.waitFor({ state: 'visible' })
+    const bounds = await dialog.boundingBox()
+    const viewport = page.viewportSize()
+    if (!bounds || !viewport) return false
+    const point = [[1, 1], [viewport.width - 2, 1], [1, viewport.height - 2],
+      [viewport.width - 2, viewport.height - 2]].find(([x, y]) =>
+      x < bounds.x || x > bounds.x + bounds.width || y < bounds.y || y > bounds.y + bounds.height)
+    if (!point) return false
+    await page.mouse.click(...point)
+    await dialog.waitFor({ state: 'hidden', timeout: 1800 })
+    return true
+  })
   return use
 })

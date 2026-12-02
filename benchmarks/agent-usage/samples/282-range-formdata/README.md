@@ -12,3 +12,6 @@ the app confirmed both the FormData entry and the visible receipt.
 
 Anta revision `838ba990465cd85c7b7ef3b785f59c57c4274f9e`.
 Inspect run `2026-12-01T08-27-40-00-00_anta-draft-trial_VzSMaJ5SuzWnbouWivLnDZ.eval`.
+
+The [wrong-range fixture](fixtures/fail-range/) reaches 42 but sets the upper
+bound to 50.

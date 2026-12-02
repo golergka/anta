@@ -23,7 +23,7 @@ await runGrader(async ({ page, check }) => {
   })
   await check('reset clears the input and restores a fresh preview on reselection', async () => {
     await page.getByRole('button', { name: 'Reset', exact: true }).click()
-    const cleared = await input.inputValue() === '' && !await filename.isVisible()
+    const cleared = await input.inputValue() === '' && !await filename.isVisible() && !await preview.first().isVisible()
     await input.setInputFiles(avatar)
     return cleared && await previewAppears()
   })

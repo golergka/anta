@@ -13,3 +13,5 @@ Native or custom inline listboxes are valid when the options remain visible and 
 ## Grader reference cases
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
+
+[Alternate option IDs](fixtures/pass-alternate-ids) cover valid active-descendant identifiers.

@@ -1,5 +1,5 @@
 import { runGrader } from '../../runner/suite.mjs'
-import { attachedAndPainted, visibleText, waitForVisible } from '../../runner/locators.mjs'
+import { attachedAndPainted, visibleText, waitForContent, waitForVisible } from '../../runner/locators.mjs'
 
 const folderName = /^(?:(?:expand|collapse|open|close) )?Queries(?: folder)?(?: (?:\(\d+(?: files?)?\)|\d+(?: files?)?))?$/i
 const files = [
@@ -44,7 +44,7 @@ async function folderDisclosure({ page, check, isAnta }) {
   const folderFilesHidden = async () =>
     !await fileAvailable(revenue) && !await fileAvailable(customers)
 
-  await waitForVisible(folder)
+  await waitForContent(folder)
   const nativeAnta = await folder.evaluateAll(elements => elements.some(element =>
     element.matches('details[data-anta] > summary:first-of-type')
     && getComputedStyle(element.parentElement).getPropertyValue('--native-expander-gutter').trim() !== '',

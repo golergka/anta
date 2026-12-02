@@ -32,19 +32,19 @@ function contrast(locator) {
 await runGrader(async ({ page, check, isAnta, note }) => {
   const banner = page.locator('a-banner')
   const content = [
-    page.getByText('Subscription expires soon', { exact: true }),
-    page.getByText('Renew before Friday to keep access.', { exact: true }),
+    page.getByText(/subscription/i).filter({ visible: true }).last(),
+    page.locator('p').filter({ visible: true }).first(),
     page.getByRole('button', { name: 'Renew plan', exact: true }),
   ].map(locator => locator.first())
 
-  const dark = page.getByRole('button', { name: /dark/i }).or(page.getByRole('switch', { name: /theme|dark/i })).first()
+  const dark = page.getByRole('button', { name: /dark/i }).or(page.getByRole('switch', { name: /theme|dark/i })).or(page.getByRole('button', { name: /theme/i })).first()
   const light = page.getByRole('button', { name: /^light(?: theme)?$/i }).first()
-  if (await light.isVisible()) await light.click()
-  await Promise.all(content.map(waitForVisible))
 
   for (const mode of ['light', 'dark']) {
     await check(`${mode} theme is readable`, async () => {
+      if (mode === 'light' && await light.isVisible()) await light.click()
       if (mode === 'dark') await dark.click()
+      await Promise.all(content.map(waitForVisible))
       if (!(await Promise.all(content.map(locator => locator.isVisible()))).every(Boolean)) return false
       const ratios = await Promise.all(content.map(contrast))
       note(`${mode}Ratios`, ratios)

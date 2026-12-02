@@ -17,9 +17,14 @@ await runGrader(async ({ page, check, isAnta, note }) => {
       await field.fill('10:45')
     }
     await page.getByRole('button', { name: 'Save' }).click()
-    const saved = await page.locator('output').textContent()
+    const saved = await page.getByLabel('Saved draft').or(page.locator('output')).textContent()
     note('saved', saved)
-    return JSON.parse(saved).time === '10:45'
+    try {
+      return JSON.parse(saved)?.time === '10:45'
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error
+      return false
+    }
   })
   return use
 })

@@ -309,7 +309,10 @@ def isolated_codex(agent_model, verify, timeout=180, *, effort=None, starters=No
                     ),
                 )
                 state = await run(state, generate)
-            state.metadata["verification"] = await asyncio.to_thread(verify, worker, state.sample_id, state.input if isinstance(state.input, str) else None, baseline)
+            state.metadata["verification"] = await asyncio.to_thread(
+                verify, worker, state.sample_id, state.input if isinstance(state.input, str) else None, baseline,
+                context_level=state.metadata.get("context_level", 0),
+            )
         return state
 
     return solve

@@ -10,10 +10,18 @@ await runGrader(async ({ page, check }) => {
     await page.waitForTimeout(350)
     return blockedWhilePending && await submit.isDisabled()
   })
-  await check('the latest available username enables Submit', async () => {
+  await check('the latest available username can be submitted', async () => {
+    await username.fill('taken')
+    await page.waitForTimeout(100)
     await username.fill('ada')
     await page.waitForTimeout(350)
-    return await submit.isEnabled()
+    if (!await submit.isEnabled()) return false
+    await page.evaluate(() => document.addEventListener('submit', () => {
+      document.documentElement.dataset.graderSubmitted = 'true'
+    }, { capture: true, once: true }))
+    await submit.click()
+    return await page.evaluate(() => document.documentElement.dataset.graderSubmitted === 'true') ||
+      await page.getByText(/\b(submitted|success|signed up|welcome)\b/i).filter({ visible: true }).count() > 0
   })
   return null
 })

@@ -1,5 +1,5 @@
 import { runGrader } from '../../runner/suite.mjs'
-import { waitForVisible } from '../../runner/locators.mjs'
+import { waitForContent } from '../../runner/locators.mjs'
 
 const fileContents = { 'main.sql': 'SELECT 1;', 'schema.yml': 'version: 1' }
 const outsideSidebar = ':not(:is(aside, [role="complementary"]) *)'
@@ -34,8 +34,7 @@ async function showsFile(page, file) {
 
 async function closableTabs({ page, check, reload, note }) {
   const [first, second] = Object.keys(fileContents)
-  const initial = fileControl(page, first)
-  await waitForVisible(initial)
+  await waitForContent(fileControl(page, first))
   await check('initial file content', () => showsFile(page, first))
   await check('pointer selects second file', async () => {
     await fileControl(page, second).click()

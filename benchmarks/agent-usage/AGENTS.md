@@ -63,6 +63,21 @@
    with the submission, replay the saved app before changing the prompt.
    [Grader test command](runner/README.md#test-the-graders-without-inference)
 
+### Check for grading bias
+
+- For each check, identify the sentence in the prompt that justifies each
+  required label, role, structure, or action. Accept equivalent controls when
+  the prompt leaves the implementation open.
+- If the grader supports different implementations, add a fixture that uses a
+  different structure or control. Link it from the sample README.
+- If one requirement can fail while another still works, assert both results
+  in a partial-failure fixture. Assert each affected named check in `steps`.
+- If an action changes state needed by another check, start that check with
+  fresh state. Use the browser clock when the prompt specifies precise timing.
+- If a variant adds a requirement, use `ANTA_GRADER_CONTEXT_LEVEL` in the
+  grader. Use `context_level` in the fixture's `expected.json` to test a variant
+  other than the baseline. Test the simpler variant too.
+
 ### Classify grading failures
 
 Treat each app assumption as a requirement to check. Place actions and

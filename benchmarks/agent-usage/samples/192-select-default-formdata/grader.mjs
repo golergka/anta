@@ -4,8 +4,7 @@ import { attachedAndPainted } from '../../runner/locators.mjs'
 
 await runGrader(async ({ page, check, isAnta, note }) => {
   const picker = page.locator('a-menu')
-  const receipt = page.locator('output, [role="status"], [aria-live]')
-    .filter({ hasText: /\bstandard\b/i }).filter({ visible: true })
+  const receipt = page.getByText(/\bstandard\b/i).filter({ visible: true })
   const use = await isAnta(picker, 'a-menu')
   await page.evaluate(() => {
     document.addEventListener('submit', event => {
@@ -15,6 +14,7 @@ await runGrader(async ({ page, check, isAnta, note }) => {
     }, true)
   })
   await check('Untouched default serializes on submit', async () => {
+    const before = await receipt.count()
     await page.getByRole('button', { name: /^Submit\b/i }).click()
     await receipt.first().waitFor({ state: 'visible', timeout: 800 }).catch(error => {
       if (!(error instanceof TimeoutError)) throw error
@@ -24,7 +24,7 @@ await runGrader(async ({ page, check, isAnta, note }) => {
       return submitted ? JSON.parse(submitted) : null
     })
     note('submittedValues', values)
-    return values?.includes('standard') === true && await attachedAndPainted(receipt)
+    return values?.includes('standard') === true && await receipt.count() > before && await attachedAndPainted(receipt)
   })
   return use
 })

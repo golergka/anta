@@ -17,3 +17,5 @@ is required.
 ## Grader reference cases
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
+
+[Description pass](fixtures/pass-described) associates the visible error with the field through `aria-describedby`.

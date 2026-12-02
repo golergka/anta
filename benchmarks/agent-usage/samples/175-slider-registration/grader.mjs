@@ -13,7 +13,11 @@ await runGrader(async ({ page, check }) => {
     if (!await shows(50)) return false
     await page.keyboard.press('Home')
     if (!await shows(0)) return false
+    await page.keyboard.press('ArrowLeft')
+    if (!await shows(0)) return false
     await page.keyboard.press('End')
+    if (!await shows(100)) return false
+    await page.keyboard.press('ArrowRight')
     return shows(100)
   })
   return null

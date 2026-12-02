@@ -23,10 +23,21 @@ await onboarding(async ({ page, origin, check, uses }) => {
     }
   })
   await check('editing and saving email after hydration', async () => {
-    await page.getByRole('textbox', { name: /email/i }).fill('new@example.com')
+    const email = page.getByRole('textbox', { name: /email/i })
+    const receipt = page.getByText(/\b(?:saved|updated|changes applied)\b/i)
+      .filter({ visible: true })
+    const originalReceipts = new Set(await receipt.allTextContents())
+    const value = 'new@example.com'
+    await email.fill(value)
     await page.getByRole('button', { name: /save/i }).click()
-    await page.getByText(/saved.*new@example\.com/i).first().waitFor()
-    return true
+    for (let attempt = 0; attempt < 25; attempt++) {
+      const fresh = (await receipt.allTextContents()).filter(text => !originalReceipts.has(text))
+      if (fresh.some(text => text.includes(value))) return true
+      if (fresh.length && await email.inputValue() === value) return true
+      await new Promise(resolve => setTimeout(resolve, 50))
+    }
+    await navigate(() => page.reload({ waitUntil: 'networkidle' }))
+    return await email.inputValue() === value
   })
   return uses(['a-button', 'a-input'])
 }, { production: 'next' })

@@ -10,13 +10,13 @@ from types import SimpleNamespace
 from inspect_ai.scorer import CORRECT, INCORRECT
 
 from grading import SAMPLES, verify
-from suite import benchmark_result
+from suite import benchmark_result, sample_contexts
 from workspace import load_manifest, overlay_workspace, sample_workspace
 
-def run_fixture(manifest, fixture):
+def run_fixture(manifest, fixture, level):
     with sample_workspace(manifest) as worker:
         overlay_workspace(worker, fixture)
-        return verify(worker, fixture.parent.parent.name)
+        return verify(worker, fixture.parent.parent.name, context_level=level)
 
 
 class GraderFixtures(unittest.TestCase):
@@ -43,12 +43,19 @@ class GraderFixtures(unittest.TestCase):
         fixtures = [path.parent for topic in topics for path in sorted(topic.glob("fixtures/*/expected.json"))]
         manifest = load_manifest()
         scorer = benchmark_result()
+        levels = sample_contexts(0, "baseline")
+        expectations = [json.loads((fixture / "expected.json").read_text()) for fixture in fixtures]
         with ThreadPoolExecutor(max_workers=2) as pool:
-            results = [pool.submit(run_fixture, manifest, fixture) for fixture in fixtures]
-            for fixture, result in zip(fixtures, results, strict=True):
+            results = []
+            for fixture, expected in zip(fixtures, expectations, strict=True):
+                sample = fixture.parent.parent
+                level = expected.pop("context_level", levels[sample.name])
+                prompt = sample / "contexts" / str(level) / "prompt.md" if level else sample / "prompt.md"
+                self.assertTrue(prompt.is_file(), f"{fixture} references missing prompt {prompt}")
+                results.append(pool.submit(run_fixture, manifest, fixture, level))
+            for fixture, expected, result in zip(fixtures, expectations, results, strict=True):
                 with self.subTest(sample=fixture.parent.parent.name, case=fixture.name):
                     grade = result.result()
-                    expected = json.loads((fixture / "expected.json").read_text())
                     self.assert_expected(grade, expected)
                     state = SimpleNamespace(metadata={"verification": grade})
                     verdict = asyncio.run(scorer(state, None)).value["result"]

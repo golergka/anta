@@ -216,6 +216,10 @@ uv run --locked python -m unittest discover -s tests -v
 The integration tests load passing and failing apps into fresh workers. They check the browser scores and the Inspect verdict.
 They require the prepared Docker runtime image. They use no Codex sign-in or model calls.
 
+Fixtures use the sample's baseline prompt by default. Set `context_level` in
+`expected.json` to check a different prompt variant. Use `steps` to assert the
+score for each affected requirement as well as the aggregate behavior score.
+
 Set `ANTA_FIXTURE_SAMPLES` to a space-separated list of sample IDs to check one batch.
 
 ```sh

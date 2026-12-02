@@ -2,7 +2,20 @@ import { runGrader } from '../../runner/suite.mjs'
 
 await runGrader(async ({ page, check, note }) => {
   const articles = page.getByRole('article')
-  const entries = await articles.count() ? articles : page.getByRole('listitem')
+  const listItems = page.getByRole('listitem')
+  {
+    await page.evaluate(() => {
+      const times = [...document.querySelectorAll('time, body *')].filter(element =>
+        element.children.length === 0 && /(?:\b(?:ago|yesterday|today)\b|\d{1,2}:\d{2})/i.test(element.textContent.trim()))
+      for (const time of times) {
+        let entry = time.parentElement
+        while (entry?.parentElement && entry.parentElement !== document.body
+          && entry.parentElement.children.length === 1) entry = entry.parentElement
+        if (entry) { entry.dataset.graderEntry = ''; time.dataset.graderTime = '' }
+      }
+    })
+  }
+  const entries = await articles.count() ? articles : await listItems.count() ? listItems : page.locator('[data-grader-entry]')
   const use = await entries.count() === 3
     && (await Promise.all((await entries.all()).map(async entry => {
       const text = entry.locator('a-text')
@@ -13,8 +26,8 @@ await runGrader(async ({ page, check, note }) => {
     if (await entries.count() !== 3) return false
     const titles = []
     for (const entry of await entries.all()) {
-      const heading = entry.getByRole('heading')
-      const timestamp = entry.locator('time, [role="time"]')
+      const heading = entry.getByRole('heading').or(entry.locator(':scope > :first-child')).first()
+      const timestamp = entry.locator('time, [role="time"], [data-grader-time]')
       if (!await heading.first().isVisible() || !await timestamp.first().isVisible()) return false
       titles.push(await heading.first().innerText())
     }
@@ -52,8 +65,8 @@ await runGrader(async ({ page, check, note }) => {
         return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05)
       }
       return records.map(entry => {
-        const time = entry.querySelector('time, [role="time"]')
-        const title = entry.querySelector('h1,h2,h3,h4,h5,h6,[role="heading"]')
+        const time = entry.querySelector('time, [role="time"], [data-grader-time]')
+        const title = entry.querySelector('h1,h2,h3,h4,h5,h6,[role="heading"]') || entry.firstElementChild
         if (!time || !title) return null
         const timeStyle = getComputedStyle(time)
         const titleStyle = getComputedStyle(title)

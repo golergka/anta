@@ -29,7 +29,6 @@ await runGrader(async ({ page, check, reload }) => {
   const billingAction = page.getByRole('button', { name: 'Reassign Billing incident', exact: true })
   const dialog = page.getByRole('dialog')
   const owner = labeledInput(page, 'Owner')
-  await waitForVisible(searchAction)
 
   await check('Search opens a dialog with Mai focused in Owner', async () => {
     await searchAction.click()

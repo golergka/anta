@@ -9,7 +9,10 @@ const audiences = [
 
 export function App() {
   const [audience, setAudience] = useState<string | null>('internal')
-  const [note, setNote] = useState('')
+  const [drafts, setDrafts] = useState<Record<string, string>>({})
+  const key = audience ?? 'internal'
+  const note = drafts[key] ?? ''
+  const setNote = (value: string) => setDrafts(previous => ({ ...previous, [key]: value }))
 
   return (
     <main style={{ maxWidth: 560, margin: '24px auto', paddingInline: 16 }}>

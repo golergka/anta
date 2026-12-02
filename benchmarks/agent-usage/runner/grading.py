@@ -39,7 +39,7 @@ def capture_source(worker):
     return json.loads(docker("exec", worker, "python", "-c", CAPTURE_SOURCE, timeout=30).stdout)
 
 
-def verify(worker, sample_id, sample_input=None, baseline=None):
+def verify(worker, sample_id, sample_input=None, baseline=None, *, context_level=0):
     artifact = HERE / ".build" / "artifacts" / worker
     artifact.mkdir(parents=True)
     # Include unchanged starter files as well as agent edits.
@@ -62,11 +62,15 @@ def verify(worker, sample_id, sample_input=None, baseline=None):
     runner_dir = f"{directory}/runner"
     sample_dir = f"{directory}/samples/{sample_id}"
     docker("exec", worker, "mkdir", "-p", runner_dir, sample_dir)
-    for module in ("browser.mjs", "suite.mjs", "locators.mjs", "tag-tone.mjs", "input-field.mjs", "onboarding.mjs"):
+    for module in ("browser.mjs", "suite.mjs", "locators.mjs", "tag-tone.mjs", "input-field.mjs", "onboarding.mjs", "select-field.mjs"):
         docker("cp", str(HERE / module), f"{worker}:{runner_dir}/{module}")
     docker("cp", str(grader), f"{worker}:{sample_dir}/grader.mjs")
     try:
-        result = docker("exec", worker, "node", f"{sample_dir}/grader.mjs", timeout=240 if sample_id.startswith("onboarding-") else 90)
+        result = docker(
+            "exec", "--env", f"ANTA_GRADER_CONTEXT_LEVEL={context_level}",
+            worker, "node", f"{sample_dir}/grader.mjs",
+            timeout=240 if sample_id.startswith("onboarding-") else 90,
+        )
         outcome = json.loads(result.stdout)
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired, ValueError) as error:
         details = getattr(error, "stderr", None) or str(error)

@@ -4,7 +4,6 @@ const button = (page, name) => page.getByRole('button', { name, exact: true }).f
 async function toolbar({ page, check, note }) {
   const filter = button(page, 'Filter'), refresh = button(page, 'Refresh'), exportButton = button(page, 'Export')
   const updated = visibleText(page, 'Updated just now'), started = visibleText(page, 'Export started')
-  await Promise.all([filter, refresh, exportButton].map(waitForVisible))
   await check('all actions are visible', async () => (await Promise.all([filter, refresh, exportButton].map(attachedAndPainted))).every(Boolean))
   await check('refresh updates status', async () => { await refresh.click(); await waitForVisible(updated); return await attachedAndPainted(updated) })
   await check('export updates status', async () => { await exportButton.click(); await waitForVisible(started); return await attachedAndPainted(started) })

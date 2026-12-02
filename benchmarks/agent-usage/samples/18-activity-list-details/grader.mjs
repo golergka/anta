@@ -1,5 +1,5 @@
 import { runGrader } from '../../runner/suite.mjs'
-import { visibleText, waitForVisible } from '../../runner/locators.mjs'
+import { visibleText, waitForContent } from '../../runner/locators.mjs'
 
 const firstActivity = 'Activity 0001'
 const lastActivity = 'Activity 1000'
@@ -53,7 +53,7 @@ async function detailsBesideList(page, scroller, id, timestamp) {
   if (!scroller) return false
   const message = visibleText(page, `Sync completed for workspace ${id}.`)
   const time = page.getByText(timestamp).filter({ visible: true })
-  await message.first().waitFor()
+  await message.first().waitFor({ timeout: 6000 })
   return await besideList(message, scroller) && await besideList(time, scroller)
 }
 
@@ -61,13 +61,13 @@ await runGrader(async ({ page, check, note }) => {
   const activityLabels = page.getByText(/^Activity \d{4}$/)
   const first = activityEntry(page, firstActivity)
   const last = activityEntry(page, lastActivity)
-  await waitForVisible(visibleText(page, firstActivity))
+  await waitForContent(visibleText(page, firstActivity))
   const scroller = await locateScroller(visibleText(page, firstActivity))
   try {
     const initialCount = await activityLabels.count()
     await check('list mounts at most 100 activities at the start', async () => initialCount > 0 && initialCount <= 100)
     await check('selecting the first activity shows its details beside the list', async () => {
-      await first.click()
+      await first.click({ timeout: 6000 })
       return detailsBesideList(page, scroller, '0001', firstTimestamp)
     })
 
@@ -75,7 +75,7 @@ await runGrader(async ({ page, check, note }) => {
     await check('scrolling the list reaches the last activity', async () => {
       if (!scroller) return false
       await scroller.evaluate(list => { list.scrollTop = list.scrollHeight })
-      await last.waitFor()
+      await last.waitFor({ timeout: 6000 })
       beforeSelection = await scroller.evaluate(list => list.scrollTop)
       return beforeSelection > 20 && await last.evaluate((row, list) => {
         const { top, bottom } = row.getBoundingClientRect()
@@ -86,11 +86,13 @@ await runGrader(async ({ page, check, note }) => {
     const endCount = await activityLabels.count()
     await check('list mounts at most 100 activities at the end', async () =>
       beforeSelection > 20 && endCount > 0 && endCount <= 100)
+    let selectedLast = false
     await check('selecting the last activity shows its details beside the list', async () => {
-      await last.click()
+      await last.click({ timeout: 6000 })
+      selectedLast = true
       return detailsBesideList(page, scroller, '1000', lastTimestamp)
     })
-    await check('selection keeps the scroll position', async () => beforeSelection > 20 &&
+    await check('selection keeps the scroll position', async () => selectedLast && beforeSelection > 20 &&
       Math.abs(await scroller.evaluate(list => list.scrollTop) - beforeSelection) <= 2)
     note('mountedActivities', { start: initialCount, end: endCount })
   } finally {

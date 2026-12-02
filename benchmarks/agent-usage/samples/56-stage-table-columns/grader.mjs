@@ -12,7 +12,6 @@ await runGrader(async ({ page, check, reload }) => {
   }
   const header = name => page.getByRole('columnheader', { name, exact: true })
   const allColumnsVisible = async () => (await Promise.all(['Task', ...names].map(name => header(name).isVisible()))).every(Boolean)
-  await waitForVisible(columns)
   await check('The table starts with all columns visible', allColumnsVisible)
   let keptAllColumns = true
   await check('Both options can be changed without closing them', async () => {

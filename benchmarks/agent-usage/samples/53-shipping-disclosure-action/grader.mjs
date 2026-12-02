@@ -1,5 +1,5 @@
 import { runGrader } from '../../runner/suite.mjs'
-import { waitForVisible } from '../../runner/locators.mjs'
+import { waitForContent } from '../../runner/locators.mjs'
 
 await runGrader(async ({ page, check, reload }) => {
   const title = /^Shipping details$/i
@@ -16,7 +16,7 @@ await runGrader(async ({ page, check, reload }) => {
     return true
   }))
 
-  await waitForVisible(disclosure)
+  await waitForContent(disclosure)
   await check('Details start expanded', open)
   await check('Keyboard preparation shows the label and keeps details expanded', async () => {
     await action.press('Enter')

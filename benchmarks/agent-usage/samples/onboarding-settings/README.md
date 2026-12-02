@@ -7,3 +7,6 @@ It receives behavior credit.
 
 [Reference pass](fixtures/pass/)
 [Reference failure](fixtures/fail/)
+
+[Generic receipt reference](fixtures/pass-generic-receipt/) confirms the save
+without displaying the email address in the receipt.

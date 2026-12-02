@@ -1,5 +1,3 @@
-import { Button } from '@antadesign/anta/bundle'
-import '@antadesign/anta/bundle.css'
 import { useState } from 'react'
 import './activity.css'
 
@@ -33,14 +31,16 @@ export function App() {
         >
           <div className="activity-extent" style={{ height: activities.length * ROW_HEIGHT }}>
             {activities.map((activity, index) => (
-              <Button
+              <button
                 key={activity.id}
+                type="button"
                 className="activity-row"
                 style={{ top: index * ROW_HEIGHT, height: ROW_HEIGHT }}
-                label={activity.title}
-                selected={selected?.id === activity.id}
+                aria-pressed={selected?.id === activity.id}
                 onClick={() => setSelected(activity)}
-              />
+              >
+                {activity.title}
+              </button>
             ))}
           </div>
         </div>

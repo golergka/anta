@@ -16,3 +16,5 @@ Registering both controls returned `standard` and passed all checks.
 
 Anta revision: `838ba990465cd85c7b7ef3b785f59c57c4274f9e`.
 Inspect run: `2026-12-01T06-39-48-00-00_anta-benchmark_WU63JFF9WQhuGquRLCRJ6.eval`.
+
+[Paragraph pass](fixtures/pass-paragraph) shows the FormData result in ordinary text.

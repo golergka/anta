@@ -6,9 +6,19 @@ await runGrader(async ({ page, check, isAnta, note }) => {
   const form = page.locator('form')
   const use = await isAnta(page.locator('a-slider'), 'a-slider')
   await check('Keyboard changes displayed value', async () => {
+    const initial = await form.evaluate(element => new FormData(element).get('volume'))
+    const range = await slider.evaluate(element => {
+      const defaults = element instanceof HTMLInputElement || element.localName === 'a-slider'
+      const number = (name, fallback) => {
+        const value = element.getAttribute(name) ?? element.getAttribute(`aria-value${name}`)
+        return value === null ? (defaults ? fallback : null) : Number(value)
+      }
+      return { min: number('min', 0), max: number('max', 100), step: number('step', 1) }
+    })
     await slider.press('ArrowRight')
     await slider.press('ArrowRight')
-    return attachedAndPainted(visibleText(page, /^(?:Volume:\s*)?42%?$/i))
+    return initial === '40' && range.min === 0 && range.max === 100 && range.step === 1
+      && await attachedAndPainted(visibleText(page, /^(?:Volume:\s*)?42%?$/i))
   })
   await check('Receipt serializes changed number', async () => {
     const data = await form.evaluate(element => new FormData(element).get('volume'))

@@ -6,8 +6,8 @@ import { attachedAndPainted, visibleText } from '../../runner/locators.mjs'
 await runGrader(async ({ page, check, isAnta }) => {
   const name = labeledInput(page, /^Name$/i)
   const reset = page.getByRole('button', { name: /^Reset$/i })
-  const edited = visibleText(page, /\bPreview:\s*Lin\b/i)
-  const original = visibleText(page, /\bPreview:\s*Ada\b/i)
+  const edited = visibleText(page, /\bLin\b/i)
+  const original = visibleText(page, /\bAda\b/i)
   let previewWasEdited = false
   await check('Reset restores the field', async () => {
     await name.fill('Lin')

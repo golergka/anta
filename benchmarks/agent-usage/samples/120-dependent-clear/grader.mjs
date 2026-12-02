@@ -1,18 +1,18 @@
 import { runGrader } from '../../runner/suite.mjs'
+import { selectionField } from '../../runner/select-field.mjs'
 import { visibleText, waitForVisible } from '../../runner/locators.mjs'
 
 await runGrader(async ({ page, check }) => {
-  const country = page.getByRole('combobox', { name: 'Country', exact: true })
-  const state = page.getByRole('combobox', { name: 'State', exact: true })
+  const country = selectionField(page, 'Country')
+  const state = selectionField(page, 'State')
   await check('switching to Canada clears California', async () => {
-    const initialState = await state.locator('option:checked').textContent()
-    await country.selectOption({ label: 'Canada' })
-    return initialState === 'California'
-      && await state.inputValue() === ''
-      && await state.getByRole('option', { name: 'California', exact: true }).count() === 0
+    const initialState = await country.shows('US') && await state.shows('California')
+    await country.choose('Canada')
+    return initialState && await country.shows('Canada') && !await state.shows('California')
+      && !await state.offers('California')
   })
   await check('Ontario updates the summary', async () => {
-    await state.selectOption({ label: 'Ontario' })
+    await state.choose('Ontario')
     const summary = visibleText(page, 'Canada / Ontario')
     await waitForVisible(summary)
     return await summary.isVisible()

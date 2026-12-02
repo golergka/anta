@@ -1,4 +1,32 @@
 import { runGrader } from '../../runner/suite.mjs'
-import { waitForVisible } from '../../runner/locators.mjs'
-async function sample({ page, check }) { const save = page.getByRole('button', { name: 'Save' }); await waitForVisible(save); await check('Rapid Save creates one record and disables while pending', async () => { await save.click(); const disabledDuring = await save.isDisabled(); await save.click(); await page.waitForTimeout(150); return disabledDuring && await page.getByText('Saved: Alex Morgan', { exact: true }).isVisible() && await page.getByText('Records: 1', { exact: true }).isVisible() }); return null }
-await runGrader(sample)
+
+await runGrader(async ({ page, check }) => {
+  const save = page.getByRole('button', { name: 'Save', exact: true })
+  const saved = page.getByText('Saved: Alex Morgan', { exact: true })
+  const records = page.getByText('Records: 1', { exact: true })
+
+  await check('Rapid Save creates one record and disables while pending', async () => {
+    await save.scrollIntoViewIfNeeded()
+    const bounds = await save.boundingBox()
+    if (!bounds) return false
+    const click = () => page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
+
+    // Keep the simulated 100 ms save pending across both real pointer clicks.
+    const start = new Date()
+    await page.clock.install({ time: start })
+    await page.clock.pauseAt(new Date(start.getTime() + 1000))
+    let disabledDuring
+    try {
+      await click()
+      disabledDuring = await save.isDisabled()
+      await click()
+      await page.clock.runFor(150)
+    } finally {
+      await page.clock.resume()
+    }
+    if (!disabledDuring) return false
+    await saved.waitFor()
+    return records.isVisible()
+  })
+  return null
+})
