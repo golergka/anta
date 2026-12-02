@@ -1,6 +1,6 @@
 import png from '/opt/benchmark/node_modules/pngjs/lib/png-sync.js'
 
-import { TimeoutError, isInteractionFailure, withBrowser, navigate } from '../../runner/browser.mjs'
+import { TimeoutError, addSharedChecks, isInteractionFailure, withBrowser, navigate } from '../../runner/browser.mjs'
 
 const roles = ['tab', 'button', 'radio', 'switch', 'link', 'option', 'checkbox']
 
@@ -141,10 +141,11 @@ async function diagnostic(page, session, controls, steps) {
   return { status: skipped.length ? 'partial' : 'measured', changedWithRequestBlocked, skipped }
 }
 
-await withBrowser(async ({ page, session, origin, errors, isAnta }) => {
+await withBrowser(async ({ page, session, origin, errors, isAnta, inspectShared, shared }) => {
   const results = { use: false, behavior: false, behaviorScore: 0, steps: {}, browserErrors: errors, diagnostic: { status: 'not applicable' } }
 
   await navigate(() => page.goto(origin, { waitUntil: 'domcontentloaded' }))
+  await inspectShared()
   const controls = { A: control(page, 'A'), B: control(page, 'B') }
   try {
     await controls.A.waitFor()
@@ -174,6 +175,7 @@ await withBrowser(async ({ page, session, origin, errors, isAnta }) => {
         if (!isInteractionFailure(error)) throw error
         results.steps[step.name] = { error: error.message }
       }
+      await inspectShared()
     }
     const passed = Object.values(results.steps).flatMap(Object.values).filter(value => value === true).length
     results.behaviorScore = passed / steps.reduce((total, step) => total + step.checks, 0)
@@ -187,5 +189,6 @@ await withBrowser(async ({ page, session, origin, errors, isAnta }) => {
       }
     }
   }
-  console.log(JSON.stringify(results))
+  await inspectShared()
+  console.log(JSON.stringify(addSharedChecks(results, shared, errors)))
 })

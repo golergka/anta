@@ -16,10 +16,16 @@ export function createCheck(steps, diagnostics, isInteractionFailure = () => fal
 }
 
 export async function gradeChecks(grader, context) {
-  const { reload, isInteractionFailure = () => false } = context
+  const { reload, isInteractionFailure = () => false, inspectShared = async () => {} } = context
   const steps = {}
   const diagnostics = {}
-  const check = createCheck(steps, diagnostics, isInteractionFailure)
+  const sampleCheck = createCheck(steps, diagnostics, isInteractionFailure)
+  const check = async (...args) => {
+    await inspectShared()
+    const result = await sampleCheck(...args)
+    await inspectShared()
+    return result
+  }
   const note = (key, value) => { diagnostics[key] = value }
   const args = { ...context, check, note }
   await reload()
@@ -48,6 +54,7 @@ export async function gradeChecks(grader, context) {
       steps['behavior setup'] = false
       diagnostics.interactionError = error.message
     }
+    await inspectShared()
     await reload()
     try {
       use = await grader.use({ ...context, note })
@@ -57,6 +64,7 @@ export async function gradeChecks(grader, context) {
       diagnostics.useError = error.message
     }
   }
+  await inspectShared()
   const checks = Object.values(steps)
   if (!checks.length || typeof use !== 'boolean') throw new Error('Invalid grading result: expected behavior checks and boolean Anta use')
   const behaviorScore = interrupted ? 0 : checks.filter(value => value === true).length / checks.length
@@ -66,13 +74,13 @@ export async function gradeChecks(grader, context) {
 }
 
 export async function runGrader(grader) {
-  const { withBrowser, navigate, isInteractionFailure } = await import('./browser.mjs')
-  await withBrowser(async ({ page, session, origin, errors, isAnta, isAntaStyle }) => {
+  const { addSharedChecks, withBrowser, navigate, isInteractionFailure } = await import('./browser.mjs')
+  await withBrowser(async ({ page, session, origin, errors, isAnta, isAntaStyle, inspectShared, shared }) => {
     const reload = async () => {
       await navigate(() => page.goto(origin, { waitUntil: 'domcontentloaded' }))
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     }
-    const grade = await gradeChecks(grader, { page, session, reload, isAnta, isAntaStyle, isInteractionFailure })
-    console.log(JSON.stringify({ ...grade, browserErrors: errors }))
+    const grade = await gradeChecks(grader, { page, session, reload, isAnta, isAntaStyle, isInteractionFailure, inspectShared })
+    console.log(JSON.stringify(addSharedChecks(grade, shared, errors)))
   })
 }

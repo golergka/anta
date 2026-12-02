@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 from suite import benchmark_result
 from two_views import two_views_score
+from grade_explanation import explain_grade
 from inspect_ai import Task, eval
 from inspect_ai.dataset import Sample
 from inspect_ai.solver import solver
@@ -16,6 +17,18 @@ class ScoringDisplayTest(unittest.TestCase):
         score = asyncio.run(benchmark_result()(state, None))
         self.assertEqual(score.value["result"], "I")
         self.assertEqual(score.value["use"], 0)
+
+    def test_shared_and_sample_errors_appear_in_score(self):
+        grade = {
+            "use": False, "behaviorScore": 0.25,
+            "steps": {"Open menu": False, "Anta elements registered: a-menu": False,
+                      "Anta component styles loaded: a-menu": False},
+        }
+        grade["failure_explanations"] = explain_grade(grade, '## Scoring\n- **Use.** Use Anta Menu.\n')
+        score = asyncio.run(benchmark_result()(SimpleNamespace(metadata={"verification": grade}), None))
+        for expected in ("Use Anta Menu", "Open menu", "Anta elements registered: a-menu",
+                         "Anta component styles loaded: a-menu"):
+            self.assertIn(expected, score.explanation)
 
     def test_one_explanation_and_separate_metrics(self):
         grade = {"use": False, "behaviorScore": 1, "failure_explanations": ["Anta Tabs were not detected."],
