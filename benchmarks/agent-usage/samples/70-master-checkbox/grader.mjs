@@ -12,6 +12,15 @@ const checked = (locator) =>
 
 async function behavior({ page, check }) {
   const [master, email, sms, pager] = names.map((name) => control(page, name))
+  const enabledRowsAre = async (expected) => {
+    const deadline = Date.now() + 1200
+    do {
+      const states = await Promise.all([checked(email), checked(sms)])
+      if (states.every((state) => state === expected)) return true
+      await page.waitForTimeout(25)
+    } while (Date.now() < deadline)
+    return false
+  }
   await check(
     'mixed initial state',
     async () =>
@@ -28,8 +37,7 @@ async function behavior({ page, check }) {
   await check('selects enabled rows only', async () => {
     await master.click()
     return (
-      (await checked(email)) &&
-      (await checked(sms)) &&
+      (await enabledRowsAre(true)) &&
       (await checked(pager)) &&
       (await pager.isDisabled())
     )
@@ -37,8 +45,7 @@ async function behavior({ page, check }) {
   await check('clears enabled rows and keeps disabled row', async () => {
     await master.click()
     return (
-      !(await checked(email)) &&
-      !(await checked(sms)) &&
+      (await enabledRowsAre(false)) &&
       (await checked(pager)) &&
       (await pager.isDisabled())
     )
