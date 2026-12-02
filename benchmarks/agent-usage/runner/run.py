@@ -1,11 +1,14 @@
 """Run Inspect with one signed-in Codex controller and one outbound proxy."""
 
 import argparse
+import json
 import os
+import shlex
 import subprocess
 import sys
 import time
 from contextlib import ExitStack, contextmanager
+from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
@@ -16,6 +19,54 @@ def remove(name):
     docker("rm", "-fv", name)
 
 
+def configured_codex_home():
+    env_file = HERE / ".env"
+    if not env_file.is_file():
+        return None
+    for line in env_file.read_text().splitlines():
+        name, separator, value = line.partition("=")
+        if separator and name.strip().removeprefix("export ").strip() == "CODEX_HOME":
+            values = shlex.split(value, comments=True)
+            if len(values) != 1 or not Path(values[0]).expanduser().is_absolute():
+                raise SystemExit("Set runner CODEX_HOME to an absolute directory.")
+            return Path(values[0]).expanduser()
+    return None
+
+
+def host_auth():
+    configured_home = configured_codex_home()
+    if configured_home is None:
+        return None
+    home = configured_home
+    try:
+        auth = json.loads((home / "auth.json").read_text())
+    except (FileNotFoundError, ValueError):
+        raise SystemExit("Sign in to Codex with ChatGPT in the runner’s CODEX_HOME.") from None
+    source = auth.get("tokens", {})
+    fields = ("access_token", "id_token", "account_id")
+    if auth.get("auth_mode") != "chatgpt" or not all(source.get(field) for field in fields):
+        raise SystemExit("Sign in to Codex with ChatGPT in the runner’s CODEX_HOME.")
+    # The controller gets a short-lived session. The host owns token refresh.
+    return {
+        "auth_mode": "chatgpt",
+        "tokens": {**{field: source[field] for field in fields}, "refresh_token": ""},
+        "last_refresh": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def install_host_auth(controller, auth):
+    subprocess.run(
+        [
+            "docker", "exec", "-i", controller, "sh", "-c",
+            'umask 077; cat > "$CODEX_HOME/auth.json"',
+        ],
+        input=json.dumps(auth),
+        text=True,
+        stdout=subprocess.DEVNULL,
+        check=True,
+    )
+
+
 @contextmanager
 def infrastructure(auth_volume):
     manifest = load_manifest()
@@ -24,6 +75,10 @@ def infrastructure(auth_volume):
         f"{prefix}-{role}" for role in ("egress", "codex", "proxy")
     )
     mount = f"type=volume,src={volume},dst=/egress"
+    auth_mount = (
+        ["--mount", f"type=volume,src={auth_volume},dst=/home/agent/.codex"]
+        if auth_volume else []
+    )
     with ExitStack() as cleanup:
         docker("volume", "create", volume)
         cleanup.callback(docker, "volume", "rm", volume)
@@ -64,8 +119,7 @@ def infrastructure(auth_volume):
             "CODEX_EXEC_SERVER_URL=none",
             "--mount",
             mount + ",readonly",
-            "--mount",
-            f"type=volume,src={auth_volume},dst=/home/agent/.codex",
+            *auth_mount,
             manifest["controller_image"],
         )
         cleanup.callback(remove, controller)
@@ -90,10 +144,12 @@ def infrastructure(auth_volume):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--auth-volume", default="anta-benchmark-codex-auth")
+    parser.add_argument("--auth-volume", help="Use device login from this Docker volume")
     parser.add_argument("action", choices=["login", "eval"])
     args, remaining = parser.parse_known_args()
-    with infrastructure(args.auth_volume) as controller:
+    auth = host_auth() if args.action == "eval" and args.auth_volume is None else None
+    auth_volume = None if auth else args.auth_volume or "anta-benchmark-codex-auth"
+    with infrastructure(auth_volume) as controller:
         if args.action == "login":
             subprocess.run(
                 [
@@ -111,6 +167,9 @@ def main():
                 check=True,
             )
             return
+        if auth:
+            install_host_auth(controller, auth)
+            del auth
         status = docker("exec", controller, "codex", "login", "status", check=False)
         if (
             status.returncode
