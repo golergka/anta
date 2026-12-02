@@ -24,12 +24,6 @@ class SampleThread(unittest.TestCase):
         self.assertEqual(command[:4], ["docker", "exec", "-i", "controller"])
         self.assertIn("app-server", command)
         self.assertIn('web_search="disabled"', command)
-        index = command.index("orchestrator.skills.enabled=false")
-        self.assertEqual(command[index - 1], "-c")
-        index = command.index("orchestrator.mcp.enabled=false")
-        self.assertEqual(command[index - 1], "-c")
-        index = command.index("apps")
-        self.assertEqual(command[index - 1], "--disable")
 
     def test_session_capture_rejects_orchestrator_skill_instructions(self):
         def record(text):

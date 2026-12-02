@@ -13,9 +13,7 @@ def start_app_server(controller):
         "docker", "exec", "-i", controller,
         "flock", "-n", "/home/agent/.codex/benchmark.lock",
         "codex", "app-server", "--listen", "stdio://",
-        "-c", 'web_search="disabled"', "-c", "orchestrator.skills.enabled=false",
-        "-c", "orchestrator.mcp.enabled=false",
-        "--disable", "apps", "--disable", "plugins", "--disable", "multi_agent",
+        "-c", 'web_search="disabled"', "--disable", "plugins", "--disable", "multi_agent",
     ])
 
 
