@@ -47,7 +47,7 @@ class RunPublishing(unittest.TestCase):
                         "refresh_token": "refresh",
                     },
                 }))
-            (root / ".env").write_text(f"CODEX_HOME={alternate_home}\n")
+            (root / ".env.codex").write_text(f"CODEX_HOME={alternate_home}\n")
 
             with patch.object(run, "HERE", root), patch.dict(os.environ, {"CODEX_HOME": str(default_home)}, clear=True):
                 snapshot = run.host_auth()

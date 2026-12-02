@@ -28,10 +28,13 @@ On a host with an existing Codex CLI sign-in, the runner reads its ChatGPT sessi
 It passes the session to the temporary controller and keeps the refresh token on the host.
 The runner checks the session expiry before launch. Renew an expiring session in the host CLI.
 
-To use a separate login for evaluations, set `CODEX_HOME` in `runner/.env`.
+To use a separate login for evaluations, set `CODEX_HOME` in `runner/.env.codex`.
 Use an absolute path to the directory that contains that login's `auth.json`.
 This setting takes precedence over the shell's `CODEX_HOME` and applies only
 to the benchmark runner. If the directory has no ChatGPT login, the run stops.
+Set it in the main checkout to use that account in new Codex-managed worktrees.
+Codex copies this file through `.worktreeinclude`. Keep publishing settings in
+`runner/.env`.
 
 On a host without a file-based CLI sign-in, enable device code login and run `uv run python run.py login`.
 Docker saves that login in a private volume. Use `--auth-volume <name>` to select a specific volume.
@@ -82,8 +85,9 @@ Inspect reports behavior, Anta use, and source scores. Each mean includes only s
 
 ## Run the calibrated cohorts
 
-Use `cohort=baseline` to run one prompt for every runnable sample. The
-baseline uses the calibrated prompt when available. For other samples, it
+Use `cohort=baseline` to run one prompt per greenfield or existing-project
+sample. Run `cohort=onboarding` separately. The baseline uses the calibrated
+prompt when available. For other samples, it
 uses the top-level prompt or the highest context level if there is no
 top-level prompt. Existing-project samples keep their own starters.
 

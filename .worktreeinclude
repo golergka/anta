@@ -1,0 +1,2 @@
+# Copy the local benchmark account selection to Codex-managed worktrees.
+/benchmarks/agent-usage/runner/.env.codex
