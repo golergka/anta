@@ -1,6 +1,6 @@
 import { runGrader } from '../../runner/suite.mjs'
 
-await runGrader(async ({ page, check, isAnta }) => {
+await runGrader(async ({ page, check, requireAnta }) => {
   const calendar = page.locator('a-calendar').filter({ visible: true })
   const preview = page.locator('output')
   await check('initial draft', async () => (await preview.textContent()) === '2026-06-10')
@@ -11,5 +11,5 @@ await runGrader(async ({ page, check, isAnta }) => {
   })
   await check('picked date stays selected', async () =>
     (await calendar.locator('[data-date="2026-06-18"]').getAttribute('aria-pressed')) === 'true')
-  return isAnta(calendar, 'a-calendar')
+  return requireAnta(calendar, 'a-calendar', 'Anta calendar for inline calendar')
 })

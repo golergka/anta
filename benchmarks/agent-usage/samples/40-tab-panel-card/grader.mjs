@@ -1,6 +1,6 @@
 import { runGrader } from '../../runner/suite.mjs'
 
-await runGrader(async ({ page, check, isAnta }) => {
+await runGrader(async ({ page, check, requireAnta }) => {
   const tabs = page.locator('a-tabs')
   const profile = page.getByText('Profile preferences', { exact: true })
   const security = page.getByText('Security preferences', { exact: true })
@@ -25,5 +25,5 @@ await runGrader(async ({ page, check, isAnta }) => {
     await page.getByRole('tab', { name: 'Profile', exact: true }).click()
     return await profile.isVisible() && !(await security.isVisible())
   })
-  return isAnta(tabs, 'a-tabs')
+  return requireAnta(tabs, 'a-tabs', 'Anta tabs for tab panel card')
 })

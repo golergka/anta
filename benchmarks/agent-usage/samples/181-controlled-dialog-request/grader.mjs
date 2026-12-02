@@ -2,7 +2,7 @@ import { runGrader } from '../../runner/suite.mjs'
 import { labeledInput } from '../../runner/input-field.mjs'
 import { attachedAndPainted, visibleText } from '../../runner/locators.mjs'
 
-await runGrader(async ({ page, check, isAnta }) => {
+await runGrader(async ({ page, check, requireAnta }) => {
   const edit = page.getByRole('button', { name: /^Edit settings$/i })
   const field = labeledInput(page, /^Display name$/i)
   const cancel = page.getByRole('button', { name: /^Cancel$/i })
@@ -40,5 +40,5 @@ await runGrader(async ({ page, check, isAnta }) => {
       && await attachedAndPainted(visibleText(page, /^(?:Current name:\s*)?Renamed$/i))
       && !await attachedAndPainted(storedName)
   })
-  return isAnta(page.locator('a-dialog'), 'a-dialog')
+  return requireAnta(page.locator('a-dialog'), 'a-dialog', 'Anta dialog for controlled dialog request')
 })

@@ -1,6 +1,6 @@
 import { runGrader } from '../../runner/suite.mjs'
 
-await runGrader(async ({ page, check, isAnta, note }) => {
+await runGrader(async ({ page, check, requireAnta, note }) => {
   const form = page.locator('form')
   const select = form.locator('a-menu')
   const trigger = form.locator('a-input')
@@ -17,5 +17,5 @@ await runGrader(async ({ page, check, isAnta, note }) => {
     note('saved', saved)
     return JSON.parse(saved).country === 'jp'
   })
-  return isAnta(select, 'a-menu')
+  return requireAnta(select, 'a-menu', 'Anta menu for profile country')
 })

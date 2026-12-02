@@ -1,6 +1,6 @@
 import { runGrader } from '../../runner/suite.mjs'
 
-await runGrader(async ({ page, check, isAnta, note }) => {
+await runGrader(async ({ page, check, requireAnta, note }) => {
   const group = page.locator('a-radio-group')
   const standard = page.getByRole('radio', { name: 'Standard' })
   const receipt = page.getByRole('status')
@@ -18,5 +18,5 @@ await runGrader(async ({ page, check, isAnta, note }) => {
     note('receipt', await receipt.textContent())
     return await receipt.getByText('Delivery: economy', { exact: true }).isVisible()
   })
-  return await isAnta(group, 'a-radio-group')
+  return await requireAnta(group, 'a-radio-group', 'Anta radio group for radio disabled enter')
 })

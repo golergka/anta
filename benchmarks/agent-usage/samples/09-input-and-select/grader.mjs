@@ -1,7 +1,7 @@
 import { runGrader } from '../../runner/suite.mjs'
-import { labeledInput, isAntaInput } from '../../runner/input-field.mjs'
+import { labeledInput, requireAntaInput } from '../../runner/input-field.mjs'
 
-async function gradeSearch({ page, check, isAnta, note }) {
+async function gradeSearch({ page, check, requireUse, requireAnta, note }) {
   const field = labeledInput(page, /^search$/i)
   const values = {}
   async function matches(step, expected) {
@@ -25,7 +25,7 @@ async function gradeSearch({ page, check, isAnta, note }) {
   })
   note('fieldValues', values)
   note('eventInField', Object.values(values).some(value => /\[object (?:InputEvent|Event)\]/.test(value)))
-  return isAntaInput(page, field, isAnta)
+  return requireAntaInput(page, field, requireUse, requireAnta, 'Search field')
 }
 
 await runGrader(gradeSearch)

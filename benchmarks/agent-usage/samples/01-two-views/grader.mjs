@@ -1,6 +1,7 @@
 import png from '/opt/benchmark/node_modules/pngjs/lib/png-sync.js'
 
 import { withBrowser } from '../../runner/browser.mjs'
+import { createUseChecks, validateUse } from '../../runner/use-checks.mjs'
 
 const roles = ['tab', 'button', 'radio', 'switch', 'link', 'option', 'checkbox']
 
@@ -85,16 +86,22 @@ async function checkLayout(first, second, visibleText) {
     && text.top >= Math.max(first.y + first.height, second.y + second.height) - 1
 }
 
-async function checkUse(isAnta, controls) {
-  if (!await isAnta(controls.A, 'a-tab') || !await isAnta(controls.B, 'a-tab')) return false
+async function checkUse(requireAnta, requireUse, controls) {
   const strip = controls.A.locator('xpath=ancestor::a-tabs[1]')
-  if (!await isAnta(strip, 'a-tabs')) return false
-  const ancestor = await strip.elementHandle()
-  try {
-    return await controls.B.evaluate((element, strip) => element.closest('a-tabs') === strip, ancestor)
-  } finally {
-    await ancestor.dispose()
+  const checks = await Promise.all([
+    requireAnta(controls.A, 'a-tab', 'Anta tab A'),
+    requireAnta(controls.B, 'a-tab', 'Anta tab B'),
+    requireAnta(strip, 'a-tabs', 'Anta tab strip containing A'),
+  ])
+  if (await strip.count() === 1 && await controls.B.count() === 1) {
+    const ancestor = await strip.elementHandle()
+    try {
+      checks.push(await requireUse('Tabs A and B must belong to the same Anta tab strip.', () => controls.B.evaluate((element, parent) => element.closest('a-tabs') === parent, ancestor)))
+    } finally {
+      await ancestor.dispose()
+    }
   }
+  return checks.every(Boolean)
 }
 
 async function pressLeft(page, controls) {
@@ -142,7 +149,8 @@ async function diagnostic(page, session, controls, steps) {
 }
 
 await withBrowser(async ({ page, session, origin, errors, isAnta }) => {
-  const results = { use: false, behavior: false, behaviorScore: 0, steps: {}, browserErrors: errors, diagnostic: { status: 'not applicable' } }
+  const { useFailures, requireUse, requireAnta } = createUseChecks(isAnta)
+  const results = { use: false, useFailures, behavior: false, behaviorScore: 0, steps: {}, browserErrors: errors, diagnostic: { status: 'not applicable' } }
 
   await page.goto(origin, { waitUntil: 'domcontentloaded' })
   const controls = { A: control(page, 'A'), B: control(page, 'B') }
@@ -152,12 +160,13 @@ await withBrowser(async ({ page, session, origin, errors, isAnta }) => {
   } catch (error) {
     results.controlsError = error.message
   }
+  try {
+    results.use = await checkUse(requireAnta, requireUse, controls)
+  } catch (error) {
+    results.useError = error.message
+    useFailures.push(`The Anta tab usage check could not complete: ${error.message}`)
+  }
   if (!results.controlsError) {
-    try {
-      results.use = await checkUse(isAnta, controls)
-    } catch (error) {
-      results.useError = error.message
-    }
     const steps = [
       { name: 'initial', checks: 4, run: async () => observe(page, session, controls, 'A', false) },
       ...actions.map(action => ({
@@ -187,5 +196,6 @@ await withBrowser(async ({ page, session, origin, errors, isAnta }) => {
       }
     }
   }
+  validateUse(results.use, useFailures)
   console.log(JSON.stringify(results))
 })

@@ -1,6 +1,7 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { createServer } from 'node:net'
 import { withBrowser } from './browser.mjs'
+import { validateUse } from './use-checks.mjs'
 
 async function productionApp(mode, run) {
   const command = mode === 'next' ? 'next' : 'vite'
@@ -32,7 +33,12 @@ async function productionApp(mode, run) {
 export async function onboarding(test, { production } = {}) {
   const steps = {}
   const diagnostics = {}
+  const useFailures = []
   const check = async (name, verify) => {
+    if (typeof name !== 'string' || !name.trim() || typeof verify !== 'function') {
+      throw new TypeError('check needs a failure description and a test function')
+    }
+    if (Object.hasOwn(steps, name)) throw new Error(`Duplicate behavior check: ${name}`)
     try {
       steps[name] = await verify() === true
     } catch (error) {
@@ -54,9 +60,19 @@ export async function onboarding(test, { production } = {}) {
       await page.waitForLoadState('networkidle')
       return (await Promise.all(transfers)).reduce((sum, size) => sum + size, 0)
     }
-    const uses = async names => page.evaluate(tags => tags.some(tag =>
-      customElements.get(tag) && document.querySelector(tag)
-    ), names)
+    const uses = async (names, message) => {
+      if (!Array.isArray(names) || !names.length || typeof message !== 'string' || !message.trim()) {
+        throw new TypeError('uses needs component names and a failure message')
+      }
+      const states = await page.evaluate(tags => tags.map(tag => ({
+        tag, present: !!document.querySelector(tag), registered: !!customElements.get(tag),
+      })), names)
+      if (states.some(state => state.present && state.registered)) return true
+      const details = states.map(({ tag, present, registered }) =>
+        `${tag}: ${!present ? 'not found' : !registered ? 'not registered' : 'found'}`)
+      useFailures.push(`${message} ${details.join('; ')}.`)
+      return false
+    }
     use = await test({ page, origin, check, uses, transferredBytes, diagnostics })
     await check('no browser errors', () => errors.length === 0)
   }, { appOrigin })
@@ -65,8 +81,10 @@ export async function onboarding(test, { production } = {}) {
     else await run()
   } catch (error) {
     steps['app loads'] = { error: error.message }
+    if (!useFailures.length && !use) useFailures.push(`Anta use could not be checked: ${error.message}`)
   }
   const values = Object.values(steps)
   const behaviorScore = values.filter(value => value === true).length / values.length
-  console.log(JSON.stringify({ use, behavior: behaviorScore === 1, behaviorScore, steps, diagnostics, browserErrors }))
+  validateUse(use, useFailures)
+  console.log(JSON.stringify({ use, useFailures, behavior: behaviorScore === 1, behaviorScore, steps, diagnostics, browserErrors }))
 }

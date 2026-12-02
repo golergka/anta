@@ -1,9 +1,13 @@
 import { runGrader } from '../../runner/suite.mjs'
 
-await runGrader(async ({ page, check, isAnta }) => {
+await runGrader(async ({ page, check, requireAnta }) => {
   const dialog = page.locator('a-dialog').first()
   const tooltip = page.locator('a-tooltip').first()
-  const use = await isAnta(dialog, 'a-dialog') && await isAnta(tooltip, 'a-tooltip')
+  const checks = await Promise.all([
+    requireAnta(dialog, 'a-dialog', 'Anta settings dialog'),
+    requireAnta(tooltip, 'a-tooltip', 'Anta help tooltip'),
+  ])
+  const use = checks.every(Boolean)
   const trigger = page.getByRole('button', { name: 'Open settings', exact: true })
   const help = page.getByRole('button', { name: /^Help/ }).first()
   const tooltipText = page.getByText('More information', { exact: true }).first()

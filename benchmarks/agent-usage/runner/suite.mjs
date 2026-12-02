@@ -1,5 +1,7 @@
 import { withBrowser } from './browser.mjs'
 
+import { createUseChecks, createSourceChecks, validateUse } from './use-checks.mjs'
+
 export async function runGrader(grader) {
   await withBrowser(async ({ page, session, origin, errors, isAnta }) => {
     const reload = async () => {
@@ -8,20 +10,13 @@ export async function runGrader(grader) {
     }
     const steps = {}
     const diagnostics = {}
-    const useFailures = []
-    const requireUse = async (message, test) => {
-      if (typeof message !== 'string' || !message.trim() || typeof test !== 'function') {
-        throw new TypeError('requireUse needs a failure message and a test function')
-      }
-      try {
-        if (await test() === true) return true
-        useFailures.push(message)
-      } catch (error) {
-        useFailures.push(`${message} (check could not complete: ${error.message})`)
-      }
-      return false
-    }
+    const { useFailures, requireUse, requireAnta } = createUseChecks(isAnta)
+    const { sourceFailures, sourceResults, requireSource } = createSourceChecks()
     const check = async (name, test) => {
+      if (typeof name !== 'string' || !name.trim() || typeof test !== 'function') {
+        throw new TypeError('check needs a failure description and a test function')
+      }
+      if (Object.hasOwn(steps, name)) throw new Error(`Duplicate behavior check: ${name}`)
       try {
         steps[name] = (await test()) === true
       } catch (error) {
@@ -29,18 +24,22 @@ export async function runGrader(grader) {
       }
       return steps[name] === true
     }
-    const note = (key, value) => { diagnostics[key] = value }
+    const note = (key, value) => {
+      if (key === 'sourceScore') throw new Error('Use requireSource to report source failures')
+      diagnostics[key] = value
+    }
     await reload()
-    const use = await grader({ page, session, reload, check, isAnta, note, requireUse })
+    const use = await grader({ page, session, reload, check, isAnta, note, requireUse, requireAnta, requireSource })
     const checks = Object.values(steps)
-    if (!checks.length || ![null, true, false].includes(use)) {
+    if (!checks.length) {
       throw new Error(`Invalid grading result for ${grader.name}`)
     }
+    validateUse(use, useFailures)
     const behaviorScore = checks.filter(value => value === true).length / checks.length
-    const { sourceScore, ...details } = diagnostics
+    const sourceScore = sourceResults.length ? Number(sourceResults.every(Boolean)) : undefined
     console.log(JSON.stringify({
       use, behavior: behaviorScore === 1, behaviorScore, sourceScore,
-      steps, useFailures, diagnostics: details, browserErrors: errors,
+      steps, useFailures, sourceFailures, diagnostics, browserErrors: errors,
     }))
   })
 }

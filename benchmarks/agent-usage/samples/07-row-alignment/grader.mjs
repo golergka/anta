@@ -90,7 +90,7 @@ async function observeRow(page) {
   }
 }
 
-async function rowAlignment({ page, check, note }) {
+async function rowAlignment({ page, check, note, requireSource }) {
   const sizes = [320, 800]
   const widths = []
   const spacers = {}
@@ -107,8 +107,11 @@ async function rowAlignment({ page, check, note }) {
   await check('row expands at the larger width', async () => widths[1] - widths[0] > 3)
   note('emptySpacerElements', spacers)
   const tested = sizes.filter(size => spacers[size] !== null)
-  if (tested.some(size => spacers[size].length)) note('sourceScore', 0)
-  else if (tested.length === sizes.length) note('sourceScore', 1)
+  if (tested.some(size => spacers[size].length) || tested.length === sizes.length) {
+    for (const size of tested) {
+      await requireSource(`The ${size}px row contains empty spacer elements: ${spacers[size].join(', ')}.`, () => spacers[size].length === 0)
+    }
+  }
   return null
 }
 

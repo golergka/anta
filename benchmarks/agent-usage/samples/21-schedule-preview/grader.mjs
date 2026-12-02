@@ -1,7 +1,7 @@
 import { runGrader } from '../../runner/suite.mjs'
 import { labeledInput } from '../../runner/input-field.mjs'
 
-await runGrader(async ({ page, check, isAnta, note }) => {
+await runGrader(async ({ page, check, requireAnta, note }) => {
   const region = page.getByRole('region', { name: 'Preview' })
   const previewLabel = page.getByText('Preview', { exact: true }).filter({ visible: true })
   const preview = await region.count() ? region : previewLabel.locator('xpath=..')
@@ -19,7 +19,7 @@ await runGrader(async ({ page, check, isAnta, note }) => {
   }
 
   await check('shows the initial schedule', () => read('initial', '2026-12-01 at 09:30'))
-  const usesAnta = await isAnta(time, 'a-input-time')
+  const usesAnta = await requireAnta(time, 'a-input-time', 'Anta time input')
   await check('changing the date updates the preview', async () => {
     await date.fill('2026-12-02')
     await date.press('Tab')

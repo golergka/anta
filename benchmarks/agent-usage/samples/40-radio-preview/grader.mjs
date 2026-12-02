@@ -1,6 +1,6 @@
 import { runGrader } from '../../runner/suite.mjs'
 
-await runGrader(async ({ page, check, isAnta }) => {
+await runGrader(async ({ page, check, requireAnta }) => {
   const group = page.locator('a-radio-group')
   const email = page.getByRole('radio', { name: /^email/i })
   const sms = page.getByRole('radio', { name: /^sms/i })
@@ -33,5 +33,5 @@ await runGrader(async ({ page, check, isAnta }) => {
     await page.waitForTimeout(100)
     return await selected(email) && (await previewText()) === initial
   })
-  return isAnta(group, 'a-radio-group')
+  return requireAnta(group, 'a-radio-group', 'Anta radio group for radio preview')
 })

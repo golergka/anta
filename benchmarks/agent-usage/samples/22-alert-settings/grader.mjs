@@ -1,7 +1,7 @@
 import { runGrader } from '../../runner/suite.mjs'
 import { labeledInput } from '../../runner/input-field.mjs'
 
-await runGrader(async ({ page, check, isAnta, note }) => {
+await runGrader(async ({ page, check, requireAnta, note }) => {
   const name = { name: 'Alerts', exact: true }
   const alerts = page.getByRole('switch', name).or(page.getByRole('checkbox', name))
   const antas = page.locator('a-switch').and(alerts)
@@ -31,7 +31,7 @@ await runGrader(async ({ page, check, isAnta, note }) => {
     const state = await read('initial')
     return state?.alerts === false && state.channel === 'email' && state.recipient === ''
   })
-  const usesAnta = await isAnta(antas, 'a-switch')
+  const usesAnta = await requireAnta(antas, 'a-switch', 'Anta alerts switch')
   await check('selecting SMS updates the channel', async () => {
     const native = page.locator('select').and(page.getByRole('combobox', { name: 'Channel', exact: true }))
     if (await native.count()) {

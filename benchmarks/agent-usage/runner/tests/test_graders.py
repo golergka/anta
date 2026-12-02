@@ -50,6 +50,20 @@ class GraderFixtures(unittest.TestCase):
                     grade = result.result()
                     expected = json.loads((fixture / "expected.json").read_text())
                     self.assert_expected(grade, expected)
+                    if grade["use"] is False:
+                        self.assertTrue(grade.get("useFailures"), f"Missing use failure: {fixture}")
+                    if fixture.parent.parent.name == "362-dialog-tooltip-escape" and fixture.name == "fail-missing-both":
+                        self.assertEqual(set(grade["useFailures"]), {
+                            "Expected one Anta settings dialog (a-dialog); found 0.",
+                            "Expected one Anta help tooltip (a-tooltip); found 0.",
+                        })
+                    if fixture.parent.parent.name == "362-dialog-tooltip-escape" and fixture.name == "fail":
+                        self.assertEqual(set(grade["useFailures"]), {
+                            "The Anta settings dialog (a-dialog) is not registered as a custom element.",
+                            "The Anta help tooltip (a-tooltip) is not registered as a custom element.",
+                        })
+                    if grade.get("sourceScore") == 0:
+                        self.assertTrue(grade.get("sourceFailures"), f"Missing source failure: {fixture}")
                     state = SimpleNamespace(metadata={"verification": grade})
                     verdict = asyncio.run(scorer(state, None)).value["result"]
                     self.assertEqual(verdict, INCORRECT if fixture.name.startswith("fail") else CORRECT)

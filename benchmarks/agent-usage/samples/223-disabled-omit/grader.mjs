@@ -1,10 +1,12 @@
 import { runGrader } from '../../runner/suite.mjs'
 
-await runGrader(async ({ page, check, isAnta, note }) => {
+await runGrader(async ({ page, check, requireUse, requireAnta, note }) => {
   const form = page.locator('form')
   const pickers = form.locator('a-menu')
-  const use = await pickers.count() === 2
-    && (await Promise.all([0, 1].map(index => isAnta(pickers.nth(index), 'a-menu')))).every(Boolean)
+  const count = await pickers.count()
+  const expectedCount = await requireUse(`Expected two Anta select menus in the form; found ${count}.`, () => count === 2)
+  const elements = await Promise.all([0, 1].map(index => requireAnta(pickers.nth(index), 'a-menu', `Anta select menu ${index + 1}`)))
+  const use = expectedCount && elements.every(Boolean)
   await check('The disabled Region keeps its visible value', async () => {
     const trigger = form.locator('a-input').filter({ visible: true }).last()
     return trigger.evaluate(element => String(element.value ?? '').includes('West')

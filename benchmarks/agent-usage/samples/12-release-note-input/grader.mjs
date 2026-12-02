@@ -1,7 +1,7 @@
 import { runGrader } from '../../runner/suite.mjs'
-import { labeledInput, isAntaInput } from '../../runner/input-field.mjs'
+import { labeledInput, requireAntaInput } from '../../runner/input-field.mjs'
 
-await runGrader(async ({ page, check, isAnta, note }) => {
+await runGrader(async ({ page, check, requireUse, requireAnta, note }) => {
   const field = labeledInput(page, /^release note$/i)
   const preview = page.getByRole('region', { name: 'Preview' })
   const values = {}
@@ -30,5 +30,5 @@ await runGrader(async ({ page, check, isAnta, note }) => {
   })
   note('fieldValues', values)
   note('eventInField', Object.values(values).some(value => /\[object (?:InputEvent|Event)\]/.test(value)))
-  return isAntaInput(page, field, isAnta)
+  return requireAntaInput(page, field, requireUse, requireAnta, 'release note field')
 })

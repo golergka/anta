@@ -13,5 +13,5 @@ await onboarding(async ({ page, check, uses }) => {
     await page.getByText(/signed out/i).first().waitFor()
     return true
   })
-  return uses(['a-button'])
+  return uses(['a-button'], 'Expected a registered Anta Button in the toolbar.')
 }, { production: 'vite' })

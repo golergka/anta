@@ -75,3 +75,5 @@ class OnboardingFixtures(unittest.TestCase):
         details = (grade["steps"], grade["diagnostics"], grade["browserErrors"])
         for key, value in expected.items():
             self.assertEqual(grade[key], value, details)
+        if grade["use"] is False:
+            self.assertTrue(grade.get("useFailures"), details)

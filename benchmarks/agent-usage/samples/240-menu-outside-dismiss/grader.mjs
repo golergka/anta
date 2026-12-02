@@ -1,8 +1,8 @@
 import { runGrader } from '../../runner/suite.mjs'
 import { attachedAndPainted, visibleText } from '../../runner/locators.mjs'
 
-await runGrader(async ({ page, check, isAnta }) => {
-  const use = await isAnta(page.locator('a-menu'), 'a-menu')
+await runGrader(async ({ page, check, requireAnta }) => {
+  const use = await requireAnta(page.locator('a-menu'), 'a-menu', 'Anta menu for menu outside dismiss')
   const trigger = page.getByRole('button', { name: /^Actions$/i })
   const rename = page.getByRole('menuitem', { name: /^Rename$/i })
   const details = visibleText(page, 'Project details').first()

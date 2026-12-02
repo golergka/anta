@@ -1,13 +1,13 @@
 import { runGrader } from '../../runner/suite.mjs'
 
-await runGrader(async ({ page, check, isAnta, note }) => {
+await runGrader(async ({ page, check, requireAnta, note }) => {
   const form = page.locator('form')
   const trigger = form.locator('a-input').filter({
     has: page.getByText('Languages', { exact: true }),
   })
   const nativePicker = form.locator('select[multiple]')
   const picker = form.locator('a-menu')
-  const use = await isAnta(picker, 'a-menu')
+  const use = await requireAnta(picker, 'a-menu', 'Anta menu for multi formdata')
   const submit = page.getByRole('button', { name: /^Submit\b/i })
   const receipt = page.locator('output, [role="status"], [aria-live]').filter({ visible: true }).first()
   const selected = await check('The picker accepts two choices', async () => {

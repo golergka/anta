@@ -1,6 +1,6 @@
 import { runGrader } from '../../runner/suite.mjs'
 
-await runGrader(async ({ page, check, isAnta, note }) => {
+await runGrader(async ({ page, check, requireAnta, note }) => {
   const form = page.locator('form')
   const trigger = form.locator('a-input')
   const nativePicker = form.locator('select').filter({
@@ -9,7 +9,7 @@ await runGrader(async ({ page, check, isAnta, note }) => {
   const picker = form.locator('a-menu')
   const save = page.getByRole('button', { name: /^Save\b/i })
   const receipt = page.locator('output, [role="status"], [aria-live]').filter({ visible: true }).first()
-  const use = await isAnta(picker, 'a-menu')
+  const use = await requireAnta(picker, 'a-menu', 'Anta menu for external select')
   await page.evaluate(() => {
     document.addEventListener('submit', event => {
       document.documentElement.dataset.countrySubmission = JSON.stringify(Array.from(new FormData(event.target).values()))

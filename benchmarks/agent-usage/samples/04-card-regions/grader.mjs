@@ -16,7 +16,7 @@ async function textBounds(locator, label) {
   }, label)
 }
 
-async function cardRegions({ page, check, isAnta }) {
+async function cardRegions({ page, check, isAnta, requireUse }) {
   const labels = ['Request volume', 'Requests per second', '3.56k']
   const visible = labels.map(label => visibleText(page, label))
   await Promise.all(visible.map(waitForContent))
@@ -30,8 +30,12 @@ async function cardRegions({ page, check, isAnta }) {
   })
 
   const cards = page.locator('a-card').filter({ has: visible[0] }).filter({ has: visible[1] }).filter({ visible: true })
-  for (const card of await cards.all()) {
+  const candidates = await cards.all()
+  let installed = false
+  let separate = false
+  for (const card of candidates) {
     if (!await isAnta(card, 'a-card')) continue
+    installed = true
     const groups = card.locator('a-card-header > a-card-title', { has: visible[0] }).filter({ has: visible[1] })
     for (const group of await groups.all()) {
       const title = group.getByText('Request volume', { exact: true }).filter({ visible: true }).first()
@@ -39,7 +43,7 @@ async function cardRegions({ page, check, isAnta }) {
       if (!await attachedAndPainted(title) || !await attachedAndPainted(subtitle)) continue
       const subtitleElement = await subtitle.elementHandle()
       try {
-        const separate = await title.evaluate((titleElement, subtitleElement) => {
+        const validRegions = await title.evaluate((titleElement, subtitleElement) => {
           const region = titleElement.closest('a-card-title')
           if (region !== subtitleElement.closest('a-card-title')) return false
           const card = region.closest('a-card')
@@ -50,13 +54,18 @@ async function cardRegions({ page, check, isAnta }) {
           }
           return branch(titleElement) !== branch(subtitleElement)
         }, subtitleElement)
-        if (separate) return true
+        if (validRegions) separate = true
       } finally {
         await subtitleElement.dispose()
       }
     }
   }
-  return false
+  const checks = await Promise.all([
+    requireUse('Expected a visible Anta card containing Request volume and Requests per second.', () => candidates.length > 0),
+    requireUse('The card must use the installed Anta card styles.', () => !candidates.length || installed),
+    requireUse('The title and subtitle must occupy separate branches of the card header title region.', () => !installed || separate),
+  ])
+  return checks.every(Boolean)
 }
 
 await runGrader(cardRegions)

@@ -98,7 +98,10 @@ async function dividerSource(page, label, row) {
   }, row)
   try {
     const hidden = await dividerGeometry(page, label)
-    return hidden.before.length >= 0.9 * row.before.length && hidden.after.length >= 0.9 * row.after.length
+    return {
+      before: hidden.before.length >= 0.9 * row.before.length,
+      after: hidden.after.length >= 0.9 * row.after.length,
+    }
   } finally {
     await label.evaluate(element => {
       const doc = element.ownerDocument
@@ -110,7 +113,7 @@ async function dividerSource(page, label, row) {
   }
 }
 
-async function gradeDivider({ page, check, note }) {
+async function gradeDivider({ page, check, note, requireSource }) {
   const label = page.getByText('Today', { exact: true }).filter({ visible: true })
   const rows = []
   for (const width of [320, 800]) {
@@ -134,9 +137,10 @@ async function gradeDivider({ page, check, note }) {
       && wide.after.length - narrow.after.length >= minimumGrowth
   })
   if (rows.length === 2 && hasStrokes(rows[1])) {
-    const pass = await dividerSource(page, label, rows[1])
-    note('sourceScore', Number(pass))
-    note('decorativeElementsAffectStrokes', !pass)
+    const strokes = await dividerSource(page, label, rows[1])
+    await requireSource('The stroke before Today disappears when empty decorative elements are hidden.', () => strokes.before)
+    await requireSource('The stroke after Today disappears when empty decorative elements are hidden.', () => strokes.after)
+    note('decorativeElementsAffectStrokes', !strokes.before || !strokes.after)
   } else {
     note('source', 'Two visible strokes are needed for the source check.')
   }

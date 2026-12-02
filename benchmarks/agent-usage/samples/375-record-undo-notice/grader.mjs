@@ -1,7 +1,7 @@
 import { runGrader } from '../../runner/suite.mjs'
 import { attachedAndPainted, waitForVisible } from '../../runner/locators.mjs'
 
-await runGrader(async ({ page, check, isAnta }) => {
+await runGrader(async ({ page, check, requireAnta }) => {
   const toaster = page.locator('a-toaster')
   const notices = toaster.locator('a-toast')
   const archive = page.getByRole('button', { name: /\bArchive selected\b/i })
@@ -25,5 +25,5 @@ await runGrader(async ({ page, check, isAnta }) => {
     await notices.waitFor({ state: 'hidden' })
     return !await attachedAndPainted(beta)
   })
-  return await isAnta(toaster, 'a-toaster')
+  return await requireAnta(toaster, 'a-toaster', 'Anta toaster for record undo notice')
 })

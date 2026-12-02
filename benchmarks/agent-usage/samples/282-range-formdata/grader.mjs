@@ -1,10 +1,10 @@
 import { runGrader } from '../../runner/suite.mjs'
 import { attachedAndPainted, visibleText } from '../../runner/locators.mjs'
 
-await runGrader(async ({ page, check, isAnta, note }) => {
+await runGrader(async ({ page, check, requireAnta, note }) => {
   const slider = page.getByRole('slider', { name: /^Volume\b/i })
   const form = page.locator('form')
-  const use = await isAnta(page.locator('a-slider'), 'a-slider')
+  const use = await requireAnta(page.locator('a-slider'), 'a-slider', 'Anta slider for range formdata')
   await check('Keyboard changes displayed value', async () => {
     await slider.press('ArrowRight')
     await slider.press('ArrowRight')

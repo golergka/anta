@@ -1,6 +1,6 @@
 import { runGrader } from '../../runner/suite.mjs'
 
-await runGrader(async ({ page, check, isAnta, note }) => {
+await runGrader(async ({ page, check, requireAnta, note }) => {
   const slider = page.getByRole('slider', { name: 'Budget limit' })
   const summary = page.getByText(/^Limit:\s*/).filter({ visible: true }).first()
   const preset = page.getByRole('combobox', { name: 'Budget preset' }).and(page.locator('select'))
@@ -37,5 +37,5 @@ await runGrader(async ({ page, check, isAnta, note }) => {
   note('summaries', values)
   note('eventInSummary', Object.values(values).some(value => /\[object \w*Event\]/.test(value)))
   const host = page.locator('a-slider').and(slider).or(page.locator('a-slider').filter({ has: slider }))
-  return isAnta(host, 'a-slider')
+  return requireAnta(host, 'a-slider', 'Anta slider for budget presets')
 })

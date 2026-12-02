@@ -1,13 +1,17 @@
 import { runGrader } from '../../runner/suite.mjs'
 
-await runGrader(async ({ page, check, note }) => {
+await runGrader(async ({ page, check, note, requireUse }) => {
   const articles = page.getByRole('article')
   const entries = await articles.count() ? articles : page.getByRole('listitem')
-  const use = await entries.count() === 3
-    && (await Promise.all((await entries.all()).map(async entry => {
+  const count = await entries.count()
+  const checks = [await requireUse(`Expected three feed entries; found ${count}.`, () => count === 3)]
+  for (const [index, entry] of (await entries.all()).entries()) {
+    checks.push(await requireUse(`Feed entry ${index + 1} must use Anta Text for its metadata.`, async () => {
       const text = entry.locator('a-text')
       return await text.count() >= 3 || await text.locator('time').count() === 1
-    }))).every(Boolean)
+    }))
+  }
+  const use = checks.every(Boolean)
 
   await check('The feed shows three distinct events and timestamps', async () => {
     if (await entries.count() !== 3) return false

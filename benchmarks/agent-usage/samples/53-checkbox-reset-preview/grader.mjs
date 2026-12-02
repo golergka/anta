@@ -1,7 +1,7 @@
 import { runGrader } from '../../runner/suite.mjs'
 import { waitForVisible } from '../../runner/locators.mjs'
 
-await runGrader(async ({ page, check, isAnta }) => {
+await runGrader(async ({ page, check, requireAnta }) => {
   const checkbox = page.getByRole('checkbox', { name: 'Notifications', exact: true })
   const isChecked = expected => checkbox.evaluate((element, checked) => (
     typeof element.checked === 'boolean'
@@ -27,5 +27,5 @@ await runGrader(async ({ page, check, isAnta }) => {
     return showsStatus(true)
   })
   const host = page.locator('a-checkbox').and(checkbox).or(page.locator('a-checkbox').filter({ has: checkbox }))
-  return isAnta(host, 'a-checkbox')
+  return requireAnta(host, 'a-checkbox', 'Anta checkbox for checkbox reset preview')
 })

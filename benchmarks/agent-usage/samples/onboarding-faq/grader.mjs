@@ -31,5 +31,5 @@ await onboarding(async ({ page, check, uses }) => {
     return await waitForAnswer(true) &&
       await page.getByText('How do I contact support?', { exact: true }).isVisible()
   })
-  return uses(['a-expander'])
+  return uses(['a-expander'], 'Expected a registered Anta Expander for the FAQ.')
 }, {})

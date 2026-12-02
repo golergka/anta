@@ -1,11 +1,11 @@
 import { runGrader } from '../../runner/suite.mjs'
 
-await runGrader(async ({ page, check, isAnta }) => {
+await runGrader(async ({ page, check, requireAnta }) => {
   const canvas = page.locator('a-capture[aria-label="Timeline canvas"]').filter({ visible: true })
   const offset = page.getByText(/^Timeline offset:/)
   const selections = page.getByText(/^Selections:/)
   const number = async locator => Number((await locator.textContent()).match(/-?\d+(?:\.\d+)?/)?.[0])
-  const use = await isAnta(canvas, 'a-capture')
+  const use = await requireAnta(canvas, 'a-capture', 'Anta capture for capture feed')
   await check('wheel changes the offset', async () => {
     const initial = await number(offset)
     await canvas.hover()

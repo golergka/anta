@@ -22,5 +22,5 @@ await onboarding(async ({ page, origin, check, uses }) => {
     await page.getByText(/saved.*new@example\.com/i).first().waitFor()
     return true
   })
-  return uses(['a-button', 'a-input'])
+  return uses(['a-button', 'a-input'], 'Expected at least one registered Anta control in settings.')
 }, { production: 'next' })

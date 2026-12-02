@@ -1,7 +1,7 @@
 import { onboarding } from '../../runner/onboarding.mjs'
 
 await onboarding(async ({ page, check, uses }) => {
-  const use = await uses(['a-button', 'a-progress'])
+  const use = await uses(['a-button', 'a-progress'], 'Expected at least one registered Anta upload control.')
   const retry = page.getByRole('button', { name: /retry/i })
   const complete = page.getByText(/^upload complete$/i)
   await check('file and progress', async () => await page.getByText('report.csv').isVisible() &&

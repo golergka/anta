@@ -16,5 +16,5 @@ await onboarding(async ({ page, check, uses, transferredBytes, diagnostics }) =>
   })
   diagnostics.coldVisitBytes = await transferredBytes()
   await check('cold visit transfers at most 140 KiB', () => diagnostics.coldVisitBytes <= 140 * 1024)
-  return uses(['a-button', 'a-select', 'a-menu'])
+  return uses(['a-button', 'a-select', 'a-menu'], 'Expected at least one registered Anta control in the kiosk.')
 }, { production: 'vite' })

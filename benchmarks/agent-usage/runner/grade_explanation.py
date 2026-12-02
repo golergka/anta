@@ -52,9 +52,12 @@ def explain_grade(grade, document=""):
         else:
             failures.append("Behavior checks did not all pass; the grader did not identify a specific failed check.")
     if grade.get("sourceScore", 1) != 1:
-        requirement = scoring_requirement(document, "Source")
-        failures.append("The source requirement was not met." + (f" Expected: {requirement}" if requirement else ""))
-    if grade.get("useError"):
+        if grade.get("sourceFailures"):
+            failures.extend(grade["sourceFailures"])
+        else:
+            requirement = scoring_requirement(document, "Source")
+            failures.append("The source requirement was not met." + (f" Expected: {requirement}" if requirement else ""))
+    if grade.get("useError") and not grade.get("useFailures"):
         failures.append("The Anta usage check could not complete: " + str(grade["useError"]))
     if grade.get("error"):
         failures.append("The grader could not complete: " + str(grade["error"]))

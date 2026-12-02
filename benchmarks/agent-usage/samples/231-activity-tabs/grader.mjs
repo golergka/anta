@@ -1,7 +1,7 @@
 import { runGrader } from '../../runner/suite.mjs'
 import { labeledInput } from '../../runner/input-field.mjs'
 
-await runGrader(async ({ page, check, isAnta }) => {
+await runGrader(async ({ page, check, requireUse, requireAnta }) => {
   const search = labeledInput(page, /^Search activity$/i)
   const mentions = page.getByRole('tab', { name: /^Mentions$/i })
   const results = page.getByRole('listitem')
@@ -9,8 +9,13 @@ await runGrader(async ({ page, check, isAnta }) => {
   const mention = results.filter({ hasText: 'Mention from Alex' })
   const tabs = page.locator('a-tabs')
   const items = tabs.locator('a-tab')
-  const use = await isAnta(tabs, 'a-tabs') && await items.count() === 2
-    && (await Promise.all([0, 1].map(index => isAnta(items.nth(index), 'a-tab')))).every(Boolean)
+  const count = await items.count()
+  const checks = await Promise.all([
+    requireAnta(tabs, 'a-tabs', 'Anta activity tab strip'),
+    requireUse(`Expected two Anta activity tabs; found ${count}.`, () => count === 2),
+    ...[0, 1].map(index => requireAnta(items.nth(index), 'a-tab', `Anta activity tab ${index + 1}`)),
+  ])
+  const use = checks.every(Boolean)
   const selected = tab => tab.evaluate(element =>
     element.matches(':state(selected),[selected]') || element.getAttribute('aria-selected') === 'true')
 

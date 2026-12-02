@@ -1,7 +1,7 @@
 import { runGrader } from '../../runner/suite.mjs'
 import { waitForVisible } from '../../runner/locators.mjs'
 
-await runGrader(async ({ page, check, isAnta }) => {
+await runGrader(async ({ page, check, requireAnta }) => {
   const name = { name: 'Email alerts', exact: true }
   const control = page.getByRole('switch', name).or(page.getByRole('checkbox', name))
   const isChecked = expected => control.evaluate((element, checked) => (
@@ -28,5 +28,5 @@ await runGrader(async ({ page, check, isAnta }) => {
     return showsAlerts(false)
   })
   const host = page.locator('a-switch').and(control).or(page.locator('a-switch').filter({ has: control }))
-  return isAnta(host, 'a-switch')
+  return requireAnta(host, 'a-switch', 'Anta switch for switch preview')
 })

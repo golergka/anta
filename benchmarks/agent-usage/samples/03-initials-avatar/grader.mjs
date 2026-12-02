@@ -73,7 +73,7 @@ function findInitials(waitForInitials) {
   return { initials: initials.length > 0, circularFrame: frames.size === 1 }
 }
 
-async function initialsAvatar({ page, check, isAnta }) {
+async function initialsAvatar({ page, check, isAnta, requireUse }) {
   const appearance = await page.waitForFunction(findInitials, true, { timeout: 1500 })
     .then(handle => handle.jsonValue())
     .catch(error => {
@@ -84,15 +84,24 @@ async function initialsAvatar({ page, check, isAnta }) {
   await check('JD is inside one small circle', async () => appearance.circularFrame)
 
   const avatars = page.locator('a-avatar[name="Jamie Doe"]').filter({ visible: true })
-  for (const avatar of await avatars.all()) {
+  let installed = false
+  let generatedInitials = false
+  const candidates = await avatars.all()
+  for (const avatar of candidates) {
     if (!await isAnta(avatar, 'a-avatar')) continue
+    installed = true
     const generated = avatar.locator('svg[part~="frame"] text').filter({ hasText: /^JD$/ })
     const inOwnFrame = await avatar.evaluate(element => (
       element.shadowRoot?.querySelector('svg[part~="frame"] text')?.textContent === 'JD'
     ))
-    if (inOwnFrame && await attachedAndPainted(generated)) return true
+    if (inOwnFrame && await attachedAndPainted(generated)) generatedInitials = true
   }
-  return false
+  const checks = await Promise.all([
+    requireUse('Expected a visible Anta Avatar with name="Jamie Doe".', () => candidates.length > 0),
+    requireUse('The Jamie Doe avatar must use the registered Anta implementation.', () => !candidates.length || installed),
+    requireUse('The Anta avatar must generate visible JD initials inside its own frame.', () => !installed || generatedInitials),
+  ])
+  return checks.every(Boolean)
 }
 
 await runGrader(initialsAvatar)

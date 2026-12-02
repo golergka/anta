@@ -1,11 +1,16 @@
 import { runGrader } from '../../runner/suite.mjs'
 
-await runGrader(async ({ page, check, isAnta }) => {
+await runGrader(async ({ page, check, requireUse, requireAnta }) => {
   const card = page.locator('a-card').filter({ hasText: 'API health' })
   const title = card.locator('a-card-title')
   const header = card.locator('a-card-header')
   const action = page.getByRole('button', { name: 'View report' })
-  const use = await isAnta(card, 'a-card') && await title.filter({ hasText: 'API health' }).filter({ hasText: 'Last 24 hours' }).count() === 1 && await header.getByRole('button', { name: 'View report' }).count() === 1
+  const checks = await Promise.all([
+    requireAnta(card, 'a-card', 'Anta API health card'),
+    requireUse('The card title region must contain API health and Last 24 hours.', async () => await title.filter({ hasText: 'API health' }).filter({ hasText: 'Last 24 hours' }).count() === 1),
+    requireUse('The card header must contain one View report button.', async () => await header.getByRole('button', { name: 'View report' }).count() === 1),
+  ])
+  const use = checks.every(Boolean)
   await check('report opens', async () => {
     await action.click()
     return page.getByText('Report opened', { exact: true }).isVisible()

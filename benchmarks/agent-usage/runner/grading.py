@@ -62,7 +62,7 @@ def verify(worker, sample_id, sample_input=None, baseline=None):
     runner_dir = f"{directory}/runner"
     sample_dir = f"{directory}/samples/{sample_id}"
     docker("exec", worker, "mkdir", "-p", runner_dir, sample_dir)
-    for module in ("browser.mjs", "suite.mjs", "locators.mjs", "tag-tone.mjs", "input-field.mjs", "onboarding.mjs"):
+    for module in ("browser.mjs", "suite.mjs", "locators.mjs", "tag-tone.mjs", "input-field.mjs", "onboarding.mjs", "use-checks.mjs"):
         docker("cp", str(HERE / module), f"{worker}:{runner_dir}/{module}")
     docker("cp", str(grader), f"{worker}:{sample_dir}/grader.mjs")
     try:
@@ -90,6 +90,11 @@ def verify(worker, sample_id, sample_input=None, baseline=None):
         diagnostics["declaredAntaDependency"] = declared
         if not provenance or not declared:
             outcome["use"] = False
+            failures = outcome.setdefault("useFailures", [])
+            if not provenance:
+                failures.append("The installed Anta package does not match the package under evaluation.")
+            if not declared:
+                failures.append("package.json does not declare an @antadesign/anta dependency.")
     outcome["artifact"] = str(artifact.relative_to(HERE))
     if changed is not None:
         outcome["changed_files"] = changed
