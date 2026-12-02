@@ -1,5 +1,6 @@
 """Launch the benchmark's trusted Codex controller."""
 
+import json
 import subprocess
 
 from coloph_agent_runtime import CodexAppServer
@@ -12,7 +13,8 @@ def start_app_server(controller):
         "docker", "exec", "-i", controller,
         "flock", "-n", "/home/agent/.codex/benchmark.lock",
         "codex", "app-server", "--listen", "stdio://",
-        "-c", 'web_search="disabled"', "--disable", "plugins", "--disable", "multi_agent",
+        "-c", 'web_search="disabled"', "-c", "orchestrator.skills.enabled=false",
+        "--disable", "plugins", "--disable", "multi_agent",
     ])
 
 
@@ -29,3 +31,11 @@ def capture_session(controller, server, session_id, destination):
         capture_output=True, check=True, timeout=30,
     )
     destination.write_bytes(copied.stdout)
+    for line in copied.stdout.splitlines():
+        record = json.loads(line)
+        payload = record.get("payload", {})
+        if record.get("type") != "response_item" or payload.get("role") != "developer":
+            continue
+        for item in payload.get("content", []):
+            if "(orchestrator resource:" in item.get("text", ""):
+                raise RuntimeError("Codex exposed orchestrator skills to a benchmark sample")

@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from app_server import start_app_server
+from app_server import capture_session, start_app_server
 from run import infrastructure
 from workspace import overlay_workspace, sample_workspace
 
@@ -24,6 +24,25 @@ class SampleThread(unittest.TestCase):
         self.assertEqual(command[:4], ["docker", "exec", "-i", "controller"])
         self.assertIn("app-server", command)
         self.assertIn('web_search="disabled"', command)
+        index = command.index("orchestrator.skills.enabled=false")
+        self.assertEqual(command[index - 1], "-c")
+
+    def test_session_capture_rejects_orchestrator_skill_instructions(self):
+        def record(text):
+            return json.dumps({"type": "response_item", "payload": {
+                "role": "developer", "content": [{"type": "input_text", "text": text}],
+            }}).encode() + b"\n"
+
+        server = SimpleNamespace(session_path=lambda _: "/home/agent/.codex/sessions/sample.jsonl")
+        with TemporaryDirectory() as temporary:
+            destination = Path(temporary) / "session.jsonl"
+            with patch("app_server.subprocess.run", return_value=SimpleNamespace(stdout=record("Built-in skills"))):
+                capture_session("controller", server, "sample", destination)
+            with patch("app_server.subprocess.run", return_value=SimpleNamespace(
+                stdout=record("- plugin:skill (orchestrator resource: skill://plugin/skill)")
+            )):
+                with self.assertRaisesRegex(RuntimeError, "exposed orchestrator skills"):
+                    capture_session("controller", server, "sample", destination)
 
 
 class WorkerMounts(unittest.TestCase):
