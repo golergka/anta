@@ -31,7 +31,7 @@ The runner checks the session expiry before launch. Renew an expiring session in
 To use a separate login for evaluations, set `CODEX_HOME` in `runner/.env.codex`.
 Use an absolute path to the directory that contains that login's `auth.json`.
 This setting takes precedence over the shell's `CODEX_HOME` and applies only
-to the benchmark runner. If the directory has no ChatGPT login, the run stops.
+to the benchmark runner. If the setting is missing from this file or the login is invalid, the run stops.
 Set it in the main checkout to use that account in new Codex-managed worktrees.
 Codex copies this file through `.worktreeinclude`. Keep publishing settings in
 `runner/.env`.

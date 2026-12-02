@@ -1,2 +1,23 @@
 import { runGrader } from '../../runner/suite.mjs'
-async function sample({page,check}){const field=page.getByLabel('Date'),submit=page.getByRole('button',{name:'Submit'});await check('baseline date',()=>field.inputValue().then(v=>v==='2026-12-15'));await field.fill('2026-12-17');await submit.click();await check('disallowed date is rejected',async()=>!await page.getByRole('status').getByText('2026-12-17',{exact:true}).isVisible());await field.fill('2026-12-20');await submit.click();await check('receipt has submitted date',async()=>await page.getByRole('status').getByText('2026-12-20',{exact:true}).isVisible());await page.getByRole('button',{name:'Reset'}).click();await check('reset restores baseline',()=>field.inputValue().then(v=>v==='2026-12-15'));return null}await runGrader(sample)
+
+await runGrader(async ({ page, check }) => {
+  const field = page.getByLabel('Date', { exact: true }).or(page.locator('input[name="date"]'))
+  const submit = page.getByRole('button', { name: 'Submit', exact: true })
+  const receipt = page.getByRole('status').or(page.locator('[aria-live="polite"]'))
+  await check('baseline date', async () => await field.inputValue() === '2026-12-15')
+  await check('disallowed date is rejected', async () => {
+    await field.fill('2026-12-17')
+    await submit.click()
+    return !await receipt.getByText('2026-12-17', { exact: true }).isVisible()
+  })
+  await check('receipt has submitted date', async () => {
+    await field.fill('2026-12-20')
+    await submit.click()
+    return await receipt.getByText('2026-12-20', { exact: true }).isVisible()
+  })
+  await check('reset restores baseline', async () => {
+    await page.getByRole('button', { name: 'Reset', exact: true }).click()
+    return await field.inputValue() === '2026-12-15'
+  })
+  return null
+})

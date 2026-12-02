@@ -26,7 +26,10 @@ def remove(name):
 
 
 def host_auth():
-    configured_home = dotenv_values(HERE / ".env.codex").get("CODEX_HOME")
+    config = HERE / ".env.codex"
+    configured_home = dotenv_values(config).get("CODEX_HOME")
+    if config.exists() and not configured_home:
+        raise SystemExit(f"Set CODEX_HOME in {config}.")
     try:
         local = (
             CodexSubscriptionAuth.from_local(codex_home=Path(configured_home).expanduser())

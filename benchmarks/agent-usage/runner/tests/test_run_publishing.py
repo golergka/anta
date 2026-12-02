@@ -61,6 +61,15 @@ class RunPublishing(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, "CODEX_HOME"):
                     run.host_auth()
 
+    def test_account_file_without_codex_home_cannot_use_another_login(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / ".env.codex").write_text("CODEX_HOME=\n")
+            with patch.object(run, "HERE", root), patch.object(run.CodexSubscriptionAuth, "from_local") as auth:
+                with self.assertRaisesRegex(SystemExit, "Set CODEX_HOME"):
+                    run.host_auth()
+                auth.assert_not_called()
+
     def test_named_evaluation_publishes_only_its_own_log(self):
         with TemporaryDirectory() as directory:
             parent = Path(directory)
