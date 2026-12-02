@@ -45,7 +45,7 @@
   "151-calendar-keyboard": {"failure_classes": [], "application_behavior": true},
   "152-copy-status": {"failure_classes": [], "application_behavior": true},
   "153-radio-speed": {"failure_classes": [], "application_behavior": true},
-  "154-popover-persistence": {"failure_classes": [], "application_behavior": true},
+  "154-popover-persistence": {"failure_classes": ["component-choice"], "application_behavior": true},
   "155-save-guard": {"failure_classes": [], "application_behavior": true},
   "160-committed-dismiss": {"failure_classes": ["component-contract"], "application_behavior": false},
   "163-composite-url-field": {"failure_classes": [], "application_behavior": true},

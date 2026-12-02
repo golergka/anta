@@ -2,6 +2,11 @@
 
 [Agent task](contexts/20/) · [Browser grader](grader.mjs)
 
-Expected failure: dismissal resets state or outside click leaves the popover open. Native/custom popovers are valid.
+The behavior checks require both settings to persist after Escape and outside dismissal.
+The popover can use a native or custom implementation.
+
+## Scoring
+
+- **Use.** Both settings use Anta Switch controls.
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)

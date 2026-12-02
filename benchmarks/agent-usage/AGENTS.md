@@ -54,6 +54,9 @@
    behavior of the visible control as evidence. Wait for the resulting UI state
    when an action changes it. Require particular markup only when it demonstrates
    the failure class. Give valid alternatives full credit.
+   Define `behavior` and `use` functions in new graders. The use function must
+   identify the required Anta control in the visible interface. Add a fixture
+   that passes behavior without that control and fails the use score.
 3. Link two integration fixtures as **Reference failure** and **Reference pass**.
    Keep both links in the sample's `README.md`. Put app source and expected
    scores in each fixture. The failure fixture must preserve the outcomes that
