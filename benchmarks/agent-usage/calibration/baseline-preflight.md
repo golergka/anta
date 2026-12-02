@@ -22,3 +22,22 @@ evaluations. It found 20 explicit sample errors.
 
 The runner can resume with [Inspect retry](../runner/README.md#resume-an-interrupted-evaluation).
 A dirty runner or a changed package or image invalidates the run identity.
+
+## Completed baseline
+
+Luna ran at low effort with ten concurrent baseline workers and five
+concurrent onboarding workers. Both cohorts used the Anta package copied
+from the checkout. The tarball SHA-256 was
+`d26928f782cd18f870be814fc96e12526901a24b94aaf59ed4e39ca9ce1da68e`.
+
+| Cohort | Scored | Passed | Failed | Final execution errors |
+| --- | ---: | ---: | ---: | ---: |
+| Baseline | 148 | 38 | 110 | 0 |
+| Onboarding | 5 | 0 | 5 | 0 |
+
+The initial runner revision was `9b179f46`. Two graders raised errors when
+a submitted app lacked an expected control. The repairs at `974e679c`
+passed their reference fixtures and returned scores on both saved apps.
+The baseline uses the two fresh scores from the repaired graders. The other
+146 scores come from the original run. All 153 final scores used the same
+Anta package.
