@@ -54,6 +54,12 @@ class SourceViewTest(unittest.TestCase):
         self.assertIn("did not identify", explain_grade({"behaviorScore": 0, "steps": {}})[0])
         self.assertEqual(explain_grade({"use": None, "behaviorScore": 1}), [])
 
+    def test_reports_all_authored_use_failures(self):
+        reasons = explain_grade({"use": False, "behaviorScore": 1, "useFailures": [
+            "The menu is missing.", "The button is not registered.",
+        ]})
+        self.assertEqual(reasons, ["The menu is missing.", "The button is not registered."])
+
     def test_changed_files_are_separate_from_unchanged_files(self):
         with tempfile.TemporaryDirectory() as temp:
             write_source_view(Path(temp), {"src/App.tsx": "changed", "tsconfig.json": "unchanged"}, [],

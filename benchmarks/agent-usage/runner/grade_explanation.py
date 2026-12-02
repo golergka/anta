@@ -29,8 +29,11 @@ def describe_check(stage, check):
 def explain_grade(grade, document=""):
     failures = []
     if grade.get("use") is False:
-        requirement = scoring_requirement(document, "Use")
-        failures.append("Required Anta usage was not detected." + (f" Expected: {requirement}" if requirement else ""))
+        if grade.get("useFailures"):
+            failures.extend(grade["useFailures"])
+        else:
+            requirement = scoring_requirement(document, "Use")
+            failures.append("Required Anta usage was not detected." + (f" Expected: {requirement}" if requirement else ""))
     if grade.get("behaviorScore", 1) != 1:
         checks = []
         for name, value in grade.get("steps", {}).items():

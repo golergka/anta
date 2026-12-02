@@ -8,6 +8,19 @@ export async function runGrader(grader) {
     }
     const steps = {}
     const diagnostics = {}
+    const useFailures = []
+    const requireUse = async (message, test) => {
+      if (typeof message !== 'string' || !message.trim() || typeof test !== 'function') {
+        throw new TypeError('requireUse needs a failure message and a test function')
+      }
+      try {
+        if (await test() === true) return true
+        useFailures.push(message)
+      } catch (error) {
+        useFailures.push(`${message} (check could not complete: ${error.message})`)
+      }
+      return false
+    }
     const check = async (name, test) => {
       try {
         steps[name] = (await test()) === true
@@ -18,7 +31,7 @@ export async function runGrader(grader) {
     }
     const note = (key, value) => { diagnostics[key] = value }
     await reload()
-    const use = await grader({ page, session, reload, check, isAnta, note })
+    const use = await grader({ page, session, reload, check, isAnta, note, requireUse })
     const checks = Object.values(steps)
     if (!checks.length || ![null, true, false].includes(use)) {
       throw new Error(`Invalid grading result for ${grader.name}`)
@@ -27,7 +40,7 @@ export async function runGrader(grader) {
     const { sourceScore, ...details } = diagnostics
     console.log(JSON.stringify({
       use, behavior: behaviorScore === 1, behaviorScore, sourceScore,
-      steps, diagnostics: details, browserErrors: errors,
+      steps, useFailures, diagnostics: details, browserErrors: errors,
     }))
   })
 }
