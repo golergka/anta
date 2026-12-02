@@ -10,16 +10,26 @@ export function App() {
   return (
     <main className="page-shell">
       <section className="intro" aria-labelledby="page-title">
-        <Text size="small" tone="muted">SEARCH QUALITY</Text>
-        <Title id="page-title" level={1}>Result summary</Title>
-        <Text tone="muted">Review the latest result before sharing it with your team.</Text>
+        <Text size="small" tone="muted">
+          SEARCH QUALITY
+        </Text>
+        <Title id="page-title" level={1}>
+          Result summary
+        </Title>
+        <Text tone="muted">
+          Review the latest result before sharing it with your team.
+        </Text>
       </section>
 
       <Card
         size="large"
         tone="info"
         priority="primary"
-        header={<Text size="small" tone="muted">SEARCH RESULT</Text>}
+        header={
+          <Text size="small" tone="muted">
+            SEARCH RESULT
+          </Text>
+        }
         footer={
           <div className="card-actions">
             <Button
@@ -39,7 +49,9 @@ export function App() {
         <div data-copy-source className="result-content">
           <Title level={2}>{heading}</Title>
           {refreshed && <Tag tone="success">Ready for review</Tag>}
-          <Text className="explanation"><em>{explanation}</em></Text>
+          <Text className="explanation">
+            <em>{explanation}</em>
+          </Text>
         </div>
       </Card>
     </main>

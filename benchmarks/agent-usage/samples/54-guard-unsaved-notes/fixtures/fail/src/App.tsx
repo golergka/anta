@@ -19,13 +19,29 @@ export function App() {
 
   return (
     <main>
-      <button type="button" aria-expanded={expanded} onClick={toggle}>Notes</button>
-      {expanded && <label>Note <textarea value={draft} onChange={event => setDraft(event.target.value)} /></label>}
-      {pending && <div>
-        <p>Save or discard your changes</p>
-        <button type="button" onClick={saveAndClose}>Save</button>
-        <button type="button" onClick={saveAndClose}>Discard</button>
-      </div>}
+      <button type="button" aria-expanded={expanded} onClick={toggle}>
+        Notes
+      </button>
+      {expanded && (
+        <label>
+          Note{' '}
+          <textarea
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+          />
+        </label>
+      )}
+      {pending && (
+        <div>
+          <p>Save or discard your changes</p>
+          <button type="button" onClick={saveAndClose}>
+            Save
+          </button>
+          <button type="button" onClick={saveAndClose}>
+            Discard
+          </button>
+        </div>
+      )}
     </main>
   )
 }

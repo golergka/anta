@@ -5,12 +5,15 @@ await runGrader(async ({ page, check, isAnta }) => {
   const trigger = page.getByRole('button', { name: /^Actions$/i })
   const exportItem = page.getByRole('menuitem', { name: /^Export$/i })
   const deleteItem = page.getByRole('menuitem', { name: /^Delete$/i })
-  const status = page.locator('[role="status"], output, [aria-live]').filter({ visible: true }).first()
+  const status = page
+    .locator('[role="status"], output, [aria-live]')
+    .filter({ visible: true })
+    .first()
   await check('One ArrowDown skips disabled Export to Delete', async () => {
     await trigger.press('Enter')
     await page.keyboard.press('ArrowDown')
-    if (!await exportItem.isDisabled()) return false
-    return deleteItem.evaluate(element => {
+    if (!(await exportItem.isDisabled())) return false
+    return deleteItem.evaluate((element) => {
       let active = element.ownerDocument.activeElement
       while (active) {
         if (active === element || element.contains(active)) return true

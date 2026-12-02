@@ -6,8 +6,28 @@ export function App() {
   return (
     <main>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-        {owner && <span><span>Owner: Maya</span> <button onClick={() => setOwner(false)} aria-label="Remove Owner: Maya filter">×</button></span>}
-        {status && <span><span>Status: Failed</span> <button onClick={() => setStatus(false)} aria-label="Remove Status: Failed">×</button></span>}
+        {owner && (
+          <span>
+            <span>Owner: Maya</span>{' '}
+            <button
+              onClick={() => setOwner(false)}
+              aria-label="Remove Owner: Maya filter"
+            >
+              ×
+            </button>
+          </span>
+        )}
+        {status && (
+          <span>
+            <span>Status: Failed</span>{' '}
+            <button
+              onClick={() => setStatus(false)}
+              aria-label="Remove Status: Failed"
+            >
+              ×
+            </button>
+          </span>
+        )}
       </div>
       {!status && <p>All statuses</p>}
       <p>3 matching tasks</p>

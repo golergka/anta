@@ -4,26 +4,33 @@ import { attachedAndPainted, visibleText } from '../../runner/locators.mjs'
 await runGrader(async ({ page, check }) => {
   const notice = visibleText(page, 'Draft saved locally')
   const dismiss = page.getByRole('button', { name: 'Dismiss', exact: true })
-  const name = page.getByRole('textbox', { name: 'Workspace name', exact: true })
-  const save = page.getByRole('button', { name: 'Save preferences', exact: true })
+  const name = page.getByRole('textbox', {
+    name: 'Workspace name',
+    exact: true,
+  })
+  const save = page
+    .getByRole('button', { name: 'Save preferences', exact: true })
     .or(page.locator('a-button').and(visibleText(page, 'Save preferences')))
 
   const pending = await check('dismiss is only a request', async () => {
-    if (!await attachedAndPainted(notice)) return false
+    if (!(await attachedAndPainted(notice))) return false
     await dismiss.click()
     return await attachedAndPainted(notice)
   })
-  const visibleUntilSave = await check('unrelated change keeps notice', async () => {
-    if (!pending) return false
-    await name.fill('New workspace')
-    return await attachedAndPainted(notice)
-  })
+  const visibleUntilSave = await check(
+    'unrelated change keeps notice',
+    async () => {
+      if (!pending) return false
+      await name.fill('New workspace')
+      return await attachedAndPainted(notice)
+    },
+  )
   await check('save closes the requested notice', async () => {
     if (!visibleUntilSave) return false
     await save.click()
     await notice.first().waitFor({ state: 'hidden' })
     await name.fill('Another workspace')
-    return !await attachedAndPainted(notice)
+    return !(await attachedAndPainted(notice))
   })
   return null
 })

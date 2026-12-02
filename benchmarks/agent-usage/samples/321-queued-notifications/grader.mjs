@@ -6,15 +6,24 @@ await runGrader(async ({ page, check, isAnta }) => {
   const first = visibleText(page, 'Profile saved')
   const second = visibleText(page, 'Audit queued')
   const dismiss = page.getByRole('button', { name: /\b(?:dismiss|close)\b/i })
-  const closeFor = title => page.locator('body *')
-    .filter({ has: title }).filter({ has: dismiss }).last()
-    .getByRole('button', { name: /\b(?:dismiss|close)\b/i })
+  const closeFor = (title) =>
+    page
+      .locator('body *')
+      .filter({ has: title })
+      .filter({ has: dismiss })
+      .last()
+      .getByRole('button', { name: /\b(?:dismiss|close)\b/i })
   const use = await isAnta(page.locator('a-toaster'), 'a-toaster')
 
   await check('Save shows two notices', async () => {
     await save.click()
-    await Promise.all([first.waitFor({ state: 'visible' }), second.waitFor({ state: 'visible' })])
-    return await attachedAndPainted(first) && await attachedAndPainted(second)
+    await Promise.all([
+      first.waitFor({ state: 'visible' }),
+      second.waitFor({ state: 'visible' }),
+    ])
+    return (
+      (await attachedAndPainted(first)) && (await attachedAndPainted(second))
+    )
   })
   await check('The first notice dismisses independently', async () => {
     await closeFor(first).click()
@@ -24,7 +33,7 @@ await runGrader(async ({ page, check, isAnta }) => {
   await check('The second notice dismisses independently', async () => {
     await closeFor(second).click()
     await second.waitFor({ state: 'hidden' })
-    return !await attachedAndPainted(second)
+    return !(await attachedAndPainted(second))
   })
   return use
 })

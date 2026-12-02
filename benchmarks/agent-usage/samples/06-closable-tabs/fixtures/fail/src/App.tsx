@@ -9,12 +9,13 @@ export function App() {
   const focusAfterClose = useRef<File | undefined>(undefined)
 
   useLayoutEffect(() => {
-    if (focusAfterClose.current) tabs.current.get(focusAfterClose.current)?.focus()
+    if (focusAfterClose.current)
+      tabs.current.get(focusAfterClose.current)?.focus()
     focusAfterClose.current = undefined
   }, [files])
 
   function close(file: File) {
-    const remaining = files.filter(item => item !== file)
+    const remaining = files.filter((item) => item !== file)
     if (remaining.length) setActive(remaining[0])
     focusAfterClose.current = remaining[0]
     setFiles(remaining)
@@ -24,12 +25,16 @@ export function App() {
 
   return (
     <>
-      <div role="tablist" aria-label="Editor files" style={{ display: 'flex', gap: 8 }}>
-        {files.map(file => (
+      <div
+        role="tablist"
+        aria-label="Editor files"
+        style={{ display: 'flex', gap: 8 }}
+      >
+        {files.map((file) => (
           <div key={file}>
             <button
               type="button"
-              ref={element => {
+              ref={(element) => {
                 if (element) tabs.current.set(file, element)
                 else tabs.current.delete(file)
               }}
@@ -40,13 +45,19 @@ export function App() {
             >
               {file}
             </button>
-            <button type="button" aria-label={`Close ${file}`} onClick={() => close(file)}>
+            <button
+              type="button"
+              aria-label={`Close ${file}`}
+              onClick={() => close(file)}
+            >
               ×
             </button>
           </div>
         ))}
       </div>
-      <p role="tabpanel">{active === 'main.sql' ? 'SELECT 1;' : 'version: 1'}</p>
+      <p role="tabpanel">
+        {active === 'main.sql' ? 'SELECT 1;' : 'version: 1'}
+      </p>
     </>
   )
 }

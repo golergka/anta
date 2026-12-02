@@ -7,9 +7,13 @@ await runGrader(async ({ page, check }) => {
   await check('switching to Canada clears California', async () => {
     const initialState = await state.locator('option:checked').textContent()
     await country.selectOption({ label: 'Canada' })
-    return initialState === 'California'
-      && await state.inputValue() === ''
-      && await state.getByRole('option', { name: 'California', exact: true }).count() === 0
+    return (
+      initialState === 'California' &&
+      (await state.inputValue()) === '' &&
+      (await state
+        .getByRole('option', { name: 'California', exact: true })
+        .count()) === 0
+    )
   })
   await check('Ontario updates the summary', async () => {
     await state.selectOption({ label: 'Ontario' })

@@ -15,7 +15,9 @@ export function App() {
         <article key={title}>
           <h2>{title}</h2>
           <Text>{author}</Text>
-          <Text><time style={{ fontSize: 12, color: '#58655c' }}>{time}</time></Text>
+          <Text>
+            <time style={{ fontSize: 12, color: '#58655c' }}>{time}</time>
+          </Text>
           <Text>Workspace</Text>
           <strong>{status}</strong>
         </article>

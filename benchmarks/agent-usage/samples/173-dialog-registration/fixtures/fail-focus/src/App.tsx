@@ -8,12 +8,19 @@ export function App() {
   return (
     <main>
       <Button label="Delete draft" onClick={() => setOpen(true)} />
-      <Dialog open={open} header="Delete this draft?"
+      <Dialog
+        open={open}
+        header="Delete this draft?"
         onStateChange={(_event, detail) => setOpen(detail.next)}
-        footer={<>
-          <button type="button" onClick={() => setOpen(false)}>Cancel</button>
-          <Button label="Delete draft" onClick={() => setOpen(false)} />
-        </>}>
+        footer={
+          <>
+            <button type="button" onClick={() => setOpen(false)}>
+              Cancel
+            </button>
+            <Button label="Delete draft" onClick={() => setOpen(false)} />
+          </>
+        }
+      >
         <p>Deleting the draft cannot be undone.</p>
       </Dialog>
     </main>

@@ -13,8 +13,20 @@ export function App() {
 
   return (
     <main>
-      <Select label="Budget preset" options={presets} value={limit} onValueChange={value => setLimit(value ?? 20)} />
-      <Slider label="Budget limit" min={0} max={100} step={5} value={limit} onValueChange={setLimit} />
+      <Select
+        label="Budget preset"
+        options={presets}
+        value={limit}
+        onValueChange={(value) => setLimit(value ?? 20)}
+      />
+      <Slider
+        label="Budget limit"
+        min={0}
+        max={100}
+        step={5}
+        value={limit}
+        onValueChange={setLimit}
+      />
       <p>{`Limit: ${limit}`}</p>
       <Button label="Reset budget" onClick={() => setLimit(20)} />
     </main>

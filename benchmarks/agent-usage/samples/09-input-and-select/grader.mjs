@@ -6,7 +6,12 @@ async function gradeSearch({ page, check, isAnta, note }) {
   const values = {}
   async function matches(step, expected) {
     // Allow the controlled value to settle after React handles the input event.
-    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        ),
+    )
     values[step] = await field.inputValue()
     return values[step] === expected
   }
@@ -24,7 +29,12 @@ async function gradeSearch({ page, check, isAnta, note }) {
     return matches('cleared', '')
   })
   note('fieldValues', values)
-  note('eventInField', Object.values(values).some(value => /\[object (?:InputEvent|Event)\]/.test(value)))
+  note(
+    'eventInField',
+    Object.values(values).some((value) =>
+      /\[object (?:InputEvent|Event)\]/.test(value),
+    ),
+  )
   return isAntaInput(page, field, isAnta)
 }
 

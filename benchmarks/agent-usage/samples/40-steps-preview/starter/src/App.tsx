@@ -9,9 +9,13 @@ const options = [
 ]
 export function App() {
   const [phase, setPhase] = useState('details')
-  return <main>
-    <h1>Project setup</h1>
-    <Steps label="Setup" options={options} defaultValue="details" />
-    <p>Selected phase: <output>{phase}</output></p>
-  </main>
+  return (
+    <main>
+      <h1>Project setup</h1>
+      <Steps label="Setup" options={options} defaultValue="details" />
+      <p>
+        Selected phase: <output>{phase}</output>
+      </p>
+    </main>
+  )
 }

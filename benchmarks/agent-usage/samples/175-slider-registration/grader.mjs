@@ -3,16 +3,18 @@ import { runGrader } from '../../runner/suite.mjs'
 await runGrader(async ({ page, check }) => {
   const slider = page.getByRole('slider', { name: 'Volume' })
   async function shows(value) {
-    const display = page.getByText(new RegExp(`^(?:Volume:\\s*)?${value}(?:\\s*%)?$`, 'i')).filter({ visible: true })
+    const display = page
+      .getByText(new RegExp(`^(?:Volume:\\s*)?${value}(?:\\s*%)?$`, 'i'))
+      .filter({ visible: true })
     return display.first().isVisible()
   }
   await check('the visible default is 40', () => shows(40))
   await check('ArrowRight, Home, and End update the value', async () => {
     await slider.focus({ timeout: 1500 })
     await page.keyboard.press('ArrowRight')
-    if (!await shows(50)) return false
+    if (!(await shows(50))) return false
     await page.keyboard.press('Home')
-    if (!await shows(0)) return false
+    if (!(await shows(0))) return false
     await page.keyboard.press('End')
     return shows(100)
   })

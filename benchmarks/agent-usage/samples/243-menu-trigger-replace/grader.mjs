@@ -11,21 +11,36 @@ await runGrader(async ({ page, check, isAnta, note }) => {
   const menuHandle = await menu.elementHandle().catch(() => null)
   const oldHandle = await oldTrigger.elementHandle().catch(() => null)
 
-  const renamed = await check('Rename reveals the replacement trigger and status', async () => {
-    await oldTrigger.press('Enter')
-    await rename.click()
-    await rename.waitFor({ state: 'hidden' })
-    return await attachedAndPainted(newTrigger) && await attachedAndPainted(visibleText(page, 'Renamed'))
-  })
-  const replaced = renamed && await oldHandle?.evaluate(element => !element.isConnected)
-  const sameMenu = menuHandle && await menu.evaluate((element, original) => element === original, menuHandle)
+  const renamed = await check(
+    'Rename reveals the replacement trigger and status',
+    async () => {
+      await oldTrigger.press('Enter')
+      await rename.click()
+      await rename.waitFor({ state: 'hidden' })
+      return (
+        (await attachedAndPainted(newTrigger)) &&
+        (await attachedAndPainted(visibleText(page, 'Renamed')))
+      )
+    },
+  )
+  const replaced =
+    renamed && (await oldHandle?.evaluate((element) => !element.isConnected))
+  const sameMenu =
+    menuHandle &&
+    (await menu.evaluate(
+      (element, original) => element === original,
+      menuHandle,
+    ))
   note('sourceScore', replaced && sameMenu ? 1 : 0)
-  await check('The replacement trigger opens the menu and Archive works', async () => {
-    if (!renamed) return false
-    await newTrigger.press('Enter')
-    await archive.click()
-    return attachedAndPainted(visibleText(page, 'Archived'))
-  })
+  await check(
+    'The replacement trigger opens the menu and Archive works',
+    async () => {
+      if (!renamed) return false
+      await newTrigger.press('Enter')
+      await archive.click()
+      return attachedAndPainted(visibleText(page, 'Archived'))
+    },
+  )
   await Promise.all([menuHandle?.dispose(), oldHandle?.dispose()])
   return use
 })

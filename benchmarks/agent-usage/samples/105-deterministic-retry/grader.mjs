@@ -1,8 +1,13 @@
 import { runGrader } from '../../runner/suite.mjs'
-import { attachedAndPainted, visibleText, waitForVisible } from '../../runner/locators.mjs'
+import {
+  attachedAndPainted,
+  visibleText,
+  waitForVisible,
+} from '../../runner/locators.mjs'
 
 async function grade({ page, check }) {
-  const button = name => page.getByRole('button', { name, exact: true }).filter({ visible: true })
+  const button = (name) =>
+    page.getByRole('button', { name, exact: true }).filter({ visible: true })
   const load = button('Load activity')
   const retry = button('Retry')
   const failed = visibleText(page, 'Activity failed')
@@ -16,27 +21,40 @@ async function grade({ page, check }) {
       const observer = new MutationObserver(() => {
         const elements = document.querySelectorAll('body *')
         for (const element of elements) {
-          if (element.textContent.trim() === 'Loading activity'
-            && !element.closest('[aria-hidden="true"], [inert]')
-            && element.checkVisibility({ visibilityProperty: true, opacityProperty: true })) {
+          if (
+            element.textContent.trim() === 'Loading activity' &&
+            !element.closest('[aria-hidden="true"], [inert]') &&
+            element.checkVisibility({
+              visibilityProperty: true,
+              opacityProperty: true,
+            })
+          ) {
             window.activityLoadingSeen = true
             observer.disconnect()
             break
           }
         }
       })
-      observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true })
+      observer.observe(document.body, {
+        subtree: true,
+        childList: true,
+        characterData: true,
+        attributes: true,
+      })
     })
     await load.click()
     await waitForVisible(failed)
     return await page.evaluate(() => window.activityLoadingSeen)
   })
-  await check('first request fails deterministically', async () =>
-    await attachedAndPainted(failed) && await retry.count() === 1)
+  await check(
+    'first request fails deterministically',
+    async () =>
+      (await attachedAndPainted(failed)) && (await retry.count()) === 1,
+  )
   await check('retry succeeds and re-enables load', async () => {
     await retry.click()
     await waitForVisible(loaded)
-    return await attachedAndPainted(loaded) && await load.isEnabled()
+    return (await attachedAndPainted(loaded)) && (await load.isEnabled())
   })
   return true
 }

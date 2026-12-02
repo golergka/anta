@@ -8,8 +8,12 @@ export function App() {
     <main>
       <h1>Order 581</h1>
       <header onClick={() => setExpanded(!expanded)}>
-        <button type="button" aria-expanded={expanded}>Shipping details</button>
-        <button type="button" onClick={() => setPrepared(true)}>Prepare label</button>
+        <button type="button" aria-expanded={expanded}>
+          Shipping details
+        </button>
+        <button type="button" onClick={() => setPrepared(true)}>
+          Prepare label
+        </button>
       </header>
       {expanded && <p>Ground shipping</p>}
       {prepared && <p role="status">Label ready for order 581</p>}

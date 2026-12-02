@@ -11,9 +11,14 @@ await runGrader(async ({ page, check, isAnta, note }) => {
     return attachedAndPainted(visibleText(page, /^(?:Volume:\s*)?42%?$/i))
   })
   await check('Receipt serializes changed number', async () => {
-    const data = await form.evaluate(element => new FormData(element).get('volume'))
+    const data = await form.evaluate((element) =>
+      new FormData(element).get('volume'),
+    )
     await page.getByRole('button', { name: /^Submit\b/i }).click()
-    const receipt = page.locator('output,[aria-label="FormData receipt"]').filter({ visible: true }).first()
+    const receipt = page
+      .locator('output,[aria-label="FormData receipt"]')
+      .filter({ visible: true })
+      .first()
     const text = await receipt.innerText()
     note('submittedVolume', data)
     note('receipt', text)

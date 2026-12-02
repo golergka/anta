@@ -18,19 +18,27 @@ await runGrader(async ({ page, check, isAnta }) => {
     await page.waitForTimeout(100)
     return (await summary.textContent()).trim() === 'Keyword: canyon'
   })
-  await check('Apply dismisses the menu', async () => !(await field.isVisible()))
+  await check(
+    'Apply dismisses the menu',
+    async () => !(await field.isVisible()),
+  )
   await check('existing preset still applies and closes', async () => {
     if (!(await recent.isVisible())) await trigger.click()
     await recent.click()
     await page.waitForTimeout(100)
-    return (await summary.textContent()).trim() === 'Recent' && !(await recent.isVisible())
+    return (
+      (await summary.textContent()).trim() === 'Recent' &&
+      !(await recent.isVisible())
+    )
   })
   await check('All preset still applies and closes', async () => {
     await trigger.click()
     const all = menu.getByText('All', { exact: true })
     await all.click()
     await page.waitForTimeout(100)
-    return (await summary.textContent()).trim() === 'All' && !(await all.isVisible())
+    return (
+      (await summary.textContent()).trim() === 'All' && !(await all.isVisible())
+    )
   })
   await check('Cancel closes without changing the filter', async () => {
     await trigger.click()
@@ -38,7 +46,10 @@ await runGrader(async ({ page, check, isAnta }) => {
     await cancel.waitFor({ state: 'visible' })
     await cancel.click()
     await page.waitForTimeout(100)
-    return !(await cancel.isVisible()) && (await summary.textContent()).trim() === 'All'
+    return (
+      !(await cancel.isVisible()) &&
+      (await summary.textContent()).trim() === 'All'
+    )
   })
   return isAnta(menu, 'a-menu')
 })

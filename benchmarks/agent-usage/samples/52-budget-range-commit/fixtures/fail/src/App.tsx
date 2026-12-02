@@ -16,8 +16,15 @@ export function App() {
       {['Minimum', 'Maximum'].map((label, index) => (
         <label key={label} style={{ display: 'block' }}>
           {label}
-          <input type="range" min={0} max={100} step={10} value={draft[index]} style={{ width: 290 }}
-            onChange={event => update(index, event.target.valueAsNumber)} />
+          <input
+            type="range"
+            min={0}
+            max={100}
+            step={10}
+            value={draft[index]}
+            style={{ width: 290 }}
+            onChange={(event) => update(index, event.target.valueAsNumber)}
+          />
         </label>
       ))}
       <p>Draft range: {draft.join(' to ')}</p>

@@ -6,7 +6,13 @@ export function App() {
   const [query, setQuery] = useState('')
   return (
     <aside>
-      <Input type="search" aria-label="Search" placeholder="Search" value={query} onValueChange={setQuery} />
+      <Input
+        type="search"
+        aria-label="Search"
+        placeholder="Search"
+        value={query}
+        onValueChange={setQuery}
+      />
     </aside>
   )
 }

@@ -1,4 +1,28 @@
 import { useState } from 'react'
 import { Tabs } from '@antadesign/anta/bundle'
 import '@antadesign/anta/bundle.css'
-export function App() { const [view, setView] = useState('overview'); return <main><button onClick={() => setView('activity')}>Jump to Activity</button><div onKeyDown={event => { if (event.key === 'Home') setView('overview'); if (event.key === 'End') setView('settings') }}><Tabs label="Views" value={view} options={['overview','activity','settings'].map(value => ({ value, label: value[0].toUpperCase() + value.slice(1) }))} onStateChange={(_, { next }) => next && setView(next)} /></div><h2>{view[0].toUpperCase() + view.slice(1)}</h2></main> }
+export function App() {
+  const [view, setView] = useState('overview')
+  return (
+    <main>
+      <button onClick={() => setView('activity')}>Jump to Activity</button>
+      <div
+        onKeyDown={(event) => {
+          if (event.key === 'Home') setView('overview')
+          if (event.key === 'End') setView('settings')
+        }}
+      >
+        <Tabs
+          label="Views"
+          value={view}
+          options={['overview', 'activity', 'settings'].map((value) => ({
+            value,
+            label: value[0].toUpperCase() + value.slice(1),
+          }))}
+          onStateChange={(_, { next }) => next && setView(next)}
+        />
+      </div>
+      <h2>{view[0].toUpperCase() + view.slice(1)}</h2>
+    </main>
+  )
+}

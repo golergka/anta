@@ -3,10 +3,21 @@ import { attachedAndPainted } from '../../runner/locators.mjs'
 
 await runGrader(async ({ page, check, isAnta }) => {
   const trigger = page.getByRole('button', { name: /^Delete draft$/i }).first()
-  const dialog = page.getByRole('dialog').or(page.getByRole('alertdialog')).filter({ visible: true })
-  const cancel = page.getByRole('button', { name: /^Cancel$/i }).filter({ visible: true })
-  const focused = locator => locator.count().then(count => count === 1
-    && locator.evaluate(element => element.matches(':focus')))
+  const dialog = page
+    .getByRole('dialog')
+    .or(page.getByRole('alertdialog'))
+    .filter({ visible: true })
+  const cancel = page
+    .getByRole('button', { name: /^Cancel$/i })
+    .filter({ visible: true })
+  const focused = (locator) =>
+    locator
+      .count()
+      .then(
+        (count) =>
+          count === 1 &&
+          locator.evaluate((element) => element.matches(':focus')),
+      )
   const opened = await check('The confirmation dialog opens', async () => {
     await trigger.click()
     return attachedAndPainted(dialog)

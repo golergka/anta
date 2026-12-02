@@ -9,20 +9,42 @@ export function App() {
   const [query, setQuery] = useState('')
   return (
     <main>
-      <Tabs label="Report views" value={view}
-        options={[{ value: 'overview', label: 'Overview' }, { value: 'activity', label: 'Activity' }]}
+      <Tabs
+        label="Report views"
+        value={view}
+        options={[
+          { value: 'overview', label: 'Overview' },
+          { value: 'activity', label: 'Activity' },
+        ]}
         onStateChange={(_event, { next }) => {
           if (!next) return
           setView(next)
           const url = new URL(location.href)
           url.searchParams.set('view', next)
           history.pushState({}, '', url)
-        }} />
-      <label>Filter <input type="search" value={query} onChange={event => setQuery(event.target.value)} /></label>
+        }}
+      />
+      <label>
+        Filter{' '}
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      </label>
       {view === 'activity' ? (
-        <ul>{records.filter(record => record.toLowerCase().includes(query.toLowerCase()))
-          .map(record => <li key={record}>{record}</li>)}</ul>
-      ) : <h1>Overview</h1>}
+        <ul>
+          {records
+            .filter((record) =>
+              record.toLowerCase().includes(query.toLowerCase()),
+            )
+            .map((record) => (
+              <li key={record}>{record}</li>
+            ))}
+        </ul>
+      ) : (
+        <h1>Overview</h1>
+      )}
     </main>
   )
 }

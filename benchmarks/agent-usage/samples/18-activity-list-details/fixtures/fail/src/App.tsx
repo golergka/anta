@@ -8,7 +8,9 @@ const VIEWPORT_HEIGHT = 320
 
 const activities = Array.from({ length: 1000 }, (_, index) => {
   const id = String(index + 1).padStart(4, '0')
-  const time = new Date(Date.UTC(2026, 10, 20, 9, index)).toISOString().slice(0, 16)
+  const time = new Date(Date.UTC(2026, 10, 20, 9, index))
+    .toISOString()
+    .slice(0, 16)
   return {
     id,
     title: `Activity ${id}`,
@@ -18,7 +20,9 @@ const activities = Array.from({ length: 1000 }, (_, index) => {
 })
 
 export function App() {
-  const [selected, setSelected] = useState<(typeof activities)[number] | null>(null)
+  const [selected, setSelected] = useState<(typeof activities)[number] | null>(
+    null,
+  )
 
   return (
     <main className="activity">
@@ -31,7 +35,10 @@ export function App() {
           tabIndex={0}
           style={{ height: VIEWPORT_HEIGHT }}
         >
-          <div className="activity-extent" style={{ height: activities.length * ROW_HEIGHT }}>
+          <div
+            className="activity-extent"
+            style={{ height: activities.length * ROW_HEIGHT }}
+          >
             {activities.map((activity, index) => (
               <Button
                 key={activity.id}

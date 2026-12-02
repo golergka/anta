@@ -76,14 +76,19 @@ export function App() {
         <section className="report-body">
           <p className="kicker">Executive brief</p>
           <h2>Discovery is a practice, not a phase</h2>
-          <div className="summary-copy" dangerouslySetInnerHTML={{ __html: report.summary.html }} />
+          <div
+            className="summary-copy"
+            dangerouslySetInnerHTML={{ __html: report.summary.html }}
+          />
           <aside className="citation-block" aria-labelledby="citation-heading">
             <h3 id="citation-heading">{report.citation.heading}</h3>
             <div dangerouslySetInnerHTML={{ __html: report.citation.html }} />
           </aside>
         </section>
         <div className="copy-status" role="status" aria-live="polite">
-          {copied ? `${copied === 'summary' ? 'Summary' : 'Citation'} copied` : ''}
+          {copied
+            ? `${copied === 'summary' ? 'Summary' : 'Citation'} copied`
+            : ''}
         </div>
       </article>
     </main>

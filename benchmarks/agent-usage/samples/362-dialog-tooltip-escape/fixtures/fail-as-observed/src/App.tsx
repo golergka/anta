@@ -10,8 +10,13 @@ export function App() {
     <main className="app-shell">
       <section className="welcome-card" aria-labelledby="welcome-title">
         <p className="eyebrow">Preferences</p>
-        <Title id="welcome-title" level={1}>A quiet place to configure things</Title>
-        <Text>There are no settings to show yet. Open the dialog to explore the keyboard behavior.</Text>
+        <Title id="welcome-title" level={1}>
+          A quiet place to configure things
+        </Title>
+        <Text>
+          There are no settings to show yet. Open the dialog to explore the
+          keyboard behavior.
+        </Text>
         <Button priority="primary" onClick={() => setSettingsOpen(true)}>
           Open settings
         </Button>
@@ -27,7 +32,9 @@ export function App() {
           <Text>Manage your preferences here.</Text>
           <Button aria-label="Help" aria-description="More information">
             Help
-            <Tooltip delay={0} placement="top">More information</Tooltip>
+            <Tooltip delay={0} placement="top">
+              More information
+            </Tooltip>
           </Button>
         </div>
       </Dialog>
