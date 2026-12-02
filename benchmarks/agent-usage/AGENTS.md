@@ -130,9 +130,10 @@ in samples. Keep sample checks for the requested behavior and Anta use.
 
 ### Check for grading bias
 
-- For each check, identify the sentence in the prompt that justifies each
-  required label, role, structure, or action. Accept equivalent controls when
-  the prompt leaves the implementation open.
+- For each check, identify the requirement that justifies its labels, roles,
+  structure, and actions. Use the prompt, starter, docs, or standard engineering
+  practice as described above. Accept equivalent controls when the requirement
+  leaves the implementation open.
 - If the grader supports different implementations, add a fixture that uses a
   different structure or control. Link it from the sample README.
 - If one requirement can fail while another still works, assert both results
