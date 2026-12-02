@@ -60,6 +60,27 @@ class SourceViewTest(unittest.TestCase):
         self.assertIn("timed out waiting for Save", explain_grade(interrupted)[0])
         self.assertEqual(explain_grade({"use": None, "behaviorScore": 1}), [])
 
+    def test_shared_failures_appear_with_rubric_failures(self):
+        grade = {
+            "use": False,
+            "behaviorScore": 0.25,
+            "steps": {
+                "Enter activates Duplicate": False,
+                "Anta elements registered: a-menu, a-menu-item": False,
+                "Anta component styles loaded: a-menu": False,
+                "No uncaught browser errors: Error: bad handler": False,
+            },
+        }
+        reasons = explain_grade(grade, '## Scoring\n- **Use.** Use Anta Menu.\n')
+        self.assertTrue(any('Use Anta Menu' in reason for reason in reasons))
+        for check in grade['steps']:
+            self.assertIn(f'Behavior check failed: {check}.', reasons)
+        with tempfile.TemporaryDirectory() as temp:
+            write_source_view(Path(temp), {}, [], grade=grade)
+            page = (Path(temp) / 'index.html').read_text()
+            for check in grade['steps']:
+                self.assertIn(f'Behavior check failed: {check}.', page)
+
     def test_changed_files_are_separate_from_unchanged_files(self):
         with tempfile.TemporaryDirectory() as temp:
             write_source_view(Path(temp), {"src/App.tsx": "changed", "tsconfig.json": "unchanged"}, [],

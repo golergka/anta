@@ -4,6 +4,7 @@ import '@antadesign/anta/tokens.css'
 import '@antadesign/anta/elements/a-title.css'
 import '@antadesign/anta/elements/a-input'
 import '@antadesign/anta/elements/a-select'
+import '@antadesign/anta/elements/a-icon'
 import '@antadesign/anta/elements/a-menu'
 
 export function App() {

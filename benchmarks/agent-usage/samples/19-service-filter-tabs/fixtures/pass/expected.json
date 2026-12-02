@@ -1,1 +1,4 @@
-{"use": true, "behaviorScore": 1, "diagnostics": {"tabRegistration": "registered"}}
+{
+  "use": true,
+  "behaviorScore": 1
+}

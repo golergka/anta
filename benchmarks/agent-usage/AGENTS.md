@@ -47,10 +47,9 @@
 
 ## Write and test the grader
 
-The shared browser checks fail behavior for uncaught browser errors and Anta
-elements with no author styles. Do not repeat these checks in samples. The shared
-diagnostics report unregistered element candidates and missing global tokens.
-These diagnostics can include valid configurations and do not fail behavior.
+The shared browser checks fail behavior for browser errors, missing Anta element
+registration, component styles, and required tokens. Do not repeat these checks
+in samples. Keep sample checks for the requested behavior and Anta use.
 
 1. Describe the shortest browser or source check for each outcome in the
    sample's `README.md`. Ask a reviewer to identify plausible false passes and

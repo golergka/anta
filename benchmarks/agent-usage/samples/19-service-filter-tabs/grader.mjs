@@ -69,16 +69,7 @@ async function usesAntaTabs(isAnta, all, attention) {
   }
 }
 
-async function tabRegistration(all) {
-  if (await all.count() !== 1) return 'control-missing'
-  return all.evaluate(element => {
-    const strip = element.closest('a-tabs')
-    if (!strip || element.localName !== 'a-tab') return 'custom'
-    return strip.matches(':defined') && element.matches(':defined') ? 'registered' : 'unregistered'
-  })
-}
-
-async function serviceViews({ page, session, check, isAnta, reload, note }) {
+async function serviceViews({ page, session, check, isAnta, reload }) {
   const allName = /^All services$/i
   const attentionName = /^Needs attention\b/i
   const all = control(page, allName)
@@ -88,7 +79,6 @@ async function serviceViews({ page, session, check, isAnta, reload, note }) {
 
   await waitForVisible(all)
   const usesAnta = await usesAntaTabs(isAnta, all, attention)
-  note('tabRegistration', await tabRegistration(all))
   const initiallySelected = await activeView(session, allName, attentionName)
 
   await check('Needs attention shows the alert count beside its label', () => countVisible(attention))
