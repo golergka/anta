@@ -130,6 +130,49 @@ Keep error and pass results in the trial record.
 uv run --locked python calibration_results.py logs/my-batch/*.eval
 ```
 
+## Compare the shared prompt offline
+
+Prepare Anta once. Use the same task IDs, runtime, package, and model for both
+conditions. Keep the workers offline. Run this command with descriptive names
+for the two conditions:
+
+```sh
+uv run --locked python run.py eval --name "Offline cue" --no-publish suite.py \
+  -T agent_effort=low --sample-id 01-two-views,02-dismissible-notice --epochs 2
+```
+
+Set the shared prompt in `app_server.py` to `"Use anta.design."` for one run.
+Set it to `None` for the other run. Start a new evaluation after each edit.
+Restore the shared prompt after the comparison. Inspect records the prompt in
+the `developer_instructions` field of each sample.
+
+Compare behavior and use scores by task and repeat. Report execution errors
+separately. Read tool results to check whether a command retrieved content.
+Compare successful reads with source changes and the relevant grader checks.
+
+## Run the install and migration samples
+
+The onboarding starters have no Anta dependency. Workers can reach approved
+public documentation and the public npm catalog through separate local services.
+The services block access to `anta.design` and public benchmark sources.
+Anta's npm metadata and tarball come from the prepared development revision.
+The tarball contains version-matched Markdown. After installation, the app can
+read the guide in `node_modules/@antadesign/anta/docs/install-config.md`.
+
+The runner supports `npm install`, `pnpm add`, and `bun add` with the same
+tarball. Inspect checks the digest of the installed package.
+
+```sh
+uv run --locked python run.py eval --name "Anta onboarding" --no-publish suite.py \
+  -T cohort=onboarding --max-samples 2
+```
+
+To check all three package managers and the onboarding fixtures without inference:
+
+```sh
+uv run --locked python -m unittest discover -s tests -p test_onboarding.py -v
+```
+
 ## Test the graders without inference
 
 After building the runtime image and preparing Anta, run:
@@ -208,6 +251,6 @@ Workers share those image layers. The runner mounts the prepared Anta package an
 During preparation, npm records the local Anta tarball as a direct dependency in
 `package.json` and `package-lock.json`. npm updates both files offline.
 The runner copies both files into each worker and mounts the package in `node_modules`.
-The worker has no host checkout mount.
+The worker has no host checkout mount. The onboarding cohort uses the install setup above.
 Default tasks start with the empty app. Pass `-T cohort=existing-project` to run tasks that supply an app in `starter/src/`. The runner overlays that source before the agent starts. The runner copies grading scripts after the agent turn ends.
 The grader integration tests load their own fixtures in separate workers.

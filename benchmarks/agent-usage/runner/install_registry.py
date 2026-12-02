@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from threading import Thread
 from urllib.error import HTTPError, URLError
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qsl, quote, unquote, urlencode, urlsplit
 from urllib.request import ProxyHandler, Request, build_opener
 
 from bridge import relay
@@ -63,22 +63,41 @@ class DocumentationProxy(Handler):
 
 class Registry(Handler):
     def do_GET(self):
-        path = unquote(urlsplit(self.path).path)
-        if path == f"/{NAME}" or path == f"/{NAME}/{self.server.version}":
+        target = urlsplit(self.path)
+        path = unquote(target.path)
+        parts = path.split("/")
+        if (not path.startswith("/") or "%" in path or "\\" in path or
+                any(part in {"", ".", ".."} for part in parts[1:])):
+            self.send_error(400)
+            return
+        if path in {f"/{NAME}", f"/{NAME}/{self.server.version}", f"/{NAME}/latest"}:
             data = self.server.packument if path == f"/{NAME}" else self.server.manifest
             self.send_body(json.dumps(data).encode(), "application/json")
         elif path == TARBALL:
             self.send_body(self.server.tarball, "application/octet-stream")
-        elif path.startswith("/@antadesign/") or path.startswith("/-/"):
+        elif path == "/-/v1/search":
+            query = urlencode([(key, value) for key, value in parse_qsl(target.query)
+                               if key in {"text", "size", "from"}])
+            self.forward_public(path, query)
+        elif path.lower().startswith("/@antadesign/") or path.startswith("/-/"):
             self.send_error(404)
-        elif self.path.startswith("/") and not self.path.startswith("//"):
-            self.forward_public()
         else:
-            self.send_error(400)
+            self.forward_public(path)
 
-    def forward_public(self):
+    def forward_public(self, path, query=""):
         # Forward only registry reads, with no caller headers or credentials.
-        request = Request(REGISTRY + self.path, headers={"Accept": "application/json"})
+        # Keep the scope separator encoded for package metadata requests.
+        if path.startswith("/@") and path.count("/") >= 2 and "/-/" not in path:
+            scope, name, *suffix = path[1:].split("/")
+            path = "/" + quote(f"{scope}/{name}", safe="@")
+            if suffix:
+                path += "/" + quote("/".join(suffix), safe="/")
+        else:
+            path = quote(path, safe="/@")
+        address = REGISTRY + path
+        if query:
+            address += "?" + query
+        request = Request(address, headers={"Accept": "application/json"})
         try:
             response = build_opener(ProxyHandler({})).open(request, timeout=30)
         except HTTPError as error:
@@ -90,7 +109,15 @@ class Registry(Handler):
         with response:
             content_type = response.headers.get_content_type()
             if content_type == "application/json":
-                self.send_body(response.read().replace(REGISTRY.encode(), LOCAL_REGISTRY.encode()), content_type)
+                body = response.read()
+                if query:
+                    results = json.loads(body)
+                    for item in results.get("objects", []):
+                        package = item.get("package", {})
+                        if package.get("name") == NAME:
+                            package["version"] = self.server.version
+                    body = json.dumps(results).encode()
+                self.send_body(body.replace(REGISTRY.encode(), LOCAL_REGISTRY.encode()), content_type)
             else:
                 self.send_response(200)
                 self.send_header("Content-Type", content_type)

@@ -1,0 +1,1 @@
+Replace the help page's FAQ list with questions readers can expand and collapse using a mouse or keyboard. Keep the existing questions and answers, and keep the page working on the current static hosting setup.

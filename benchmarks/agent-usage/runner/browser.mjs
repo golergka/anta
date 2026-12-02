@@ -1,5 +1,4 @@
 import { chromium } from '/opt/benchmark/node_modules/playwright-core/index.mjs'
-import { createServer } from '/workspace/node_modules/vite/dist/node/index.js'
 
 function tracksCode(session) {
   const scripts = new Map()
@@ -74,7 +73,8 @@ async function hasInstalledCss(locator, tag, origin) {
 }
 
 export async function withBrowser(run, { appOrigin } = {}) {
-  const server = appOrigin ? null : await createServer({
+  const createServer = appOrigin ? null : (await import('/workspace/node_modules/vite/dist/node/index.js')).createServer
+  const server = createServer && await createServer({
     root: '/workspace',
     configFile: false,
     cacheDir: '/tmp/anta-benchmark-vite',

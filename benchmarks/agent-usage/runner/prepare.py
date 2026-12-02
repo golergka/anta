@@ -5,6 +5,7 @@ import hashlib
 import json
 import shutil
 import subprocess
+import sys
 import tarfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -79,7 +80,10 @@ def prepare(source_root=ROOT):
             raise RuntimeError(f"Update the runtime dependency pins and lockfile for {missing}")
 
         source = snapshot / "source"
-        shutil.copytree(source_root / "src", source)
+        shutil.copytree(source_root / "src", source, symlinks=True)
+        for path in source.rglob("*"):
+            if path.is_symlink() or path.name.lower() in {"benchmark", "benchmarks", ".git"}:
+                raise ValueError(f"Unexpected path in the Anta source snapshot: {path.relative_to(source)}")
         starter = snapshot / "starter"
         starter.mkdir()
         tarball.rename(starter / ".anta.tgz")
@@ -115,7 +119,7 @@ def prepare(source_root=ROOT):
             "anta_tarball_sha256": package_digest,
             "anta_version": package["version"],
             "anta_package_tree_sha256": subprocess.check_output(
-                ["python3", "-c", PACKAGE_FINGERPRINT, str(artifact / "package")],
+                [sys.executable, "-c", PACKAGE_FINGERPRINT, str(artifact / "package")],
                 text=True,
             ).strip(),
         }

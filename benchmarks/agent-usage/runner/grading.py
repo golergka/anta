@@ -16,7 +16,7 @@ root = Path('/workspace')
 files, omitted = {}, []
 extensions = {'.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.css', '.html', '.json', '.svg', '.md'}
 for base, dirs, names in os.walk(root, followlinks=False):
-    dirs[:] = sorted(d for d in dirs if d not in {'node_modules', 'dist', '.git', '.vite'} and not (Path(base) / d).is_symlink())
+    dirs[:] = sorted(d for d in dirs if d not in {'node_modules', 'dist', '.git', '.vite', '.next'} and not (Path(base) / d).is_symlink())
     for name in sorted(names):
         path = Path(base) / name
         relative = path.relative_to(root).as_posix()
@@ -76,10 +76,19 @@ def verify(worker, sample_id, sample_input=None, baseline=None):
             "exec", worker, "python", "-c", PACKAGE_FINGERPRINT, "/workspace/node_modules/@antadesign/anta",
             check=False,
         )
-        expected = load_manifest()["anta_package_tree_sha256"]
+        recorded_manifest = os.getenv("ANTA_BENCHMARK_MANIFEST")
+        manifest = json.loads(recorded_manifest) if recorded_manifest else load_manifest()
+        expected = manifest["anta_package_tree_sha256"]
         provenance = fingerprint.returncode == 0 and fingerprint.stdout.strip() == expected
-        outcome.setdefault("diagnostics", {})["evaluatedPackageInstalled"] = provenance
-        if not provenance:
+        diagnostics = outcome.setdefault("diagnostics", {})
+        diagnostics["evaluatedPackageInstalled"] = provenance
+        try:
+            app = json.loads(captured["files"].get("package.json", "{}"))
+            declared = (app.get("dependencies", {}) | app.get("devDependencies", {})).get("@antadesign/anta")
+        except (AttributeError, TypeError, ValueError):
+            declared = None
+        diagnostics["declaredAntaDependency"] = declared
+        if not provenance or not declared:
             outcome["use"] = False
     outcome["artifact"] = str(artifact.relative_to(HERE))
     if changed is not None:
@@ -92,18 +101,17 @@ def verify(worker, sample_id, sample_input=None, baseline=None):
     outcome["failure_explanations"] = explain_grade(outcome, sample_document)
     origin = os.environ.get("ANTA_PREVIEW_ORIGIN", "http://127.0.0.1:18765").rstrip("/")
     outcome["source_url"] = f"{origin}/{worker}/source/"
-    # Build the actual submitted app before the isolated worker is removed.
-    try:
-        if sample_id == "onboarding-settings":
-            raise ValueError("This app requires its Next.js server.")
-        built = docker("exec", worker, "./node_modules/.bin/vite", "build", "--configLoader", "native", "--base=./", timeout=90, check=False)
-        if built.returncode:
-            outcome["preview_error"] = (built.stderr or built.stdout)[-2000:]
-        else:
-            docker("cp", f"{worker}:/workspace/dist", str(artifact / "dist"))
-            outcome["preview_url"] = f"{origin}/{worker}/dist/"
-    except (subprocess.CalledProcessError, subprocess.TimeoutExpired, ValueError) as error:
-        outcome["preview_error"] = str(error)
+    # Static preview hosting can serve Vite output. Next.js requires a server.
+    if sample_id != "onboarding-settings":
+        try:
+            built = docker("exec", worker, "./node_modules/.bin/vite", "build", "--configLoader", "native", "--base=./", timeout=90, check=False)
+            if built.returncode:
+                outcome["preview_error"] = (built.stderr or built.stdout)[-2000:]
+            else:
+                docker("cp", f"{worker}:/workspace/dist", str(artifact / "dist"))
+                outcome["preview_url"] = f"{origin}/{worker}/dist/"
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+            outcome["preview_error"] = str(error)
     (artifact / "grade.json").write_text(json.dumps(outcome, indent=2) + "\n")
     write_source_view(artifact / "source", captured["files"], captured["omitted"],
                       sample_document=sample_document, agent_prompt=sample_input or "", grade=outcome, document_base=document_base,

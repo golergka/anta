@@ -87,6 +87,7 @@ def sample_workspace(manifest, *, install_network=None):
     if install_network:
         proxy = "http://127.0.0.1:3128"
         mounts = [
+            "--cap-add=CHOWN", "--cap-add=DAC_OVERRIDE",
             "--mount", f"type=volume,src={install_network},dst=/egress,readonly",
             "--env", f"HTTPS_PROXY={proxy}", "--env", f"https_proxy={proxy}",
             "--env", f"HTTP_PROXY={proxy}", "--env", f"http_proxy={proxy}",
@@ -139,7 +140,7 @@ def sample_workspace(manifest, *, install_network=None):
             raise RuntimeError(f"Worker did not start: {docker('logs', worker).stderr}")
         if install_network:
             docker("exec", "--user", "root", worker, "sh", "-ec",
-                   "rmdir node_modules/@antadesign/anta /opt/anta-source && chown -R agent:agent node_modules && chmod -R u+w node_modules")
+                   "rmdir node_modules/@antadesign/anta /opt/anta-source && chmod -R u+w node_modules && chown -R agent:agent node_modules")
         else:
             docker(
                 "exec", worker, "sh", "-ec",
@@ -227,7 +228,12 @@ def overlay_workspace(worker, directory, *, app_files=False):
             raise ValueError(f"Expected a browser title in {project_path}")
     files = sorted(source.rglob("*"))
     if app_files:
-        files += sorted((directory / "app").rglob("*"))
+        app = directory / "app"
+        if app.is_symlink():
+            raise ValueError(f"App source must be inside the starter: {app}")
+        if app.is_dir() and (directory / "package.json").is_file():
+            docker("exec", worker, "rm", "-rf", "src", "tsconfig.json", "index.html", "vite.config.mjs")
+        files += sorted(app.rglob("*"))
         files += [directory / name for name in (
             "index.html", "package.json", "package-lock.json", "tsconfig.json", "vite.config.mjs",
         ) if (directory / name).exists()]

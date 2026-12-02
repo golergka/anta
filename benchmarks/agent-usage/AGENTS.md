@@ -25,12 +25,14 @@
   such as “date picker” or “status badge.” Leave Anta component and API choices
   open. Keep package names, component names, failure hints, and grader rules
   out of every task prompt.
-- The runner tells every coding agent to use the installed Anta design system
-  in its shared developer instructions. Keep that instruction in the runner.
+- The runner can give the coding agent an Anta cue in its shared developer
+  instructions. Keep the cue in the runner.
 - Start greenfield samples with an empty app and the installed Anta reference.
   If the experiment requires existing code, use `starter/src/` and the explicit
   `existing-project` cohort. Keep graders and reference fixtures out of the
   coding agent's workspace.
+- For the onboarding cohort, start with Anta absent. Put only app files in
+  `starter/`. Give agents product requirements with no setup or import hints.
 - Use `starter/project.json` to name an existing app. Set `name` to a lowercase
   package name with hyphens between words. Set `title` to the browser title.
   Base both names on the existing app. Keep sample IDs, component choices, and
