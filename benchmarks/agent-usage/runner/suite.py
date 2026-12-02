@@ -99,10 +99,17 @@ def benchmark_result() -> Scorer:
 def sample_contexts(context_level: int, cohort: str | None) -> dict[str, int]:
     if context_level < 0:
         raise ValueError("Context level cannot be negative")
+    if cohort == "onboarding":
+        if context_level:
+            raise ValueError("Onboarding samples do not have context levels")
+        return {
+            sample.name: 0 for sample in sorted(SAMPLES.glob("onboarding-*"))
+            if (sample / "prompt.md").is_file()
+        }
     if cohort == "existing-project":
         return {
             sample.name: context_level for sample in sorted(SAMPLES.iterdir())
-            if (sample / "starter" / "src").is_dir()
+            if not sample.name.startswith("onboarding-") and (sample / "starter" / "src").is_dir()
             and (not context_level or (sample / "contexts" / str(context_level) / "prompt.md").is_file())
         }
     if cohort is not None:
@@ -112,7 +119,7 @@ def sample_contexts(context_level: int, cohort: str | None) -> dict[str, int]:
             calibrated = {**COHORTS["controls"], **COHORTS["reproductions"]}
             contexts = {}
             for sample in sorted(SAMPLES.iterdir()):
-                if not sample.is_dir():
+                if not sample.is_dir() or sample.name.startswith("onboarding-"):
                     continue
                 if sample.name in calibrated:
                     contexts[sample.name] = calibrated[sample.name]
@@ -124,11 +131,11 @@ def sample_contexts(context_level: int, cohort: str | None) -> dict[str, int]:
                     )
             return contexts
         if cohort not in COHORTS:
-            raise ValueError(f"Unknown cohort {cohort!r}. Choose from {', '.join(COHORTS)}, existing-project, baseline.")
+            raise ValueError(f"Unknown cohort {cohort!r}. Choose from {', '.join(COHORTS)}, existing-project, baseline, onboarding.")
         return COHORTS[cohort]
     return {
         sample.name: context_level for sample in sorted(SAMPLES.iterdir())
-        if sample.is_dir() and not (sample / "starter").is_dir()
+        if sample.is_dir() and not sample.name.startswith("onboarding-") and not (sample / "starter").is_dir()
     }
 
 
@@ -152,14 +159,17 @@ def anta_benchmark(
     if not dataset:
         raise ValueError(f"No samples define context level {context_level}")
     starters = None
-    if cohort in ("existing-project", "baseline"):
+    if cohort in ("existing-project", "baseline", "onboarding"):
         starters = {
             sample.id: SAMPLES / sample.id / "starter"
-            for sample in dataset if (SAMPLES / sample.id / "starter" / "src").is_dir()
+            for sample in dataset if (SAMPLES / sample.id / "starter").is_dir()
         }
     return Task(
         dataset=dataset,
-        solver=isolated_codex(agent_model, verify, effort=agent_effort, starters=starters),
+        solver=isolated_codex(
+            agent_model, verify, effort=agent_effort, starters=starters,
+            onboarding=cohort == "onboarding", timeout=300 if cohort == "onboarding" else 180,
+        ),
         scorer=benchmark_result(),
         headline_metric="benchmark_result.result",
         viewer=ViewerConfig(task_samples_view=TaskSamplesView(

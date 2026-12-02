@@ -17,7 +17,7 @@ def build_runtime():
             context / "starter",
             ignore=shutil.ignore_patterns("node_modules", "dist"),
         )
-        for file in ("Dockerfile", "bridge.py", "proxy.py"):
+        for file in ("Dockerfile", "bridge.py", "proxy.py", "install_registry.py"):
             shutil.copy2(HERE / file, context)
         image_id = context / "runtime.iid"
         docker(

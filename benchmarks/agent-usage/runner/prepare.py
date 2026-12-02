@@ -14,6 +14,36 @@ ROOT = HERE.parents[2]
 BUILD = HERE / ".build"
 
 
+def check_package(archive):
+    published_paths = {"dist", "docs", "package.json", "readme.md", "license.md",
+                       "notices.md", "theme-antithesis-license.md"}
+    for member in archive.getmembers():
+        parts = Path(member.name).parts
+        if (len(parts) < 2 or parts[0] != "package" or parts[1].lower() not in published_paths
+                or any(part.lower() in {"benchmark", "benchmarks", ".git", ".."} for part in parts)
+                or not (member.isfile() or member.isdir())):
+            raise ValueError(f"Unexpected file in the Anta package: {member.name}")
+
+
+PACKAGE_FINGERPRINT = """
+import hashlib
+from pathlib import Path
+import sys
+
+digest = hashlib.sha256()
+package = Path(sys.argv[1])
+if not (package / "package.json").is_file():
+    sys.exit(1)
+for path in sorted(package.rglob("*")):
+    relative = path.relative_to(package)
+    if "node_modules" not in relative.parts and path.is_file():
+        digest.update(relative.as_posix().encode() + b"\\0")
+        with path.open("rb") as stream:
+            digest.update(hashlib.file_digest(stream, "sha256").digest())
+print(digest.hexdigest())
+"""
+
+
 def prepare(source_root=ROOT):
     commit = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=source_root, text=True
@@ -36,6 +66,7 @@ def prepare(source_root=ROOT):
         snapshot = staging / "snapshot"
         snapshot.mkdir()
         with tarfile.open(tarball) as archive:
+            check_package(archive)
             archive.extractall(snapshot, filter="data")
         package = json.loads((snapshot / "package" / "package.json").read_text())
         template = HERE / "starter"
@@ -82,6 +113,11 @@ def prepare(source_root=ROOT):
             "anta_commit": commit,
             "dirty_checkout": dirty,
             "anta_tarball_sha256": package_digest,
+            "anta_version": package["version"],
+            "anta_package_tree_sha256": subprocess.check_output(
+                ["python3", "-c", PACKAGE_FINGERPRINT, str(artifact / "package")],
+                text=True,
+            ).strip(),
         }
         pending = staging / "package.json"
         pending.write_text(json.dumps(manifest, indent=2) + "\n")

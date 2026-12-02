@@ -15,7 +15,7 @@ from dotenv import dotenv_values, load_dotenv
 from huggingface_hub import HfApi, get_token
 
 from publish import publish
-from workspace import HERE, docker, load_manifest, load_runtime
+from workspace import BUILD, HERE, docker, load_manifest, load_runtime
 
 DEFAULT_AUTH_VOLUME = "anta-benchmark-codex-auth"
 DEFAULT_AGENT_MODEL = "gpt-5.6-luna"
@@ -59,6 +59,34 @@ def install_host_auth(controller, auth):
         stdout=subprocess.DEVNULL,
         check=True,
     )
+
+
+@contextmanager
+def install_network(manifest):
+    name = "anta-install-" + uuid4().hex
+    artifact = BUILD / manifest["anta_artifact"]
+    if not (artifact / "starter" / ".anta.tgz").is_file():
+        raise RuntimeError("Run prepare.py before starting the install registry")
+    with ExitStack() as cleanup:
+        docker("volume", "create", name)
+        cleanup.callback(docker, "volume", "rm", name)
+        docker(
+            "run", "-d", "--name", name, "--pull=never", "--init",
+            "--cap-drop=ALL", "--security-opt=no-new-privileges", "--read-only",
+            "--mount", f"type=volume,src={name},dst=/egress",
+            "--mount", f"type=bind,src={artifact},dst=/package,readonly",
+            "--entrypoint", "python", manifest["runtime_image"], "/opt/install_registry.py", "/package",
+        )
+        cleanup.callback(remove, name)
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline:
+            ready = docker("exec", name, "test", "-S", "/egress/registry.sock", check=False)
+            if ready.returncode == 0:
+                break
+            time.sleep(0.1)
+        else:
+            raise RuntimeError(f"The install registry did not start: {docker('logs', name).stdout}")
+        yield name
 
 
 @contextmanager
@@ -184,7 +212,8 @@ def main():
     auth = host_auth() if args.action == "eval" and args.auth_volume is None else None
     auth_volume = None if auth else args.auth_volume or DEFAULT_AUTH_VOLUME
     manifest = load_manifest() if args.action == "eval" else load_runtime()
-    with infrastructure(auth_volume, manifest) as controller:
+    with ExitStack() as cleanup:
+        controller = cleanup.enter_context(infrastructure(auth_volume, manifest))
         if args.action == "login":
             subprocess.run(
                 [
@@ -216,6 +245,10 @@ def main():
             "ANTA_CONTROLLER": controller,
             "ANTA_BENCHMARK_MANIFEST": json.dumps(manifest),
         }
+        if "cohort=onboarding" in args.task_arg:
+            eval_env["ANTA_INSTALL_NETWORK"] = cleanup.enter_context(install_network(manifest))
+        else:
+            eval_env.pop("ANTA_INSTALL_NETWORK", None)
         eval_env.pop("HF_TOKEN", None)
         subprocess.run(
             [sys.executable, str(HERE / "inspect_codex.py"), "eval", *remaining],

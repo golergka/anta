@@ -4,12 +4,12 @@ RUN useradd --uid 10001 --create-home agent \
     && install -d -o agent -g agent -m 0700 /home/agent/.codex \
     && install -d -o agent -g agent /egress \
     && apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates chromium-headless-shell fonts-liberation git python-is-python3 ripgrep \
+    && apt-get install -y --no-install-recommends ca-certificates curl chromium-headless-shell fonts-liberation git python-is-python3 ripgrep \
     && rm -rf /var/lib/apt/lists/* \
-    && npm install --cache /tmp/anta-npm -g --no-audit --no-fund @openai/codex@0.144.1 \
+    && npm install --cache /tmp/anta-npm -g --no-audit --no-fund @openai/codex@0.144.1 pnpm@10.11.1 bun@1.2.21 \
     && npm install --cache /tmp/anta-npm --prefix /opt/benchmark --no-audit --no-fund playwright-core@1.63.0 pngjs@7.0.0 \
     && rm -rf /tmp/anta-npm
-COPY bridge.py proxy.py /opt/
+COPY bridge.py proxy.py install_registry.py /opt/
 WORKDIR /workspace
 COPY starter/package*.json ./
 RUN npm ci --cache /tmp/anta-npm --no-audit --no-fund \
