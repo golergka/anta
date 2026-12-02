@@ -26,7 +26,7 @@ Run `build_runtime.py` after changes to the container setup, starter, or depende
 Reuse the runtime and Anta package for prompt and grader edits.
 On a host with an existing Codex CLI sign-in, the runner reads its ChatGPT session from `auth.json`.
 It passes the session to the temporary controller and keeps the refresh token on the host.
-If the host session expires, renew it in the host CLI.
+The runner checks the session expiry before launch. Renew an expiring session in the host CLI.
 
 To use a separate login for evaluations, set `ANTA_CODEX_HOME` in `runner/.env`.
 Set its value to the directory that contains that login's `auth.json`.
@@ -93,7 +93,7 @@ uv run --locked python run.py eval --name "Anta baseline" suite.py \
 ```
 
 To build Anta from a separate checkout, pass its path to
-`prepare.py --source-root`. Inspect records the Anta revision and package hash.
+`prepare.py --source-root`. Inspect records the Anta package revision and hash, as well as the runner checkout revision.
 
 Use `cohort=reproductions` to select variants with prior evidence of a target mistake.
 Use `cohort=controls` to select variants with prior evidence of the requested behavior. Some earlier runs supplied app code.

@@ -1,9 +1,11 @@
 """Check evaluation naming and publication without running an agent."""
 
+import base64
 import json
 import os
 import subprocess
 import sys
+import time
 import unittest
 from contextlib import contextmanager
 from pathlib import Path
@@ -20,6 +22,13 @@ def fake_infrastructure(_auth_volume, _manifest):
 
 
 class RunPublishing(unittest.TestCase):
+    def setUp(self):
+        revision = patch.object(run, "runner_revision", return_value={
+            "runner_commit": "runner-test", "runner_dirty_checkout": False,
+        })
+        revision.start()
+        self.addCleanup(revision.stop)
+
     def test_runner_config_selects_codex_home_and_prevents_fallback(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -27,11 +36,12 @@ class RunPublishing(unittest.TestCase):
             default_home.mkdir()
             alternate_home = root / "alternate"
             alternate_home.mkdir()
+            payload = base64.urlsafe_b64encode(json.dumps({"exp": time.time() + 600}).encode()).decode().rstrip("=")
             for home in (default_home, alternate_home):
                 (home / "auth.json").write_text(json.dumps({
                     "auth_mode": "chatgpt",
                     "tokens": {
-                        "access_token": "access",
+                        "access_token": f"header.{payload}.signature",
                         "id_token": "id",
                         "account_id": home.name,
                         "refresh_token": "refresh",
@@ -40,7 +50,11 @@ class RunPublishing(unittest.TestCase):
             (root / ".env").write_text(f"ANTA_CODEX_HOME={alternate_home}\n")
 
             with patch.object(run, "HERE", root), patch.dict(os.environ, {"CODEX_HOME": str(default_home)}, clear=True):
-                tokens = run.host_auth()["tokens"]
+                snapshot = run.host_auth()
+                target = root / "snapshot"
+                snapshot.install([sys.executable, "-c", "import sys; open(sys.argv[1], 'w').write(sys.stdin.read())",
+                                  str(target)])
+                tokens = json.loads(target.read_text())["tokens"]
                 self.assertEqual(tokens["account_id"], "alternate")
                 self.assertEqual(tokens["refresh_token"], "")
                 (alternate_home / "auth.json").unlink()
@@ -60,6 +74,7 @@ class RunPublishing(unittest.TestCase):
                 self.assertIn("run_name=Baseline run", command)
                 self.assertNotIn("HF_TOKEN", kwargs["env"])
                 self.assertEqual(kwargs["env"]["ANTA_BENCHMARK_MANIFEST"], '{"anta_commit": "test"}')
+                self.assertEqual(json.loads(kwargs["env"]["ANTA_BENCHMARK_RUNNER"])["runner_commit"], "runner-test")
                 self.assertEqual(command[command.index("--model") + 1], "codex/gpt-5.6-luna")
                 self.assertIn("agent_model=gpt-5.6-luna", command)
 

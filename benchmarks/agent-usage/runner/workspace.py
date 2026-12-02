@@ -1,5 +1,6 @@
 """Give each Inspect sample a fresh Docker executor."""
 
+import atexit
 import asyncio
 import json
 import os
@@ -8,6 +9,7 @@ import subprocess
 import tarfile
 import time
 from contextlib import asynccontextmanager, contextmanager
+from functools import partial
 from pathlib import Path
 from tempfile import TemporaryFile
 from uuid import uuid4
@@ -16,7 +18,7 @@ from coloph_agent_inspect.codex import codex_solver
 from coloph_agent_runtime import CodexRunOptions
 from inspect_ai.solver import solver
 
-from app_server import SHARED_INSTRUCTIONS, AppServer, SampleClient
+from app_server import SHARED_INSTRUCTIONS, capture_session, start_app_server
 
 HERE = Path(__file__).resolve().parent
 BUILD = HERE / ".build"
@@ -263,7 +265,8 @@ def isolated_codex(agent_model, verify, timeout=180, *, effort=None, starters=No
             raise RuntimeError("Run Inspect through uv run python run.py eval")
         manifest = json.loads(os.environ["ANTA_BENCHMARK_MANIFEST"])
         if shared_server is None:
-            shared_server = AppServer(controller)
+            shared_server = start_app_server(controller)
+            atexit.register(shared_server.close)
         network = os.getenv("ANTA_INSTALL_NETWORK") if onboarding else None
         if onboarding and not network:
             raise RuntimeError("Start the onboarding cohort through run.py")
@@ -277,18 +280,19 @@ def isolated_codex(agent_model, verify, timeout=180, *, effort=None, starters=No
             from grading import capture_source
             baseline = await asyncio.to_thread(capture_source, worker)
             state.metadata.update(manifest)
+            state.metadata.update(json.loads(os.environ["ANTA_BENCHMARK_RUNNER"]))
             state.metadata.update(
                 inference="chatgpt", worker=worker, controller=controller,
                 developer_instructions=SHARED_INSTRUCTIONS,
                 package_setup="registry" if onboarding else "preinstalled",
             )
             async with executor_connection(controller, worker) as url:
-                client = SampleClient(shared_server, worker, url)
+                client = shared_server.client(worker, url, developer_instructions=SHARED_INSTRUCTIONS)
                 run = codex_solver(
                     cwd=WORKSPACE,
                     records=HERE / "agent-runs",
                     client=client,
-                    session_capture=client.capture_session,
+                    session_capture=partial(capture_session, controller, shared_server),
                     options=CodexRunOptions(
                         model=agent_model,
                         effort=effort,

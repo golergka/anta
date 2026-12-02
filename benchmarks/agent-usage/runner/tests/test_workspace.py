@@ -8,27 +8,22 @@ from pathlib import Path
 from subprocess import run as run_process
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 
-from app_server import SHARED_INSTRUCTIONS, SampleClient
+from app_server import start_app_server
 from run import infrastructure
 from workspace import overlay_workspace, sample_workspace
 
 
 class SampleThread(unittest.TestCase):
-    def test_shared_instructions_go_to_thread_start(self):
-        server = Mock()
-        server.request.side_effect = [None, RuntimeError("stop after thread start")]
-        client = SampleClient(server, "worker", "worker URL")
-        options = SimpleNamespace(timeout_seconds=10, model="luna", ephemeral=True, sandbox="read-only")
+    def test_app_server_uses_the_trusted_controller(self):
+        with patch("app_server.CodexAppServer") as server:
+            self.assertIs(start_app_server("controller"), server.return_value)
 
-        with self.assertRaisesRegex(RuntimeError, "stop after thread start"):
-            client.run("Sample task", cwd="/workspace", options=options, on_event=Mock())
-
-        method, params = server.request.call_args.args
-        self.assertEqual(method, "thread/start")
-        self.assertEqual(params["developerInstructions"], SHARED_INSTRUCTIONS)
-        self.assertNotIn("Sample task", params["developerInstructions"])
+        command, = server.call_args.args
+        self.assertEqual(command[:4], ["docker", "exec", "-i", "controller"])
+        self.assertIn("app-server", command)
+        self.assertIn('web_search="disabled"', command)
 
 
 class WorkerMounts(unittest.TestCase):
