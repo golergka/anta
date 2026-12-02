@@ -1,6 +1,5 @@
-"""Build and package Anta on the host for offline benchmark workers."""
+"""Copy the active checkout’s Anta package and source for offline workers."""
 
-import argparse
 import hashlib
 import json
 import shutil
@@ -45,13 +44,19 @@ print(digest.hexdigest())
 """
 
 
-def prepare():
+def copy_checkout_package():
     source_root = ROOT
     commit = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=source_root, text=True
     ).strip()
     dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=source_root))
-    subprocess.run(["pnpm", "run", "build"], cwd=source_root, check=True)
+    # The package's tracked docs belong to the checkout. Build only the dist
+    # files, from an empty output directory, so the copy uses those exact docs.
+    dist = source_root / "dist"
+    if dist.exists():
+        shutil.rmtree(dist)
+    for target in ("build:js", "build:css", "build:bundle", "build:types"):
+        subprocess.run(["pnpm", "run", target], cwd=source_root, stdout=sys.stderr, check=True)
     BUILD.mkdir(exist_ok=True)
     with TemporaryDirectory(prefix="anta-preparation-", dir=BUILD) as temporary:
         staging = Path(temporary)
@@ -127,9 +132,3 @@ def prepare():
         pending = staging / "package.json"
         pending.write_text(json.dumps(manifest, indent=2) + "\n")
         pending.replace(BUILD / "package.json")
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.parse_args()
-    prepare()

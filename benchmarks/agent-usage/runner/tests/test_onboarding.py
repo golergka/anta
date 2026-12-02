@@ -5,7 +5,7 @@ import os
 import unittest
 
 from grading import SAMPLES, verify
-from prepare import PACKAGE_FINGERPRINT
+from checkout_package import PACKAGE_FINGERPRINT
 from run import install_network
 from workspace import docker, load_manifest, overlay_workspace, sample_workspace
 

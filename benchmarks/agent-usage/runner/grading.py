@@ -4,7 +4,7 @@ import json
 import os
 import subprocess
 
-from prepare import PACKAGE_FINGERPRINT
+from checkout_package import PACKAGE_FINGERPRINT
 from source_view import write_source_view
 from grade_explanation import explain_grade
 from workspace import HERE, docker, load_manifest

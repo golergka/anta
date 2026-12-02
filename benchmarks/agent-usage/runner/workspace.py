@@ -74,7 +74,7 @@ def load_runtime():
 def load_manifest():
     prepared = BUILD / "package.json"
     if not prepared.is_file():
-        raise RuntimeError("Run uv run python prepare.py to package Anta")
+        raise RuntimeError("Start an evaluation through run.py to copy the checkout package")
     return {**json.loads(prepared.read_text()), **load_runtime()}
 
 
@@ -83,7 +83,7 @@ def sample_workspace(manifest, *, install_network=None):
     worker = "anta-worker-" + uuid4().hex
     artifact = BUILD / manifest["anta_artifact"]
     if not (artifact / "starter" / ".anta.tgz").is_file():
-        raise RuntimeError("Run uv run python prepare.py to refresh the prepared Anta package")
+        raise RuntimeError("The checkout package is missing. Start a new evaluation through run.py.")
     if install_network:
         proxy = "http://127.0.0.1:3128"
         mounts = [

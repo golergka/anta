@@ -16,6 +16,7 @@ from dotenv import dotenv_values, load_dotenv
 from huggingface_hub import HfApi, get_token
 from inspect_ai.log import read_eval_log
 
+from checkout_package import copy_checkout_package
 from publish import publish
 from workspace import BUILD, HERE, docker, load_manifest, load_runtime
 
@@ -75,7 +76,7 @@ def require_checkout_package(manifest):
         check=False,
     )
     if manifest.get("dirty_checkout") or changed.returncode:
-        raise SystemExit("Run uv run python prepare.py from the clean benchmark checkout before evaluating.")
+        raise SystemExit("The benchmark package differs from the active checkout. Start a new evaluation from a clean checkout.")
 
 
 @contextmanager
@@ -83,7 +84,7 @@ def install_network(manifest):
     name = "anta-install-" + uuid4().hex
     artifact = BUILD / manifest["anta_artifact"]
     if not (artifact / "starter" / ".anta.tgz").is_file():
-        raise RuntimeError("Run prepare.py before starting the install registry")
+        raise RuntimeError("The checkout package is missing before starting the install registry.")
     with ExitStack() as cleanup:
         docker("volume", "create", name)
         cleanup.callback(docker, "volume", "rm", name)
@@ -232,6 +233,8 @@ def main():
     if args.action == "login":
         manifest = load_runtime()
     else:
+        if args.action == "eval":
+            copy_checkout_package()
         manifest = load_manifest()
         require_checkout_package(manifest)
         revision = runner_revision()

@@ -31,6 +31,9 @@ class RunPublishing(unittest.TestCase):
         package_check = patch.object(run, "require_checkout_package")
         package_check.start()
         self.addCleanup(package_check.stop)
+        copy_package = patch.object(run, "copy_checkout_package")
+        self.copy_package = copy_package.start()
+        self.addCleanup(copy_package.stop)
 
     def test_runner_config_selects_codex_home_and_prevents_fallback(self):
         with TemporaryDirectory() as directory:
@@ -90,6 +93,7 @@ class RunPublishing(unittest.TestCase):
                 run.main()
             command = execute.call_args.args[0]
             self.assertEqual(command[2:4], ["eval-retry", str(log.resolve())])
+            self.copy_package.assert_not_called()
             self.assertEqual(execute.call_args.kwargs["env"]["ANTA_INSTALL_NETWORK"], "controller")
 
             spec.metadata["benchmark_environment"] = "mismatch"

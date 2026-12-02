@@ -16,14 +16,12 @@ pnpm install --frozen-lockfile
 cd benchmarks/agent-usage/runner
 uv sync --locked
 uv run python build_runtime.py
-uv run python prepare.py
 uv run python run.py eval --name "Smoke sample" --no-publish smoke.py
 uv run inspect view
 ```
 
-Run `prepare.py` after changes to Anta. It builds and packs Anta on the host.
 Run `build_runtime.py` after changes to the container setup, starter, or dependency pins.
-Reuse the runtime and Anta package for prompt and grader edits.
+Reuse the runtime for prompt and grader edits. The runner builds Anta on the host and copies the package and source from the active checkout.
 On a host with an existing Codex CLI sign-in, the runner reads its ChatGPT session from `auth.json`.
 It passes the session to the temporary controller and keeps the refresh token on the host.
 The runner checks the session expiry before launch. Renew an expiring session in the host CLI.
@@ -111,8 +109,8 @@ or errored samples. A failed benchmark score counts as a completed sample.
 Use the newest log for another retry. The runner checks the environment
 recorded in the log before it starts the controller.
 
-Prepare Anta from this checkout. Inspect records the Anta package revision,
-package hash, and runner revision.
+Inspect records the checkout revision and the package hash. Workers receive
+Anta source and package files without the benchmark directory.
 
 Use `cohort=reproductions` to select variants with prior evidence of a target mistake.
 Use `cohort=controls` to select variants with prior evidence of the requested behavior. Some earlier runs supplied app code.
