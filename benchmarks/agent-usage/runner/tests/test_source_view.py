@@ -91,6 +91,18 @@ class SourceViewTest(unittest.TestCase):
             for check in grade['steps']:
                 self.assertIn(f'Behavior check failed: {check}.', page)
 
+    def test_reports_all_authored_use_failures(self):
+        reasons = explain_grade({"use": False, "behaviorScore": 1, "useFailures": [
+            "The menu is missing.", "The button is not registered.",
+        ]})
+        self.assertEqual(reasons, ["The menu is missing.", "The button is not registered."])
+
+    def test_reports_use_and_source_failures_together(self):
+        reasons = explain_grade({"use": False, "behaviorScore": 1, "sourceScore": 0,
+                                 "useFailures": ["The menu is missing."],
+                                 "sourceFailures": ["The trigger was not replaced.", "The menu was remounted."]})
+        self.assertEqual(reasons, ["The menu is missing.", "The trigger was not replaced.", "The menu was remounted."])
+
     def test_changed_files_are_separate_from_unchanged_files(self):
         with tempfile.TemporaryDirectory() as temp:
             write_source_view(Path(temp), {"src/App.tsx": "changed", "tsconfig.json": "unchanged"}, [],

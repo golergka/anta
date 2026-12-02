@@ -2,9 +2,9 @@ import { TimeoutError } from '../../runner/browser.mjs'
 import { runGrader } from '../../runner/suite.mjs'
 import { visibleText, waitForContent, attachedAndPainted } from '../../runner/locators.mjs'
 
-async function observeBannerDismiss(page, isAnta, notice, dismiss) {
+async function observeBannerDismiss(page, requireAnta, notice, dismiss) {
   const banner = page.locator('a-banner').filter({ has: notice }).filter({ has: dismiss })
-  if (await banner.count() !== 1 || !await isAnta(banner, 'a-banner')) return null
+  if (!await requireAnta(banner, 'a-banner', 'Anta Banner containing Example notice and Dismiss')) return null
   return banner.evaluateHandle(node => {
     const observation = { requested: false }
     node.addEventListener('statechange', event => {
@@ -14,10 +14,11 @@ async function observeBannerDismiss(page, isAnta, notice, dismiss) {
   })
 }
 
-async function dismissibleNotice({ page, reload, check, isAnta }) {
+async function dismissibleNotice({ page, reload, check, requireUse, requireAnta }) {
   const notice = visibleText(page, 'Example notice')
   const dismiss = page.getByRole('button', { name: 'Dismiss', exact: true }).filter({ visible: true })
   let useBanner = false
+  let hadObservation = false
 
   for (const action of ['pointer', 'Enter']) {
     if (action === 'Enter') await reload()
@@ -25,7 +26,7 @@ async function dismissibleNotice({ page, reload, check, isAnta }) {
     await check(`${action}: starts with notice and Dismiss visible`, async () => (
       await attachedAndPainted(notice) && await attachedAndPainted(dismiss)
     ))
-    const observation = action === 'pointer' ? await observeBannerDismiss(page, isAnta, notice, dismiss) : null
+    const observation = action === 'pointer' ? await observeBannerDismiss(page, requireAnta, notice, dismiss) : null
     await check(`${action}: dismisses notice`, async () => {
       if (!await attachedAndPainted(notice) || !await attachedAndPainted(dismiss)) return false
       const button = dismiss.first()
@@ -43,10 +44,12 @@ async function dismissibleNotice({ page, reload, check, isAnta }) {
       return !await attachedAndPainted(notice)
     })
     if (observation) {
+      hadObservation = true
       useBanner = await observation.evaluate(record => record.requested)
       await observation.dispose()
     }
   }
+  if (hadObservation) await requireUse('The Anta Banner dismiss action did not request the closed state.', () => useBanner)
   return useBanner
 }
 

@@ -39,5 +39,5 @@ await onboarding(async ({ page, origin, check, uses }) => {
     await navigate(() => page.reload({ waitUntil: 'networkidle' }))
     return await email.inputValue() === value
   })
-  return uses(['a-button', 'a-input'])
+  return uses(['a-button', 'a-input'], 'Expected at least one registered Anta control in settings.')
 }, { production: 'next' })

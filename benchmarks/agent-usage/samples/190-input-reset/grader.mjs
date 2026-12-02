@@ -1,9 +1,9 @@
 import { TimeoutError } from '../../runner/browser.mjs'
 import { runGrader } from '../../runner/suite.mjs'
-import { isAntaInput, labeledInput } from '../../runner/input-field.mjs'
+import { requireAntaInput, labeledInput } from '../../runner/input-field.mjs'
 import { attachedAndPainted, visibleText } from '../../runner/locators.mjs'
 
-await runGrader(async ({ page, check, isAnta }) => {
+await runGrader(async ({ page, check, requireUse, requireAnta }) => {
   const name = labeledInput(page, /^Name$/i)
   const reset = page.getByRole('button', { name: /^Reset$/i })
   const edited = visibleText(page, /\bLin\b/i)
@@ -21,5 +21,5 @@ await runGrader(async ({ page, check, isAnta }) => {
     })
     return previewWasEdited && await attachedAndPainted(original)
   })
-  return isAntaInput(page, name, isAnta)
+  return requireAntaInput(page, name, requireUse, requireAnta, 'Name field')
 })

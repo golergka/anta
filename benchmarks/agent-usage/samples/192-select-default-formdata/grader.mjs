@@ -2,10 +2,10 @@ import { TimeoutError } from '../../runner/browser.mjs'
 import { runGrader } from '../../runner/suite.mjs'
 import { attachedAndPainted } from '../../runner/locators.mjs'
 
-await runGrader(async ({ page, check, isAnta, note }) => {
+await runGrader(async ({ page, check, requireAnta, note }) => {
   const picker = page.locator('a-menu')
   const receipt = page.getByText(/\bstandard\b/i).filter({ visible: true })
-  const use = await isAnta(picker, 'a-menu')
+  const use = await requireAnta(picker, 'a-menu', 'Anta menu for the default select value')
   await page.evaluate(() => {
     document.addEventListener('submit', event => {
       document.documentElement.dataset.submittedValues = JSON.stringify(

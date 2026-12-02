@@ -1,7 +1,7 @@
 import { runGrader } from '../../runner/suite.mjs'
 import { labeledInput } from '../../runner/input-field.mjs'
 
-await runGrader(async ({ page, check, isAnta }) => {
+await runGrader(async ({ page, check, requireAnta }) => {
   const tabs = page.locator('a-tabs')
   const activity = page.getByRole('tab', { name: /^Activity$/i })
   const filter = labeledInput(page, /^Filter\b/i)
@@ -24,5 +24,5 @@ await runGrader(async ({ page, check, isAnta }) => {
     return route() === 'activity' && await selected()
       && after.length === matching.length && after.every(text => matching.includes(text))
   })
-  return isAnta(tabs, 'a-tabs')
+  return requireAnta(tabs, 'a-tabs', 'Anta tabs for tabs filter route')
 })

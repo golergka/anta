@@ -41,4 +41,4 @@ async function grade({ page, check }) {
     return !await attachedAndPainted(notice)
   })
 }
-await runGrader({ behavior: grade, use: async ({ page, isAnta }) => isAnta(page.locator('a-banner').filter({ hasText: 'Import complete' }), 'a-banner') })
+await runGrader({ behavior: grade, use: async ({ page, requireAnta }) => requireAnta(page.locator('a-banner').filter({ hasText: 'Import complete' }), 'a-banner', 'Anta import notice') })

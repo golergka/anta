@@ -1,7 +1,7 @@
 import { runGrader } from '../../runner/suite.mjs'
 import { attachedAndPainted, visibleText, waitForVisible } from '../../runner/locators.mjs'
 
-await runGrader(async ({ page, check, isAnta }) => {
+await runGrader(async ({ page, check, requireAnta }) => {
   const overview = page.getByRole('tab', { name: /^Overview$/i })
   const log = page.getByRole('tab', { name: /^Export log$/i })
   const exportButton = page.getByRole('button', { name: /^Export current report$/i })
@@ -26,5 +26,5 @@ await runGrader(async ({ page, check, isAnta }) => {
     await waitForVisible(receipt)
     return attachedAndPainted(receipt)
   })
-  return isAnta(page.locator('a-tabs'), 'a-tabs')
+  return requireAnta(page.locator('a-tabs'), 'a-tabs', 'Anta tabs for controlled report tabs')
 })

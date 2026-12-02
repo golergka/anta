@@ -1,8 +1,8 @@
 import { runGrader } from '../../runner/suite.mjs'
 
-await runGrader(async ({ page, check, isAnta, note }) => {
+await runGrader(async ({ page, check, requireAnta, note }) => {
   const tabs = page.locator('a-tabs')
-  const use = await isAnta(tabs, 'a-tabs')
+  const use = await requireAnta(tabs, 'a-tabs', 'Anta tabs for tabs home end')
   const inbox = page.getByRole('tab', { name: /^Inbox\b/i })
   const saved = page.getByRole('tab', { name: /^Saved$/i })
   const panels = page.getByRole('tabpanel').or(page.locator('a-tabpanel')).filter({ visible: true })

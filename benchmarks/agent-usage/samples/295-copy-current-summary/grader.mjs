@@ -1,6 +1,6 @@
 import { runGrader } from '../../runner/suite.mjs'
 
-await runGrader(async ({ page, check, isAnta, note }) => {
+await runGrader(async ({ page, check, requireAnta, note }) => {
   await page.evaluate(() => {
     window.__copiedHtml = ''
     window.__copiedPlain = ''
@@ -23,8 +23,11 @@ await runGrader(async ({ page, check, isAnta, note }) => {
 
   const refresh = page.getByRole('button', { name: 'Refresh result', exact: true })
   const copy = page.getByRole('button', { name: 'Copy summary', exact: true })
-  const use = await isAnta(page.locator('a-card'), 'a-card')
-    && await isAnta(page.locator('a-button').filter({ has: page.locator('a-copy') }).first().locator('a-copy'), 'a-copy')
+  const checks = await Promise.all([
+    requireAnta(page.locator('a-card'), 'a-card', 'Anta summary card'),
+    requireAnta(page.locator('a-button').filter({ has: page.locator('a-copy') }).first().locator('a-copy'), 'a-copy', 'Anta copy control inside the button'),
+  ])
+  const use = checks.every(Boolean)
 
   const hasCurrentResult = text => ['Result updated', 'Improved search', 'Ready for review']
     .every(value => text.includes(value))

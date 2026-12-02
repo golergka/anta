@@ -1,7 +1,7 @@
 import { runGrader } from '../../runner/suite.mjs'
 import { attachedAndPainted, visibleText } from '../../runner/locators.mjs'
 
-await runGrader(async ({ page, check, isAnta }) => {
+await runGrader(async ({ page, check, requireAnta }) => {
   const save = page.getByRole('button', { name: /^Save(?: form)?$/i })
   const first = visibleText(page, 'Profile saved')
   const second = visibleText(page, 'Audit queued')
@@ -9,7 +9,7 @@ await runGrader(async ({ page, check, isAnta }) => {
   const closeFor = title => page.locator('body *')
     .filter({ has: title }).filter({ has: dismiss }).last()
     .getByRole('button', { name: /\b(?:dismiss|close)\b/i })
-  const use = await isAnta(page.locator('a-toaster'), 'a-toaster')
+  const use = await requireAnta(page.locator('a-toaster'), 'a-toaster', 'Anta toaster for queued notifications')
 
   await check('Save shows two notices', async () => {
     await save.click()

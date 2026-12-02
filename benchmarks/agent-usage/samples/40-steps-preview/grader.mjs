@@ -1,7 +1,7 @@
 import { runGrader } from '../../runner/suite.mjs'
 import { waitForVisible } from '../../runner/locators.mjs'
 
-await runGrader(async ({ page, check, isAnta }) => {
+await runGrader(async ({ page, check, requireAnta }) => {
   const phase = name => page.getByRole('tab', { name, exact: true })
   const outsideTabs = page.locator(':not([role="tablist"], [role="tablist"] *)')
   const showsPhase = async name => {
@@ -22,5 +22,5 @@ await runGrader(async ({ page, check, isAnta }) => {
     return showsPhase('Finish')
   })
   const tabs = page.locator('a-tabs').filter({ has: phase('Details') })
-  return isAnta(tabs, 'a-tabs')
+  return requireAnta(tabs, 'a-tabs', 'Anta tabs for steps preview')
 })

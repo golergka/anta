@@ -30,5 +30,5 @@ await onboarding(async ({ page, check, uses }) => {
     await alternate.close()
   }
   await check('account identity remains visible', () => identityInitially && identityAfterPointer && identityAfterShortcut)
-  return uses(['a-button'])
+  return uses(['a-button'], 'Expected a registered Anta Button for signing out.')
 }, { production: 'vite' })

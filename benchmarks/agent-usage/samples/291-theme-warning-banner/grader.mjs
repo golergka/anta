@@ -29,7 +29,7 @@ function contrast(locator) {
   })
 }
 
-await runGrader(async ({ page, check, isAnta, note }) => {
+await runGrader(async ({ page, check, requireAnta, note }) => {
   const banner = page.locator('a-banner')
   const exactCopy = Number(process.env.ANTA_GRADER_CONTEXT_LEVEL ?? 0) === 21
   const content = [
@@ -54,5 +54,5 @@ await runGrader(async ({ page, check, isAnta, note }) => {
       return ratios.every(ratio => ratio >= 4.5)
     })
   }
-  return await isAnta(banner, 'a-banner')
+  return await requireAnta(banner, 'a-banner', 'Anta banner for theme warning banner')
 })

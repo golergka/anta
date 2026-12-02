@@ -1,5 +1,11 @@
+import { createUseChecks, createSourceChecks, validateUse } from './use-checks.mjs'
+
 export function createCheck(steps, diagnostics, isInteractionFailure = () => false) {
   return async (name, test) => {
+    if (typeof name !== 'string' || !name.trim() || typeof test !== 'function') {
+      throw new TypeError('check needs a failure description and a test function')
+    }
+    if (Object.hasOwn(steps, name)) throw new Error(`Duplicate behavior check: ${name}`)
     let result
     try {
       result = await test()
@@ -27,7 +33,9 @@ export async function gradeChecks(grader, context) {
     return result
   }
   const note = (key, value) => { diagnostics[key] = value }
-  const args = { ...context, check, note }
+  const { useFailures, requireUse, requireAnta } = createUseChecks(context.isAnta, isInteractionFailure)
+  const { sourceFailures, sourceResults, requireSource } = createSourceChecks(isInteractionFailure)
+  const args = { ...context, check, note, requireUse, requireAnta, requireSource }
   await reload()
   let use
   let interrupted = false
@@ -57,7 +65,7 @@ export async function gradeChecks(grader, context) {
     await inspectShared()
     await reload()
     try {
-      use = await grader.use({ ...context, note })
+      use = await grader.use(args)
     } catch (error) {
       if (!isInteractionFailure(error)) throw error
       use = false
@@ -68,9 +76,14 @@ export async function gradeChecks(grader, context) {
   const checks = Object.values(steps)
   if (!checks.length || typeof use !== 'boolean') throw new Error('Invalid grading result: expected behavior checks and boolean Anta use')
   const behaviorScore = interrupted ? 0 : checks.filter(value => value === true).length / checks.length
-  const { sourceScore, useError, ...details } = diagnostics
+  const { sourceScore: legacySourceScore, useError, ...details } = diagnostics
+  if (!use && !useFailures.length) {
+    useFailures.push(useError ? `The Anta-use check could not complete: ${useError}` : 'Required Anta usage was not detected.')
+  }
+  validateUse(use, useFailures)
+  const sourceScore = sourceResults.length ? Number(sourceResults.every(Boolean)) : legacySourceScore
   return { use, behavior: behaviorScore === 1, behaviorScore, sourceScore,
-    steps, diagnostics: details, ...(useError && { useError }) }
+    steps, useFailures, sourceFailures, diagnostics: details, ...(useError && { useError }) }
 }
 
 export async function runGrader(grader) {

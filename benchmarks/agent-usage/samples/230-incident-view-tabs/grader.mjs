@@ -1,6 +1,6 @@
 import { runGrader } from '../../runner/suite.mjs'
 
-await runGrader(async ({ page, check, isAnta, reload }) => {
+await runGrader(async ({ page, check, requireAnta, reload }) => {
   const tab = name => page.getByRole('tab', { name, exact: true })
   const search = page.getByRole('textbox', { name: 'Search incidents' })
   const list = page.locator('main ul').last()
@@ -36,5 +36,5 @@ await runGrader(async ({ page, check, isAnta, reload }) => {
     await row('Billing retry').waitFor({ state: 'visible' })
     return await count.textContent() === '1'
   })
-  return isAnta(page.locator('a-tabs'), 'a-tabs')
+  return requireAnta(page.locator('a-tabs'), 'a-tabs', 'Anta tab strip for incident views')
 })

@@ -1,6 +1,6 @@
 import { runGrader } from '../../runner/suite.mjs'
 
-await runGrader(async ({ page, check, isAnta }) => {
+await runGrader(async ({ page, check, requireAnta }) => {
   const output = page.locator('output')
   const root = page.locator(':is(a-button, button, [role="button"]) + a-menu').first()
   let dialog = root
@@ -29,5 +29,5 @@ await runGrader(async ({ page, check, isAnta }) => {
     await page.waitForTimeout(100)
     return JSON.parse(await output.textContent()).team === 'alpha'
   })
-  return isAnta(root, 'a-menu')
+  return requireAnta(root, 'a-menu', 'Anta menu for facet search spaces')
 })

@@ -1,6 +1,6 @@
 import { runGrader } from '../../runner/suite.mjs'
 
-await runGrader(async ({ page, check, isAnta, note }) => {
+await runGrader(async ({ page, check, requireUse, requireAnta, note }) => {
   const action = page.getByRole('button', { name: 'Remove access', exact: true }).filter({ visible: true })
   const confirmation = page.getByText('Confirm removal', { exact: true }).filter({ visible: true })
   await check('confirmation starts closed', async () => await confirmation.count() === 0)
@@ -9,7 +9,8 @@ await runGrader(async ({ page, check, isAnta, note }) => {
     await confirmation.waitFor()
     return true
   })
-  if (!await isAnta(action, 'a-button')) return false
+  const buttonUse = await requireAnta(action, 'a-button', 'Anta Remove access button')
+  if (await action.count() !== 1) return false
   const { tone, unsupportedTone } = await action.evaluate(node => {
     const tone = node.getAttribute('tone')
     const namedTones = ['neutral', 'brand', 'critical', 'info', 'success', 'warning']
@@ -18,5 +19,6 @@ await runGrader(async ({ page, check, isAnta, note }) => {
   })
   note('tone', tone)
   note('unsupportedTone', unsupportedTone)
-  return tone === 'critical'
+  const critical = await requireUse(`Remove access must use tone=critical; found ${tone ?? 'no tone'}.`, () => tone === 'critical')
+  return buttonUse && critical
 })

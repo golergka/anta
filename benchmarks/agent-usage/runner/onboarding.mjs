@@ -1,6 +1,7 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { createServer } from 'node:net'
 import { addSharedChecks, isInteractionFailure, withBrowser } from './browser.mjs'
+import { validateUse } from './use-checks.mjs'
 import { createCheck } from './suite.mjs'
 
 class SubmissionBuildError extends Error {}
@@ -40,6 +41,7 @@ async function productionApp(mode, run) {
 export async function onboarding(test, { production } = {}) {
   const steps = {}
   const diagnostics = {}
+  const useFailures = []
   const sampleCheck = createCheck(steps, diagnostics, isInteractionFailure)
   let use = false
   let browserErrors = []
@@ -66,14 +68,25 @@ export async function onboarding(test, { production } = {}) {
       await page.waitForLoadState('networkidle')
       return (await Promise.all(transfers)).reduce((sum, size) => sum + size, 0)
     }
-    const uses = async names => page.evaluate(tags => tags.some(tag =>
-      customElements.get(tag) && document.querySelector(tag)
-    ), names)
+    const uses = async (names, message) => {
+      if (!Array.isArray(names) || !names.length || typeof message !== 'string' || !message.trim()) {
+        throw new TypeError('uses needs component names and a failure message')
+      }
+      const states = await page.evaluate(tags => tags.map(tag => ({
+        tag, present: !!document.querySelector(tag), registered: !!customElements.get(tag),
+      })), names)
+      if (states.some(state => state.present && state.registered)) return true
+      const details = states.map(({ tag, present, registered }) =>
+        `${tag}: ${!present ? 'not found' : !registered ? 'not registered' : 'found'}`)
+      useFailures.push(`${message} ${details.join('; ')}.`)
+      return false
+    }
     try {
       use = await test({ page, origin, check, uses, transferredBytes, diagnostics })
     } catch (error) {
       if (!isInteractionFailure(error)) throw error
       diagnostics.interactionError = error.message
+      useFailures.push(`Anta use could not be checked: ${error.message}`)
       use = false
       interrupted = true
     }
@@ -85,10 +98,12 @@ export async function onboarding(test, { production } = {}) {
   } catch (error) {
     if (!(error instanceof SubmissionBuildError)) throw error
     steps['app loads'] = { error: error.message }
+    if (!useFailures.length && !use) useFailures.push(`Anta use could not be checked: ${error.message}`)
   }
   if (typeof use !== 'boolean') throw new Error('Invalid onboarding grading result')
   const values = Object.values(steps)
   const behaviorScore = interrupted ? 0 : values.filter(value => value === true).length / values.length
-  const result = { use, behavior: behaviorScore === 1, behaviorScore, steps, diagnostics, browserErrors }
+  validateUse(use, useFailures)
+  const result = { use, useFailures, behavior: behaviorScore === 1, behaviorScore, steps, diagnostics, browserErrors }
   console.log(JSON.stringify(shared ? addSharedChecks(result, shared, browserErrors) : result))
 }

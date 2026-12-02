@@ -1,7 +1,7 @@
 import { runGrader } from '../../runner/suite.mjs'
 
-await runGrader(async ({ page, check, isAnta }) => {
-  const use = await isAnta(page.locator('a-menu'), 'a-menu')
+await runGrader(async ({ page, check, requireAnta }) => {
+  const use = await requireAnta(page.locator('a-menu'), 'a-menu', 'Anta menu for menu disabled skip')
   const trigger = page.getByRole('button', { name: /^Actions$/i })
   const exportItem = page.getByRole('menuitem', { name: /^Export$/i })
   const deleteItem = page.getByRole('menuitem', { name: /^Delete$/i })

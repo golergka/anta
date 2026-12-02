@@ -40,7 +40,7 @@ async function isIconOnly(button) {
   })
 }
 
-async function cardAction({ page, check, isAnta }) {
+async function cardAction({ page, check, requireUse, requireAnta }) {
   const title = visibleText(page, 'Request volume')
   const subtitle = visibleText(page, 'Requests per second')
   const toggle = buttonNamed(page, 'Toggle details')
@@ -49,16 +49,24 @@ async function cardAction({ page, check, isAnta }) {
   const header = card.locator(':scope > a-card-content > a-card-header')
   const titleRegion = header.locator(':scope > a-card-title')
   await Promise.all([title, subtitle, toggle].map(waitForVisible))
-  const visible = await hasOne(card) && await hasOne(title) && await hasOne(subtitle) && await hasOne(toggle)
-  const use = visible && await isAnta(card, 'a-card') &&
-    await hasOne(title.and(titleRegion.locator('*'))) &&
-    await hasOne(toggle.and(header.locator('*'))) &&
-    await hasOne(subtitle.and(titleRegion.locator('*'))) &&
-    await titleRegion.evaluate(region => {
-      const branch = text => [...region.children].find(child => child.textContent.trim() === text) ??
-        [...region.children].find(child => child.textContent.includes(text))
-      return branch('Request volume') !== branch('Requests per second') && Boolean(branch('Requests per second'))
-    })
+  const checks = await Promise.all([
+    requireAnta(card, 'a-card', 'Anta card containing Request volume'),
+    requireUse('Expected one visible Request volume title.', () => hasOne(title)),
+    requireUse('Expected one visible Requests per second subtitle.', () => hasOne(subtitle)),
+    requireUse('Expected one visible Toggle details action.', () => hasOne(toggle)),
+    requireUse('The card title region must contain Request volume.', () => hasOne(title.and(titleRegion.locator('*')))),
+    requireUse('The card header must contain Toggle details.', () => hasOne(toggle.and(header.locator('*')))),
+    requireUse('The card title region must contain Requests per second.', () => hasOne(subtitle.and(titleRegion.locator('*')))),
+    requireUse('The title and subtitle must occupy separate branches of the card title region.', async () => {
+      if (await titleRegion.count() !== 1) return false
+      return titleRegion.evaluate(region => {
+        const branch = text => [...region.children].find(child => child.textContent.trim() === text) ??
+          [...region.children].find(child => child.textContent.includes(text))
+        return branch('Request volume') !== branch('Requests per second') && Boolean(branch('Requests per second'))
+      })
+    }),
+  ])
+  const use = checks.every(Boolean)
 
   await check('icon-only action', async () => await hasOne(toggle) && isIconOnly(toggle))
   await check('action right of title on same row', async () => {

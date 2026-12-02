@@ -2,14 +2,14 @@ import { runGrader } from '../../runner/suite.mjs'
 import { labeledInput } from '../../runner/input-field.mjs'
 import { attachedAndPainted, visibleText } from '../../runner/locators.mjs'
 
-await runGrader(async ({ page, check, isAnta, note }) => {
+await runGrader(async ({ page, check, requireAnta, note }) => {
   const toggle = page.getByRole('checkbox', { name: /^Register this device$/i })
   const serial = labeledInput(page, /^Serial number$/i)
   const submit = page.getByRole('button', { name: /^Submit\b/i })
   const receipt = page.locator('output, [role="status"], [aria-live]').filter({ visible: true }).first()
   const noSerial = visibleText(page, /^Serial:\s*none$/i)
   const expected = visibleText(page, /^Serial:\s*SN-42$/i)
-  const use = await isAnta(page.locator('a-checkbox'), 'a-checkbox')
+  const use = await requireAnta(page.locator('a-checkbox'), 'a-checkbox', 'Anta checkbox for registration toggle')
 
   await check('Unchecked registration omits the serial', async () => {
     await submit.click()

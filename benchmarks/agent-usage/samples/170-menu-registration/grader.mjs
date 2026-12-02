@@ -1,11 +1,11 @@
 import { runGrader } from '../../runner/suite.mjs'
 import { attachedAndPainted, visibleText } from '../../runner/locators.mjs'
 
-await runGrader(async ({ page, check, isAnta }) => {
+await runGrader(async ({ page, check, requireAnta }) => {
   const trigger = page.getByRole('button', { name: /\bActions\b/i })
   const menu = page.locator('a-menu')
   const duplicate = page.getByRole('menuitem', { name: /^Duplicate\b/i })
-  const use = await isAnta(menu, 'a-menu')
+  const use = await requireAnta(menu, 'a-menu', 'Anta Project actions menu')
   await check('Keyboard opens the actions menu and focuses Duplicate', async () => {
     await trigger.focus()
     await page.keyboard.press('Enter')
@@ -24,6 +24,7 @@ await runGrader(async ({ page, check, isAnta }) => {
   await check('Enter activates Duplicate', async () => {
     await page.keyboard.press('Enter')
     const region = page.locator('[role="status"], output, [aria-live]').filter({ visible: true })
+    await region.filter({ hasText: /\bDuplicate\b/i }).first().waitFor({ state: 'visible', timeout: 1000 }).catch(() => {})
     return await attachedAndPainted(region.filter({ hasText: /\bDuplicate\b/i }))
       || attachedAndPainted(visibleText(page, /\bDuplicate (?:chosen|selected)\b/i))
   })

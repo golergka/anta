@@ -1,6 +1,6 @@
 import { runGrader } from '../../runner/suite.mjs'
 
-await runGrader(async ({ page, check, isAnta }) => {
+await runGrader(async ({ page, check, requireAnta }) => {
   const slider = page.getByRole('slider', { name: 'Brightness' })
   const host = page.locator('a-slider').and(slider).or(page.locator('a-slider').filter({ has: slider }))
   const value = () => slider.evaluate(el => Number(el.value ?? el.getAttribute('aria-valuenow')))
@@ -19,5 +19,5 @@ await runGrader(async ({ page, check, isAnta }) => {
     await page.waitForTimeout(100)
     return await value() >= 70
   })
-  return isAnta(host, 'a-slider')
+  return requireAnta(host, 'a-slider', 'Anta slider for brightness rail')
 })

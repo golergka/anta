@@ -1,19 +1,20 @@
 import { runGrader } from '../../runner/suite.mjs'
 
-await runGrader(async ({ page, check, isAnta }) => {
+await runGrader(async ({ page, check, requireUse, requireAnta }) => {
   const control = name => page.getByRole('button', { name, exact: true })
     .or(page.locator('summary').filter({ hasText: name })).filter({ visible: true })
   const billing = control('How billing works')
   const exports = control('How exports work')
   const expanders = page.locator('a-expander')
-  const use = await expanders.count() === 2
-    && (await Promise.all([0, 1].map(index => isAnta(expanders.nth(index), 'a-expander')))).every(Boolean)
-  const expanded = async (trigger, open) => {
-    const details = open ? 'details[open]' : 'details:not([open])'
-    const state = page.locator(`[aria-expanded="${open}"], ${details} > summary`)
-    await trigger.and(state).waitFor({ state: 'visible', timeout: 1200 })
-    return true
-  }
+  const count = await expanders.count()
+  const expectedCount = await requireUse(`Expected two Anta disclosures; found ${count}.`, () => count === 2)
+  const elements = await Promise.all([0, 1].map(index => requireAnta(expanders.nth(index), 'a-expander', `Anta disclosure ${index + 1}`)))
+  const use = expectedCount && elements.every(Boolean)
+  const expanded = (trigger, open) => trigger.evaluate((element, expected) => {
+    const value = element.getAttribute('aria-expanded')
+    if (value !== null) return value === String(expected)
+    return element.closest('details')?.open === expected
+  }, open)
 
   await check('Pointer opens and closes a disclosure', async () => {
     await billing.click()

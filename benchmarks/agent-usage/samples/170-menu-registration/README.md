@@ -7,6 +7,8 @@ checks the status after activation.
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
 
+[Missing menu](fixtures/fail-missing-menu) checks the message for an absent element.
+
 Luna used Anta Button, Menu, and MenuItem without registering them. The menu
 did not open and no item could be activated. Changing only the Anta entry point
 to the bundle made both keyboard checks pass.

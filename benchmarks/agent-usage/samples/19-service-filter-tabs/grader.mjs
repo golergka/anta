@@ -57,19 +57,34 @@ async function isFocused(control) {
   return control.evaluate(element => element.getRootNode().activeElement === element)
 }
 
-async function usesAntaTabs(isAnta, all, attention) {
-  if (!await isAnta(all, 'a-tab') || !await isAnta(attention, 'a-tab')) return false
+async function usesAntaTabs(requireAnta, requireUse, all, attention) {
   const strip = all.locator('xpath=ancestor::a-tabs[1]')
-  if (!await isAnta(strip, 'a-tabs')) return false
-  const handle = await strip.elementHandle()
-  try {
-    return await attention.evaluate((element, tabs) => element.closest('a-tabs') === tabs, handle)
-  } finally {
-    await handle.dispose()
+  const checks = await Promise.all([
+    requireAnta(all, 'a-tab', 'All services Anta tab'),
+    requireAnta(attention, 'a-tab', 'Needs attention Anta tab'),
+    requireAnta(strip, 'a-tabs', 'Anta tab strip containing All services'),
+  ])
+  if (await strip.count() === 1 && await attention.count() === 1) {
+    const handle = await strip.elementHandle()
+    try {
+      checks.push(await requireUse('Both service tabs must belong to the same Anta tab strip.', () => attention.evaluate((element, tabs) => element.closest('a-tabs') === tabs, handle)))
+    } finally {
+      await handle.dispose()
+    }
   }
+  return checks.every(Boolean)
 }
 
-async function serviceViews({ page, session, check, isAnta, reload }) {
+async function tabRegistration(all) {
+  if (await all.count() !== 1) return 'control-missing'
+  return all.evaluate(element => {
+    const strip = element.closest('a-tabs')
+    if (!strip || element.localName !== 'a-tab') return 'custom'
+    return strip.matches(':defined') && element.matches(':defined') ? 'registered' : 'unregistered'
+  })
+}
+
+async function serviceViews({ page, session, check, requireAnta, requireUse, reload, note }) {
   const allName = /^All services$/i
   const attentionName = /^Needs attention\b/i
   const all = control(page, allName)
@@ -78,7 +93,8 @@ async function serviceViews({ page, session, check, isAnta, reload }) {
   const onlyAttention = [serviceNames[0]]
 
   await waitForVisible(all)
-  const usesAnta = await usesAntaTabs(isAnta, all, attention)
+  const usesAnta = await usesAntaTabs(requireAnta, requireUse, all, attention)
+  note('tabRegistration', await tabRegistration(all))
   const initiallySelected = await activeView(session, allName, attentionName)
 
   await check('Needs attention shows the alert count beside its label', () => countVisible(attention))

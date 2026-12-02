@@ -1,7 +1,7 @@
 import { runGrader } from '../../runner/suite.mjs'
 import { attachedAndPainted, waitForVisible } from '../../runner/locators.mjs'
 
-await runGrader(async ({ page, check, isAnta }) => {
+await runGrader(async ({ page, check, requireAnta }) => {
   const toasters = page.locator('a-toaster')
   const activityMessage = page.getByText('Activity synced', { exact: true }).first()
   const settingsMessages = page.getByText('Settings saved', { exact: true })
@@ -30,5 +30,9 @@ await runGrader(async ({ page, check, isAnta }) => {
     await settingsMessage.waitFor({ state: 'hidden' })
     return await attachedAndPainted(activityMessage)
   })
-  return await isAnta(toasters.first(), 'a-toaster') && await isAnta(toasters.nth(1), 'a-toaster')
+  const checks = await Promise.all([
+    requireAnta(toasters.first(), 'a-toaster', 'first Anta toaster'),
+    requireAnta(toasters.nth(1), 'a-toaster', 'second Anta toaster'),
+  ])
+  return checks.every(Boolean)
 })

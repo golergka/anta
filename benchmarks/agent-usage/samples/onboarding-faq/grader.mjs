@@ -62,5 +62,5 @@ await onboarding(async ({ page, check, uses }) => {
       return waitForAnswer(answer, false)
     })
   }
-  return uses(['a-expander'])
+  return uses(['a-expander'], 'Expected a registered Anta Expander for the FAQ.')
 }, { production: 'vite' })

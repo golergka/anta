@@ -1,7 +1,7 @@
 import { runGrader } from '../../runner/suite.mjs'
 import { attachedAndPainted } from '../../runner/locators.mjs'
 
-await runGrader(async ({ page, check, isAnta }) => {
+await runGrader(async ({ page, check, requireAnta }) => {
   const form = page.locator('form')
   const select = form.locator('a-menu')
   const native = form.locator('select').filter({ has: page.locator('option').filter({ hasText: /^Net 60$/i }) })
@@ -25,5 +25,5 @@ await runGrader(async ({ page, check, isAnta }) => {
     await page.waitForFunction(() => [...document.querySelectorAll('output, [role="status"], [aria-live]')].some(el => /net60/i.test(el.textContent)), null, { timeout: 1000 })
     return /net60/i.test(await receipt.textContent())
   })
-  return isAnta(select, 'a-menu')
+  return requireAnta(select, 'a-menu', 'Anta menu for invoice terms')
 })

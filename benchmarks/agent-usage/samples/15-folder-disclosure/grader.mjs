@@ -27,7 +27,7 @@ async function fileAvailable(file) {
   }))
 }
 
-async function folderDisclosure({ page, check, isAnta }) {
+async function folderDisclosure({ page, check, isAnta, requireUse }) {
   const folder = page.getByRole('button', { name: folderName })
     .or(page.getByRole('treeitem', { name: folderName }))
     .or(page.locator('details > summary:first-of-type').filter({ hasText: folderName }))
@@ -56,6 +56,7 @@ async function folderDisclosure({ page, check, isAnta }) {
     .filter({ has: page.locator('a-expander-summary, a-expander-title').filter({ hasText: 'Queries' }) })
     .filter({ has: page.locator('a-expander-details').filter({ hasText: 'revenue.sql' }) })
   const usesAnta = nativeAnta || (componentTrigger && await isAnta(expander, 'a-expander'))
+  await requireUse('Queries must use an Anta-styled native disclosure or a registered Anta Expander containing the folder files.', () => usesAnta)
 
   const initial = await expanded(folder)
   await check('Starts with the folder expanded and README.md selected', async () =>

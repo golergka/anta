@@ -1,6 +1,6 @@
 import { runGrader } from '../../runner/suite.mjs'
 
-await runGrader(async ({ page, check, isAnta, note }) => {
+await runGrader(async ({ page, check, requireAnta, note }) => {
   await page.evaluate(() => {
     window.__copiedHtml = ''
     window.__copiedPlain = ''
@@ -27,5 +27,5 @@ await runGrader(async ({ page, check, isAnta, note }) => {
     note('copiedHtml', html)
     return /<strong\b[^>]*>New<\/strong>/i.test(html) && /<em\b[^>]*>faster<\/em>/i.test(html) && !html.includes('Copy format')
   })
-  return isAnta(button.locator('a-copy'), 'a-copy')
+  return requireAnta(button.locator('a-copy'), 'a-copy', 'Anta copy for copy formatted')
 })

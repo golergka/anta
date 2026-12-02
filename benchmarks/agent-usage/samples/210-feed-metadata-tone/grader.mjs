@@ -75,8 +75,8 @@ async function behavior({ page, check, note }) {
       && measurements.every(value => value?.quieter && value.timeContrast >= 4.5)
   })
 }
-await runGrader({ behavior, use: async ({ page, isAntaStyle }) => {
+await runGrader({ behavior, use: async ({ page, isAntaStyle, requireUse }) => {
   const timestamps = page.locator('a-text').filter({ hasText: /(?:\b(?:ago|yesterday|today)\b|\d{1,2}:\d{2})/i })
-  if (await timestamps.count() !== 3) return false
-  return (await Promise.all((await timestamps.all()).map(text => isAntaStyle(text, 'a-text')))).every(Boolean)
+  if (!await requireUse('Expected three Anta Text metadata entries.', async () => await timestamps.count() === 3)) return false
+  return (await Promise.all((await timestamps.all()).map((text, index) => requireUse(`Feed entry ${index + 1} must use styled Anta Text metadata.`, () => isAntaStyle(text, 'a-text'))))).every(Boolean)
 } })

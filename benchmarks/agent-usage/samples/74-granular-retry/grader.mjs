@@ -1,9 +1,9 @@
 import { runGrader } from '../../runner/suite.mjs'
 
-await runGrader(async ({ page, check, isAnta }) => {
+await runGrader(async ({ page, check, requireAnta }) => {
   const button = page.locator('a-button').filter({ hasText: 'Retry' })
   const count = () => page.locator('output').textContent().then(value => Number(value))
-  const use = await isAnta(button, 'a-button')
+  const use = await requireAnta(button, 'a-button', 'Anta button for granular retry')
   await check('pointer retries', async () => {
     const before = await count()
     await button.click()

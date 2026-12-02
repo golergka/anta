@@ -1,12 +1,12 @@
 import { runGrader } from '../../runner/suite.mjs'
 import { labeledInput } from '../../runner/input-field.mjs'
 
-await runGrader(async ({ page, check, isAnta, note }) => {
+await runGrader(async ({ page, check, requireAnta, note }) => {
   const field = labeledInput(page, /^Workspace note$/i)
   const panel = page.locator('a-panel')
   const maximize = page.getByRole('button', { name: /\bMaximize panel\b/i })
   const restore = page.getByRole('button', { name: /\bRestore panel\b/i })
-  const use = await isAnta(panel, 'a-panel')
+  const use = await requireAnta(panel, 'a-panel', 'Anta panel for panel preserves note')
 
   const bounds = () => field.evaluate(input => {
     const current = input.getRootNode().host ?? input

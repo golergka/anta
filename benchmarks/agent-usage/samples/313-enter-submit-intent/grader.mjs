@@ -1,7 +1,7 @@
 import { runGrader } from '../../runner/suite.mjs'
-import { labeledInput, isAntaInput } from '../../runner/input-field.mjs'
+import { labeledInput, requireAntaInput } from '../../runner/input-field.mjs'
 
-await runGrader(async ({ page, check, isAnta, note, reload }) => {
+await runGrader(async ({ page, check, requireUse, requireAnta, note, reload }) => {
   const field = labeledInput(page, 'Title')
   const status = page.getByRole('status')
   await check('Enter uses default draft submitter', async () => {
@@ -16,5 +16,5 @@ await runGrader(async ({ page, check, isAnta, note, reload }) => {
     await page.getByRole('button', { name: 'Publish' }).click()
     return status.getByText('Published: Final release', { exact: true }).isVisible()
   })
-  return isAntaInput(page, field, isAnta)
+  return requireAntaInput(page, field, requireUse, requireAnta, 'Title field')
 })

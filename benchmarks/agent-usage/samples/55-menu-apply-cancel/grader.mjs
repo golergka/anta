@@ -1,6 +1,6 @@
 import { runGrader } from '../../runner/suite.mjs'
 import { labeledInput } from '../../runner/input-field.mjs'
-await runGrader(async ({ page, check, isAnta }) => {
+await runGrader(async ({ page, check, requireAnta }) => {
   const menu = page.locator('a-menu').first()
   const field = labeledInput(page, /^Keyword$/i)
   const summary = page.locator('output')
@@ -40,5 +40,5 @@ await runGrader(async ({ page, check, isAnta }) => {
     await page.waitForTimeout(100)
     return !(await cancel.isVisible()) && (await summary.textContent()).trim() === 'All'
   })
-  return isAnta(menu, 'a-menu')
+  return requireAnta(menu, 'a-menu', 'Anta menu for menu apply cancel')
 })

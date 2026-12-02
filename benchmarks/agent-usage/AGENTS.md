@@ -65,6 +65,28 @@ in samples. Keep sample checks for the requested behavior and Anta use.
    identify the required Anta control in the visible interface. Add a fixture
    that passes behavior without that control and fails the use score.
    Every grader must report a boolean use result and at least one behavior check.
+   Use `requireUse(message, test)` for each Anta-use requirement.
+   Supply a nonempty failure message that describes the failed condition.
+   Use `requireAnta(locator, tag, description)` for an Anta element.
+   It reports missing elements, missing registration, and incorrect provenance.
+   Use `requireSource(message, test)` for each source requirement.
+   In onboarding graders, pass a failure message to `uses(names, message)`.
+   The names in that call are accepted alternatives.
+   Give each behavior check a unique name that describes its expected outcome.
+   Run every independent check, even after another check fails.
+   Collect their results before you combine them with `every(Boolean)`.
+   Do not record failed alternatives when another accepted alternative passes.
+   If a prerequisite is absent, report it and skip checks that depend on it.
+   Add fixtures that exercise distinct failure messages and simultaneous failures.
+   For example, collect independent checks before you return the use score:
+
+   ```js
+   const checks = await Promise.all([
+     requireAnta(dialog, 'a-dialog', 'Anta settings dialog'),
+     requireAnta(tooltip, 'a-tooltip', 'Anta help tooltip'),
+   ])
+   return checks.every(Boolean)
+   ```
 3. Link two integration fixtures as **Reference failure** and **Reference pass**.
    Keep both links in the sample's `README.md`. Put app source and expected
    scores in each fixture. The failure fixture must preserve the outcomes that

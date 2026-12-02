@@ -1,9 +1,9 @@
 import { runGrader } from '../../runner/suite.mjs'
 import { labeledInput } from '../../runner/input-field.mjs'
 import { attachedAndPainted } from '../../runner/locators.mjs'
-await runGrader(async ({ page, check, isAnta }) => {
+await runGrader(async ({ page, check, requireAnta }) => {
   const dialog = page.locator('a-dialog')
-  const use = await isAnta(dialog, 'a-dialog')
+  const use = await requireAnta(dialog, 'a-dialog', 'Anta dialog for dialog refocus draft')
   const trigger = page.getByRole('button', { name: 'Edit workspace', exact: true })
   const field = labeledInput(page, /^Name$/i)
   const cancel = page.getByRole('button', { name: 'Cancel', exact: true })

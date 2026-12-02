@@ -20,7 +20,7 @@ async function paintsGreen(badge) {
 }
 
 export function runSuccessTagGrader(labelText) {
-  return runGrader(async ({ page, check, isAnta, note }) => {
+  return runGrader(async ({ page, check, requireAnta, requireUse, note }) => {
     const withCheckmark = new RegExp(`^(?:[✓✔]\\s*)?${RegExp.escape(labelText)}(?:\\s*[✓✔])?$`, 'u')
     const label = visibleText(page, labelText).or(page.getByText(withCheckmark).filter({ visible: true }))
     await check(`${labelText} is visible`, async () => {
@@ -38,7 +38,8 @@ export function runSuccessTagGrader(labelText) {
         await badge.evaluate(node => node.removeAttribute('data-anta-grade-color-probe'))
       }
     })
-    if (await tag.count() !== 1 || !await isAnta(tag, 'a-tag')) return false
+    const usesTag = await requireAnta(tag, 'a-tag', `Anta ${labelText} tag`)
+    if (await tag.count() !== 1) return false
     const appearance = await tag.evaluate(node => {
       const tone = node.getAttribute('tone')
       const literal = node.style.getPropertyValue('--tag-tone-source').trim()
@@ -46,6 +47,7 @@ export function runSuccessTagGrader(labelText) {
     })
     const usesSuccess = appearance.tone === 'success'
     if (!usesSuccess) note('renderedTone', appearance)
-    return usesSuccess
+    const successTone = await requireUse(`The ${labelText} tag must use tone=success; found ${appearance.tone ?? 'no tone'}.`, () => usesSuccess)
+    return usesTag && successTone
   })
 }

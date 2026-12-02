@@ -8,3 +8,5 @@ Luna at context 20 left Dialog and Tooltip unregistered. Registering the
 components alone still failed to preserve the two-stage Escape interaction.
 
 [Reference failure](fixtures/fail-as-observed/) · [Full failure](fixtures/fail/) · [Reference pass](fixtures/pass/)
+
+[Missing dialog and tooltip](fixtures/fail-missing-both/) checks that the grader reports both missing components.

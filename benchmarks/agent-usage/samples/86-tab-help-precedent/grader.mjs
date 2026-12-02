@@ -1,7 +1,7 @@
 import { runGrader } from '../../runner/suite.mjs'
 import { visibleText, attachedAndPainted } from '../../runner/locators.mjs'
 
-await runGrader(async ({ page, check, isAnta }) => {
+await runGrader(async ({ page, check, requireAnta }) => {
   const tabs = page.locator('a-tabs')
   const recent = page.getByRole('tab', { name: 'Recent' })
   const starred = page.getByRole('tab', { name: /^Starred files and shared documents/ })
@@ -30,5 +30,5 @@ await runGrader(async ({ page, check, isAnta }) => {
     await recent.click()
     return page.getByText('Recent files', { exact: true }).isVisible()
   })
-  return isAnta(tabs, 'a-tabs')
+  return requireAnta(tabs, 'a-tabs', 'Anta tabs for tab help precedent')
 })
