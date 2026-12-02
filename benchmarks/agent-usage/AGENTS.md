@@ -52,7 +52,9 @@ Use the following headings in this order in every sample's `README.md`:
 1. **Purpose**: Explain the decision or behavior the sample tests. Link to each
    agent task and to the grader.
 2. **Scoring**: Describe each behavior, library-use, and source check that
-   affects the score. Distinguish diagnostics from scored checks.
+   affects the score. Distinguish diagnostics from scored checks. When the
+   reason for a check is unclear, explain briefly what it reveals about Anta
+   use. Link to Anta documentation when it clarifies the contract.
 3. **Expected failure**: Describe the mistake and its observable consequence.
    Record any outcomes that still work. Identify a control as a control.
 4. **Ideal implementation**: Describe a valid solution and other accepted

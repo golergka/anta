@@ -18,6 +18,8 @@ view both filter the rows. The count covers all services that need attention.
 The grader checks the count, row filtering, selected state, and arrow key
 navigation. It accepts rich and plain-text labels. A custom control can earn
 full behavior credit. Registered Anta Tabs earn Anta use credit.
+The arrow-key checks exercise the Tabs keyboard contract: focus and selection
+move together between enabled tabs.
 
 ## Expected failure
 

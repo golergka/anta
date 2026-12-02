@@ -10,6 +10,8 @@ In an empty React app, build tabs for Inbox, Mentions, and Saved, initially Inbo
 
 The grader presses End from Inbox and Home from Saved. It checks the
 selected tab and its associated visible panel. Tab names may include counts.
+Home and End exercise the Tabs keyboard contract for moving to the first and
+last enabled tabs. The visible panel shows whether the app applies the selection.
 
 ## Expected failure
 
