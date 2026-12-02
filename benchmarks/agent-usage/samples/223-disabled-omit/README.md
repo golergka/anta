@@ -12,3 +12,5 @@ country. Both checks passed on replay.
 
 Anta revision `838ba990465cd85c7b7ef3b785f59c57c4274f9e`.
 Inspect run `2026-12-01T08-14-47-00-00_anta-draft-trial_KuSHbJAF7RM48fTLL7kqNF.eval`.
+
+The [native fixture](fixtures/fail-native-use/) verifies behavior independently of Anta use.

@@ -1,57 +1,72 @@
 import { runGrader } from '../../runner/suite.mjs'
-import { waitForVisible } from '../../runner/locators.mjs'
 
-const toggle = (page, name) => page.getByRole('switch', { name }).or(page.getByRole('checkbox', { name }))
-const popover = page => page.getByRole('dialog').or(page.locator('[popover]')).filter({ visible: true })
-const isChecked = control => control.evaluate(element => typeof element.checked === 'boolean'
-  ? element.checked : element.getAttribute('aria-checked') === 'true')
+async function behavior({ page, check, note }) {
+  const trigger = page.getByRole('button', { name: 'Notification preferences', exact: true })
+  const dialog = page.getByRole('dialog').or(page.locator('[popover]')).filter({ visible: true })
+  const toggle = name => dialog.getByRole('switch', { name })
+    .or(dialog.getByRole('checkbox', { name }))
+  const email = toggle(/\bemail\b/i)
+  const push = toggle(/\bpush\b/i)
+  const checked = control => control.evaluate(element => typeof element.checked === 'boolean' ? element.checked : element.getAttribute('aria-checked') === 'true')
+  const bothOn = async () => await checked(email) && await checked(push)
 
-async function openAndSet(page) {
-  const trigger = page.getByRole('button', { name: 'Notification preferences' })
-  await waitForVisible(trigger)
-  await trigger.click()
-  for (const name of [/email/i, /push/i]) {
-    const control = toggle(page, name)
-    if (!await isChecked(control)) await control.click()
+  const open = async () => {
+    if (!await dialog.isVisible()) await trigger.click()
+    await dialog.waitFor({ state: 'visible' })
   }
-  return trigger
-}
+  const turnedOn = await check('both toggles can be turned on independently', async () => {
+    await open()
+    if (await checked(email) || await checked(push)) return false
+    await email.click()
+    if (!await checked(email) || await checked(push)) return false
+    await push.click()
+    return bothOn()
+  })
 
-async function preserved(page) {
-  return await isChecked(toggle(page, /email/i)) && await isChecked(toggle(page, /push/i))
-}
+  const escaped = await check('Escape dismisses the popover', async () => {
+    await open()
+    await page.keyboard.press('Escape')
+    await dialog.waitFor({ state: 'hidden' })
+    return true
+  })
 
-await runGrader({
-  async behavior({ page, check, reload }) {
-    await check('Escape closes and preserves both toggles', async () => {
-      const trigger = await openAndSet(page)
-      const dialog = popover(page)
-      await toggle(page, /email/i).focus()
-      await page.keyboard.press('Escape')
-      if (await dialog.isVisible()) return false
-      await trigger.click()
-      return await preserved(page)
-    })
-    await reload()
-    await check('Outside close preserves both toggles', async () => {
-      const trigger = await openAndSet(page)
-      const dialog = popover(page)
-      const box = await dialog.boundingBox()
-      const viewport = page.viewportSize()
-      const point = [[1, 1], [viewport.width - 2, 1], [1, viewport.height - 2], [viewport.width - 2, viewport.height - 2]]
-        .find(([x, y]) => x < box.x || x > box.x + box.width || y < box.y || y > box.y + box.height)
-      if (!point) return false
-      await page.mouse.click(...point)
-      if (await dialog.isVisible()) return false
-      await trigger.click()
-      return await preserved(page)
-    })
-  },
-  async use({ page, isAnta }) {
-    const trigger = page.getByRole('button', { name: 'Notification preferences' })
-    await waitForVisible(trigger)
-    await trigger.click()
-    return await isAnta(toggle(page, /email/i), 'a-switch') &&
-      await isAnta(toggle(page, /push/i), 'a-switch') && await trigger.isVisible()
-  },
-})
+  let retainedAfterEscape = false
+  const outside = await check('clicking outside dismisses the popover', async () => {
+    await open()
+    if (turnedOn && escaped) retainedAfterEscape = await bothOn()
+    const panel = await dialog.boundingBox()
+    const opener = await trigger.boundingBox()
+    const viewport = page.viewportSize()
+    if (!panel || !viewport) return false
+    const pointIn = (x, y, box) => box && x >= box.x && x <= box.x + box.width &&
+      y >= box.y && y <= box.y + box.height
+    const candidates = [0.1, 0.5, 0.9].flatMap(y =>
+      [0.1, 0.5, 0.9].map(x => [x * viewport.width, y * viewport.height]))
+    const point = candidates.find(([x, y]) => !pointIn(x, y, panel) && !pointIn(x, y, opener))
+    if (!point) return false
+    await page.mouse.click(...point)
+    await dialog.waitFor({ state: 'hidden' })
+    return true
+  })
+
+  await check('both toggle states survive both reopenings', async () => {
+    if (!turnedOn || !escaped || !outside) {
+      note('persistenceBlockedBy', [
+        ...(!turnedOn ? ['turning on both toggles'] : []),
+        ...(!escaped ? ['Escape dismissal'] : []),
+        ...(!outside ? ['outside dismissal'] : []),
+      ])
+      return false
+    }
+    await open()
+    return retainedAfterEscape && await bothOn()
+  })
+  return null
+
+}
+await runGrader({ behavior, use: async ({ page, isAnta }) => {
+  await page.getByRole('button', { name: 'Notification preferences', exact: true }).click()
+  const panel = page.getByRole('dialog').or(page.locator('[popover]')).filter({ visible: true })
+  return await isAnta(panel.getByRole('switch', { name: /\bemail\b/i }), 'a-switch') &&
+    await isAnta(panel.getByRole('switch', { name: /\bpush\b/i }), 'a-switch')
+} })

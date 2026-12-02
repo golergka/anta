@@ -1,3 +1,4 @@
+import { TimeoutError } from '../../runner/browser.mjs'
 import { runGrader } from '../../runner/suite.mjs'
 import { labeledInput } from '../../runner/input-field.mjs'
 import { attachedAndPainted, visibleText, waitForVisible } from '../../runner/locators.mjs'
@@ -17,7 +18,7 @@ async function showsServices(page, expected) {
     try {
       await rowName.first().waitFor({ state: shown ? 'visible' : 'hidden', timeout: 750 })
     } catch (error) {
-      if (error.name === 'TimeoutError') return false
+      if (error instanceof TimeoutError) return false
       throw error
     }
     return shown === await attachedAndPainted(rowName)

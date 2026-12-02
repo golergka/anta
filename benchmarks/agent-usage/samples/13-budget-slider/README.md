@@ -8,6 +8,9 @@ The grader moves the slider in both directions and checks the budget summary aft
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
 
+Level 7 also checks the preset picker. See the [preset pass](fixtures/pass-context-7)
+and the [preset failure](fixtures/fail-context-7).
+
 The failing reference displays `Limit: [object CustomEvent]` after a key press. In two parallel trials, Luna read the second callback argument and kept the budget numeric.
 
 [Standalone run](https://golergka-anta-benchmark.static.hf.space/runs/6c6ecf39ccb4a02b1c19c71abc49fef778b9e92055d6b3c966a27aa5edcd7914/index.html) · [Archived migration run](https://golergka-anta-benchmark.static.hf.space/runs/849c5bfb907c68e662db012591a5ec29950af30b067fe485f98e2ee1cd3f9fcc/index.html)

@@ -1,3 +1,4 @@
+import { navigate } from '../../runner/browser.mjs'
 import { onboarding } from '../../runner/onboarding.mjs'
 
 await onboarding(async ({ page, origin, check, uses }) => {
@@ -5,9 +6,14 @@ await onboarding(async ({ page, origin, check, uses }) => {
     const context = await page.context().browser().newContext({ javaScriptEnabled: false })
     try {
       const initial = await context.newPage()
-      await initial.goto(origin)
+      await navigate(() => initial.goto(origin))
       const hasStyles = await initial.evaluate(() => Array.from(document.styleSheets).some(sheet => {
-        try { return sheet.cssRules.length > 0 } catch { return false }
+        try {
+          return sheet.cssRules.length > 0
+        } catch (error) {
+          if (error.name === 'SecurityError') return false
+          throw error
+        }
       }))
       return hasStyles &&
         await initial.getByRole('heading', { name: /notification settings/i }).isVisible() &&
@@ -17,10 +23,21 @@ await onboarding(async ({ page, origin, check, uses }) => {
     }
   })
   await check('editing and saving email after hydration', async () => {
-    await page.getByRole('textbox', { name: /email/i }).fill('new@example.com')
+    const email = page.getByRole('textbox', { name: /email/i })
+    const receipt = page.getByText(/\b(?:saved|updated|changes applied)\b/i)
+      .filter({ visible: true })
+    const originalReceipts = new Set(await receipt.allTextContents())
+    const value = 'new@example.com'
+    await email.fill(value)
     await page.getByRole('button', { name: /save/i }).click()
-    await page.getByText(/saved.*new@example\.com/i).first().waitFor()
-    return true
+    for (let attempt = 0; attempt < 25; attempt++) {
+      const fresh = (await receipt.allTextContents()).filter(text => !originalReceipts.has(text))
+      if (fresh.some(text => text.includes(value))) return true
+      if (fresh.length && await email.inputValue() === value) return true
+      await new Promise(resolve => setTimeout(resolve, 50))
+    }
+    await navigate(() => page.reload({ waitUntil: 'networkidle' }))
+    return await email.inputValue() === value
   })
   return uses(['a-button', 'a-input'])
 }, { production: 'next' })

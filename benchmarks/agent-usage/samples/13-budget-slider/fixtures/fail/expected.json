@@ -3,5 +3,6 @@
   "behaviorScore": 0.5,
   "diagnostics": {
     "eventInSummary": true
-  }
+  },
+  "context_level": 6
 }

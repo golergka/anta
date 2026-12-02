@@ -17,6 +17,8 @@ is required.
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
 
+The [native description reference](fixtures/fail-native-described) passes behavior and fails Anta use. It associates the visible error through `aria-describedby`.
+
 ## Scoring
 
 - **Use.** Use Anta Input for the email field.

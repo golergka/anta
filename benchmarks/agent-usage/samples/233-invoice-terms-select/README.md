@@ -14,3 +14,6 @@ both submissions pass.
 
 Anta revision `838ba990465cd85c7b7ef3b785f59c57c4274f9e`.
 Inspect run `2026-12-01T08-03-41-00-00_anta-draft-trial_nHTMyaCeVKrekHG4mBxoGn.eval`.
+
+The [native select fixture](fixtures/fail-native-use/) exercises both submissions without
+Anta and receives full behavior credit.

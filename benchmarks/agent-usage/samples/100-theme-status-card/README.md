@@ -20,6 +20,8 @@ The first grader sampled the parent card behind the status chip. The submission 
 
 Inspect log `2026-12-01T06-19-30-00-00_anta-benchmark_ZJCAiGX8K62YcGs2jwjnxM.eval`.
 
+The [native checkbox reference](fixtures/fail-native-checkbox) passes behavior and fails Anta use.
+
 ## Scoring
 
 - **Use.** Use Anta Card for Production and Anta Tag for Healthy.

@@ -2,9 +2,9 @@ import { runGrader } from '../../runner/suite.mjs'
 
 await runGrader(async ({ page, check, isAnta, note }) => {
   const form = page.locator('form')
-  const trigger = form.locator('a-input').filter({
+  const trigger = form.getByRole('combobox', { name: /languages/i }).or(form.locator('a-input').filter({
     has: page.getByText('Languages', { exact: true }),
-  })
+  })).first()
   const nativePicker = form.locator('select[multiple]')
   const picker = form.locator('a-menu')
   const use = await isAnta(picker, 'a-menu')
@@ -14,9 +14,12 @@ await runGrader(async ({ page, check, isAnta, note }) => {
     if (await nativePicker.count()) {
       await nativePicker.selectOption({ label: 'Spanish' })
       await nativePicker.selectOption([{ label: 'Spanish' }, { label: 'English' }])
+    } else if (await form.getByRole('checkbox', { name: /Spanish/i }).count()) {
+      await form.getByRole('checkbox', { name: /Spanish/i }).check()
+      await form.getByRole('checkbox', { name: /English/i }).check()
     } else {
       for (const label of ['Spanish', 'English']) {
-        const option = picker.getByText(new RegExp(`^${label}(?:\\s*\\([^)]*\\))?$`, 'i')).filter({ visible: true }).last()
+        const option = page.getByText(new RegExp(`^${label}(?:\\s*\\([^)]*\\))?$`, 'i')).filter({ visible: true }).last()
         if (!await option.isVisible()) await trigger.click()
         await option.click()
       }

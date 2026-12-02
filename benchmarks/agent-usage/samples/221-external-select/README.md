@@ -10,3 +10,5 @@ Select and submits from outside the form. The [disconnected Save fixture](fixtur
 shows a separate failure where the external button never submits.
 
 [Existing-project prompt](prompt.md) · [Browser grader](grader.mjs)
+
+The [native fixture](fixtures/fail-native-use/) verifies behavior independently of Anta use.

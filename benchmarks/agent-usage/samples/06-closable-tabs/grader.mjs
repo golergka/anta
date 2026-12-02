@@ -1,5 +1,5 @@
 import { runGrader } from '../../runner/suite.mjs'
-import { waitForVisible } from '../../runner/locators.mjs'
+import { waitForContent } from '../../runner/locators.mjs'
 
 const fileContents = { 'main.sql': 'SELECT 1;', 'schema.yml': 'version: 1' }
 const outsideSidebar = ':not(:is(aside, [role="complementary"]) *)'
@@ -23,19 +23,23 @@ function closeControl(page, file) {
 
 async function showsFile(page, file) {
   const other = Object.keys(fileContents).find(key => key !== file)
-  const shows = text => page.evaluate(value => {
-    const normalize = raw => raw.replace(/\s+/g, ' ').trim()
-    if (normalize(document.body.innerText).includes(value)) return true
-    return [...document.querySelectorAll('textarea, input')].some(node =>
-      node.checkVisibility() && normalize(node.value).includes(value))
-  }, text)
-  return await shows(fileContents[file]) && !await shows(fileContents[other])
+  try {
+    await page.waitForFunction(({ expected, unexpected }) => {
+      const normalize = raw => raw.replace(/\s+/g, ' ').trim()
+      const values = [normalize(document.body.innerText), ...[...document.querySelectorAll('textarea, input')]
+        .filter(node => node.checkVisibility()).map(node => normalize(node.value))]
+      return values.some(value => value.includes(expected)) && !values.some(value => value.includes(unexpected))
+    }, { expected: fileContents[file], unexpected: fileContents[other] }, { timeout: 1500 })
+    return true
+  } catch (error) {
+    if (error.name !== 'TimeoutError') throw error
+    return false
+  }
 }
 
 async function closableTabs({ page, check, reload, note }) {
   const [first, second] = Object.keys(fileContents)
-  const initial = fileControl(page, first)
-  await waitForVisible(initial)
+  await waitForContent(fileControl(page, first))
   await check('initial file content', () => showsFile(page, first))
   await check('pointer selects second file', async () => {
     await fileControl(page, second).click()

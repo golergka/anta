@@ -1,2 +1,5 @@
 import { useState } from 'react'
-export function App(){const [open,setOpen]=useState(false);return <main><div style={{position:'fixed',bottom:60,left:0,zIndex:3}}><p>Import complete</p><button onClick={()=>setOpen(true)}>View import</button></div><div style={{height:1200}}>Import history</div><footer style={{position:'fixed',bottom:0,zIndex:1}}>Action bar</footer>{open&&<p>Import opened</p>}</main>}
+export function App() {
+  const [open, setOpen] = useState(true)
+  return <main><div style={{ height: 1600 }}>Import history</div><footer style={{ position: 'fixed', bottom: 0, height: 50, background: 'white', width: '100%' }}>Action bar</footer>{open && <section style={{ position: 'fixed', bottom: 60, background: 'white' }}><span>Import complete</span><button>View import</button><button onClick={() => setOpen(false)}>Dismiss</button></section>}</main>
+}

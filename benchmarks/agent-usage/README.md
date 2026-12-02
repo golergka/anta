@@ -25,9 +25,10 @@ used Anta 0.3.39 at revision `c1addb2e`. Inspect recorded 117 samples.
 Of those, 110 reached grading and seven had grader errors. The repaired
 graders gave all seven saved submissions full behavior credit in a local
 replay with the prepared Anta 0.3.39 package at `e1296083`.
-The published run remains the historical baseline. A separate [current
-baseline](calibration/baseline-preflight.md#completed-baseline) covers all
-148 baseline samples and five onboarding samples. Repeat trials remain postponed.
+The published run remains a historical baseline. A later [baseline](calibration/baseline-preflight.md#completed-baseline)
+covers 148 samples and five onboarding samples. The current suite requires Anta
+use and excludes application-only samples. Its results are not directly
+comparable with those historical scores. Repeat trials remain postponed.
 
 The runnable suite includes greenfield tasks, existing-project tasks, and
 five [install and migration tasks](calibration/onboarding-2026-12-01.md).

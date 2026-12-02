@@ -41,7 +41,9 @@ async function contrast(locator) {
 async function behavior({ page, check, note }) {
   const healthy = visibleText(page, 'Healthy')
   const production = visibleText(page, 'Production')
-  const toggle = page.getByRole('button', { name: /dark|light/i }).filter({ visible: true }).first()
+  const toggle = page.getByRole('button', { name: /dark|light|theme/i })
+    .or(page.getByRole('switch', { name: /dark|light|theme/i }))
+    .or(page.getByRole('checkbox', { name: /dark|light|theme/i })).filter({ visible: true }).first()
   await Promise.all([healthy, production, toggle].map(waitForVisible))
 
   await check('status is visible', async () => await attachedAndPainted(healthy) && await attachedAndPainted(production))

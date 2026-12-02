@@ -19,7 +19,7 @@ test('requires both checks and reports use errors independently', async () => {
   const grade = await gradeChecks({
     async behavior({ check }) { await check('behavior', () => true) },
     async use() { throw new Error('missing control') },
-  }, { reload: async () => {} })
+  }, { reload: async () => {}, isInteractionFailure: () => true })
   assert.equal(grade.behaviorScore, 1)
   assert.equal(grade.use, false)
   assert.equal(grade.useError, 'missing control')
@@ -29,10 +29,10 @@ test('checks use when behavior setup fails', async () => {
   const grade = await gradeChecks({
     async behavior() { throw new Error('missing control') },
     async use() { return true },
-  }, { reload: async () => {} })
+  }, { reload: async () => {}, isInteractionFailure: () => true })
   assert.equal(grade.behaviorScore, 0)
   assert.equal(grade.use, true)
-  assert.equal(grade.steps['behavior setup'].error, 'missing control')
+  assert.equal(grade.diagnostics.interactionError, 'missing control')
 })
 
 test('rejects missing use results', async () => {
@@ -40,17 +40,23 @@ test('rejects missing use results', async () => {
     await check('behavior', () => true)
     return null
   }, { reload: async () => {} }), /Invalid grading result/)
-  const grade = await gradeChecks({
+  await assert.rejects(gradeChecks({
     async behavior({ check }) { await check('behavior', () => true) },
     async use() {},
-  }, { reload: async () => {} })
-  assert.equal(grade.use, false)
-  assert.match(grade.useError, /must return a boolean/)
+  }, { reload: async () => {} }), /boolean Anta use/)
 })
 
 test('records a failed legacy grader instead of omitting either score', async () => {
-  const grade = await gradeChecks(async () => { throw new Error('missing control') }, { reload: async () => {} })
+  const grade = await gradeChecks(async () => { throw new Error('missing control') }, { reload: async () => {}, isInteractionFailure: () => true })
   assert.equal(grade.use, false)
   assert.equal(grade.behaviorScore, 0)
   assert.equal(grade.useError, 'missing control')
+})
+
+
+test('surfaces grader programming errors', async () => {
+  await assert.rejects(gradeChecks({
+    async behavior({ check }) { await check('broken', () => { throw new TypeError('grader defect') }) },
+    async use() { return true },
+  }, { reload: async () => {} }), /grader defect/)
 })

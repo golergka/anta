@@ -10,10 +10,8 @@ async function behavior({ page, check }) {
   await check('mixed initial state', async () =>
     await master.evaluate(element => element.indeterminate || element.getAttribute('aria-checked') === 'mixed') &&
     await checked(email) && !await checked(sms) && await checked(pager) && await pager.isDisabled())
-  await master.click()
-  await check('selects enabled rows only', async () => await checked(email) && await checked(sms) && await checked(pager))
-  await master.click()
-  await check('clears enabled rows and keeps disabled row', async () => !await checked(email) && !await checked(sms) && await checked(pager))
+  await check('selects enabled rows only', async () => { await master.click(); return await checked(email) && await checked(sms) && await checked(pager) && await pager.isDisabled() })
+  await check('clears enabled rows and keeps disabled row', async () => { await master.click(); return !await checked(email) && !await checked(sms) && await checked(pager) && await pager.isDisabled() })
 }
 
 async function use({ page, isAnta }) {

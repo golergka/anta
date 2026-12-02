@@ -1,6 +1,6 @@
 {
   "use": true,
-  "behaviorScore": 0.25,
+  "behaviorScore": 0.3333333333333333,
   "diagnostics": {
     "eventInField": true,
     "fieldValues": {

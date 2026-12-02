@@ -10,7 +10,13 @@ async function behavior({ page, check }) {
     .or(page.getByRole('menuitem', { name: 'Bob', exact: true }))
   await check('ArrowDown and Enter select Bob', async () => {
     await select.focus({ timeout: 1500 })
+    const native = await select.evaluate(element => element instanceof HTMLSelectElement)
     await page.keyboard.press('Enter')
+    if (native) {
+      await page.keyboard.press('ArrowDown')
+      await page.keyboard.press('Enter')
+      return select.evaluate(element => element.selectedOptions[0]?.textContent?.trim() === 'Bob')
+    }
     await bob.waitFor({ timeout: 1500 })
     await page.keyboard.press('ArrowDown')
     await page.keyboard.press('Enter')

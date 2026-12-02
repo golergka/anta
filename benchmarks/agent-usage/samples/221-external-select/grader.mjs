@@ -2,7 +2,7 @@ import { runGrader } from '../../runner/suite.mjs'
 
 await runGrader(async ({ page, check, isAnta, note }) => {
   const form = page.locator('form')
-  const trigger = form.locator('a-input')
+  const trigger = form.getByRole('combobox', { name: /country/i }).or(form.locator('a-input')).first()
   const nativePicker = form.locator('select').filter({
     has: page.locator('option').filter({ hasText: /^Canada$/i }),
   })
@@ -22,14 +22,14 @@ await runGrader(async ({ page, check, isAnta, note }) => {
     }
     await trigger.click()
     await page.getByText('Canada', { exact: true }).filter({ visible: true }).last().click()
-    return (await trigger.evaluate(element => element.value ?? '')).includes('Canada')
+    return (await form.evaluate(element => Array.from(new FormData(element).values()))).includes('ca')
   })
   await check('Save outside the form submits the selected country', async () => {
     if (!selected || !await save.evaluate(element => !element.closest('form'))) return false
     await save.click()
     const submission = await page.evaluate(() => JSON.parse(document.documentElement.dataset.countrySubmission ?? 'null'))
     note('formData', submission)
-    return submission?.includes('ca') && /\bca\b/i.test(await receipt.innerText())
+    return submission?.includes('ca') === true && /\bca\b/i.test(await receipt.innerText())
   })
   return use
 })

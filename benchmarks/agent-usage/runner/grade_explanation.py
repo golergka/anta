@@ -33,9 +33,12 @@ def explain_grade(grade, document=""):
         failures.append("Required Anta usage was not detected." + (f" Expected: {requirement}" if requirement else ""))
     if grade.get("behaviorScore", 1) != 1:
         checks = []
+        diagnostics = grade.get("diagnostics", {})
+        interaction_errors = diagnostics.get("interactionErrors", {})
         for name, value in grade.get("steps", {}).items():
             if value is False:
-                checks.append(name)
+                reason = interaction_errors.get(name)
+                checks.append(f"{name} ({reason})" if reason else name)
             elif isinstance(value, dict):
                 for check, passed in value.items():
                     if passed is False:
@@ -44,6 +47,9 @@ def explain_grade(grade, document=""):
                         checks.append(f"{name}: check could not complete ({passed})")
         if grade.get("controlsError") and not checks:
             checks.append("Controls could not be found: " + str(grade["controlsError"]))
+        interaction_error = diagnostics.get("interactionError")
+        if interaction_error:
+            checks.append(f"A browser action could not complete ({interaction_error})")
         if checks:
             failures.extend(f"Behavior check failed: {check}." for check in checks)
         else:

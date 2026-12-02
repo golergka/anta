@@ -4,9 +4,16 @@ This experiment covers the event-as-value failure in [09 Feed search](../09-inpu
 
 [Agent prompt](contexts/5/prompt.md) · [Browser grader](grader.mjs)
 
-The grader types, replaces, and clears the field. It checks the field value and the preview independently of the UI’s implementation. A direct state setter on the event-first callback reproduces the original error.
+The grader types, replaces, and clears the field. It checks the field value,
+the preview, and both audience options. Level 6 also checks that switching
+audiences restores each draft and its preview. A direct state setter on the
+event-first callback reproduces the original error.
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
+
+The [single-draft fixture](fixtures/pass-single-draft) passes level 5. The same
+implementation [fails the draft-isolation check](fixtures/fail-shared-draft)
+in level 6.
 
 In two archived trials, the variants started with a native field and a working Anta Select. Luna read the second callback argument in both. The single-draft version passed all field and preview checks. The per-audience version also preserved separate drafts and restored the right preview when switching audiences in Chromium.
 

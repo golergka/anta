@@ -1,16 +1,32 @@
 import { onboarding } from '../../runner/onboarding.mjs'
 
 await onboarding(async ({ page, check, uses, transferredBytes, diagnostics }) => {
-  const first = page.getByText(/\b101\b/).first()
-  const second = page.getByText(/\b102\b/).first()
-  await check('both orders initially visible', async () => await first.isVisible() && await second.isVisible())
+  const order = number => page.getByText(new RegExp(`\\b${number}\\b`)).filter({ visible: true }).first()
+  const first = order(101)
+  const second = order(102)
+  const pending = page.getByRole('button', { name: /pending/i })
+    .or(page.getByRole('checkbox', { name: /pending/i }))
+    .or(page.getByRole('switch', { name: /pending/i })).filter({ visible: true })
+  const clear = page.getByRole('button', { name: /clear|reset|all orders/i }).filter({ visible: true })
+  const hasStatus = (item, status, otherOrder) => item.evaluate((node, { status, otherOrder }) => {
+    const other = new RegExp(`\\b${otherOrder}\\b`)
+    const label = new RegExp(`\\b${status}\\b`, 'i')
+    for (let row = node; row && !other.test(row.innerText); row = row.parentElement) {
+      if (label.test(row.innerText)) return true
+    }
+    return false
+  }, { status, otherOrder })
+  await check('both orders initially show their statuses', async () => await first.isVisible() && await second.isVisible() &&
+    await hasStatus(first, 'Pending', 102) && await hasStatus(second, 'Shipped', 101))
   await check('pending filter hides shipped order', async () => {
-    await page.getByRole('button', { name: /pending/i }).click()
+    await pending.click()
     await second.waitFor({ state: 'hidden' })
     return await first.isVisible()
   })
   await check('clearing filter restores shipped order', async () => {
-    await page.getByRole('button', { name: /clear/i }).click()
+    if (await second.isVisible()) return false
+    if (await clear.isVisible()) await clear.click()
+    else await pending.click()
     await second.waitFor()
     return await first.isVisible()
   })

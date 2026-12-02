@@ -1,4 +1,19 @@
-import { chromium } from '/opt/benchmark/node_modules/playwright-core/index.mjs'
+import { chromium, errors } from '/opt/benchmark/node_modules/playwright-core/index.mjs'
+
+export const { TimeoutError } = errors
+
+export function isInteractionFailure(error) {
+  return error instanceof TimeoutError ||
+    (error instanceof Error && /^locator\.\w+: Error: strict mode violation:/.test(error.message))
+}
+
+export async function navigate(load) {
+  try {
+    return await load()
+  } catch (error) {
+    throw new Error('App navigation failed', { cause: error })
+  }
+}
 
 function tracksCode(session) {
   const scripts = new Map()

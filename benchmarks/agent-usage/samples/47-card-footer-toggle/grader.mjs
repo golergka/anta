@@ -4,7 +4,6 @@ async function cardFooter({ page, check, isAnta }) {
   const heading = visibleText(page, 'Backup options'), description = visibleText(page, 'Choose where backups are stored')
   const daily = visibleText(page, 'Daily snapshots'), weekly = visibleText(page, 'Weekly snapshots')
   const action = page.getByRole('button', { name: /^(Show|Hide) details$/i }).filter({ visible: true })
-  await Promise.all([heading, description, action].map(waitForVisible))
   const card = page.locator('a-card').filter({ has: heading }).first()
   const footer = card.locator('a-card-footer')
   const use = await hasOne(card) && await isAnta(card, 'a-card') && await hasOne(footer.filter({ has: action }))

@@ -1,3 +1,4 @@
+import { TimeoutError } from '../../runner/browser.mjs'
 import { runGrader } from '../../runner/suite.mjs'
 import { visibleText, attachedAndPainted } from '../../runner/locators.mjs'
 
@@ -77,7 +78,7 @@ async function initialsAvatar({ page, check, isAnta }) {
   const appearance = await page.waitForFunction(findInitials, true, { timeout: 1500 })
     .then(handle => handle.jsonValue())
     .catch(error => {
-      if (error.name !== 'TimeoutError') throw error
+      if (!(error instanceof TimeoutError)) throw error
       return { initials: false, circularFrame: false }
     })
   await check('JD is visible', async () => appearance.initials)

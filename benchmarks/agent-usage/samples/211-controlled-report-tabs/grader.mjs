@@ -1,5 +1,5 @@
 import { runGrader } from '../../runner/suite.mjs'
-import { attachedAndPainted, visibleText } from '../../runner/locators.mjs'
+import { attachedAndPainted, visibleText, waitForVisible } from '../../runner/locators.mjs'
 
 await runGrader(async ({ page, check, isAnta }) => {
   const overview = page.getByRole('tab', { name: /^Overview$/i })
@@ -17,11 +17,13 @@ await runGrader(async ({ page, check, isAnta }) => {
     await attachedAndPainted(overviewReport) && await selected(overview))
   await check('Selecting Export log updates the report', async () => {
     await log.click()
+    await waitForVisible(logReport)
     return await attachedAndPainted(logReport) && await selected(log)
       && !await attachedAndPainted(overviewReport)
   })
   await check('Keyboard export records the current view', async () => {
     await exportButton.press('Enter')
+    await waitForVisible(receipt)
     return attachedAndPainted(receipt)
   })
   return isAnta(page.locator('a-tabs'), 'a-tabs')

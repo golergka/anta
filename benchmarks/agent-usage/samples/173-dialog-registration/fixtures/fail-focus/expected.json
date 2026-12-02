@@ -1,9 +1,10 @@
 {
   "use": true,
-  "behaviorScore": 0.6666666666666666,
+  "behaviorScore": 0.75,
   "steps": {
     "The confirmation dialog opens": true,
     "Cancel receives initial focus": false,
-    "Escape closes and restores trigger focus": true
+    "Escape closes and restores trigger focus": true,
+    "Outside click closes the dialog": true
   }
 }

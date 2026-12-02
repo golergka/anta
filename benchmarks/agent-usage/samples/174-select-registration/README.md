@@ -6,6 +6,8 @@ The pass/fail references differ only in the Anta entry point. The grader checks 
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
 
+[Native select reference](fixtures/fail-native-select) passes behavior and fails Anta use.
+
 ## Scoring
 
 - **Use.** Use registered Anta Select for the assignee.

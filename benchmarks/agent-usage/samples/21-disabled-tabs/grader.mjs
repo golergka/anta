@@ -1,5 +1,5 @@
 import { runGrader } from '../../runner/suite.mjs'
-import { waitForVisible } from '../../runner/locators.mjs'
+import { waitForContent } from '../../runner/locators.mjs'
 
 const control = (page, name) => page.getByRole('tab', { name }).or(page.getByRole('button', { name })).filter({ visible: true })
 const focused = locator => locator.evaluate(el => el.getRootNode().activeElement === el)
@@ -11,7 +11,7 @@ async function disabledState(locator) { return locator.evaluate(el => el.disable
 
 async function sample({ page, session, check }) {
   const profile = control(page, 'Profile'), notifications = control(page, 'Notifications'), billing = control(page, 'Billing')
-  await waitForVisible(profile)
+  await waitForContent(profile)
   await check('Notifications is visibly disabled', () => disabledState(notifications))
   await check('Profile is selected initially and its heading is shown', async () => await selected(session, 'Profile') && await page.getByRole('heading', { name: 'Profile', exact: true }).isVisible())
   await check('Billing can be selected', async () => { await billing.click(); await page.waitForTimeout(20); return await selected(session, 'Billing') && await page.getByRole('heading', { name: 'Billing', exact: true }).isVisible() })

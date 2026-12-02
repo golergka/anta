@@ -1,3 +1,4 @@
+import { TimeoutError } from '../../runner/browser.mjs'
 import { runGrader } from '../../runner/suite.mjs'
 
 await runGrader(async ({ page, check, isAnta }) => {
@@ -20,7 +21,7 @@ await runGrader(async ({ page, check, isAnta }) => {
   await check('Enter goes to the password reset page', () =>
     page.waitForURL(url => url.pathname === '/reset', { timeout: 3000, waitUntil: 'commit' })
       .then(() => true, error => {
-        if (error.name === 'TimeoutError') return false
+        if (error instanceof TimeoutError) return false
         throw error
       }))
   await check('Password recovery does not validate or submit the form', () =>

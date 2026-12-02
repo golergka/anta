@@ -6,6 +6,8 @@ The pass and fail references differ only in the Anta entry point. The Jump actio
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
 
+[Arrow-key failure](fixtures/fail-arrows) blocks Left and Right while keeping the jump action.
+
 ## Scoring
 
 - **Use.** Use registered Anta Tabs for the views.
