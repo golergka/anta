@@ -1,15 +1,19 @@
 import tempfile
 import unittest
+import inspect
 from pathlib import Path
 from types import SimpleNamespace
 
 from inspect_ai.event import ScoreEvent
 from inspect_ai.scorer import Score
 
-from publish import stage_session
+from publish import publish, stage_session
 
 
 class PublishSessionTest(unittest.TestCase):
+    def test_normal_publishing_includes_sessions(self):
+        self.assertTrue(inspect.signature(publish).parameters["include_sessions"].default)
+
     def test_copies_original_and_links_sample_and_score_event(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

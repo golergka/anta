@@ -219,9 +219,9 @@ The publisher changes app and source links in the bundled log to the Space URLs.
 Keep the artifact directories until publication is complete.
 
 Raw Codex session files can contain sensitive data in prompts and tool output.
-To include these files in the public bundle, first review the local session files.
-Then run `uv run --locked python publish.py --include-sessions <run.eval>`.
+The public bundle includes these files by default.
 The sample result links to the original session file.
+Use `--exclude-sessions` with `publish.py` to omit them.
 Keep the agent record directories until publication is complete.
 
 By default, the runner publishes after Inspect exits successfully. It checks
