@@ -83,13 +83,8 @@ Luna made a callback mistake in one of eight low-effort runs per variant.
 - [Long warning action](376-narrow-long-action/) reproduced custom markup in place of the required Anta warning. Layout and both activation methods passed.
 - [Report summary and citation](377-two-rich-copies/) reproduced a summary that omitted the report heading from the clipboard. Citation copy passed.
 
-The [drafts](../drafts/) include incomplete form tasks and cases that need
-grader calibration. The wrapping toolbar grader depends on an attribute
-that its prompt does not ask for. The region selector,
-project note, and plan receipt graders fail their passing fixtures.
-Six form and navigation drafts also need their reference grades calibrated.
-The package suggestions, disclosure preview, and panel status drafts need
-passing references that work with the current grader.
+See the [draft review](../drafts/README.md) for candidates outside the suite
+and the evidence needed to move them into it.
 
 ## New candidate trials
 
@@ -187,7 +182,7 @@ In three parallel comparison runs, the historical exploration brief still asked 
 
 ### Alternate tasks for the same failure classes
 
-Level 10 asks for the relevant Anta component in each prompt. The Card tasks leave the layout API open. The notebook finder changes the query through typing, recent searches, and Clear. The run history asks for three distinct Tag appearances. These variants use the same graders and start from an empty app.
+The historical level 10 trials asked for specific Anta components. The current prompts describe the interface. The Card tasks leave the layout API open. The notebook finder changes the query through typing, recent searches, and Clear. The run history asks for three distinct Tag appearances. These variants use the same graders and start from an empty app.
 
 The first level 10 run used a starter with no Anta entry in `package.json`. Anta was mounted, but Luna used native HTML in all four submissions. The runner now declares Anta as a direct dependency before each agent turn. [First level 10 run](https://golergka-anta-benchmark.static.hf.space/runs/d8a994bf37a5d10619f00fc8eec524916180686fcb3d9c93f1967546d512f7c9/index.html)
 

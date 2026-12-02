@@ -7,4 +7,4 @@ closes Settings and returns focus to the opener.
 Luna at context 20 left Dialog and Tooltip unregistered. Registering the
 components alone still failed to preserve the two-stage Escape interaction.
 
-[Observed failure](fixtures/fail-as-observed/) · [Passing reference](fixtures/pass/)
+[Reference failure](fixtures/fail-as-observed/) · [Full failure](fixtures/fail/) · [Reference pass](fixtures/pass/)

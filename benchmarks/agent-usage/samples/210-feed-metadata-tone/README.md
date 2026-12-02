@@ -1,6 +1,6 @@
 # Keep activity timestamps readable
 
-The task asks for three activity entries with Anta Text metadata. The grader
+The task asks for three activity entries with secondary metadata. The grader
 checks visible entries, measures timestamp contrast, and checks Anta use
 separately.
 

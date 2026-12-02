@@ -16,21 +16,24 @@
 
 - Put all files for a sample in `samples/<id>/`. Put the default task in `prompt.md`.
   Put each variant in `contexts/<level>/prompt.md`. A sample with only variants
-  can omit the default prompt. Keep incomplete samples in `drafts/` until
-  the grader and both reference fixtures are ready.
+  can omit the default prompt. Keep candidates in `drafts/` until the grader
+  passes its reference checks and the sample has a documented role in a cohort.
+  Record the blocker and the next trial in the draft's private README.
 - Start with the smallest greenfield task that preserves the production decision.
   Keep the request's level of detail. Remove unrelated screens, branding, and
   requirements.
 - Describe the interface and observable behavior in product terms. Use names
   such as “date picker” or “status badge.” Leave Anta component and API choices
   open. Keep package names, component names, failure hints, and grader rules
-  out of every task prompt.
+  out of every task prompt. Add a context level only when it changes what
+  the agent sees. Keep historical levels if saved results reference them.
 - The runner can give the coding agent an Anta cue in its shared developer
   instructions. Keep the cue in the runner.
 - Start greenfield samples with an empty app and the installed Anta reference.
   If the experiment requires existing code, use `starter/src/` and the explicit
-  `existing-project` cohort. Keep graders and reference fixtures out of the
-  coding agent's workspace.
+  `existing-project` cohort. The baseline also runs these samples with their
+  starters. Keep graders and reference fixtures out of the coding agent's
+  workspace.
 - For the onboarding cohort, start with Anta absent. Put only app files in
   `starter/`. Give agents product requirements with no setup or import hints.
 - Use `starter/project.json` to name an existing app. Set `name` to a lowercase

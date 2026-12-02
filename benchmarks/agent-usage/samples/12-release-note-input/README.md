@@ -1,6 +1,6 @@
 # Build a release-note editor
 
-This experiment covers the event-as-value failure in [09 Feed search](../09-input-and-select/). The task asks for a multiline Anta Input and an Anta Select. One variant also asks for separate drafts per audience.
+This experiment covers the event-as-value failure in [09 Feed search](../09-input-and-select/). The task asks for a multiline field and an audience selector. One variant also asks for separate drafts per audience.
 
 [Agent prompt](contexts/5/prompt.md) · [Browser grader](grader.mjs)
 

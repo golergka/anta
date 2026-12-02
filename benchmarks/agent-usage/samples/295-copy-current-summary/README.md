@@ -8,4 +8,4 @@ Luna at context 21 left the clipboard empty. The app imported Card and
 ButtonCopy without registering them. Registering the components alone left
 the clipboard empty in the browser replay.
 
-[Incorrect scope](fixtures/fail/) · [Empty clipboard](fixtures/fail-unregistered/) · [Passing reference](fixtures/pass/)
+[Reference failure](fixtures/fail/) · [Empty clipboard](fixtures/fail-unregistered/) · [Reference pass](fixtures/pass/)

@@ -6,4 +6,4 @@ and keyboard activation independently.
 Luna at context 20 built a custom warning and button. The label fit, and both
 activation methods worked. The submission omitted the requested Anta warning.
 
-[Custom warning](fixtures/fail/) · [Passing Anta warning](fixtures/pass/)
+[Reference failure](fixtures/fail/) · [Reference pass](fixtures/pass/)

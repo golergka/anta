@@ -7,4 +7,4 @@ must include the displayed citation and exclude the summary.
 Luna at context 20 omitted the visible report heading from both formats
 when copying the summary. Citation copy passed.
 
-[Missing heading](fixtures/fail-missing-heading/) · [Passing reference](fixtures/pass/)
+[Reference failure](fixtures/fail-missing-heading/) · [Full failure](fixtures/fail/) · [Reference pass](fixtures/pass/)

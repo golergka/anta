@@ -8,11 +8,11 @@ Each [sample](samples/) has a private `README.md`, a browser grader, and
 reference fixtures. The agent-facing prompt is in `prompt.md` or
 `contexts/<level>/prompt.md`. The [two-view sample](samples/01-two-views/) shows the layout.
 
-The runner sends the selected prompt to the model. The grading notes and reference fixtures stay on the host during inference.
+The runner sends the selected prompt to the model. The grading notes and reference fixtures stay on the host during inference. [Draft candidates](drafts/README.md) stay outside every cohort.
 
 ## Run the benchmark
 
-Follow the [runner setup and commands](runner/README.md). Greenfield samples run in a fresh, empty React and TypeScript app. The explicit `existing-project` cohort supplies app code. Both receive a read-only copy of Anta, its docs, types, and source. The agent receives the selected `prompt.md` as its task. The sample README describes the expected failure.
+Follow the [runner setup and commands](runner/README.md). Greenfield samples run in a fresh, empty React and TypeScript app. The `existing-project` cohort supplies app code. The `baseline` cohort also includes these samples with their starters. Both types receive a read-only copy of Anta, its docs, types, and source. The separate `onboarding` cohort starts without Anta. The agent receives the selected `prompt.md` as its task. The sample README describes the expected failure.
 
 When you compare runs, pin the starter, browser, model, reasoning effort, and Anta commit. Keep the exploration project and other Anta versions out of the worker.
 

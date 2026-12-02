@@ -7,4 +7,4 @@ closes the notification.
 Luna at context 21 imported private stylesheet paths. The unresolved import
 prevented the archive control and notification from rendering.
 
-[Early dismissal](fixtures/fail/) · [Unresolved stylesheets](fixtures/fail-styles/) · [Passing reference](fixtures/pass/)
+[Reference failure](fixtures/fail/) · [Unresolved stylesheets](fixtures/fail-styles/) · [Reference pass](fixtures/pass/)

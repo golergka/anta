@@ -7,4 +7,4 @@ requiring particular link text.
 Luna at context 20 used a private stylesheet path. The app could not
 render either tab or panel link.
 
-[Observed failure](fixtures/fail-as-observed/) · [Passing reference](fixtures/pass/)
+[Reference failure](fixtures/fail-as-observed/) · [Full failure](fixtures/fail/) · [Reference pass](fixtures/pass/)

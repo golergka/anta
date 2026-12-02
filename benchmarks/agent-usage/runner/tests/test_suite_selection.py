@@ -1,5 +1,6 @@
 """Check that context and cohort selection only select prompts."""
 
+import re
 import unittest
 from unittest.mock import patch
 
@@ -39,6 +40,28 @@ class SuiteSelection(unittest.TestCase):
         for context in suite.SAMPLES.glob("*/contexts/*"):
             with self.subTest(context=context):
                 self.assertEqual({path.name for path in context.iterdir()}, {"prompt.md"})
+
+    def test_sample_layout_and_reference_links(self):
+        for sample in sorted(path for path in suite.SAMPLES.iterdir() if path.is_dir()):
+            with self.subTest(sample=sample):
+                readme = (sample / "README.md").read_text()
+                self.assertTrue((sample / "grader.mjs").is_file())
+                prompts = sorted(sample.glob("contexts/*/prompt.md"))
+                if (sample / "prompt.md").is_file():
+                    prompts.append(sample / "prompt.md")
+                self.assertTrue(prompts)
+                for prompt in prompts:
+                    self.assertNotRegex(prompt.read_text(), r"(?i)\banta\b|@antadesign/|<a-[a-z]")
+                for label, outcome in (("failure", "fail"), ("pass", "pass")):
+                    self.assertTrue((sample / "fixtures" / outcome / "expected.json").is_file())
+                    link = re.search(
+                        rf"\[Reference {label}\]\((fixtures/{outcome}(?:-[a-z0-9-]+)?)/?\)",
+                        readme,
+                    )
+                    self.assertIsNotNone(link, f"Missing reference {label} link")
+                    self.assertTrue((sample / link[1] / "expected.json").is_file())
+                if (sample / "starter" / "src").is_dir():
+                    self.assertTrue((sample / "starter" / "project.json").is_file())
 
     def test_existing_project_context_keeps_its_starter(self):
         with patch.object(suite, "isolated_codex", wraps=suite.isolated_codex) as solver:
