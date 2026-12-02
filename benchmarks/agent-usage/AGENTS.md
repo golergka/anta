@@ -65,6 +65,9 @@
 
 ## Run and refine the sample
 
+Publish benchmark runs to the configured Hugging Face Space by default.
+Use `--no-publish` only for a specific reason. State that reason in the run report.
+
 1. Use Luna for benchmark submissions. Use Sol or Terra for review as requested.
    Ask before running a different submission model.
 2. Read the coding transcript and submitted source in Inspect. Record the

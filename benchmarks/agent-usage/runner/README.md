@@ -16,7 +16,7 @@ pnpm install --frozen-lockfile
 cd benchmarks/agent-usage/runner
 uv sync --locked
 uv run python build_runtime.py
-uv run python run.py eval --name "Smoke sample" --no-publish smoke.py
+uv run python run.py eval --name "Smoke sample" smoke.py
 uv run inspect view
 ```
 
@@ -42,14 +42,15 @@ The runner uses `gpt-5.6-luna` by default. Use `--agent-model <model>` to select
 Inspect labels the run `codex/<model>`. The Codex controller makes the model calls.
 For `suite.py`, use `-T agent_effort=<effort>` to override the model's default reasoning effort.
 Give each evaluation a `--name`. Inspect displays the name in its Tags column.
-Use `--no-publish` for a local run.
+The runner publishes each completed evaluation and retry to the configured Space.
+Use `--no-publish` only when a run needs to stay local. Record the reason.
 Inspect writes scores to a new directory under `logs/`. Coloph writes agent
 records to `agent-runs/`.
 
 ## Run the two-view sample
 
 ```sh
-uv run --locked python run.py eval --name "Two views" --no-publish two_views.py
+uv run --locked python run.py eval --name "Two views" two_views.py
 ```
 
 Chromium checks component use and behavior in the worker. Each behavior check earns partial credit.
@@ -76,7 +77,7 @@ If the app build fails, the sample result includes the build error.
 ## Run the default suite
 
 ```sh
-uv run --locked python run.py eval --name "Default suite" --no-publish suite.py --max-samples 3
+uv run --locked python run.py eval --name "Default suite" suite.py --max-samples 3
 ```
 
 Inspect reports behavior, Anta use, and source scores. Each mean includes only samples that define that score.
@@ -101,7 +102,7 @@ Keep the original Inspect log. Run this command from the runner directory
 with the same clean runner commit, Anta package, and runtime image.
 
 ```sh
-uv run --locked python run.py retry --no-publish path/to/run.eval --max-samples 10
+uv run --locked python run.py retry path/to/run.eval --max-samples 10
 ```
 
 Inspect carries completed samples into the new log and retries interrupted
@@ -117,7 +118,7 @@ Use `cohort=controls` to select variants with prior evidence of the requested be
 Each cohort selects the recorded context for each task. Every submission receives the same grading rules as a context-level run.
 
 ```sh
-uv run --locked python run.py eval --name "Reproduction cohort" --no-publish suite.py \
+uv run --locked python run.py eval --name "Reproduction cohort" suite.py \
   -T cohort=reproductions --max-samples 3
 ```
 
@@ -134,7 +135,7 @@ Run this command to select samples that test both package integration and the co
 
 ```sh
 uv run --locked python run.py eval --name "Package integration and component contracts" \
-  --no-publish suite.py -T cohort=baseline -T failure_class=package-integration,component-contract
+  suite.py -T cohort=baseline -T failure_class=package-integration,component-contract
 ```
 
 Use one class to select any sample in that class. Run names and tags still
@@ -148,7 +149,7 @@ all variants of a sample.
 Only samples with a prompt for the chosen level are included. Use `--sample-id` to rerun a specific sample.
 
 ```sh
-uv run --locked python run.py eval --name "Context level 1" --no-publish suite.py -T context_level=1 --max-samples 2
+uv run --locked python run.py eval --name "Context level 1" suite.py -T context_level=1 --max-samples 2
 ```
 
 See [the context designs](../samples/README.md) for the source evidence and the additions at each level.
@@ -168,7 +169,7 @@ conditions. Keep the workers offline. Run this command with descriptive names
 for the two conditions:
 
 ```sh
-uv run --locked python run.py eval --name "Offline cue" --no-publish suite.py \
+uv run --locked python run.py eval --name "Offline cue" suite.py \
   -T agent_effort=low --sample-id 01-two-views,02-dismissible-notice --epochs 2
 ```
 
@@ -194,7 +195,7 @@ The runner supports `npm install`, `pnpm add`, and `bun add` with the same
 tarball. Inspect checks the digest of the installed package.
 
 ```sh
-uv run --locked python run.py eval --name "Anta onboarding" --no-publish suite.py \
+uv run --locked python run.py eval --name "Anta onboarding" suite.py \
   -T cohort=onboarding --max-samples 2
 ```
 
@@ -234,7 +235,7 @@ ANTA_HF_SPACE=owner/space-name
 HF_TOKEN=your-token
 ```
 
-From the runner directory, pass one finished Inspect log to the publisher.
+If automatic publication fails, pass the finished Inspect log to the publisher.
 
 ```sh
 uv run --locked python publish.py logs/run-id/your-run.eval
@@ -243,7 +244,6 @@ uv run --locked python publish.py logs/run-id/your-run.eval
 The publisher prints a link to Inspect View on the Space's `hf.space` domain.
 The Space's root page lists all published runs in Inspect View.
 Each log has its own link. Later uploads keep earlier links and logs available.
-If the upload fails, run the publish command again with the same log.
 To rebuild the root page without publishing a run, run `uv run --locked python publish.py --refresh-index`.
 The bundle contains the Inspect log, viewer, built apps, and source browsers.
 The publisher changes app and source links in the bundled log to the Space URLs.
