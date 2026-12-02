@@ -17,14 +17,10 @@ COHORTS = {
         "04-card-regions": 2,
         "05-card-action": 1,
         "06-closable-tabs": 2,
-        "07-row-alignment": 5,
-        "08-labeled-divider": 0,
         "15-folder-disclosure": 9,
         "19-service-filter-tabs": 9,
         "40-responsive-card": 20,
         "41-reviewable-banner": 20,
-        "54-guard-unsaved-notes": 20,
-        "60-reorder-focus": 20,
         "82-responsive-panel": 20,
         "170-menu-registration": 20,
         "172-disclosure-registration": 20,
@@ -49,17 +45,13 @@ COHORTS = {
         "364-tabs-panel-link-focus": 20,
         "375-record-undo-notice": 21,
         "376-narrow-long-action": 20,
-        "377-two-rich-copies": 20,
     },
     "controls": {
         "02-dismissible-notice": 1,
         "03-initials-avatar": 2,
         "09-input-and-select": 3,
         "10-success-tag": 3,
-        "18-activity-list-details": 9,
         "47-card-footer-toggle": 21,
-        "130-responsive-save-action": 20,
-        "144-toolbar-toggles": 20,
         "175-slider-registration": 20,
         "242-menu-disabled-skip": 20,
         "271-dialog-refocus-draft": 20,
@@ -74,7 +66,7 @@ def benchmark_result() -> Scorer:
         failures = []
         if grade["behaviorScore"] != 1:
             failures.append("behavior")
-        if grade["use"] is False:
+        if grade["use"] is not True:
             failures.append("Anta use")
         if grade.get("sourceScore", 1) != 1:
             failures.append("source")
@@ -90,7 +82,7 @@ def benchmark_result() -> Scorer:
             value={
                 "result": INCORRECT if failures else CORRECT,
                 "behavior": grade["behaviorScore"],
-                "use": float("nan") if grade["use"] is None else int(grade["use"]),
+                "use": int(grade["use"] is True),
                 "source": grade.get("sourceScore", float("nan")),
             },
             answer=", ".join(failures) if failures else "All checks passed",

@@ -1,1 +1,0 @@
-Build a 4×4 seat grid from an empty React app. Label rows A–D and columns 1–4. Clicking a seat selects only it; Shift-clicking another seat selects the complete rectangle from the first seat to the second. A later plain click replaces the selection.

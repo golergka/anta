@@ -151,6 +151,7 @@ await withBrowser(async ({ page, session, origin, errors, isAnta }) => {
     await controls.B.waitFor()
   } catch (error) {
     results.controlsError = error.message
+    results.steps['Controls are available'] = { error: error.message }
   }
   if (!results.controlsError) {
     try {

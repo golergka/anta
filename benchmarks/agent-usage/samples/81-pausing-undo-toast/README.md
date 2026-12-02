@@ -17,3 +17,9 @@ Default `Toaster.manager` or an isolated store; the toast can render a Banner, C
 ## Grader reference cases
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
+
+## Scoring
+
+- **Use.** Use Anta Toaster for the archive notice.
+
+[Native reference](fixtures/fail-native/) passes behavior and fails Anta use.

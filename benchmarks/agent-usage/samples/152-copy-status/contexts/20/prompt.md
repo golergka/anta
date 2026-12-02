@@ -1,1 +1,0 @@
-Build a small build-details panel from an empty React app. Show the harmless fixed reference **build-2026.01.15** and a **Copy reference** action. Copying must place the exact reference on the clipboard, show an accessible status **Copied build reference**, and remain repeatable without changing the displayed reference.

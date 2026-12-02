@@ -1,1 +1,0 @@
-Start from a project picker headed **Project** with committed project **Website** and suggestions **Website**, **Mobile app**, and **Docs**. Add a search combobox. Typing filters suggestions but must not change the committed project. Escape dismisses suggestions and leaves **Website** committed. Typing `Mobile` and pressing Enter commits **Mobile app** and updates the summary.

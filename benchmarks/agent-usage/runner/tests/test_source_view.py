@@ -38,6 +38,7 @@ class SourceViewTest(unittest.TestCase):
             page = (Path(temp) / "index.html").read_text()
             self.assertIn("<summary>Sample document</summary>", page)
             self.assertIn("<summary>Grader result · Failed</summary>", page)
+            self.assertIn("Behavior: 50% · Anta use: failed · Source: 0%", page)
             self.assertIn("Behavior check failed: initial: only One must be visible.", page)
             self.assertIn("<summary>Individual checks</summary>", page)
             self.assertIn("<td>Failed</td>", page)
@@ -53,6 +54,15 @@ class SourceViewTest(unittest.TestCase):
         self.assertIn("choice offers A and B", explain_grade({"behaviorScore": 0, "steps": {"choice offers A and B": False}})[0])
         self.assertIn("did not identify", explain_grade({"behaviorScore": 0, "steps": {}})[0])
         self.assertEqual(explain_grade({"use": None, "behaviorScore": 1}), [])
+        reasons = explain_grade({"use": False, "behaviorScore": 0, "controlsError": "missing",
+                                 "steps": {"Controls are available": {"error": "missing"}}})
+        self.assertEqual(sum("missing" in reason for reason in reasons), 1)
+
+    def test_passing_use_score_is_visible(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp)
+            write_source_view(output, {}, [], grade={"use": True, "behaviorScore": 1, "steps": {"visible": True}})
+            self.assertIn("Behavior: 100% · Anta use: passed", (output / "index.html").read_text())
 
     def test_changed_files_are_separate_from_unchanged_files(self):
         with tempfile.TemporaryDirectory() as temp:

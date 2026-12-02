@@ -13,4 +13,4 @@ async function toolbar({ page, check, note }) {
   await note('sourceScore', await page.locator('span:empty').count() === 0 ? 1 : 0)
   return true
 }
-await runGrader(toolbar)
+await runGrader({ behavior: toolbar, use: async ({ page, isAnta }) => (await Promise.all(['Filter', 'Refresh', 'Export'].map(name => isAnta(page.getByRole('button', { name, exact: true }), 'a-button')))).every(Boolean) })

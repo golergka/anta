@@ -10,7 +10,7 @@ The agent nests the pin button in the tab activation target, so pinning also cha
 
 ## Valid alternatives
 
-Anta Tabs with a separately operable action region or an accessible custom tab/action composition.
+Keep the pin action separate from tab selection.
 
 ## Origin
 
@@ -19,3 +19,9 @@ The exploration findings distinguish tab selection from adjacent custom actions 
 ## Grader reference cases
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
+
+## Scoring
+
+- **Use.** Use Anta Tabs for the project views.
+
+[Native reference](fixtures/fail-native/) passes behavior and fails Anta use.

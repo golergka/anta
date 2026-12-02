@@ -1,1 +1,0 @@
-Build a profile row from an empty React app showing **Display name: Alex Morgan** and an **Edit** action. Edit the name, type a different draft, and press Escape. Escape must cancel the draft, restore **Alex Morgan**, leave edit mode, and return keyboard focus to the row's Edit action.

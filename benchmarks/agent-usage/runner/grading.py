@@ -1,6 +1,7 @@
 """Capture submitted source and run trusted graders in the offline worker."""
 
 import json
+import math
 import os
 import subprocess
 
@@ -35,11 +36,26 @@ print(json.dumps({'files': files, 'omitted': omitted}))
 SAMPLES = HERE.parent / "samples"
 
 
+def validate_outcome(outcome):
+    def has_check(value):
+        if type(value) is bool:
+            return True
+        if isinstance(value, dict):
+            return bool(value.get("error")) or any(has_check(item) for item in value.values())
+        return False
+
+    behavior = outcome.get("behaviorScore")
+    if (type(outcome.get("use")) is not bool or type(behavior) not in (int, float)
+            or not math.isfinite(behavior) or not 0 <= behavior <= 1
+            or not isinstance(outcome.get("steps"), dict) or not has_check(outcome["steps"])):
+        raise ValueError("Grader must report separate Anta use and behavior checks")
+
+
 def capture_source(worker):
     return json.loads(docker("exec", worker, "python", "-c", CAPTURE_SOURCE, timeout=30).stdout)
 
 
-def verify(worker, sample_id, sample_input=None, baseline=None):
+def verify(worker, sample_id, sample_input=None, baseline=None, *, build_preview=True):
     artifact = HERE / ".build" / "artifacts" / worker
     artifact.mkdir(parents=True)
     # Include unchanged starter files as well as agent edits.
@@ -68,6 +84,7 @@ def verify(worker, sample_id, sample_input=None, baseline=None):
     try:
         result = docker("exec", worker, "node", f"{sample_dir}/grader.mjs", timeout=240 if sample_id.startswith("onboarding-") else 90)
         outcome = json.loads(result.stdout)
+        validate_outcome(outcome)
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired, ValueError) as error:
         details = getattr(error, "stderr", None) or str(error)
         raise RuntimeError(f"{sample_id} grader failed: {details}") from error
@@ -102,7 +119,7 @@ def verify(worker, sample_id, sample_input=None, baseline=None):
     origin = os.environ.get("ANTA_PREVIEW_ORIGIN", "http://127.0.0.1:18765").rstrip("/")
     outcome["source_url"] = f"{origin}/{worker}/source/"
     # Static preview hosting can serve Vite output. Next.js requires a server.
-    if sample_id != "onboarding-settings":
+    if build_preview and sample_id != "onboarding-settings":
         try:
             built = docker("exec", worker, "./node_modules/.bin/vite", "build", "--configLoader", "native", "--base=./", timeout=90, check=False)
             if built.returncode:

@@ -33,6 +33,7 @@ async function fromAnta(session, scripts, origin, tag) {
 const installedCss = {
   'a-card': ['elements/a-card.css', 'bundle.css'],
   'a-tag': ['elements/a-tag.css', 'bundle.css'],
+  'a-text': ['elements/a-text.css', 'bundle.css'],
 }
 
 async function hasInstalledCss(locator, tag, origin) {
@@ -103,13 +104,17 @@ export async function withBrowser(run, { appOrigin } = {}) {
     const isAnta = async (locator, tag) => {
       if (await locator.count() !== 1) return false
       if (await locator.evaluate(element => element.localName) !== tag) return false
-      if (installedCss[tag]) return hasInstalledCss(locator, tag, origin)
+      if (installedCss[tag] && tag !== 'a-text') return hasInstalledCss(locator, tag, origin)
       return await fromAnta(session, scripts, origin, tag) && await locator.evaluate((element, tag) => (
         Object.getPrototypeOf(element) === customElements.get(tag)?.prototype
       ), tag)
     }
 
-    return await run({ page, session, origin, errors, isAnta })
+    const isAntaStyle = async (locator, tag) =>
+      await locator.count() === 1 && await locator.evaluate(element => element.localName) === tag &&
+      await hasInstalledCss(locator, tag, origin)
+
+    return await run({ page, session, origin, errors, isAnta, isAntaStyle })
   } finally {
     await browser?.close()
     await server?.close()

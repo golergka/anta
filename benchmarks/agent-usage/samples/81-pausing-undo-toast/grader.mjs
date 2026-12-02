@@ -11,4 +11,4 @@ async function grade({ page, check }) {
   await check('later archive creates a fresh toast', async () => { await archive.click(); await waitForVisible(toast); return await attachedAndPainted(toast) })
   return true
 }
-await runGrader(grade)
+await runGrader({ behavior: grade, use: async ({ page, isAnta }) => await isAnta(page.locator('a-toaster'), 'a-toaster') })

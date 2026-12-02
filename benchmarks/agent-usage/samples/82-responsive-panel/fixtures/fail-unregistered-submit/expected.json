@@ -1,1 +1,8 @@
-{"use":true,"behaviorScore":0.6,"steps":{"save works at 900px":false,"save works at 480px":false}}
+{
+  "use": false,
+  "behaviorScore": 0.6,
+  "steps": {
+    "save works at 900px": false,
+    "save works at 480px": false
+  }
+}

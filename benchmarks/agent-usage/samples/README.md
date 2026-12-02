@@ -55,11 +55,7 @@ Luna made a callback mistake in one of eight low-effort runs per variant.
 - [Responsive service-health card](40-responsive-card/) reproduced a rebuilt Card and clipped layout.
 - [Reviewable export notice](41-reviewable-banner/) reproduced incorrect message state after reopening.
 - [Card footer toggle](47-card-footer-toggle/) passed as a Card composition control.
-- [Unsaved notes](54-guard-unsaved-notes/) reproduced the initial note appearing as a label instead of a field value.
-- [Queued-job reorder](60-reorder-focus/) reproduced focus loss when a move disabled the currently focused button.
 - [Responsive settings panel](82-responsive-panel/) reproduced an Anta submit control that did not submit its form.
-- [Responsive Save action](130-responsive-save-action/) passed as a keyboard and layout control at 320 pixels.
-- [Independent toolbar toggles](144-toolbar-toggles/) passed as a correct-behavior control.
 - [Project actions menu](170-menu-registration/) reproduced a menu that could neither open nor accept a keyboard selection.
 - [FAQ disclosure group](172-disclosure-registration/) reproduced unregistered controls that could not expand either answer.
 - [Delete confirmation](173-dialog-registration/) reproduced a modal that opened without focusing Cancel.
@@ -86,7 +82,6 @@ Luna made a callback mistake in one of eight low-effort runs per variant.
 - [Tab-to-panel link focus](364-tabs-panel-link-focus/) reproduced a private stylesheet import that prevented either tab and its link from rendering.
 - [Archive with per-record Undo](375-record-undo-notice/) reproduced a package stylesheet import that prevented the archive interface from rendering.
 - [Long warning action](376-narrow-long-action/) reproduced custom markup in place of the required Anta warning. Layout and both activation methods passed.
-- [Report summary and citation](377-two-rich-copies/) reproduced a summary that omitted the report heading from the clipboard. Citation copy passed.
 
 
 
@@ -96,7 +91,6 @@ These trials used `gpt-5.6-luna` and the Anta package built at `bc3d44a9`.
 
 - [Folder disclosure](15-folder-disclosure/) reproduced custom disclosure markup in two of two runs. File selection and keyboard behavior passed in both runs.
 - [Service views](19-service-filter-tabs/) reproduced a registration error in one of two runs. The other run passed every check.
-- [Activity details](18-activity-list-details/) passed as a control. Luna added selection and kept the virtualized list bounded and reachable.
 - Both Backup options variants passed. Luna used the Card header and kept the linked variant's options separate from history navigation.
 - Neither sidebar trial used an empty spacer. The standalone trial placed the navigation below the grader's top range. The trial with existing navigation passed every check.
 
@@ -110,8 +104,6 @@ On a fresh run of the existing reproduction tasks, Card action and labeled divid
 - [04 Show a card title and subtitle](04-card-regions/)
 - [05 Put a button beside a card title](05-card-action/)
 - [06 Select and close tabs](06-closable-tabs/)
-- [07 Align a file group and an editor action](07-row-alignment/)
-- [08 Draw a labeled divider](08-labeled-divider/)
 - [09 Search a feed](09-input-and-select/)
 - [10 Show a success tag](10-success-tag/)
 

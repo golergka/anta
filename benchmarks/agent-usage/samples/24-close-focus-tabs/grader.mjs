@@ -8,4 +8,4 @@ async function sample({ page, check }) {
   await check('Focus moves to the remaining file tab after keyboard close', async () => query.evaluate(el => el.getRootNode().activeElement === el))
   return null
 }
-await runGrader(sample)
+await runGrader({ behavior: sample, use: async ({ page, isAnta }) => isAnta(page.locator('a-tabs'), 'a-tabs') })

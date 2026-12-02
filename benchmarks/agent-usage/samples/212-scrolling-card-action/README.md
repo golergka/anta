@@ -14,3 +14,9 @@ changed. The replay passed the scroll check and failed the timestamp check.
 
 Anta revision `838ba990465cd85c7b7ef3b785f59c57c4274f9e`.
 Inspect run `2026-12-01T06-44-37-00-00_anta-benchmark_S5Rq4Q5caQ9gMP2DMw3GQq.eval`.
+
+## Scoring
+
+- **Use.** Use Anta Card for the service health panel.
+
+[Native reference](fixtures/fail-native/) passes behavior and fails Anta use.

@@ -1,7 +1,7 @@
 import { runGrader } from '../../runner/suite.mjs'
 import { waitForVisible } from '../../runner/locators.mjs'
 
-await runGrader(async ({ page, check, reload }) => {
+async function behavior({ page, check, reload }) {
   const title = /^Shipping details$/i
   const disclosure = page.getByRole('button', { name: title })
     .or(page.locator('details > summary').filter({ hasText: title })).filter({ visible: true })
@@ -39,4 +39,10 @@ await runGrader(async ({ page, check, reload }) => {
     return await confirmation.isVisible() && !await open()
   })
   return null
-})
+
+}
+await runGrader({ behavior, use: async ({ page, isAnta }) => {
+  const expander = page.locator('a-expander').filter({ hasText: 'Shipping details' })
+  return await isAnta(expander, 'a-expander') &&
+    await expander.getByRole('button', { name: 'Shipping details', exact: true }).isVisible()
+} })

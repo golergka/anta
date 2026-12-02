@@ -15,7 +15,7 @@ async function readRange(readout) {
   })
 }
 
-await runGrader(async ({ page, check, reload }) => {
+async function behavior({ page, check, reload }) {
   const sliders = page.getByRole('slider')
   const draft = page.getByText(/^Draft range\b/i)
   const report = page.getByText(/^Report range\b/i)
@@ -50,4 +50,12 @@ await runGrader(async ({ page, check, reload }) => {
     return await readRange(draft) === '20:90' && await readRange(report) === '20:90'
   })
   return null
-})
+
+}
+await runGrader({ behavior, use: async ({ page, isAnta }) => {
+  const hosts = await page.locator('a-slider').all()
+  if (hosts.length < 1 || hosts.length > 2 || await page.getByRole('slider').count() !== 2) return false
+  return (await Promise.all(hosts.map(async host =>
+    (await host.and(page.getByRole('slider')).count() > 0 || await host.getByRole('slider').count() > 0) &&
+      await isAnta(host, 'a-slider')))).every(Boolean)
+} })

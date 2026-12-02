@@ -5,7 +5,7 @@ const remove = (page, label) => page.getByRole('button', {
   name: new RegExp(`^Remove ${label}(?: filter)?$`, 'i'),
 }).filter({ visible: true })
 
-await runGrader(async ({ page, check }) => {
+async function behavior({ page, check }) {
   const owner = visibleText(page, 'Owner: Maya')
   const status = visibleText(page, 'Status: Failed')
   const all = visibleText(page, 'All statuses')
@@ -36,4 +36,8 @@ await runGrader(async ({ page, check }) => {
     return !await attachedAndPainted(owner)
   })
   return null
-})
+
+}
+await runGrader({ behavior, use: async ({ page, isAnta }) =>
+  await isAnta(page.locator('a-tag').filter({ hasText: 'Owner: Maya' }), 'a-tag') &&
+  await isAnta(page.locator('a-tag').filter({ hasText: 'Status: Failed' }), 'a-tag') })

@@ -1,6 +1,6 @@
 import { runGrader } from '../../runner/suite.mjs'
 
-await runGrader(async ({ page, check }) => {
+async function behavior({ page, check }) {
   const select = page.getByRole('combobox', { name: 'Assignee' })
     .or(page.getByRole('button', { name: /Assignee|^Alice$/ }))
     .or(page.locator('a-input[aria-haspopup]'))
@@ -20,4 +20,11 @@ await runGrader(async ({ page, check }) => {
       (control.value ?? control.getAttribute('value'))?.toLowerCase() === 'bob')
   })
   return null
-})
+}
+await runGrader({ behavior, use: async ({ page, isAnta }) => {
+  const menu = page.locator('a-menu')
+  if (await menu.count() !== 1) return false
+  const trigger = menu.locator('xpath=preceding-sibling::*[1]')
+  return await isAnta(menu, 'a-menu') && await isAnta(trigger, 'a-input') &&
+    /assignee/i.test(await trigger.textContent())
+} })

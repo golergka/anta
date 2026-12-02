@@ -57,6 +57,7 @@
    Define `behavior` and `use` functions in new graders. The use function must
    identify the required Anta control in the visible interface. Add a fixture
    that passes behavior without that control and fails the use score.
+   Every grader must report a boolean use result and at least one behavior check.
 3. Link two integration fixtures as **Reference failure** and **Reference pass**.
    Keep both links in the sample's `README.md`. Put app source and expected
    scores in each fixture. The failure fixture must preserve the outcomes that

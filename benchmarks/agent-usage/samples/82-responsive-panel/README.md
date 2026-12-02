@@ -25,3 +25,9 @@ Anta Panel with CSS grid/flex content; footer ownership is not scored because th
 At context 20, `gpt-5.6-luna` with low effort built a responsive Panel and used an unregistered Anta Button as the form submitter. Layout passed at both widths. Save failed at both widths, earning 3 of 5 behavior checks. A production replay that changed only the import to the registering bundle passed all five.
 
 Inspect log `2026-12-01T06-11-35-00-00_anta-benchmark_m8yCkPgmGe6GcFj3wQSnLL.eval`.
+
+## Scoring
+
+- **Use.** Use Anta Panel for the settings.
+
+[Native reference](fixtures/fail-native/) passes behavior and fails Anta use.

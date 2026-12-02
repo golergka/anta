@@ -7,3 +7,11 @@ The grader holds the pointer down while it reads both values. It checks release 
 [Task](contexts/20/prompt.md) · [Browser grader](grader.mjs)
 
 [Reference failure](fixtures/fail/) · [Reference pass](fixtures/pass/)
+
+[Two-slider reference](fixtures/pass-two-sliders/) covers separate endpoints.
+
+## Scoring
+
+- **Use.** Use Anta Slider for the budget range.
+
+[Native reference](fixtures/fail-native/) passes behavior and fails Anta use.

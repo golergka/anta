@@ -1,13 +1,8 @@
 import { runGrader } from '../../runner/suite.mjs'
 
-await runGrader(async ({ page, check, note }) => {
+async function behavior({ page, check, note }) {
   const articles = page.getByRole('article')
   const entries = await articles.count() ? articles : page.getByRole('listitem')
-  const use = await entries.count() === 3
-    && (await Promise.all((await entries.all()).map(async entry => {
-      const text = entry.locator('a-text')
-      return await text.count() >= 3 || await text.locator('time').count() === 1
-    }))).every(Boolean)
 
   await check('The feed shows three distinct events and timestamps', async () => {
     if (await entries.count() !== 3) return false
@@ -67,5 +62,12 @@ await runGrader(async ({ page, check, note }) => {
     return measurements.length === 3
       && measurements.every(value => value?.quieter && value.timeContrast >= 4.5)
   })
-  return use
-})
+}
+
+await runGrader({ behavior, use: async ({ page, isAntaStyle }) => {
+  const articles = page.getByRole('article')
+  const entries = await articles.count() ? articles : page.getByRole('listitem')
+  if (await entries.count() !== 3) return false
+  return (await Promise.all((await entries.all()).map(entry =>
+    isAntaStyle(entry.locator('a-text:has(time)'), 'a-text')))).every(Boolean)
+} })

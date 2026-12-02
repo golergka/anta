@@ -21,4 +21,4 @@ async function sample({ page, session, check }) {
   await check('ArrowLeft from Billing skips disabled Notifications to Profile', async () => { await billing.click(); await billing.focus(); await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(20); return await focused(profile) && await selected(session, 'Profile') })
   return null
 }
-await runGrader(sample)
+await runGrader({ behavior: sample, use: async ({ page, isAnta }) => await isAnta(page.locator('a-tabs').filter({ has: page.getByRole('tab', { name: 'Profile' }) }), 'a-tabs') })

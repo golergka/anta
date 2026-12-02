@@ -2,9 +2,11 @@ import { runGrader } from '../../runner/suite.mjs'
 import { visibleText, waitForVisible, attachedAndPainted } from '../../runner/locators.mjs'
 const save = page => page.getByRole('button', { name: 'Save settings', exact: true }).filter({ visible: true }).first()
 async function grade({ page, check, reload }) {
-  const panel = page.locator('a-panel').first(); const title = visibleText(page, 'Workspace settings'); const saved = visibleText(page, 'Settings saved')
+  const panels = page.locator('a-panel')
+  const panel = await panels.count() ? panels.first() : page.locator('main').first()
+  const title = visibleText(page, 'Workspace settings'); const saved = visibleText(page, 'Settings saved')
   await Promise.all([title, save(page)].map(waitForVisible))
-  await check('uses a Panel and contains settings', async () => await panel.count() === 1 && await attachedAndPainted(title))
+  await check('contains settings', async () => await attachedAndPainted(title))
   for (const width of [900, 480]) {
     await page.setViewportSize({ width, height: 600 })
     await reload()
@@ -13,4 +15,4 @@ async function grade({ page, check, reload }) {
   }
   return await panel.count() === 1
 }
-await runGrader(grade)
+await runGrader({ behavior: grade, use: async ({ page, isAnta }) => isAnta(page.locator('a-panel'), 'a-panel') })

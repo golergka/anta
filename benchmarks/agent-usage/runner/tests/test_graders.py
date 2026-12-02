@@ -16,7 +16,7 @@ from workspace import load_manifest, overlay_workspace, sample_workspace
 def run_fixture(manifest, fixture):
     with sample_workspace(manifest) as worker:
         overlay_workspace(worker, fixture)
-        return verify(worker, fixture.parent.parent.name)
+        return verify(worker, fixture.parent.parent.name, build_preview=False)
 
 
 class GraderFixtures(unittest.TestCase):

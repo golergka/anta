@@ -11,6 +11,12 @@ from inspect_ai.solver import solver
 
 
 class ScoringDisplayTest(unittest.TestCase):
+    def test_missing_use_never_passes(self):
+        state = SimpleNamespace(metadata={"verification": {"use": None, "behaviorScore": 1}})
+        score = asyncio.run(benchmark_result()(state, None))
+        self.assertEqual(score.value["result"], "I")
+        self.assertEqual(score.value["use"], 0)
+
     def test_one_explanation_and_separate_metrics(self):
         grade = {"use": False, "behaviorScore": 1, "failure_explanations": ["Anta Tabs were not detected."],
                  "preview_url": "https://example.com/app", "source_url": "https://example.com/source"}
@@ -29,7 +35,7 @@ class ScoringDisplayTest(unittest.TestCase):
         def populate():
             async def solve(state, generate):
                 state.metadata["verification"] = {
-                    "behaviorScore": 1, "use": False if state.sample_id == "a" else None,
+                    "behaviorScore": 1, "use": False if state.sample_id == "a" else True,
                     "sourceScore": float("nan") if state.sample_id == "a" else 1,
                 }
                 return state
@@ -43,7 +49,8 @@ class ScoringDisplayTest(unittest.TestCase):
             scores = {item.name: item for item in log.results.scores}
             self.assertEqual(scores["result"].metrics["accuracy"].value, 0.5)
             self.assertEqual(scores["behavior"].metrics["mean"].value, 1)
-            self.assertEqual(scores["use"].scored_samples, 1)
+            self.assertEqual(scores["use"].scored_samples, 2)
+            self.assertEqual(scores["use"].metrics["mean"].value, 0.5)
             self.assertEqual(scores["source"].scored_samples, 1)
             self.assertTrue(all(len(sample.scores) == 1 for sample in log.samples))
             self.assertTrue(all(sum(event.event == "score" for event in sample.events) == 1 for sample in log.samples))

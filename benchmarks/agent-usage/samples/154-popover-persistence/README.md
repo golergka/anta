@@ -10,3 +10,5 @@ The popover can use a native or custom implementation.
 - **Use.** Both settings use Anta Switch controls.
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
+
+[Native popover reference](fixtures/pass-native-popover) uses Anta switches.

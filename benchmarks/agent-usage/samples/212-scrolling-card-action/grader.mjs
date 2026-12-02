@@ -1,6 +1,6 @@
 import { runGrader } from '../../runner/suite.mjs'
 
-await runGrader(async ({ page, check }) => {
+async function behavior({ page, check }) {
   const refresh = page.getByRole('button', { name: /^Refresh$/i })
   const timestamp = page.getByText(/^Last refreshed\b/i).filter({ visible: true }).first()
   const readTimestamp = element => {
@@ -38,4 +38,5 @@ await runGrader(async ({ page, check }) => {
     return false
   })
   return null
-})
+}
+await runGrader({ behavior, use: async ({ page, isAnta }) => await isAnta(page.locator('a-card').filter({ hasText: 'Service health' }), 'a-card') })

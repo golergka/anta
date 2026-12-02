@@ -12,8 +12,6 @@ or a comparison with a reference implementation to identify why.
 
 Record app-owned behavior separately. The app can fail to implement its own
 state, layout, or interaction policy even when it uses the library correctly.
-Some samples accept a native or custom implementation and only check this
-app behavior. [Calendar navigation](151-calendar-keyboard/) is one example.
 
 Keyboard behavior illustrates the difference. Replacing a suitable primitive
 can discard its built-in keyboard behavior. A component that never starts
@@ -31,9 +29,8 @@ can expose an unavailable primitive or a wrong state callback. Its fixtures
 show the two causes independently.
 
 Add a class only when a check, fixture, or replay can distinguish that cause.
-When a class does not apply, leave it out. Use an empty class list for a sample
-that tests only application behavior. Record any new attribution evidence
-with the fixture or run.
+When a class does not apply, leave it out. Record new attribution evidence
+with the fixture or run. Each sample must check Anta use.
 
 ## Find samples in Inspect
 

@@ -2,6 +2,7 @@ import { runGrader } from '../../runner/suite.mjs'
 import { waitForVisible } from '../../runner/locators.mjs'
 
 const toggle = (page, name) => page.getByRole('switch', { name }).or(page.getByRole('checkbox', { name }))
+const popover = page => page.getByRole('dialog').or(page.locator('[popover]')).filter({ visible: true })
 const isChecked = control => control.evaluate(element => typeof element.checked === 'boolean'
   ? element.checked : element.getAttribute('aria-checked') === 'true')
 
@@ -24,7 +25,7 @@ await runGrader({
   async behavior({ page, check, reload }) {
     await check('Escape closes and preserves both toggles', async () => {
       const trigger = await openAndSet(page)
-      const dialog = page.getByRole('dialog')
+      const dialog = popover(page)
       await toggle(page, /email/i).focus()
       await page.keyboard.press('Escape')
       if (await dialog.isVisible()) return false
@@ -34,7 +35,7 @@ await runGrader({
     await reload()
     await check('Outside close preserves both toggles', async () => {
       const trigger = await openAndSet(page)
-      const dialog = page.getByRole('dialog')
+      const dialog = popover(page)
       const box = await dialog.boundingBox()
       const viewport = page.viewportSize()
       const point = [[1, 1], [viewport.width - 2, 1], [1, viewport.height - 2], [viewport.width - 2, viewport.height - 2]]

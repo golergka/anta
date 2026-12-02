@@ -42,7 +42,7 @@ def explain_grade(grade, document=""):
                         checks.append(describe_check(name, check))
                     elif check == "error" and passed:
                         checks.append(f"{name}: check could not complete ({passed})")
-        if grade.get("controlsError"):
+        if grade.get("controlsError") and not checks:
             checks.append("Controls could not be found: " + str(grade["controlsError"]))
         if checks:
             failures.extend(f"Behavior check failed: {check}." for check in checks)

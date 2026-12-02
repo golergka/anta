@@ -1,6 +1,6 @@
 # Anta agent usage benchmark
 
-The original ten standalone samples cover Anta component choice, component APIs, and interface behavior. The benchmark also includes contextual tasks. They grew out of Anta Design Exploration, which used Anta 0.3.38. The benchmark tests the local Anta package from the revision under test. [Exploration findings](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/benchmarks/anta-agent-findings.md)
+The standalone samples cover Anta component choice, component APIs, and interface behavior. The benchmark also includes contextual tasks. They grew out of Anta Design Exploration, which used Anta 0.3.38. The benchmark tests the local Anta package from the revision under test. [Exploration findings](https://github.com/golergka/anta-design-exploration/blob/5a1f4ee/benchmarks/anta-agent-findings.md)
 
 ## Sample layout
 
@@ -37,7 +37,7 @@ See the [recorded library failures](samples/README.md) before adding cases to a 
 
 - **Benchmark result** passes when the submission earns full credit on every applicable score.
 - **Behavior** measures the requested layout, visible output, and interactions. Each check earns partial credit.
-- **Use** checks whether the displayed controls use the expected Anta component or public region, where the sample defines one.
+- **Use** checks whether the displayed controls use the expected Anta component or public region.
 - **Source** checks for empty app-authored layout or decoration elements in the samples that define it.
 
 The sample grid puts **Result** first. It shows `C` for pass or `I` for fail. **Sample Status** tracks completion and execution errors. Inspect records each check and any diagnostics. Submitted source and the detailed grade stay in the local artifact directory. Use fresh repeats when you estimate how often an expected failure occurs.

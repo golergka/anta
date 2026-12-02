@@ -8,6 +8,10 @@ Test responsive grouping and action behavior without authored layout-only nodes.
 
 ## Scoring
 
+- **Use.** Use Anta Button for each toolbar action.
+
+[Native reference](fixtures/fail-native/) passes behavior and fails Anta use.
+
 - **Behavior.** Filter, Refresh, and Export are usable; each action produces its requested status.
 - **Layout.** Wide view has distinct left and right groups. Narrow view wraps without horizontal overflow.
 - **Source.** Do not add empty rendered elements solely to create spacing.

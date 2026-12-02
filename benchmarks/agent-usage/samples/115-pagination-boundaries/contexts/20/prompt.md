@@ -1,1 +1,0 @@
-Build a three-page results view from an empty React app. Show **Page 1**, **Page 2**, or **Page 3** with Previous and Next buttons. Start on Page 1 with Previous unavailable. Activate Next with the keyboard to reach Page 2 and Page 3. On Page 3, Next is unavailable; Previous remains usable.

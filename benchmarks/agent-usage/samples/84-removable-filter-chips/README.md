@@ -12,8 +12,14 @@ The agent uses decorative × glyphs, hides the remove action from keyboard users
 
 ## Valid alternatives
 
-Anta Tag/Button composition or an accessible custom chip implementation with labeled remove controls.
+Keep each remove control independently operable.
 
 ## Grader reference cases
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
+
+## Scoring
+
+- **Use.** Use Anta Tag for both filter chips.
+
+[Native reference](fixtures/fail-native/) passes behavior and fails Anta use.

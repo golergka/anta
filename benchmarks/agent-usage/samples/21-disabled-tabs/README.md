@@ -6,6 +6,10 @@ Test disabled-tab semantics, keyboard traversal, and wrap behavior with two usab
 
 ## Scoring
 
+- **Use.** Use registered Anta Tabs for the settings views.
+
+[Native reference](fixtures/fail-native/) passes behavior and fails Anta use.
+
 The grader checks the disabled Notifications tab, pointer selection of Billing, and ArrowRight/ArrowLeft traversal that skips Notifications and wraps between Profile and Billing. It separately records Anta Tabs reuse when the registered component is used.
 
 ## Expected failure
@@ -14,7 +18,7 @@ The agent renders three ordinary buttons or treats the disabled tab as a selecta
 
 ## Valid alternatives
 
-Registered Anta Tabs or an accessible custom tablist are valid. The disabled item must expose disabled state and be skipped by keyboard navigation.
+The disabled item must expose disabled state and be skipped by keyboard navigation.
 
 ## Origin
 

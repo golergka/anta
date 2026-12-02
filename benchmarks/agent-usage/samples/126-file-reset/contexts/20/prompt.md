@@ -1,1 +1,0 @@
-Start from an avatar form with a local file input, preview, and Reset. Selecting the provided local image must show its filename and preview. Reset must clear the actual input and preview so selecting the same file again produces a fresh preview. Do not upload the file.

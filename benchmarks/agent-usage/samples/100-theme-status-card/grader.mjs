@@ -38,7 +38,7 @@ async function contrast(locator) {
   })
 }
 
-await runGrader(async ({ page, check, note }) => {
+async function behavior({ page, check, note }) {
   const healthy = visibleText(page, 'Healthy')
   const production = visibleText(page, 'Production')
   const toggle = page.getByRole('button', { name: /dark|light/i }).filter({ visible: true }).first()
@@ -57,4 +57,8 @@ await runGrader(async ({ page, check, note }) => {
     })
   }
   return null
-})
+
+}
+await runGrader({ behavior, use: async ({ page, isAnta }) =>
+  await isAnta(page.locator('a-card').filter({ hasText: 'Production' }), 'a-card') &&
+  await isAnta(page.locator('a-tag').filter({ hasText: 'Healthy' }), 'a-tag') })

@@ -15,22 +15,33 @@ export async function gradeChecks(grader, context) {
   await reload()
   let use
   if (typeof grader === 'function') {
-    use = await grader(args)
+    try {
+      use = await grader(args)
+    } catch (error) {
+      steps['behavior setup'] = { error: error.message }
+      diagnostics.useError = error.message
+      use = false
+    }
   } else {
     if (typeof grader?.behavior !== 'function' || typeof grader?.use !== 'function') {
       throw new Error('A grader must define behavior and use checks')
     }
-    await grader.behavior(args)
+    try {
+      await grader.behavior(args)
+    } catch (error) {
+      steps['behavior setup'] = { error: error.message }
+    }
     await reload()
     try {
-      use = (await grader.use({ ...context, note })) === true
+      use = await grader.use({ ...context, note })
+      if (typeof use !== 'boolean') throw new TypeError('The Anta use check must return a boolean')
     } catch (error) {
       use = false
       diagnostics.useError = error.message
     }
   }
   const checks = Object.values(steps)
-  if (!checks.length || ![null, true, false].includes(use)) {
+  if (!checks.length || typeof use !== 'boolean') {
     throw new Error('Invalid grading result')
   }
   const behaviorScore = checks.filter(value => value === true).length / checks.length
@@ -41,12 +52,12 @@ export async function gradeChecks(grader, context) {
 
 export async function runGrader(grader) {
   const { withBrowser } = await import('./browser.mjs')
-  await withBrowser(async ({ page, session, origin, errors, isAnta }) => {
+  await withBrowser(async ({ page, session, origin, errors, isAnta, isAntaStyle }) => {
     const reload = async () => {
       await page.goto(origin, { waitUntil: 'domcontentloaded' })
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     }
-    const grade = await gradeChecks(grader, { page, session, reload, isAnta })
+    const grade = await gradeChecks(grader, { page, session, reload, isAnta, isAntaStyle })
     console.log(JSON.stringify({ ...grade, browserErrors: errors }))
   })
 }

@@ -1,1 +1,0 @@
-Build a file strip at the top of an editor. Group the open filenames on the left, starting with **main.sql** and **schema.yml**. The number of open files can vary. Place **Split editor** at the far right.

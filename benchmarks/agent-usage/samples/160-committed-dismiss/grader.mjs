@@ -1,7 +1,7 @@
 import { runGrader } from '../../runner/suite.mjs'
 import { attachedAndPainted, visibleText } from '../../runner/locators.mjs'
 
-await runGrader(async ({ page, check }) => {
+async function behavior({ page, check }) {
   const notice = visibleText(page, 'Draft saved locally')
   const dismiss = page.getByRole('button', { name: 'Dismiss', exact: true })
   const name = page.getByRole('textbox', { name: 'Workspace name', exact: true })
@@ -26,4 +26,7 @@ await runGrader(async ({ page, check }) => {
     return !await attachedAndPainted(notice)
   })
   return null
-})
+
+}
+await runGrader({ behavior, use: async ({ page, isAnta }) =>
+  isAnta(page.locator('a-banner').filter({ hasText: 'Draft saved locally' }), 'a-banner') })

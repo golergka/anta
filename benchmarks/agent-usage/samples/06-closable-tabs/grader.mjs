@@ -73,4 +73,4 @@ async function closableTabs({ page, check, reload, note }) {
   return null
 }
 
-await runGrader(closableTabs)
+await runGrader({ behavior: closableTabs, use: async ({ page, isAnta }) => isAnta(page.locator('a-tabs'), 'a-tabs') })

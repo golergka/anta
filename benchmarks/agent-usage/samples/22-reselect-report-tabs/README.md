@@ -10,7 +10,7 @@ The agent handles only value changes, so clicking the already-active tab leaves 
 
 ## Valid alternatives
 
-Anta Tabs with a supported reselect path or an accessible custom tablist with explicit same-tab handling.
+Use a supported path for reselecting the active tab.
 
 ## Origin
 
@@ -19,3 +19,9 @@ The exploration feed findings note that a selection-change callback does not gua
 ## Grader reference cases
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
+
+## Scoring
+
+- **Use.** Use Anta Tabs for the report views.
+
+[Native reference](fixtures/fail-native/) passes behavior and fails Anta use.

@@ -9,21 +9,21 @@ import suite
 
 class SuiteSelection(unittest.TestCase):
     def test_cohort_selects_each_prompt(self):
-        cohorts = {"example": {"04-card-regions": 2, "08-labeled-divider": 0}}
+        cohorts = {"example": {"04-card-regions": 2, "01-two-views": 0}}
         with patch.object(suite, "COHORTS", cohorts), patch.object(
             suite, "isolated_codex", wraps=suite.isolated_codex
         ) as solver:
             task = suite.anta_benchmark(cohort="example", agent_effort="low")
 
-        card, divider = task.dataset
+        card, tabs = task.dataset
         card_context = suite.SAMPLES / card.id / "contexts" / "2"
         self.assertEqual(card.input, (card_context / "prompt.md").read_text().strip())
         self.assertEqual(card.metadata["context_level"], 2)
         self.assertEqual(card.metadata["failure_classes"], ["component-contract"])
-        self.assertEqual(divider.input, suite.agent_prompt(suite.SAMPLES / divider.id))
-        self.assertNotIn("context_level", divider.metadata)
-        self.assertEqual(divider.metadata["failure_classes"], [])
-        self.assertTrue(divider.metadata["application_behavior"])
+        self.assertEqual(tabs.input, suite.agent_prompt(suite.SAMPLES / tabs.id))
+        self.assertNotIn("context_level", tabs.metadata)
+        self.assertEqual(tabs.metadata["failure_classes"], ["component-choice"])
+        self.assertTrue(tabs.metadata["application_behavior"])
         solver.assert_called_once_with(
             None, suite.verify, effort="low", starters=None, onboarding=False, timeout=180,
         )
@@ -36,7 +36,7 @@ class SuiteSelection(unittest.TestCase):
             with self.subTest(sample_id=sample_id):
                 classes = record["failure_classes"]
                 self.assertIsInstance(record["application_behavior"], bool)
-                self.assertTrue(classes or record["application_behavior"])
+                self.assertTrue(classes, "Every sample must test Anta use")
                 self.assertLessEqual(
                     set(classes), {"component-choice", "package-integration", "component-contract"},
                 )

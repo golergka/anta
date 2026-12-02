@@ -1,0 +1,2 @@
+import { useState } from 'react'
+export function App(){const [open,setOpen]=useState(false);return <main><div style={{position:'fixed',bottom:60,left:0,zIndex:3}}><p>Import complete</p><button onClick={()=>setOpen(true)}>View import</button></div><div style={{height:1200}}>Import history</div><footer style={{position:'fixed',bottom:0,zIndex:1}}>Action bar</footer>{open&&<p>Import opened</p>}</main>}

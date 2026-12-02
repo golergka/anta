@@ -16,3 +16,7 @@ and timestamps were present. The archived feed had a related tone mistake.
 
 Anta revision `838ba990465cd85c7b7ef3b785f59c57c4274f9e`.
 Inspect run `2026-12-01T06-44-37-00-00_anta-benchmark_S5Rq4Q5caQ9gMP2DMw3GQq.eval`.
+
+## Scoring
+
+- **Use.** Use Anta Text for each timestamp.

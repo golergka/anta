@@ -12,8 +12,14 @@ The agent uses a hover-only CSS tooltip or `title`, so keyboard focus and Escape
 
 ## Valid alternatives
 
-Anta Tooltip around a focusable Button, or another accessible implementation with the same visible behavior.
+Place the tooltip inside a focusable control.
 
 ## Grader reference cases
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
+
+## Scoring
+
+- **Use.** Use Anta Tooltip for the copy action.
+
+[Native reference](fixtures/fail-native/) passes behavior and fails Anta use.

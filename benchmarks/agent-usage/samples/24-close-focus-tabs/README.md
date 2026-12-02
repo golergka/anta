@@ -10,7 +10,7 @@ Closing removes the active file and shows the other one, but focus remains on th
 
 ## Valid alternatives
 
-Anta or custom tab implementations are valid when the close action is independently operable and the remaining tab receives focus.
+The close action must be independently operable and the remaining tab must receive focus.
 
 ## Origin
 
@@ -19,3 +19,9 @@ The exploration IDE file strip separated selection and close actions; this isola
 ## Grader reference cases
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
+
+## Scoring
+
+- **Use.** Use Anta Tabs for the open files.
+
+[Native reference](fixtures/fail-native/) passes behavior and fails Anta use.

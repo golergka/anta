@@ -1,6 +1,6 @@
 import { runGrader } from '../../runner/suite.mjs'
 
-await runGrader(async ({ page, check }) => {
+async function behavior({ page, check }) {
   const slider = page.getByRole('slider', { name: 'Volume' })
   async function shows(value) {
     const display = page.getByText(new RegExp(`^(?:Volume:\\s*)?${value}(?:\\s*%)?$`, 'i')).filter({ visible: true })
@@ -17,4 +17,9 @@ await runGrader(async ({ page, check }) => {
     return shows(100)
   })
   return null
-})
+}
+await runGrader({ behavior, use: async ({ page, isAnta }) => {
+  const slider = page.getByRole('slider', { name: 'Volume' })
+  const host = page.locator('a-slider').and(slider).or(page.locator('a-slider').filter({ has: slider }))
+  return isAnta(host, 'a-slider')
+} })
