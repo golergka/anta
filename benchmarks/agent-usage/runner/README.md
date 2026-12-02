@@ -111,11 +111,8 @@ or errored samples. A failed benchmark score counts as a completed sample.
 Use the newest log for another retry. The runner checks the environment
 recorded in the log before it starts the controller.
 
-Use `--require-anta-commit` with the full Anta commit hash to check the library
-pin before starting an evaluation.
-
-To build Anta from a separate checkout, pass its path to
-`prepare.py --source-root`. Inspect records the Anta package revision and hash, as well as the runner checkout revision.
+Prepare Anta from this checkout. Inspect records the Anta package revision,
+package hash, and runner revision.
 
 Use `cohort=reproductions` to select variants with prior evidence of a target mistake.
 Use `cohort=controls` to select variants with prior evidence of the requested behavior. Some earlier runs supplied app code.

@@ -65,6 +65,19 @@ def runner_revision():
     }
 
 
+def require_checkout_package(manifest):
+    changed = subprocess.run(
+        [
+            "git", "diff", "--quiet", manifest["anta_commit"], "--", ".",
+            ":(exclude)benchmarks", ":(exclude).worktreeinclude",
+        ],
+        cwd=HERE.parents[2],
+        check=False,
+    )
+    if manifest.get("dirty_checkout") or changed.returncode:
+        raise SystemExit("Run uv run python prepare.py from the clean benchmark checkout before evaluating.")
+
+
 @contextmanager
 def install_network(manifest):
     name = "anta-install-" + uuid4().hex
@@ -175,7 +188,6 @@ def main():
     parser.add_argument("--name", help="Human-readable evaluation name")
     parser.add_argument("--no-publish", action="store_true", help="Keep the run local")
     parser.add_argument("--log-dir", type=Path, help="Parent directory for evaluation logs")
-    parser.add_argument("--require-anta-commit", help="Require this clean Anta package revision")
     parser.add_argument("--tags", help="Additional comma-separated Inspect tags")
     parser.add_argument("--agent-model", help="Codex model (default: gpt-5.6-luna)")
     parser.add_argument("--model", help=argparse.SUPPRESS)
@@ -221,11 +233,8 @@ def main():
         manifest = load_runtime()
     else:
         manifest = load_manifest()
+        require_checkout_package(manifest)
         revision = runner_revision()
-        if args.require_anta_commit and (
-            manifest["anta_commit"] != args.require_anta_commit or manifest.get("dirty_checkout")
-        ):
-            parser.error("The prepared package does not match the required clean Anta commit.")
         identity = hashlib.sha256(json.dumps([manifest, revision], sort_keys=True).encode()).hexdigest()
         if args.action == "retry":
             if revision["runner_dirty_checkout"] or identity != (header.eval.metadata or {}).get("benchmark_environment"):

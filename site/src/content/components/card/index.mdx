@@ -16,19 +16,16 @@ import { Card, Text, Title, Button, Icon, Tag } from '@antadesign/anta'
 
 # Card
 
-Card groups related content on a bordered surface. Pass the heading and
-supporting text to `header` and `subtitle`. Put the main content in the body as
-children. Anta renders a heading and applies the card's tone to the title and
-subtitle.
+A surface container: a bordered, toned box that groups related content. The
+`Card` JSX wrapper renders an `<a-card>`, which lays out an optional full-bleed
+`media` region plus a `header` / body / `footer` stack. Pass `href` to turn the
+whole card into a link.
 
-```tsx
-<Card header="Storage" subtitle="This month">
-  24 GB used
-</Card>
-```
-
-Pass `href` to turn the whole card into a link. Use `media` for full-bleed images
-and `footer` for content below the body.
+A card stylizes only its own surface, never its content's typography. Pass
+`header` and body (`children`) as strings and the wrapper wraps them in a
+`<Title>` and a `<Text>` that follow the card's `tone` and `size`; pass your own
+nodes to take over. It shares the `tone` / `priority` / `size` vocabulary with the
+rest of Anta.
 
 <Disclosure title="Playground" anchor={false} brand>
 
@@ -119,7 +116,7 @@ no dedicated actions region: lay out header controls (a button, a tag) inside th
 ```tsx folded
 <Card
   media={<img src="/hero.jpg" alt="" />}
-  icon="book-open"
+  icon="book-open"        {/* a string shape → an <Icon> in a circular chip */}
   header="Card title"
   subtitle="A short supporting subtitle"
   footer={<><Button priority="secondary" label="Launch" /><Button priority="tertiary" label="Edit" /></>}

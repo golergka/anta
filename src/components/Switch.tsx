@@ -19,18 +19,13 @@ const switchAttrsOf = (element: any): SwitchChangeAttrs => ({
 })
 
 export interface SwitchProps extends BaseProps {
-  /** Controlled checked value. Apply the requested value in `onStateChange`.
-   * @example
-   * ```tsx
-   * <Switch label="Notifications" checked={enabled} onStateChange={(_event, { next }) => setEnabled(next)} />
-   * ```
-   */
-  checked?: boolean
   /** Visible, stable label for the setting. Use `children` for richer label content. */
   label?: string
   /** Secondary text rendered under the label and exposed as the switch's
    * accessible description. It does not become part of the accessible name. */
   hint?: React.ReactNode
+  /** Controlled checked value. In controlled mode, update this in `onStateChange`. */
+  checked?: boolean
   /** Initial checked value for an uncontrolled switch.
    * @defaultValue false */
   defaultChecked?: boolean
@@ -64,8 +59,7 @@ export interface SwitchProps extends BaseProps {
   onStateChange?: (event: StateChangeEvent, detail: { next: boolean; prev: boolean }) => void
   /** Native post-apply `change` event. */
   onChange?: (event: Event) => void
-  /** Read the form value after an uncontrolled toggle.
-   * Use `onStateChange` to update a controlled switch. */
+  /** Post-apply callback with the new form-relevant value snapshot. */
   onValueChange?: (event: Event, attrs: SwitchChangeAttrs) => void
 }
 

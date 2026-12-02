@@ -1,16 +1,5 @@
 # Anta documentation
 
-## Find a component by task
-
-- Switch between views with arrow-key navigation. See [Tabs](./components/tabs.md).
-- Show or dismiss an inline status notice. See [Banner](./components/banner.md).
-- Show a profile picture or fallback initials. See [Avatar](./components/avatar.md).
-- Group a heading, subtitle, and content. See [Card](./components/card.md).
-- Enter or edit text. See [Input](./components/input.md).
-- Pick from a list of options. See [Select](./components/select.md).
-- Turn a setting on or off. See [Switch](./components/switch.md).
-- Show a status label. See [Tag](./components/tag.md).
-
 Anta is designed for a clean DOM. Prefer the props and attributes exposed by each component over custom `className` or `style` definitions. Learn about Anta components from the documentation links and use them whenever they meet the need. For example, use `<Title>` instead of `<h1>` through `<h6>`, `<Text>` instead of a styled `<div>` or `<p>`, and `<Tooltip>` instead of an element's `title` attribute. Refer to each component's documentation page to learn about configuration, customization, and styling.
 
 ## Documentation

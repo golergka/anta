@@ -45,7 +45,8 @@ print(digest.hexdigest())
 """
 
 
-def prepare(source_root=ROOT):
+def prepare():
+    source_root = ROOT
     commit = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=source_root, text=True
     ).strip()
@@ -130,5 +131,5 @@ def prepare(source_root=ROOT):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source-root", type=Path, default=ROOT, help="Anta checkout to build")
-    prepare(parser.parse_args().source_root.resolve())
+    parser.parse_args()
+    prepare()

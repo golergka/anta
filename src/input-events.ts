@@ -8,9 +8,6 @@ export const INPUT_FORM_RESET_EVENT = 'inputformreset'
  * repeated entries under the field name; null omits the field. */
 export type InputFormValue = string | number | boolean | readonly (string | number | boolean)[] | null
 
-/** Native field event. Read `currentTarget` while the callback runs. */
-export type FieldValueEvent<Field extends HTMLElement> = Event & { readonly currentTarget: Field }
-
 export function ownsInputClearRequest(host: Element, event: Event): boolean {
   return event.composedPath().find(node => {
     const name = (node as Element)?.localName

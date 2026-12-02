@@ -1,6 +1,5 @@
-import { CLEAR_TRIGGER, type FieldValueEvent, type InputFormValue } from '../input-events'
+import { CLEAR_TRIGGER, type InputFormValue } from '../input-events'
 import type { BaseProps, DOMEventHandlers } from '../general_types'
-import type { AInputElement } from '../elements/a-input'
 import type { IconShape } from '../elements/a-icon.shapes'
 import { nativeStateChange, neutralToneAttr, toneStyle, roundStyle, roundAttr } from '../anta_helpers'
 import { Button } from './Button'
@@ -9,15 +8,13 @@ import { useNativeEventProps } from '../native-event-props'
 
 export type { InputFormValue } from '../input-events'
 
-type ValueEvent = FieldValueEvent<AInputElement>
-
 /** Convenience snapshot passed as the 2nd argument to `onValueChange`. */
 export interface InputChangeAttrs {
   /** Current value. */
   value: string
   /** The field's `name` — handy for keyed updates: `s => ({ ...s, [name]: value })`.
    *  The one caller-provided field carried here, for that pattern; read anything
-   *  else (`id`, `type`, `className`) from `event.currentTarget`. */
+   *  else (`id`, `type`, `className`) off `event.target`. */
   name?: string
   /** `true` when the value is empty. */
   empty: boolean
@@ -60,13 +57,9 @@ export interface InputProps extends BaseProps, DOMEventHandlers {
    * surrounding interface.
    * @defaultValue medium */
   size?: 'small' | 'medium' | 'large'
-  /** Controlled value. Read the second argument of `onValueChange` for live edits.
-   * Form reset and restoration preserve controlled text. Release retains the current text.
-   * @example
-   * ```tsx
-   * <Input label="Name" value={name} onValueChange={(_event, { value }) => setName(value)} />
-   * ```
-   */
+  /** Controlled value. Update it with `onInput` or `onValueChange` for live
+   * editing. Form reset and restoration preserve controlled text; release
+   * retains the current text. */
   value?: string
   /** Submit this value instead of the displayed text. Omit or pass undefined to
    * submit the live text, including in button mode. Null omits the field. Arrays
@@ -160,10 +153,10 @@ export interface InputProps extends BaseProps, DOMEventHandlers {
   /** Fires on native commit, such as blur or Enter, and on clear. Use `onInput` or
    * `onValueChange` for live edits. Read `e.target.value`. */
   onChange?: (e: any) => void
-  /** Receive the native event first and the current field data second.
-   * Update a controlled field from `attrs.value`.
-   * Runs on input, commit, and clear. A commit can repeat the last value. */
-  onValueChange?: (event: ValueEvent, attrs: InputChangeAttrs) => void
+  /** Receive the current text, field name, and validation result while editing
+   * and when an edit is committed, including clear. Can run more than once for
+   * the same value. Use `event.type` to distinguish the events. */
+  onValueChange?: (event: any, attrs: InputChangeAttrs) => void
   /** Fires before the built-in clear action. Call `e.preventDefault()`
    * synchronously to keep the value and cancel `onClearInput`. Corresponds to the
    * cancelable, bubbling `clearclick` event. */
@@ -296,8 +289,8 @@ export const Input = ({
   ...rest
 }: InputProps) => {
   const eventProps = useNativeEventProps({
-    oninput: onInput || onValueChange ? (e: ValueEvent) => { onInput?.(e); onValueChange?.(e, attrsOf(e)) } : undefined,
-    onchange: onChange || onValueChange ? (e: ValueEvent) => { onChange?.(e); onValueChange?.(e, attrsOf(e)) } : undefined,
+    oninput: onInput || onValueChange ? (e: any) => { onInput?.(e); onValueChange?.(e, attrsOf(e)) } : undefined,
+    onchange: onChange || onValueChange ? (e: any) => { onChange?.(e); onValueChange?.(e, attrsOf(e)) } : undefined,
     onclearclick: onClearClick ? (e: any) => onClearClick(nativeStateChange(e).event) : undefined,
     onclearinput: onClearInput ? (e: any) => onClearInput(nativeStateChange(e).event) : undefined,
     oninputformreset: onFormReset,

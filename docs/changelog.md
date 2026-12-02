@@ -3,17 +3,6 @@
 This page tracks changes that ship in `@antadesign/anta`. Documentation-only
 changes are not listed.
 
-## Unreleased
-
-### Changed
-
-- [Input](/input/) and [InputTime](/input-time/) type the first `onValueChange` argument as a native event. Use the second argument's `value` to update state.
-- The npm package documentation index lists components by task. Package metadata and entry point declarations link to the index.
-
-### Fixed
-
-- [Slider](/slider/) keeps committed drag values within the current bounds when they change mid-drag.
-
 ## 0.3.39 — November 22, 2026
 
 ### Added

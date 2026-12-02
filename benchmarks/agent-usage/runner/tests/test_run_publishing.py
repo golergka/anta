@@ -28,6 +28,9 @@ class RunPublishing(unittest.TestCase):
         })
         revision.start()
         self.addCleanup(revision.stop)
+        package_check = patch.object(run, "require_checkout_package")
+        package_check.start()
+        self.addCleanup(package_check.stop)
 
     def test_runner_config_selects_codex_home_and_prevents_fallback(self):
         with TemporaryDirectory() as directory:
