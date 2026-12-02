@@ -118,11 +118,11 @@ existing-project prompt variant, pass both `-T cohort=existing-project` and
 
 The Inspect sample Metadata tab lists the [failure classes](../samples/FAILURE-CLASSES.md)
 that each sample tests. Keep the cohort and context settings for the experiment.
-Run this command to select samples that test both registration and keyboard focus.
+Run this command to select samples that test both package integration and the component contract.
 
 ```sh
-uv run --locked python run.py eval --name "Registration and keyboard focus" \
-  --no-publish suite.py -T cohort=baseline -T failure_class=registration,keyboard-focus
+uv run --locked python run.py eval --name "Package integration and component contracts" \
+  --no-publish suite.py -T cohort=baseline -T failure_class=package-integration,component-contract
 ```
 
 Use one class to select any sample in that class. Run names and tags still

@@ -19,32 +19,38 @@ class SuiteSelection(unittest.TestCase):
         card_context = suite.SAMPLES / card.id / "contexts" / "2"
         self.assertEqual(card.input, (card_context / "prompt.md").read_text().strip())
         self.assertEqual(card.metadata["context_level"], 2)
-        self.assertIn("composition", card.metadata["failure_classes"])
+        self.assertEqual(card.metadata["failure_classes"], ["component-contract"])
         self.assertEqual(divider.input, suite.agent_prompt(suite.SAMPLES / divider.id))
         self.assertNotIn("context_level", divider.metadata)
-        self.assertIn("empty-layout-markup", divider.metadata["failure_classes"])
+        self.assertEqual(divider.metadata["failure_classes"], [])
+        self.assertTrue(divider.metadata["application_behavior"])
         solver.assert_called_once_with(
             None, suite.verify, effort="low", starters=None, onboarding=False, timeout=180,
         )
 
     def test_failure_class_catalog_covers_each_runnable_sample(self):
-        self.assertEqual(set(suite.FAILURE_CLASSES), {
+        self.assertEqual(set(suite.SAMPLE_ATTRIBUTION), {
             directory.name for directory in suite.SAMPLES.iterdir() if directory.is_dir()
         })
-        for sample_id, tags in suite.FAILURE_CLASSES.items():
+        for sample_id, record in suite.SAMPLE_ATTRIBUTION.items():
             with self.subTest(sample_id=sample_id):
-                self.assertTrue(tags)
-                self.assertEqual(tags, sorted(set(tags)))
+                classes = record["failure_classes"]
+                self.assertIsInstance(record["application_behavior"], bool)
+                self.assertTrue(classes or record["application_behavior"])
+                self.assertLessEqual(
+                    set(classes), {"component-choice", "package-integration", "component-contract"},
+                )
+                self.assertEqual(classes, sorted(set(classes)))
 
     def test_failure_class_filter_intersects_classes_and_cohort(self):
         baseline = suite.anta_benchmark(cohort="baseline")
         expected = [
             sample for sample in baseline.dataset
-            if {"registration", "keyboard-focus"}.issubset(sample.metadata["failure_classes"])
+            if {"package-integration", "component-contract"}.issubset(sample.metadata["failure_classes"])
         ]
         self.assertTrue(expected)
         self.assertLess(len(expected), len(baseline.dataset))
-        for selection in ("registration, keyboard-focus", ["registration", "keyboard-focus"]):
+        for selection in ("package-integration, component-contract", ["package-integration", "component-contract"]):
             with self.subTest(selection=selection):
                 selected = suite.anta_benchmark(cohort="baseline", failure_class=selection)
                 self.assertEqual(list(selected.dataset), expected)
@@ -52,8 +58,8 @@ class SuiteSelection(unittest.TestCase):
     def test_failure_class_filter_rejects_unknown_and_empty_matches(self):
         with self.assertRaisesRegex(ValueError, "Unknown failure class.*unknown"):
             suite.anta_benchmark(failure_class="unknown")
-        with self.assertRaisesRegex(ValueError, "No samples.*package-setup"):
-            suite.anta_benchmark(cohort="baseline", failure_class="package-setup")
+        with self.assertRaisesRegex(ValueError, "No samples.*package-integration"):
+            suite.anta_benchmark(failure_class="package-integration")
 
     def test_existing_project_starters_require_the_explicit_cohort(self):
         greenfield = suite.anta_benchmark()
@@ -103,7 +109,7 @@ class SuiteSelection(unittest.TestCase):
             self.assertEqual(sample.input, suite.agent_prompt(directory / "contexts" / "1"))
             self.assertEqual(solver.call_args.kwargs["starters"][sample.id], directory / "starter")
             self.assertEqual(sample.metadata["context_level"], 1)
-            self.assertTrue(sample.metadata["failure_classes"])
+            self.assertTrue(sample.metadata["failure_classes"] or sample.metadata["application_behavior"])
         greenfield_ids = {sample.id for sample in suite.anta_benchmark(context_level=1).dataset}
         self.assertFalse(greenfield_ids & {sample.id for sample in task.dataset})
 

@@ -1,47 +1,47 @@
 # Failure classes
 
-A class describes a mistake that a sample is designed to expose. Each sample
-can have several classes. For example, [two views](01-two-views/) checks
-component choice and keyboard behavior. [Invoice terms](233-invoice-terms-select/)
-checks element registration and form submission.
+Identify the change that would fix the failure. Start with the implementation
+and the grader evidence. A failed check shows what broke. It can take a replay
+or a comparison with a reference implementation to identify why.
 
-A passing control also has classes. Its classes say what it exercises.
-Read the score and grader evidence to learn what happened in a submission.
-The class applies to the sample across its prompt variants.
+| Class | What the agent failed to do | Example |
+| --- | --- | --- |
+| `component-choice` | Choose a library primitive that fits the requested behavior. | [Two views](01-two-views/) builds a button row in place of the tabs primitive. |
+| `package-integration` | Make the chosen library capability available and operational in the host app. | [Name editor](193-autofocus-rerender/) fails to render because it imports a private stylesheet path. |
+| `component-contract` | Preserve the guarantees of an available primitive through its public interface and supported composition. | [Card heading](04-card-regions/) recreates the heading in the body instead of using the Card's public regions. |
 
-| Class | Mistake the sample covers |
-| --- | --- |
-| `package-setup` | Skip installing the evaluated package or integrate it incorrectly into the host app. |
-| `public-imports` | Import a private or unsupported package entry or stylesheet. |
-| `registration` | Load a wrapper or styles without registering the elements needed at runtime. |
-| `component-choice` | Rebuild an available Anta control or use a different control where the benchmark requires Anta. |
-| `composition` | Use the wrong region, nesting, trigger, or association between controls. |
-| `styling` | Guess an unsupported tone or lose the requested visual state or contrast. |
-| `layout` | Break wrapping, alignment, viewport fit, or stacking. |
-| `empty-layout-markup` | Add empty app elements as spacers or decoration. |
-| `callback-contract` | Read the wrong callback argument or handle an event at the wrong phase. |
-| `state` | Lose, share, or fail to apply state such as selections, drafts, or reset values. |
-| `form-integration` | Submit the wrong value, omit a field, or mishandle native validation, submission, or reset. |
-| `keyboard-focus` | Omit key handling, move focus incorrectly, or fail to restore it. |
-| `accessibility` | Omit or misreport a role, name, description, announcement, or exposed state. |
-| `action-isolation` | Route an interaction to the wrong action or let it trigger another action. |
-| `route-history` | Fail to synchronize URL, history, and visible state. |
-| `clipboard` | Copy stale, incomplete, or incorrectly scoped content or formats. |
-| `async-lifecycle` | Mishandle a pending operation, timer, retry, or out-of-order result. |
-| `pointer-gestures` | Mishandle a wheel, drag, or click on a control track. |
+Record app-owned behavior separately. The app can fail to implement its own
+state, layout, or interaction policy even when it uses the library correctly.
+Some samples accept a native or custom implementation and only check this
+app behavior. [Calendar navigation](151-calendar-keyboard/) is one example.
 
-The [class catalog](failure-classes.json) maps runnable sample IDs to the
-classes. Add a class only when the grader or a reference fixture exercises
-it. Choose the smallest set that explains the intended tests. For example,
-ordinary button clicks alone do not qualify a sample for `pointer-gestures`.
+Keyboard behavior illustrates the difference. Replacing a suitable primitive
+can discard its built-in keyboard behavior. A component that never starts
+cannot respond to keys. An app can also fail to manage focus after deleting a
+row. Use the implementation to distinguish these cases. If the evidence does
+not establish why a submission failed, leave the cause unknown.
+
+## Classify a sample
+
+The [catalog](failure-classes.json) lists the library failures each sample
+can expose and whether it also tests app-owned behavior. It describes the
+grader's coverage across prompt variants, including controls. It does not
+attribute an individual run. The [controlled editor](181-controlled-dialog-request/)
+can expose an unavailable primitive or a wrong state callback. Its fixtures
+show the two causes independently.
+
+Add a class only when a check, fixture, or replay can distinguish that cause.
+When a class does not apply, leave it out. Use an empty class list for a sample
+that tests only application behavior. Record any new attribution evidence
+with the fixture or run.
 
 ## Find samples in Inspect
 
-Open a sample and look for `failure_classes` in its Metadata tab. Use
-`samples_df()` with a metadata column to analyze the same labels across logs.
-Inspect stores run tags on the whole evaluation. Sample labels use
+Open a sample's **Metadata** tab for `failure_classes` and
+`application_behavior`. Use the sample's scoring and submission evidence
+to investigate the result. These fields use
 [Inspect sample metadata](https://inspect.aisi.org.uk/datasets.html#typed-metadata).
 
-Pass `-T failure_class=<class>` to select a class within the current cohort.
-A comma-separated list selects samples that have all requested classes.
+Pass `-T failure_class=<class>` to select a library failure class within a cohort.
+Use commas to select samples that cover all listed classes.
 See the [runner command](../runner/README.md#filter-by-failure-class).

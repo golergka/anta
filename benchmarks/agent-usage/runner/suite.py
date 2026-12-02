@@ -10,7 +10,7 @@ from inspect_ai.viewer import TaskSamplesColumn, TaskSamplesView, ViewerConfig
 from grading import SAMPLES, agent_prompt, verify
 from workspace import isolated_codex
 
-FAILURE_CLASSES = json.loads((SAMPLES / "failure-classes.json").read_text())
+SAMPLE_ATTRIBUTION = json.loads((SAMPLES / "failure-classes.json").read_text())
 
 COHORTS = {
     "reproductions": {
@@ -154,7 +154,9 @@ def anta_benchmark(
     if isinstance(failure_class, str):
         failure_class = failure_class.split(",")
     requested = {tag.strip() for tag in failure_class or []}
-    known = {tag for tags in FAILURE_CLASSES.values() for tag in tags}
+    known = {
+        label for record in SAMPLE_ATTRIBUTION.values() for label in record["failure_classes"]
+    }
     if unknown := requested - known:
         invalid = ", ".join(sorted(map(repr, unknown)))
         choices = ", ".join(sorted(known))
@@ -167,10 +169,10 @@ def anta_benchmark(
             if cohort is not None:
                 raise ValueError(f"Missing prompt for {sample_id} at context level {level}")
             continue
-        tags = FAILURE_CLASSES[sample_id]
-        if not requested.issubset(tags):
+        attribution = SAMPLE_ATTRIBUTION[sample_id]
+        if not requested.issubset(attribution["failure_classes"]):
             continue
-        metadata = {"failure_classes": tags}
+        metadata = dict(attribution)
         if level:
             metadata["context_level"] = level
         dataset.append(Sample(id=sample_id, input=agent_prompt(directory), metadata=metadata))

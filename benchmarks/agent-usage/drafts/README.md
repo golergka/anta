@@ -8,7 +8,7 @@ needs calibration or evidence for a cohort.
 
 | Candidates | Review finding |
 | --- | --- |
-| [Wrapping query toolbar](213-wrapping-query-toolbar/) | The grader counts elements with `data-query`. The prompt does not require that attribute. Check the visible query controls and layout instead. |
+| [Wrapping query toolbar](213-wrapping-query-toolbar/) | The grader now uses named buttons. The draft still needs checks for far-edge placement and selecting a query with a changing label. |
 | [Dependent region](31-select-dependent/), [Project note reset](34-save-reset/), [Plan receipt](36-plan-formdata/) | The passing fixtures failed in the earlier review. Replay them before moving these drafts. |
 | [Preserve retry state](91-retry-preserves/), [External submit](92-external-submit/), [Invalid field focus](93-invalid-focus/), [Numeric total](94-number-total/), [Browser Back](95-browser-back/), [Focus after removal](96-remove-focus/) | These were held for fixture calibration. Check both reference outcomes with the production grader. |
 | [Suggested package](50-suggested-package/), [Disclosure preview](51-expander-preview/), [Panel status](54-panel-status/) | The existing-project review could not verify a passing reference. |
