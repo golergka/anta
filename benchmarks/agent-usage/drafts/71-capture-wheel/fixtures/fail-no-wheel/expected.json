@@ -1,8 +1,0 @@
-{
-  "use": true,
-  "steps": {
-    "wheel changes the offset": false,
-    "drag selection still works": true,
-    "wheel up reverses the offset": false
-  }
-}

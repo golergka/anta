@@ -1,5 +1,7 @@
 # Samples
 
+See the [failure classes](FAILURE-CLASSES.md) to browse the samples by the mistakes they test.
+
 The `reproductions` and `controls` cohorts select greenfield variants based on earlier Luna results. The results below describe the runs as recorded. Historical prompt and starter settings can differ from the current files. [Runner commands](../runner/README.md#run-the-calibrated-cohorts)
 
 The expansion adds 50 calibrated cases. Luna reproduced 39 failures and
@@ -44,6 +46,9 @@ Luna made a callback mistake in one of eight low-effort runs per variant.
 - [Granular country Select](76-granular-select/) checks registration of Select's menu.
 - [Tab hover explanation](86-tab-help-precedent/) checks an explanation for a short tab label.
 - [Selected-only switch tone](1100-switch-tone/) checks the selected and unselected appearances.
+- [Steps preview](40-steps-preview/) reproduced a controlled callback that left the preview on the first phase.
+- [Switch preview](40-switch-preview/) reproduced a controlled callback that left the preview off.
+- [Checkbox reset](53-checkbox-reset-preview/) reproduced a controlled callback that left the preview unchanged. A separate fixture covers the native reset path.
 
 ## Greenfield expansion
 

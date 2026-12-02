@@ -114,6 +114,20 @@ Omit `context_level` for the `reproductions` and `controls` cohorts. For an
 existing-project prompt variant, pass both `-T cohort=existing-project` and
 `-T context_level=<level>`. [Sample records](../samples/README.md)
 
+## Filter by failure class
+
+The Inspect sample Metadata tab lists the [failure classes](../samples/FAILURE-CLASSES.md)
+that each sample tests. Keep the cohort and context settings for the experiment.
+Run this command to select samples that test both registration and keyboard focus.
+
+```sh
+uv run --locked python run.py eval --name "Registration and keyboard focus" \
+  --no-publish suite.py -T cohort=baseline -T failure_class=registration,keyboard-focus
+```
+
+Use one class to select any sample in that class. Run names and tags still
+identify the whole evaluation.
+
 ## Reproduce exploration failures
 
 The default suite runs every greenfield sample with a top-level prompt.

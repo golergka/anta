@@ -1,5 +1,7 @@
 """Run the authored Anta benchmark samples in Inspect."""
 
+import json
+
 from inspect_ai import Task, task
 from inspect_ai.dataset import Sample
 from inspect_ai.scorer import CORRECT, INCORRECT, Score, Scorer, accuracy, mean, scorer
@@ -7,6 +9,8 @@ from inspect_ai.viewer import TaskSamplesColumn, TaskSamplesView, ViewerConfig
 
 from grading import SAMPLES, agent_prompt, verify
 from workspace import isolated_codex
+
+FAILURE_CLASSES = json.loads((SAMPLES / "failure-classes.json").read_text())
 
 COHORTS = {
     "reproductions": {
@@ -145,7 +149,16 @@ def anta_benchmark(
     context_level: int = 0,
     cohort: str | None = None,
     agent_effort: str | None = None,
+    failure_class: str | list[str] | None = None,
 ):
+    if isinstance(failure_class, str):
+        failure_class = failure_class.split(",")
+    requested = {tag.strip() for tag in failure_class or []}
+    known = {tag for tags in FAILURE_CLASSES.values() for tag in tags}
+    if unknown := requested - known:
+        invalid = ", ".join(sorted(map(repr, unknown)))
+        choices = ", ".join(sorted(known))
+        raise ValueError(f"Unknown failure class {invalid}. Choose from {choices}.")
     dataset = []
     for sample_id, level in sample_contexts(context_level, cohort).items():
         sample = SAMPLES / sample_id
@@ -154,9 +167,20 @@ def anta_benchmark(
             if cohort is not None:
                 raise ValueError(f"Missing prompt for {sample_id} at context level {level}")
             continue
-        metadata = {"context_level": level} if level else {}
+        tags = FAILURE_CLASSES[sample_id]
+        if not requested.issubset(tags):
+            continue
+        metadata = {"failure_classes": tags}
+        if level:
+            metadata["context_level"] = level
         dataset.append(Sample(id=sample_id, input=agent_prompt(directory), metadata=metadata))
     if not dataset:
+        if requested:
+            classes = ", ".join(sorted(requested))
+            raise ValueError(
+                f"No samples in {cohort or 'the greenfield suite'} at context level {context_level} "
+                f"match all requested failure classes: {classes}."
+            )
         raise ValueError(f"No samples define context level {context_level}")
     starters = None
     if cohort in ("existing-project", "baseline", "onboarding"):

@@ -19,6 +19,9 @@
   can omit the default prompt. Keep candidates in `drafts/` until the grader
   passes its reference checks and the sample has a documented role in a cohort.
   Record the blocker and the next trial in the draft's private README.
+- For each runnable sample, record its tested failure classes in
+  `samples/failure-classes.json`. Use the [class definitions](samples/FAILURE-CLASSES.md).
+  Assign a class when a grader or fixture exercises that mistake.
 - Start with the smallest greenfield task that preserves the production decision.
   Keep the request's level of detail. Remove unrelated screens, branding, and
   requirements.

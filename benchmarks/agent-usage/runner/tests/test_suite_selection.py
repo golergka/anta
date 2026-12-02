@@ -18,12 +18,42 @@ class SuiteSelection(unittest.TestCase):
         card, divider = task.dataset
         card_context = suite.SAMPLES / card.id / "contexts" / "2"
         self.assertEqual(card.input, (card_context / "prompt.md").read_text().strip())
-        self.assertEqual(card.metadata, {"context_level": 2})
+        self.assertEqual(card.metadata["context_level"], 2)
+        self.assertIn("composition", card.metadata["failure_classes"])
         self.assertEqual(divider.input, suite.agent_prompt(suite.SAMPLES / divider.id))
-        self.assertEqual(divider.metadata, {})
+        self.assertNotIn("context_level", divider.metadata)
+        self.assertIn("empty-layout-markup", divider.metadata["failure_classes"])
         solver.assert_called_once_with(
             None, suite.verify, effort="low", starters=None, onboarding=False, timeout=180,
         )
+
+    def test_failure_class_catalog_covers_each_runnable_sample(self):
+        self.assertEqual(set(suite.FAILURE_CLASSES), {
+            directory.name for directory in suite.SAMPLES.iterdir() if directory.is_dir()
+        })
+        for sample_id, tags in suite.FAILURE_CLASSES.items():
+            with self.subTest(sample_id=sample_id):
+                self.assertTrue(tags)
+                self.assertEqual(tags, sorted(set(tags)))
+
+    def test_failure_class_filter_intersects_classes_and_cohort(self):
+        baseline = suite.anta_benchmark(cohort="baseline")
+        expected = [
+            sample for sample in baseline.dataset
+            if {"registration", "keyboard-focus"}.issubset(sample.metadata["failure_classes"])
+        ]
+        self.assertTrue(expected)
+        self.assertLess(len(expected), len(baseline.dataset))
+        for selection in ("registration, keyboard-focus", ["registration", "keyboard-focus"]):
+            with self.subTest(selection=selection):
+                selected = suite.anta_benchmark(cohort="baseline", failure_class=selection)
+                self.assertEqual(list(selected.dataset), expected)
+
+    def test_failure_class_filter_rejects_unknown_and_empty_matches(self):
+        with self.assertRaisesRegex(ValueError, "Unknown failure class.*unknown"):
+            suite.anta_benchmark(failure_class="unknown")
+        with self.assertRaisesRegex(ValueError, "No samples.*package-setup"):
+            suite.anta_benchmark(cohort="baseline", failure_class="package-setup")
 
     def test_existing_project_starters_require_the_explicit_cohort(self):
         greenfield = suite.anta_benchmark()
@@ -72,7 +102,8 @@ class SuiteSelection(unittest.TestCase):
             directory = suite.SAMPLES / sample.id
             self.assertEqual(sample.input, suite.agent_prompt(directory / "contexts" / "1"))
             self.assertEqual(solver.call_args.kwargs["starters"][sample.id], directory / "starter")
-            self.assertEqual(sample.metadata, {"context_level": 1})
+            self.assertEqual(sample.metadata["context_level"], 1)
+            self.assertTrue(sample.metadata["failure_classes"])
         greenfield_ids = {sample.id for sample in suite.anta_benchmark(context_level=1).dataset}
         self.assertFalse(greenfield_ids & {sample.id for sample in task.dataset})
 

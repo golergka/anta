@@ -1,0 +1,9 @@
+{
+  "use": true,
+  "behavior": false,
+  "steps": {
+    "starts disabled": true,
+    "enabling updates preview": false,
+    "disabling updates preview": false
+  }
+}
