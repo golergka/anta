@@ -85,7 +85,7 @@ def stage_session(sample, records: Path, sessions: Path, base_url: str) -> None:
     sample.events.append(InfoEvent(source="Codex session", data=link))
 
 
-def publish(log: Path, api: HfApi, space_id: str, *, include_sessions: bool = False) -> str:
+def publish(log: Path, api: HfApi, space_id: str, *, include_sessions: bool = True) -> str:
     header = read_eval_log(str(log), header_only=True)
     if header.status == "started":
         raise ValueError("Wait for the Inspect run to finish before you publish it.")
@@ -167,8 +167,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("log", type=Path, nargs="?", help="Path to one finished Inspect log.")
     parser.add_argument("--refresh-index", action="store_true", help="Rebuild the index of published runs.")
-    parser.add_argument("--include-sessions", action="store_true",
-                        help="Publish original Codex sessions with the run.")
+    parser.add_argument("--include-sessions", dest="include_sessions", action="store_true", default=True,
+                        help="Publish original Codex sessions with the run (default).")
+    parser.add_argument("--exclude-sessions", dest="include_sessions", action="store_false",
+                        help="Do not publish original Codex sessions.")
     args = parser.parse_args()
 
     load_dotenv(Path(__file__).with_name(".env"))
@@ -179,7 +181,7 @@ def main() -> None:
     if not token:
         parser.error("Set HF_TOKEN in the runner .env or sign in with hf auth login.")
     if args.refresh_index:
-        if args.log or args.include_sessions:
+        if args.log:
             parser.error("Use --refresh-index on its own.")
         api = HfApi(token=token)
         space = api.space_info(space_id)
