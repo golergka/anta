@@ -1,3 +1,4 @@
+import { navigate } from '../../runner/browser.mjs'
 import { onboarding } from '../../runner/onboarding.mjs'
 
 await onboarding(async ({ page, check, uses }) => {
@@ -7,7 +8,7 @@ await onboarding(async ({ page, check, uses }) => {
     await page.getByText(/signed out/i).first().waitFor()
     return true
   })
-  await page.reload({ waitUntil: 'networkidle' })
+  await navigate(() => page.reload({ waitUntil: 'networkidle' }))
   await check('existing shortcut works', async () => {
     await page.keyboard.press('Alt+s')
     await page.getByText(/signed out/i).first().waitFor()

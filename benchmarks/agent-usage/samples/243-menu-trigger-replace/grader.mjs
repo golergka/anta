@@ -1,5 +1,5 @@
 import { runGrader } from '../../runner/suite.mjs'
-import { attachedAndPainted, visibleText } from '../../runner/locators.mjs'
+import { attachedAndPainted, visibleText, waitForVisible } from '../../runner/locators.mjs'
 
 await runGrader(async ({ page, check, isAnta, note }) => {
   const menu = page.locator('a-menu')
@@ -8,14 +8,16 @@ await runGrader(async ({ page, check, isAnta, note }) => {
   const newTrigger = page.getByRole('button', { name: /^Rename options$/i })
   const rename = page.getByRole('menuitem', { name: /^Rename$/i })
   const archive = page.getByRole('menuitem', { name: /^Archive$/i })
-  const menuHandle = await menu.elementHandle().catch(() => null)
-  const oldHandle = await oldTrigger.elementHandle().catch(() => null)
+  const menuHandle = await menu.count() === 1 ? await menu.elementHandle() : null
+  const oldHandle = await oldTrigger.count() === 1 ? await oldTrigger.elementHandle() : null
 
   const renamed = await check('Rename reveals the replacement trigger and status', async () => {
     await oldTrigger.press('Enter')
     await rename.click()
     await rename.waitFor({ state: 'hidden' })
-    return await attachedAndPainted(newTrigger) && await attachedAndPainted(visibleText(page, 'Renamed'))
+    const status = visibleText(page, 'Renamed')
+    await Promise.all([waitForVisible(newTrigger), waitForVisible(status)])
+    return await attachedAndPainted(newTrigger) && await attachedAndPainted(status)
   })
   const replaced = renamed && await oldHandle?.evaluate(element => !element.isConnected)
   const sameMenu = menuHandle && await menu.evaluate((element, original) => element === original, menuHandle)
@@ -24,7 +26,9 @@ await runGrader(async ({ page, check, isAnta, note }) => {
     if (!renamed) return false
     await newTrigger.press('Enter')
     await archive.click()
-    return attachedAndPainted(visibleText(page, 'Archived'))
+    const status = visibleText(page, 'Archived')
+    await waitForVisible(status)
+    return attachedAndPainted(status)
   })
   await Promise.all([menuHandle?.dispose(), oldHandle?.dispose()])
   return use

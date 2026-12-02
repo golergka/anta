@@ -1,12 +1,20 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { createServer } from 'node:net'
-import { withBrowser } from './browser.mjs'
+import { isInteractionFailure, withBrowser } from './browser.mjs'
+import { createCheck } from './suite.mjs'
+
+class SubmissionBuildError extends Error {}
 
 async function productionApp(mode, run) {
   const command = mode === 'next' ? 'next' : 'vite'
   const env = { ...process.env, NEXT_TELEMETRY_DISABLED: '1' }
   const build = spawnSync(`./node_modules/.bin/${command}`, ['build'], { cwd: '/workspace', env, encoding: 'utf8' })
-  if (build.status !== 0) throw new Error(([build.stdout, build.stderr].filter(Boolean).join('\n') || 'Build failed').slice(-2000))
+  if (build.error) throw build.error
+  if (build.status === null) throw new Error(`App build process terminated (${build.signal})`)
+  if (build.status !== 0) {
+    const output = [build.stdout, build.stderr].filter(Boolean).join('\n')
+    throw new SubmissionBuildError((output || 'App build failed').slice(-2000))
+  }
   const port = await new Promise(resolve => {
     const socket = createServer().listen(0, '127.0.0.1', () => {
       const { port } = socket.address()
@@ -32,15 +40,10 @@ async function productionApp(mode, run) {
 export async function onboarding(test, { production } = {}) {
   const steps = {}
   const diagnostics = {}
-  const check = async (name, verify) => {
-    try {
-      steps[name] = await verify() === true
-    } catch (error) {
-      steps[name] = { error: error.message }
-    }
-  }
+  const check = createCheck(steps, diagnostics)
   let use = false
   let browserErrors = []
+  let interrupted = false
   const run = async appOrigin => withBrowser(async ({ page, origin, errors }) => {
     browserErrors = errors
     const transfers = []
@@ -57,16 +60,25 @@ export async function onboarding(test, { production } = {}) {
     const uses = async names => page.evaluate(tags => tags.some(tag =>
       customElements.get(tag) && document.querySelector(tag)
     ), names)
-    use = await test({ page, origin, check, uses, transferredBytes, diagnostics })
+    try {
+      use = await test({ page, origin, check, uses, transferredBytes, diagnostics })
+    } catch (error) {
+      if (!isInteractionFailure(error)) throw error
+      diagnostics.interactionError = error.message
+      use = null
+      interrupted = true
+    }
     await check('no browser errors', () => errors.length === 0)
   }, { appOrigin })
   try {
     if (production) await productionApp(production, run)
     else await run()
   } catch (error) {
+    if (!(error instanceof SubmissionBuildError)) throw error
     steps['app loads'] = { error: error.message }
   }
+  if (![null, true, false].includes(use)) throw new Error('Invalid onboarding grading result')
   const values = Object.values(steps)
-  const behaviorScore = values.filter(value => value === true).length / values.length
+  const behaviorScore = interrupted ? 0 : values.filter(value => value === true).length / values.length
   console.log(JSON.stringify({ use, behavior: behaviorScore === 1, behaviorScore, steps, diagnostics, browserErrors }))
 }

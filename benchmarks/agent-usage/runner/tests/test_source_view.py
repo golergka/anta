@@ -52,6 +52,12 @@ class SourceViewTest(unittest.TestCase):
     def test_missing_and_flat_checks_have_explanations(self):
         self.assertIn("choice offers A and B", explain_grade({"behaviorScore": 0, "steps": {"choice offers A and B": False}})[0])
         self.assertIn("did not identify", explain_grade({"behaviorScore": 0, "steps": {}})[0])
+        interrupted = {
+            "behaviorScore": 0,
+            "steps": {"Initial state": True},
+            "diagnostics": {"interactionError": "locator.click timed out waiting for Save"},
+        }
+        self.assertIn("timed out waiting for Save", explain_grade(interrupted)[0])
         self.assertEqual(explain_grade({"use": None, "behaviorScore": 1}), [])
 
     def test_changed_files_are_separate_from_unchanged_files(self):

@@ -1,3 +1,4 @@
+import { navigate } from '../../runner/browser.mjs'
 import { onboarding } from '../../runner/onboarding.mjs'
 
 await onboarding(async ({ page, check, uses }) => {
@@ -24,7 +25,7 @@ await onboarding(async ({ page, check, uses }) => {
     await question.click()
     return waitForAnswer(false)
   })
-  await page.reload({ waitUntil: 'networkidle' })
+  await navigate(() => page.reload({ waitUntil: 'networkidle' }))
   await check('keyboard expands a closed answer', async () => {
     await page.keyboard.press('Tab')
     await page.keyboard.press('Enter')

@@ -29,7 +29,7 @@ await runGrader(async ({ page, check, isAnta, note }) => {
     await save.click()
     const submission = await page.evaluate(() => JSON.parse(document.documentElement.dataset.countrySubmission ?? 'null'))
     note('formData', submission)
-    return submission?.includes('ca') && /\bca\b/i.test(await receipt.innerText())
+    return submission?.includes('ca') === true && /\bca\b/i.test(await receipt.innerText())
   })
   return use
 })

@@ -63,6 +63,28 @@
    with the submission, replay the saved app before changing the prompt.
    [Grader test command](runner/README.md#test-the-graders-without-inference)
 
+### Classify grading failures
+
+Treat each app assumption as a requirement to check. Place actions and
+observations in a named `check` that returns a boolean. A missing required
+control fails the sample. Let the shared grader handle action timeouts and
+ambiguous controls. Keep browser and server setup outside scored checks.
+Use the runner's `reload` or `navigate` helper when a check needs navigation.
+
+Use a locator that matches what the requirement names. Keep the action test
+and the accessibility test separate when they measure different outcomes.
+A fallback locator can exercise behavior. It gives no credit for the
+required accessible name, role, or description.
+
+If one check blocks later behavior, record the failed prerequisite. Keep
+the dependent requirements in the score. Treat them as blocked when
+explaining the result.
+
+Let unexpected exceptions reach Inspect as execution errors. Examples
+include an invalid selector, a programming error, and a browser that
+cannot start. Avoid broad catches around grader logic. Use the passing
+reference to check that the grader can find and exercise the control.
+
 ## Run and refine the sample
 
 Publish benchmark runs to the configured Hugging Face Space by default.

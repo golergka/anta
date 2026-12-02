@@ -1,3 +1,4 @@
+import { TimeoutError, navigate } from '../../runner/browser.mjs'
 import { runGrader } from '../../runner/suite.mjs'
 import { labeledInput } from '../../runner/input-field.mjs'
 import { attachedAndPainted, visibleText } from '../../runner/locators.mjs'
@@ -16,7 +17,7 @@ await runGrader(async ({ page, check, isAnta }) => {
     await field.fill(name)
     await action.click()
     await field.waitFor({ state: 'hidden', timeout: 1000 }).catch(error => {
-      if (error.name !== 'TimeoutError') throw error
+      if (!(error instanceof TimeoutError)) throw error
     })
     return !await field.first().isVisible() && !await attachedAndPainted(message)
   }
@@ -25,7 +26,7 @@ await runGrader(async ({ page, check, isAnta }) => {
   await check('Built-in close closes without commit', async () => {
     const dismissed = await dismiss(close, 'Dismissed name')
     if (!dismissed) {
-      await page.reload({ waitUntil: 'domcontentloaded' })
+      await navigate(() => page.reload({ waitUntil: 'domcontentloaded' }))
       return false
     }
     await edit.click()

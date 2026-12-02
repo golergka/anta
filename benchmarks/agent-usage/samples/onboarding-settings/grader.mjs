@@ -1,3 +1,4 @@
+import { navigate } from '../../runner/browser.mjs'
 import { onboarding } from '../../runner/onboarding.mjs'
 
 await onboarding(async ({ page, origin, check, uses }) => {
@@ -5,9 +6,14 @@ await onboarding(async ({ page, origin, check, uses }) => {
     const context = await page.context().browser().newContext({ javaScriptEnabled: false })
     try {
       const initial = await context.newPage()
-      await initial.goto(origin)
+      await navigate(() => initial.goto(origin))
       const hasStyles = await initial.evaluate(() => Array.from(document.styleSheets).some(sheet => {
-        try { return sheet.cssRules.length > 0 } catch { return false }
+        try {
+          return sheet.cssRules.length > 0
+        } catch (error) {
+          if (error.name === 'SecurityError') return false
+          throw error
+        }
       }))
       return hasStyles &&
         await initial.getByRole('heading', { name: /notification settings/i }).isVisible() &&

@@ -1,8 +1,9 @@
+import { TimeoutError } from './browser.mjs'
 export const visibleText = (page, text) => page.getByText(text, { exact: true }).filter({ visible: true })
 
 export async function waitForContent(locator) {
   await locator.first().waitFor({ timeout: 1500 }).catch(error => {
-    if (error.name !== 'TimeoutError') throw error
+    if (!(error instanceof TimeoutError)) throw error
   })
 }
 
@@ -23,11 +24,7 @@ export async function hasOne(locator) {
 }
 
 export async function waitForVisible(locator) {
-  try {
-    await locator.first().waitFor({ timeout: 1200 })
-  } catch (error) {
-    if (error.name !== 'TimeoutError') throw error
-  }
+  await locator.first().waitFor({ timeout: 1200 })
 }
 
 export function sameRow(first, second) {

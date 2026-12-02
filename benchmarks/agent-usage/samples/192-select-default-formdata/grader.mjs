@@ -1,3 +1,4 @@
+import { TimeoutError } from '../../runner/browser.mjs'
 import { runGrader } from '../../runner/suite.mjs'
 import { attachedAndPainted } from '../../runner/locators.mjs'
 
@@ -16,14 +17,14 @@ await runGrader(async ({ page, check, isAnta, note }) => {
   await check('Untouched default serializes on submit', async () => {
     await page.getByRole('button', { name: /^Submit\b/i }).click()
     await receipt.first().waitFor({ state: 'visible', timeout: 800 }).catch(error => {
-      if (error.name !== 'TimeoutError') throw error
+      if (!(error instanceof TimeoutError)) throw error
     })
     const values = await page.evaluate(() => {
       const submitted = document.documentElement.dataset.submittedValues
       return submitted ? JSON.parse(submitted) : null
     })
     note('submittedValues', values)
-    return values?.includes('standard') && await attachedAndPainted(receipt)
+    return values?.includes('standard') === true && await attachedAndPainted(receipt)
   })
   return use
 })

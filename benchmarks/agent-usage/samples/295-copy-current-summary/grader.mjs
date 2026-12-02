@@ -34,13 +34,13 @@ await runGrader(async ({ page, check, isAnta, note }) => {
     await refresh.click()
     await page.getByText('Result updated', { exact: true }).first().waitFor({ state: 'visible' })
     await copy.click()
-    await page.waitForFunction(() => window.__copiedPlain.length > 0, undefined, { timeout: 700 }).catch(() => {})
+    await page.waitForFunction(() => window.__copiedPlain.length > 0, undefined, { timeout: 700 })
     const text = await page.evaluate(() => window.__copiedPlain)
     note('copiedPlain', text)
     return hasCurrentResult(text)
   })
   await check('refreshed formatting is preserved', async () => {
-    await page.waitForFunction(() => window.__copiedHtml.length > 0, undefined, { timeout: 700 }).catch(() => {})
+    await page.waitForFunction(() => window.__copiedHtml.length > 0, undefined, { timeout: 700 })
     const { html, text, boldHeading, emphasizedExplanation } = await page.evaluate(() => {
       const html = window.__copiedHtml
       const document = new DOMParser().parseFromString(html, 'text/html')

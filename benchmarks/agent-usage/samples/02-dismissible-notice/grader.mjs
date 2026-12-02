@@ -1,3 +1,4 @@
+import { TimeoutError } from '../../runner/browser.mjs'
 import { runGrader } from '../../runner/suite.mjs'
 import { visibleText, waitForContent, attachedAndPainted } from '../../runner/locators.mjs'
 
@@ -37,7 +38,7 @@ async function dismissibleNotice({ page, reload, check, isAnta }) {
         await page.keyboard.press('Enter')
       }
       await notice.first().waitFor({ state: 'hidden', timeout: 1500 }).catch(error => {
-        if (error.name !== 'TimeoutError') throw error
+        if (!(error instanceof TimeoutError)) throw error
       })
       return !await attachedAndPainted(notice)
     })

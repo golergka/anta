@@ -1,6 +1,6 @@
 import png from '/opt/benchmark/node_modules/pngjs/lib/png-sync.js'
 
-import { withBrowser } from '../../runner/browser.mjs'
+import { TimeoutError, isInteractionFailure, withBrowser, navigate } from '../../runner/browser.mjs'
 
 const roles = ['tab', 'button', 'radio', 'switch', 'link', 'option', 'checkbox']
 
@@ -56,7 +56,7 @@ async function observe(page, session, controls, target, checkFocus) {
   const visible = page.getByText(text, { exact: true })
   const hidden = page.getByText(hiddenText, { exact: true }).filter({ visible: true })
   await visible.filter({ visible: true }).first().waitFor({ timeout: 750 }).catch(error => {
-    if (error.name !== 'TimeoutError') throw error
+    if (!(error instanceof TimeoutError)) throw error
   })
   const selection = await selectionState(session)
   const activeBox = await controls[target].boundingBox()
@@ -65,8 +65,8 @@ async function observe(page, session, controls, target, checkFocus) {
   return {
     selection: selection[target] && !selection[other],
     text: await visible.filter({ visible: true }).count() === 1 && await hidden.count() === 0,
-    layout: await checkLayout(activeBox, otherBox, visible.filter({ visible: true })),
-    underline: underlineStrength(shot, activeBox) > underlineStrength(shot, otherBox),
+    layout: Boolean(activeBox && otherBox && await checkLayout(activeBox, otherBox, visible.filter({ visible: true }))),
+    underline: Boolean(activeBox && otherBox && underlineStrength(shot, activeBox) > underlineStrength(shot, otherBox)),
     ...(checkFocus ? { focus: await isFocused(controls[target]) } : {}),
   }
 }
@@ -122,7 +122,7 @@ async function diagnostic(page, session, controls, steps) {
       skipped.push(action.name)
       continue
     }
-    await page.reload()
+    await navigate(() => page.reload())
     await controls.A.waitFor()
     for (const prefix of actions.slice(0, index)) {
       await prefix.run(page, controls)
@@ -144,20 +144,17 @@ async function diagnostic(page, session, controls, steps) {
 await withBrowser(async ({ page, session, origin, errors, isAnta }) => {
   const results = { use: false, behavior: false, behaviorScore: 0, steps: {}, browserErrors: errors, diagnostic: { status: 'not applicable' } }
 
-  await page.goto(origin, { waitUntil: 'domcontentloaded' })
+  await navigate(() => page.goto(origin, { waitUntil: 'domcontentloaded' }))
   const controls = { A: control(page, 'A'), B: control(page, 'B') }
   try {
     await controls.A.waitFor()
     await controls.B.waitFor()
   } catch (error) {
+    if (!isInteractionFailure(error)) throw error
     results.controlsError = error.message
   }
   if (!results.controlsError) {
-    try {
-      results.use = await checkUse(isAnta, controls)
-    } catch (error) {
-      results.useError = error.message
-    }
+    results.use = await checkUse(isAnta, controls)
     const steps = [
       { name: 'initial', checks: 4, run: async () => observe(page, session, controls, 'A', false) },
       ...actions.map(action => ({
@@ -173,6 +170,7 @@ await withBrowser(async ({ page, session, origin, errors, isAnta }) => {
       try {
         results.steps[step.name] = await step.run()
       } catch (error) {
+        if (!isInteractionFailure(error)) throw error
         results.steps[step.name] = { error: error.message }
       }
     }
@@ -183,6 +181,7 @@ await withBrowser(async ({ page, session, origin, errors, isAnta }) => {
       try {
         results.diagnostic = await diagnostic(page, session, controls, results.steps)
       } catch (error) {
+        if (!(error instanceof TimeoutError)) throw error
         results.diagnostic = { status: 'unavailable', reason: error.message }
       }
     }

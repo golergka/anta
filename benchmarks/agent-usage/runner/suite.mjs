@@ -1,29 +1,49 @@
-import { withBrowser } from './browser.mjs'
+import { isInteractionFailure, navigate, withBrowser } from './browser.mjs'
+
+export function createCheck(steps, diagnostics) {
+  return async (name, test) => {
+    let result
+    try {
+      result = await test()
+    } catch (error) {
+      if (!isInteractionFailure(error)) throw error
+      steps[name] = false
+      const failures = diagnostics.interactionErrors ??= {}
+      failures[name] = error.message
+      return false
+    }
+    if (typeof result !== 'boolean') throw new Error(`Invalid check result for ${name}: expected boolean`)
+    steps[name] = result
+    return result
+  }
+}
 
 export async function runGrader(grader) {
   await withBrowser(async ({ page, session, origin, errors, isAnta }) => {
     const reload = async () => {
-      await page.goto(origin, { waitUntil: 'domcontentloaded' })
+      await navigate(() => page.goto(origin, { waitUntil: 'domcontentloaded' }))
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     }
     const steps = {}
     const diagnostics = {}
-    const check = async (name, test) => {
-      try {
-        steps[name] = (await test()) === true
-      } catch (error) {
-        steps[name] = { error: error.message }
-      }
-      return steps[name] === true
-    }
+    const check = createCheck(steps, diagnostics)
     const note = (key, value) => { diagnostics[key] = value }
     await reload()
-    const use = await grader({ page, session, reload, check, isAnta, note })
+    let use
+    let interrupted = false
+    try {
+      use = await grader({ page, session, reload, check, isAnta, note })
+    } catch (error) {
+      if (!isInteractionFailure(error)) throw error
+      interrupted = true
+      use = null
+      diagnostics.interactionError = error.message
+    }
     const checks = Object.values(steps)
-    if (!checks.length || ![null, true, false].includes(use)) {
+    if ((!checks.length && !interrupted) || ![null, true, false].includes(use)) {
       throw new Error(`Invalid grading result for ${grader.name}`)
     }
-    const behaviorScore = checks.filter(value => value === true).length / checks.length
+    const behaviorScore = interrupted ? 0 : checks.filter(value => value === true).length / checks.length
     const { sourceScore, ...details } = diagnostics
     console.log(JSON.stringify({
       use, behavior: behaviorScore === 1, behaviorScore, sourceScore,
