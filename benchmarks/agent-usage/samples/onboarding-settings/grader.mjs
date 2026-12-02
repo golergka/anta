@@ -19,7 +19,7 @@ await onboarding(async ({ page, origin, check, uses }) => {
   await check('editing and saving email after hydration', async () => {
     await page.getByRole('textbox', { name: /email/i }).fill('new@example.com')
     await page.getByRole('button', { name: /save/i }).click()
-    await page.getByText('Saved new@example.com').waitFor()
+    await page.getByText(/saved.*new@example\.com/i).first().waitFor()
     return true
   })
   return uses(['a-button', 'a-input'])

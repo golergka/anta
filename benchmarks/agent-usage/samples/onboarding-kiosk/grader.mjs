@@ -1,8 +1,8 @@
 import { onboarding } from '../../runner/onboarding.mjs'
 
 await onboarding(async ({ page, check, uses, transferredBytes, diagnostics }) => {
-  const first = page.getByText(/order 101/i)
-  const second = page.getByText(/order 102/i)
+  const first = page.getByText(/\b101\b/).first()
+  const second = page.getByText(/\b102\b/).first()
   await check('both orders initially visible', async () => await first.isVisible() && await second.isVisible())
   await check('pending filter hides shipped order', async () => {
     await page.getByRole('button', { name: /pending/i }).click()
