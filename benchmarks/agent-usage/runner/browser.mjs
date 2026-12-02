@@ -1,4 +1,5 @@
 import { chromium, errors } from '/opt/benchmark/node_modules/playwright-core/index.mjs'
+import { readdir, readFile } from 'node:fs/promises'
 
 export const { TimeoutError } = errors
 
@@ -48,6 +49,45 @@ async function fromAnta(session, scripts, origin, tag) {
 const installedCss = {
   'a-card': ['elements/a-card.css', 'bundle.css'],
   'a-tag': ['elements/a-tag.css', 'bundle.css'],
+}
+
+// Shared checks apply to every sample. Update benchmarks/agent-usage/AGENTS.md
+// when their behavior changes: the sample authoring guide describes this contract.
+async function elementDefinitions() {
+  const directory = '/workspace/node_modules/@antadesign/anta/dist/elements'
+  let files
+  try { files = await readdir(directory) } catch (error) {
+    if (error.code === 'ENOENT') return []
+    throw error
+  }
+  const tags = new Set()
+  for (const file of files.filter(name => name.endsWith('.js'))) {
+    const source = await readFile(`${directory}/${file}`, 'utf8')
+    for (const match of source.matchAll(/customElements\.define\(\s*['"](a-[\w-]+)['"]/g)) tags.add(match[1])
+  }
+  return [...tags]
+}
+
+export function addSharedChecks(result, shared, errors) {
+  const failures = []
+  if (errors.length) failures.push('No uncaught browser errors')
+  if (shared.missingStyles) failures.push('Anta elements have author styles')
+  result.diagnostics ??= {}
+  if (shared.unregistered.size) result.diagnostics.unregisteredAntaElements = [...shared.unregistered].sort()
+  if (shared.missingTokens) result.diagnostics.missingAntaTokens = true
+  result.browserErrors = errors
+  if (failures.length) {
+    result.steps ??= {}
+    const sampleChecks = Object.values(result.steps).reduce((count, value) => (
+      count + (value && typeof value === 'object' ? Object.keys(value).length : 1)
+    ), 0)
+    for (const name of failures) result.steps[name] = false
+    result.diagnostics.sampleBehaviorScore = result.behaviorScore
+    // Passing shared checks do not change the weight of sample checks.
+    result.behaviorScore *= sampleChecks / (sampleChecks + failures.length)
+    result.behavior = false
+  }
+  return result
 }
 
 async function hasInstalledCss(locator, tag, origin) {
@@ -115,6 +155,25 @@ export async function withBrowser(run, { appOrigin } = {}) {
     const errors = []
     page.on('pageerror', error => errors.push(String(error)))
 
+    const tags = await elementDefinitions()
+    const shared = { unregistered: new Set(), missingStyles: false, missingTokens: false }
+    const inspectShared = async () => {
+      const state = await page.evaluate(tags => {
+        const elements = [...document.querySelectorAll('*')].filter(element => element.localName.startsWith('a-'))
+        const unregistered = tags.filter(tag => document.querySelector(tag) && !customElements.get(tag))
+        const styles = document.styleSheets.length || document.adoptedStyleSheets.length ||
+          document.querySelector('[style]')
+        return {
+          unregistered,
+          missingStyles: elements.length > 0 && !styles,
+          missingTokens: elements.length > 0 && !getComputedStyle(document.documentElement).getPropertyValue('--bg-2').trim(),
+        }
+      }, tags)
+      for (const tag of state.unregistered) shared.unregistered.add(tag)
+      shared.missingStyles = state.missingStyles
+      shared.missingTokens = state.missingTokens
+    }
+
     const isAnta = async (locator, tag) => {
       if (await locator.count() !== 1) return false
       if (await locator.evaluate(element => element.localName) !== tag) return false
@@ -124,7 +183,7 @@ export async function withBrowser(run, { appOrigin } = {}) {
       ), tag)
     }
 
-    return await run({ page, session, origin, errors, isAnta })
+    return await run({ page, session, origin, errors, isAnta, inspectShared, shared })
   } finally {
     await browser?.close()
     await server?.close()

@@ -1,6 +1,6 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { createServer } from 'node:net'
-import { isInteractionFailure, withBrowser } from './browser.mjs'
+import { addSharedChecks, isInteractionFailure, withBrowser } from './browser.mjs'
 import { createCheck } from './suite.mjs'
 
 class SubmissionBuildError extends Error {}
@@ -40,12 +40,20 @@ async function productionApp(mode, run) {
 export async function onboarding(test, { production } = {}) {
   const steps = {}
   const diagnostics = {}
-  const check = createCheck(steps, diagnostics)
+  const sampleCheck = createCheck(steps, diagnostics)
   let use = false
   let browserErrors = []
+  let shared
   let interrupted = false
-  const run = async appOrigin => withBrowser(async ({ page, origin, errors }) => {
+  const run = async appOrigin => withBrowser(async ({ page, origin, errors, inspectShared, shared: browserShared }) => {
     browserErrors = errors
+    shared = browserShared
+    const check = async (...args) => {
+      await inspectShared()
+      const result = await sampleCheck(...args)
+      await inspectShared()
+      return result
+    }
     const transfers = []
     page.on('requestfinished', request => {
       if (['document', 'script', 'stylesheet', 'image', 'font', 'fetch', 'xhr'].includes(request.resourceType())) {
@@ -53,6 +61,7 @@ export async function onboarding(test, { production } = {}) {
       }
     })
     await page.goto(origin, { waitUntil: 'networkidle' })
+    await inspectShared()
     const transferredBytes = async () => {
       await page.waitForLoadState('networkidle')
       return (await Promise.all(transfers)).reduce((sum, size) => sum + size, 0)
@@ -68,7 +77,7 @@ export async function onboarding(test, { production } = {}) {
       use = null
       interrupted = true
     }
-    await check('no browser errors', () => errors.length === 0)
+    await inspectShared()
   }, { appOrigin })
   try {
     if (production) await productionApp(production, run)
@@ -80,5 +89,6 @@ export async function onboarding(test, { production } = {}) {
   if (![null, true, false].includes(use)) throw new Error('Invalid onboarding grading result')
   const values = Object.values(steps)
   const behaviorScore = interrupted ? 0 : values.filter(value => value === true).length / values.length
-  console.log(JSON.stringify({ use, behavior: behaviorScore === 1, behaviorScore, steps, diagnostics, browserErrors }))
+  const result = { use, behavior: behaviorScore === 1, behaviorScore, steps, diagnostics, browserErrors }
+  console.log(JSON.stringify(shared ? addSharedChecks(result, shared, browserErrors) : result))
 }
