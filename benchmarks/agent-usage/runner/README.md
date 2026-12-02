@@ -47,9 +47,9 @@ Use `--no-publish` only when a run needs to stay local. Record the reason.
 Inspect writes scores to a new directory under `logs/`. Coloph writes agent
 records to `agent-runs/`.
 
-The controller disables orchestrator skills so account plugins cannot add
-skill instructions to samples. Session capture rejects an exposed skill catalog.
-Codex's built-in system skills remain available.
+The controller disables apps and orchestrator skills and MCP tools. Session
+capture rejects app instructions and an orchestrator skill catalog. Codex's
+built-in system skills remain available.
 
 ## Run the two-view sample
 

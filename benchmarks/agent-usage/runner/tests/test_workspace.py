@@ -26,6 +26,10 @@ class SampleThread(unittest.TestCase):
         self.assertIn('web_search="disabled"', command)
         index = command.index("orchestrator.skills.enabled=false")
         self.assertEqual(command[index - 1], "-c")
+        index = command.index("orchestrator.mcp.enabled=false")
+        self.assertEqual(command[index - 1], "-c")
+        index = command.index("apps")
+        self.assertEqual(command[index - 1], "--disable")
 
     def test_session_capture_rejects_orchestrator_skill_instructions(self):
         def record(text):
@@ -42,6 +46,11 @@ class SampleThread(unittest.TestCase):
                 stdout=record("- plugin:skill (orchestrator resource: skill://plugin/skill)")
             )):
                 with self.assertRaisesRegex(RuntimeError, "exposed orchestrator skills"):
+                    capture_session("controller", server, "sample", destination)
+            with patch("app_server.subprocess.run", return_value=SimpleNamespace(
+                stdout=record("<apps_instructions>Apps</apps_instructions>")
+            )):
+                with self.assertRaisesRegex(RuntimeError, "exposed app instructions"):
                     capture_session("controller", server, "sample", destination)
 
 

@@ -14,7 +14,8 @@ def start_app_server(controller):
         "flock", "-n", "/home/agent/.codex/benchmark.lock",
         "codex", "app-server", "--listen", "stdio://",
         "-c", 'web_search="disabled"', "-c", "orchestrator.skills.enabled=false",
-        "--disable", "plugins", "--disable", "multi_agent",
+        "-c", "orchestrator.mcp.enabled=false",
+        "--disable", "apps", "--disable", "plugins", "--disable", "multi_agent",
     ])
 
 
@@ -39,3 +40,5 @@ def capture_session(controller, server, session_id, destination):
         for item in payload.get("content", []):
             if "(orchestrator resource:" in item.get("text", ""):
                 raise RuntimeError("Codex exposed orchestrator skills to a benchmark sample")
+            if "<apps_instructions>" in item.get("text", ""):
+                raise RuntimeError("Codex exposed app instructions to a benchmark sample")
