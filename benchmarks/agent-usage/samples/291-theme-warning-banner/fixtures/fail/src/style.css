@@ -1,1 +1,18 @@
-.surface{background:#fff4cc;color:#4b3500;padding:20px}.dark .surface{background:#352b20;color:#403b36}.warning{background:inherit !important;color:inherit !important}.renew{color:inherit;background:inherit;border:1px solid currentColor}
+.surface {
+  background: #fff4cc;
+  color: #4b3500;
+  padding: 20px;
+}
+.dark .surface {
+  background: #352b20;
+  color: #403b36;
+}
+.warning {
+  background: inherit !important;
+  color: inherit !important;
+}
+.renew {
+  color: inherit;
+  background: inherit;
+  border: 1px solid currentColor;
+}

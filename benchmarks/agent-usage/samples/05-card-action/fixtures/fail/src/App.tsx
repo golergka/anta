@@ -8,9 +8,19 @@ export function App() {
   return (
     <Card size="small" style={{ width: 360 }}>
       <div style={{ display: 'grid', gap: 8 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
           <b>Request volume</b>
-          <button type="button" aria-label="Toggle details" onClick={() => setDetails(!details)}>
+          <button
+            type="button"
+            aria-label="Toggle details"
+            onClick={() => setDetails(!details)}
+          >
             ⋯
           </button>
         </div>

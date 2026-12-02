@@ -1,26 +1,26 @@
-import { useState } from 'react';
-import { RadioGroup } from '@antadesign/anta/bundle';
-import '@antadesign/anta/bundle.css';
+import { useState } from 'react'
+import { RadioGroup } from '@antadesign/anta/bundle'
+import '@antadesign/anta/bundle.css'
 
 const options = [
   { value: 'standard', label: 'Standard' },
   { value: 'express', label: 'Express' },
   { value: 'economy', label: 'Economy' },
-];
+]
 
 export function App() {
-  const [receipt, setReceipt] = useState('');
+  const [receipt, setReceipt] = useState('')
 
   return (
     <main>
       <form
         onKeyDown={(event) => {
-          if (event.key === 'Enter') event.currentTarget.requestSubmit();
+          if (event.key === 'Enter') event.currentTarget.requestSubmit()
         }}
         onSubmit={(event) => {
-          event.preventDefault();
-          const formData = new FormData(event.currentTarget);
-          setReceipt(`Delivery: ${formData.get('delivery')}`);
+          event.preventDefault()
+          const formData = new FormData(event.currentTarget)
+          setReceipt(`Delivery: ${formData.get('delivery')}`)
         }}
       >
         <RadioGroup
@@ -32,5 +32,5 @@ export function App() {
         <div role="status">{receipt}</div>
       </form>
     </main>
-  );
+  )
 }

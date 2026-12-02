@@ -7,8 +7,20 @@ await runGrader(async ({ page, check, requireUse, requireAnta }) => {
   const action = page.getByRole('button', { name: 'View report' })
   const checks = await Promise.all([
     requireAnta(card, 'a-card', 'Anta API health card'),
-    requireUse('The card title region must contain API health and Last 24 hours.', async () => await title.filter({ hasText: 'API health' }).filter({ hasText: 'Last 24 hours' }).count() === 1),
-    requireUse('The card header must contain one View report button.', async () => await header.getByRole('button', { name: 'View report' }).count() === 1),
+    requireUse(
+      'The card title region must contain API health and Last 24 hours.',
+      async () =>
+        (await title
+          .filter({ hasText: 'API health' })
+          .filter({ hasText: 'Last 24 hours' })
+          .count()) === 1,
+    ),
+    requireUse(
+      'The card header must contain one View report button.',
+      async () =>
+        (await header.getByRole('button', { name: 'View report' }).count()) ===
+        1,
+    ),
   ])
   const use = checks.every(Boolean)
   await check('report opens', async () => {

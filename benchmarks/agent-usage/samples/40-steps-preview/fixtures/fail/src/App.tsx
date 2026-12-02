@@ -9,16 +9,20 @@ const options = [
 ]
 export function App() {
   const [phase, setPhase] = useState('details')
-  return <main>
-    <h1>Project setup</h1>
-    <Steps
-      label="Setup"
-      options={options}
-      value={phase}
-      onValueChange={(_, { value }) => {
-        if (value) setPhase(value)
-      }}
-    />
-    <p>Selected phase: <output>{phase}</output></p>
-  </main>
+  return (
+    <main>
+      <h1>Project setup</h1>
+      <Steps
+        label="Setup"
+        options={options}
+        value={phase}
+        onValueChange={(_, { value }) => {
+          if (value) setPhase(value)
+        }}
+      />
+      <p>
+        Selected phase: <output>{phase}</output>
+      </p>
+    </main>
+  )
 }

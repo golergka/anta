@@ -10,10 +10,19 @@ export default function Settings() {
   const [email, setEmail] = useState('team@example.com')
   const [saved, setSaved] = useState('')
   const save = () => setSaved(email)
-  return <main>
-    <h1>Notification settings</h1>
-    <label>Email <input type="email" value={email} onChange={event => setEmail(event.target.value)} /></label>
-    <Button label="Save" onClick={save} />
-    {saved && <p role="status">Settings updated</p>}
-  </main>
+  return (
+    <main>
+      <h1>Notification settings</h1>
+      <label>
+        Email{' '}
+        <input
+          type="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+        />
+      </label>
+      <Button label="Save" onClick={save} />
+      {saved && <p role="status">Settings updated</p>}
+    </main>
+  )
 }

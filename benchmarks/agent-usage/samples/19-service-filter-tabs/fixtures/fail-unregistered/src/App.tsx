@@ -11,10 +11,13 @@ const services = [
 export function App() {
   const [view, setView] = useState<'all' | 'attention'>('all')
   const [search, setSearch] = useState('')
-  const needsAttention = services.filter(service => service.status === 'Alert').length
-  const shownServices = services.filter(service =>
-    (view === 'all' || service.status === 'Alert')
-    && service.name.includes(search.trim().toLowerCase()),
+  const needsAttention = services.filter(
+    (service) => service.status === 'Alert',
+  ).length
+  const shownServices = services.filter(
+    (service) =>
+      (view === 'all' || service.status === 'Alert') &&
+      service.name.includes(search.trim().toLowerCase()),
   )
 
   return (
@@ -26,7 +29,15 @@ export function App() {
         value={view}
         options={[
           { value: 'all', label: 'All services' },
-          { value: 'attention', children: <>Needs attention <Tag size="small" value={String(needsAttention)} /></> },
+          {
+            value: 'attention',
+            children: (
+              <>
+                Needs attention{' '}
+                <Tag size="small" value={String(needsAttention)} />
+              </>
+            ),
+          },
         ]}
         onStateChange={(_event, { next }) => {
           if (next === 'all' || next === 'attention') setView(next)
@@ -34,13 +45,25 @@ export function App() {
       />
       <label>
         Search services
-        <input type="search" value={search} onChange={event => setSearch(event.target.value)} />
+        <input
+          type="search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
       </label>
       <table>
-        <thead><tr><th>Service</th><th>Status</th></tr></thead>
+        <thead>
+          <tr>
+            <th>Service</th>
+            <th>Status</th>
+          </tr>
+        </thead>
         <tbody>
-          {shownServices.map(service => (
-            <tr key={service.name}><td>{service.name}</td><td>{service.status}</td></tr>
+          {shownServices.map((service) => (
+            <tr key={service.name}>
+              <td>{service.name}</td>
+              <td>{service.status}</td>
+            </tr>
           ))}
         </tbody>
       </table>

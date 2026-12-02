@@ -6,7 +6,11 @@ export function App() {
   const [confirming, setConfirming] = useState(false)
   return (
     <main>
-      <Button label="Remove access" tone="critical" onClick={() => setConfirming(true)} />
+      <Button
+        label="Remove access"
+        tone="critical"
+        onClick={() => setConfirming(true)}
+      />
       {confirming && <p>Confirm removal</p>}
     </main>
   )

@@ -12,25 +12,41 @@ await runGrader(async ({ page, check, requireUse, requireAnta }) => {
   const count = await items.count()
   const checks = await Promise.all([
     requireAnta(tabs, 'a-tabs', 'Anta activity tab strip'),
-    requireUse(`Expected two Anta activity tabs; found ${count}.`, () => count === 2),
-    ...[0, 1].map(index => requireAnta(items.nth(index), 'a-tab', `Anta activity tab ${index + 1}`)),
+    requireUse(
+      `Expected two Anta activity tabs; found ${count}.`,
+      () => count === 2,
+    ),
+    ...[0, 1].map((index) =>
+      requireAnta(items.nth(index), 'a-tab', `Anta activity tab ${index + 1}`),
+    ),
   ])
   const use = checks.every(Boolean)
-  const selected = tab => tab.evaluate(element =>
-    element.matches(':state(selected),[selected]') || element.getAttribute('aria-selected') === 'true')
+  const selected = (tab) =>
+    tab.evaluate(
+      (element) =>
+        element.matches(':state(selected),[selected]') ||
+        element.getAttribute('aria-selected') === 'true',
+    )
 
   await check('Existing search filters the default view', async () => {
     await search.fill('Deploy')
-    return await deploy.first().isVisible() && !await mention.first().isVisible()
+    return (
+      (await deploy.first().isVisible()) && !(await mention.first().isVisible())
+    )
   })
   await check('Tabs switch view and preserve the search term', async () => {
     await mentions.click()
-    return await selected(mentions) && await search.inputValue() === 'Deploy'
-      && !await deploy.first().isVisible()
+    return (
+      (await selected(mentions)) &&
+      (await search.inputValue()) === 'Deploy' &&
+      !(await deploy.first().isVisible())
+    )
   })
   await check('Changing the search filters the new view', async () => {
     await search.fill('Alex')
-    return await mention.first().isVisible() && !await deploy.first().isVisible()
+    return (
+      (await mention.first().isVisible()) && !(await deploy.first().isVisible())
+    )
   })
   return use
 })

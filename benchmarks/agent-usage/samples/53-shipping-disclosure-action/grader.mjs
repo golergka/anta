@@ -3,46 +3,81 @@ import { waitForContent } from '../../runner/locators.mjs'
 
 async function behavior({ page, check, reload }) {
   const title = /^Shipping details$/i
-  const disclosure = page.getByRole('button', { name: title })
-    .or(page.locator('details > summary').filter({ hasText: title })).filter({ visible: true })
-  const action = page.getByRole('button', { name: 'Prepare label', exact: true })
-  const confirmation = page.getByText('Label ready for order 581', { exact: true })
+  const disclosure = page
+    .getByRole('button', { name: title })
+    .or(page.locator('details > summary').filter({ hasText: title }))
+    .filter({ visible: true })
+  const action = page.getByRole('button', {
+    name: 'Prepare label',
+    exact: true,
+  })
+  const confirmation = page.getByText('Label ready for order 581', {
+    exact: true,
+  })
   const shipping = page.getByText('Ground shipping', { exact: true })
-  const open = () => shipping.evaluateAll(elements => elements.some(element => {
-    if (!element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false
-    for (let node = element; node; node = node.assignedSlot ?? node.parentElement ?? node.getRootNode().host) {
-      if (node.inert || node.matches('details:not([open])')) return false
-    }
-    return true
-  }))
+  const open = () =>
+    shipping.evaluateAll((elements) =>
+      elements.some((element) => {
+        if (
+          !element.checkVisibility({
+            opacityProperty: true,
+            visibilityProperty: true,
+          })
+        )
+          return false
+        for (
+          let node = element;
+          node;
+          node =
+            node.assignedSlot ?? node.parentElement ?? node.getRootNode().host
+        ) {
+          if (node.inert || node.matches('details:not([open])')) return false
+        }
+        return true
+      }),
+    )
 
   await waitForContent(disclosure)
   await check('Details start expanded', open)
-  await check('Keyboard preparation shows the label and keeps details expanded', async () => {
-    await action.press('Enter')
-    return await confirmation.isVisible() && await open()
-  })
+  await check(
+    'Keyboard preparation shows the label and keeps details expanded',
+    async () => {
+      await action.press('Enter')
+      return (await confirmation.isVisible()) && (await open())
+    },
+  )
 
   await reload()
   await check('The disclosure heading closes and reopens details', async () => {
     await disclosure.click()
-    const closed = !await open()
+    const closed = !(await open())
     await disclosure.click()
-    return closed && await open()
+    return closed && (await open())
   })
 
   await reload()
-  await check('Pointer preparation shows the label and keeps details collapsed', async () => {
-    await disclosure.click()
-    if (await open()) return false
-    await action.click()
-    return await confirmation.isVisible() && !await open()
-  })
+  await check(
+    'Pointer preparation shows the label and keeps details collapsed',
+    async () => {
+      await disclosure.click()
+      if (await open()) return false
+      await action.click()
+      return (await confirmation.isVisible()) && !(await open())
+    },
+  )
   return null
-
 }
-await runGrader({ behavior, use: async ({ page, isAnta }) => {
-  const expander = page.locator('a-expander').filter({ hasText: 'Shipping details' })
-  return await isAnta(expander, 'a-expander') &&
-    await expander.getByRole('button', { name: 'Shipping details', exact: true }).isVisible()
-} })
+await runGrader({
+  behavior,
+  use: async ({ page, isAnta }) => {
+    const expander = page
+      .locator('a-expander')
+      .filter({ hasText: 'Shipping details' })
+    return (
+      (await isAnta(expander, 'a-expander')) &&
+      (await expander
+        .getByRole('button', { name: 'Shipping details', exact: true })
+        .isVisible())
+    )
+  },
+})

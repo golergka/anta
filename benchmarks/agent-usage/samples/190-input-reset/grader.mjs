@@ -13,13 +13,16 @@ await runGrader(async ({ page, check, requireUse, requireAnta }) => {
     await name.fill('Lin')
     previewWasEdited = await attachedAndPainted(edited)
     await reset.click()
-    return await name.inputValue() === 'Ada'
+    return (await name.inputValue()) === 'Ada'
   })
   await check('Editing and then resetting updates the preview', async () => {
-    await original.first().waitFor({ state: 'visible', timeout: 750 }).catch(error => {
-      if (!(error instanceof TimeoutError)) throw error
-    })
-    return previewWasEdited && await attachedAndPainted(original)
+    await original
+      .first()
+      .waitFor({ state: 'visible', timeout: 750 })
+      .catch((error) => {
+        if (!(error instanceof TimeoutError)) throw error
+      })
+    return previewWasEdited && (await attachedAndPainted(original))
   })
   return requireAntaInput(page, name, requireUse, requireAnta, 'Name field')
 })

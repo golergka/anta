@@ -5,7 +5,11 @@ import '@antadesign/anta/bundle.css'
 export function App() {
   const [closed, setClosed] = useState(false)
   return (
-    <Banner message="Example notice" closable={false} dismissed={closed}
-      actions={<button onClick={() => setClosed(true)}>Dismiss</button>} />
+    <Banner
+      message="Example notice"
+      closable={false}
+      dismissed={closed}
+      actions={<button onClick={() => setClosed(true)}>Dismiss</button>}
+    />
   )
 }

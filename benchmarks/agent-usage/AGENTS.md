@@ -1,5 +1,8 @@
 # Write benchmark samples
 
+From the repository root, run `pnpm format:benchmark` after editing benchmark
+JavaScript, TypeScript, or CSS. The `pnpm lint` command checks their formatting.
+
 ## Find the production failure
 
 1. Read the original request, agent transcript, and source revision. Record the

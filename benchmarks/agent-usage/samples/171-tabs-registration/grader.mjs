@@ -1,24 +1,48 @@
 import { runGrader } from '../../runner/suite.mjs'
 
 async function behavior({ page, check }) {
-  const tab = name => page.getByRole('tab', { name, exact: true })
-  const active = async name => {
-    await page.getByRole('heading', { name, exact: true }).waitFor({ state: 'visible' })
-    return tab(name).evaluate(element => element.matches(':focus') || element.contains(document.activeElement))
+  const tab = (name) => page.getByRole('tab', { name, exact: true })
+  const active = async (name) => {
+    await page
+      .getByRole('heading', { name, exact: true })
+      .waitFor({ state: 'visible' })
+    return tab(name).evaluate(
+      (element) =>
+        element.matches(':focus') || element.contains(document.activeElement),
+    )
   }
   await check('Jump action selects Activity', async () => {
     await page.getByRole('button', { name: 'Jump to Activity' }).click()
-    return page.getByRole('heading', { name: 'Activity', exact: true }).isVisible()
+    return page
+      .getByRole('heading', { name: 'Activity', exact: true })
+      .isVisible()
   })
-  await check('Arrow, Home and End keys change focus and selection', async () => {
-    await tab('Overview').click()
-    await tab('Overview').focus()
-    for (const [key, name] of [['ArrowRight', 'Activity'], ['ArrowLeft', 'Overview'], ['End', 'Settings'], ['Home', 'Overview']]) {
-      await page.keyboard.press(key)
-      if (!await active(name)) return false
-    }
-    return true
-  })
+  await check(
+    'Arrow, Home and End keys change focus and selection',
+    async () => {
+      await tab('Overview').click()
+      await tab('Overview').focus()
+      for (const [key, name] of [
+        ['ArrowRight', 'Activity'],
+        ['ArrowLeft', 'Overview'],
+        ['End', 'Settings'],
+        ['Home', 'Overview'],
+      ]) {
+        await page.keyboard.press(key)
+        if (!(await active(name))) return false
+      }
+      return true
+    },
+  )
   return null
 }
-await runGrader({ behavior, use: async ({ page, isAnta }) => isAnta(page.locator('a-tabs').filter({ has: page.getByRole('tab', { name: 'Overview' }) }), 'a-tabs') })
+await runGrader({
+  behavior,
+  use: async ({ page, isAnta }) =>
+    isAnta(
+      page
+        .locator('a-tabs')
+        .filter({ has: page.getByRole('tab', { name: 'Overview' }) }),
+      'a-tabs',
+    ),
+})

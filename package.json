@@ -98,7 +98,9 @@
     "test:value-ownership": "node --test tests/value-ownership.mjs",
     "test:calendar": "node --test tests/calendar-controlled.mjs",
     "test:capture-input": "node --test tests/capture-input.test.mjs",
-    "lint": "node scripts/lint-getters.mjs && node scripts/lint-css-layers.mjs",
+    "lint": "node scripts/lint-getters.mjs && node scripts/lint-css-layers.mjs && pnpm run lint:benchmark",
+    "lint:benchmark": "prettier --check --ignore-path .gitignore --ignore-path benchmarks/agent-usage/runner/.gitignore 'benchmarks/agent-usage/**/*.{css,js,jsx,mjs,ts,tsx}'",
+    "format:benchmark": "prettier --write --ignore-path .gitignore --ignore-path benchmarks/agent-usage/runner/.gitignore 'benchmarks/agent-usage/**/*.{css,js,jsx,mjs,ts,tsx}'",
     "verify": "pnpm run lint && pnpm run typecheck && pnpm --filter anta-site run docs:api",
     "icons": "node scripts/generate-icons.mjs --input src/elements/icons --output src/elements --name a-icon.shapes --internal",
     "clean": "rm -rf dist",
@@ -131,6 +133,7 @@
     "axe-core": "4.13.0",
     "esbuild": "0.28.2",
     "nodemon": "3.1.14",
+    "prettier": "3.10.1",
     "react": "19.3.0",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },

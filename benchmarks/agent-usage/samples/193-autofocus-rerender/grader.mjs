@@ -3,8 +3,15 @@ import { requireAntaInput, labeledInput } from '../../runner/input-field.mjs'
 import { attachedAndPainted, visibleText } from '../../runner/locators.mjs'
 
 async function hasFocus(locator) {
-  return locator.count().then(count => count === 1
-    && locator.evaluate(element => element.getRootNode().activeElement === element))
+  return locator
+    .count()
+    .then(
+      (count) =>
+        count === 1 &&
+        locator.evaluate(
+          (element) => element.getRootNode().activeElement === element,
+        ),
+    )
 }
 
 await runGrader(async ({ page, check, requireUse, requireAnta }) => {
@@ -24,10 +31,15 @@ await runGrader(async ({ page, check, requireUse, requireAnta }) => {
   await page.keyboard.press('Tab')
   await check('Tab moves to Refresh', () => hasFocus(refresh))
   await check('Refresh updates status and keeps keyboard focus', async () => {
-    const before = await status.first().isVisible() ? await status.first().textContent() : null
+    const before = (await status.first().isVisible())
+      ? await status.first().textContent()
+      : null
     await page.keyboard.press('Enter')
-    return await attachedAndPainted(status) && await status.first().textContent() !== before
-      && await hasFocus(refresh)
+    return (
+      (await attachedAndPainted(status)) &&
+      (await status.first().textContent()) !== before &&
+      (await hasFocus(refresh))
+    )
   })
   await check('Closing restores focus to Edit', async () => {
     await page.keyboard.press('Escape')

@@ -2,8 +2,11 @@ import { runGrader } from '../../runner/suite.mjs'
 
 async function behavior({ page, check }) {
   const refresh = page.getByRole('button', { name: /^Refresh$/i })
-  const timestamp = page.getByText(/^Last refreshed\b/i).filter({ visible: true }).first()
-  const readTimestamp = element => {
+  const timestamp = page
+    .getByText(/^Last refreshed\b/i)
+    .filter({ visible: true })
+    .first()
+  const readTimestamp = (element) => {
     const label = /^\s*Last refreshed\s*[:—-]?\s*/i
     const value = element.innerText.replace(label, '').trim()
     return value || element.parentElement.innerText.replace(label, '').trim()
@@ -11,20 +14,25 @@ async function behavior({ page, check }) {
 
   await check('The history scrolls independently of Refresh', async () => {
     const elements = page.locator('body *')
-    const index = await elements.evaluateAll(nodes => nodes.findIndex(node => {
-      const overflow = getComputedStyle(node).overflowY
-      return /^(auto|scroll)$/.test(overflow) && node.clientHeight > 0
-        && node.scrollHeight > node.clientHeight + 1
-    }))
+    const index = await elements.evaluateAll((nodes) =>
+      nodes.findIndex((node) => {
+        const overflow = getComputedStyle(node).overflowY
+        return (
+          /^(auto|scroll)$/.test(overflow) &&
+          node.clientHeight > 0 &&
+          node.scrollHeight > node.clientHeight + 1
+        )
+      }),
+    )
     if (index === -1) return false
     const history = elements.nth(index)
-    const end = await history.evaluate(node => {
+    const end = await history.evaluate((node) => {
       node.scrollTop = node.scrollHeight
       return node.scrollTop
     })
     if (end <= 0) return false
     await refresh.click({ trial: true })
-    return await history.evaluate(node => node.scrollTop) >= end - 1
+    return (await history.evaluate((node) => node.scrollTop)) >= end - 1
   })
   await check('Refresh changes the visible timestamp', async () => {
     const before = await timestamp.evaluate(readTimestamp)
@@ -39,4 +47,11 @@ async function behavior({ page, check }) {
   })
   return null
 }
-await runGrader({ behavior, use: async ({ page, isAnta }) => await isAnta(page.locator('a-card').filter({ hasText: 'Service health' }), 'a-card') })
+await runGrader({
+  behavior,
+  use: async ({ page, isAnta }) =>
+    await isAnta(
+      page.locator('a-card').filter({ hasText: 'Service health' }),
+      'a-card',
+    ),
+})

@@ -5,9 +5,18 @@ import '@antadesign/anta/bundle.css'
 export function App() {
   const [pending, setPending] = useState(false)
   const [saved, setSaved] = useState(false)
-  return <main>
-    <Banner message="Draft saved locally" dismissed={saved} onDismiss={() => setSaved(true)} />
-    <label>Workspace name<input aria-label="Workspace name" /></label>
-    <button onClick={() => setSaved(pending)}>Save preferences</button>
-  </main>
+  return (
+    <main>
+      <Banner
+        message="Draft saved locally"
+        dismissed={saved}
+        onDismiss={() => setSaved(true)}
+      />
+      <label>
+        Workspace name
+        <input aria-label="Workspace name" />
+      </label>
+      <button onClick={() => setSaved(pending)}>Save preferences</button>
+    </main>
+  )
 }

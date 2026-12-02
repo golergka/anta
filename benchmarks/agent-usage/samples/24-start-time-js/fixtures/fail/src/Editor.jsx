@@ -10,16 +10,30 @@ function formatTime(value) {
 export function App() {
   const [draft, setDraft] = useState({ date: '2026-06-10', time: '09:30' })
   const [saved, setSaved] = useState('')
-  const update = field => value => setDraft(previous => ({ ...previous, [field]: value }))
-  const updateTime = value => update('time')(formatTime(value))
-  function save() { setSaved(JSON.stringify(draft)) }
-  return <main>
-    <h1>Event editor</h1>
-    <div style={{ display: 'flex', gap: '1rem' }}>
-      <InputDate label="Start date" value={draft.date} onValueChange={update('date')} />
-      <InputTime label="Start time" value={draft.time} hour12={false} onValueChange={updateTime} />
-    </div>
-    <Button onClick={save}>Save</Button>
-    <output aria-label="Saved draft">{saved}</output>
-  </main>
+  const update = (field) => (value) =>
+    setDraft((previous) => ({ ...previous, [field]: value }))
+  const updateTime = (value) => update('time')(formatTime(value))
+  function save() {
+    setSaved(JSON.stringify(draft))
+  }
+  return (
+    <main>
+      <h1>Event editor</h1>
+      <div style={{ display: 'flex', gap: '1rem' }}>
+        <InputDate
+          label="Start date"
+          value={draft.date}
+          onValueChange={update('date')}
+        />
+        <InputTime
+          label="Start time"
+          value={draft.time}
+          hour12={false}
+          onValueChange={updateTime}
+        />
+      </div>
+      <Button onClick={save}>Save</Button>
+      <output aria-label="Saved draft">{saved}</output>
+    </main>
+  )
 }
