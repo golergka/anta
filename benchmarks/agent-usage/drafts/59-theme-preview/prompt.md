@@ -1,1 +1,0 @@
-Add a button labeled Preview theme that switches this settings panel between the dark and light versions of its current theme. The surface, text, and existing controls should remain readable in each mode. Clicking it again restores the light view.

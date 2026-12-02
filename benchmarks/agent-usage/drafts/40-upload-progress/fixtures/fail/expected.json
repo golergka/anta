@@ -1,9 +1,0 @@
-{
-  "use": true,
-  "behavior": false,
-  "steps": {
-    "preparation has unknown progress": true,
-    "starting shows zero percent": false,
-    "advance shows fifty percent": true
-  }
-}

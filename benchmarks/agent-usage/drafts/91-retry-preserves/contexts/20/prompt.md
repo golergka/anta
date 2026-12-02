@@ -1,1 +1,0 @@
-Start from a form headed **Profile** with a Name field, Save button, and empty status. The first Save attempt must show **Save failed** while retaining the typed name. A **Retry** action then succeeds, showing **Saved: <name>** without clearing the field.

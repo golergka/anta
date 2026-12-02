@@ -1,9 +1,0 @@
-{
-  "use": true,
-  "behavior": false,
-  "steps": {
-    "header has its own name": false,
-    "download runs without opening report": true,
-    "report can open": true
-  }
-}

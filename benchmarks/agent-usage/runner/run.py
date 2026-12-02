@@ -1,6 +1,7 @@
 """Run Inspect with one signed-in Codex controller and one outbound proxy."""
 
 import argparse
+import hashlib
 import json
 import os
 import subprocess
@@ -13,6 +14,7 @@ from uuid import uuid4
 from coloph_agent_runtime import CodexSessionExpiredError, CodexSubscriptionAuth
 from dotenv import dotenv_values, load_dotenv
 from huggingface_hub import HfApi, get_token
+from inspect_ai.log import read_eval_log
 
 from publish import publish
 from workspace import BUILD, HERE, docker, load_manifest, load_runtime
@@ -173,11 +175,12 @@ def main():
     parser.add_argument("--name", help="Human-readable evaluation name")
     parser.add_argument("--no-publish", action="store_true", help="Keep the run local")
     parser.add_argument("--log-dir", type=Path, help="Parent directory for evaluation logs")
+    parser.add_argument("--require-anta-commit", help="Require this clean Anta package revision")
     parser.add_argument("--tags", help="Additional comma-separated Inspect tags")
     parser.add_argument("--agent-model", help="Codex model (default: gpt-5.6-luna)")
     parser.add_argument("--model", help=argparse.SUPPRESS)
     parser.add_argument("-T", "--task-arg", action="append", default=[])
-    parser.add_argument("action", choices=["login", "eval"])
+    parser.add_argument("action", choices=["login", "eval", "retry"])
     args, remaining = parser.parse_known_args()
     api = None
     if args.action == "eval":
@@ -196,6 +199,39 @@ def main():
         for item in [*task_args, f"agent_model={agent_model}"]:
             remaining.extend(["-T", item])
         remaining.extend(["--model", f"codex/{agent_model}"])
+        log_parent = (args.log_dir or HERE / "logs").resolve()
+        log_dir = log_parent / f"run-{uuid4().hex}"
+        tags = ",".join(filter(None, [name, args.tags]))
+        remaining += ["--tags", tags, "--metadata", f"run_name={name}"]
+        onboarding = "cohort=onboarding" in args.task_arg
+        inspect_action = "eval"
+    elif args.action == "retry":
+        if not remaining or not remaining[0].endswith(".eval"):
+            parser.error("Pass the original .eval log immediately after retry.")
+        original = Path(remaining[0]).resolve()
+        if not original.is_file():
+            parser.error(f"No evaluation log at {original}.")
+        header = read_eval_log(str(original), header_only=True)
+        remaining[0] = str(original)
+        onboarding = (header.eval.task_args or {}).get("cohort") == "onboarding"
+        log_dir = (args.log_dir or original.parent).resolve()
+        inspect_action = "eval-retry"
+
+    if args.action == "login":
+        manifest = load_runtime()
+    else:
+        manifest = load_manifest()
+        revision = runner_revision()
+        if args.require_anta_commit and (
+            manifest["anta_commit"] != args.require_anta_commit or manifest.get("dirty_checkout")
+        ):
+            parser.error("The prepared package does not match the required clean Anta commit.")
+        identity = hashlib.sha256(json.dumps([manifest, revision], sort_keys=True).encode()).hexdigest()
+        if args.action == "retry":
+            if revision["runner_dirty_checkout"] or identity != (header.eval.metadata or {}).get("benchmark_environment"):
+                parser.error("Retry requires the original clean runner revision, Anta package, and runtime image.")
+        else:
+            remaining += ["--metadata", f"benchmark_environment={identity}"]
         if not args.no_publish:
             load_dotenv(HERE / ".env")
             space_id = os.getenv("ANTA_HF_SPACE")
@@ -206,14 +242,12 @@ def main():
             space = api.space_info(space_id)
             if space.sdk != "static" or not space.host or space.private:
                 parser.error(f"Use a public Hugging Face Static HTML Space for {space_id}.")
-        log_parent = (args.log_dir or HERE / "logs").resolve()
-        log_dir = log_parent / f"run-{uuid4().hex}"
-        log_dir.mkdir(parents=True)
-        tags = ",".join(filter(None, [name, args.tags]))
-        remaining += ["--log-dir", str(log_dir), "--tags", tags, "--metadata", f"run_name={name}"]
-    auth = host_auth() if args.action == "eval" and args.auth_volume is None else None
+        log_dir.mkdir(parents=True, exist_ok=args.action == "retry")
+        previous_logs = set(log_dir.iterdir())
+        remaining += ["--log-dir", str(log_dir)]
+
+    auth = host_auth() if args.action != "login" and args.auth_volume is None else None
     auth_volume = None if auth else args.auth_volume or DEFAULT_AUTH_VOLUME
-    manifest = load_manifest() if args.action == "eval" else load_runtime()
     with ExitStack() as cleanup:
         controller = cleanup.enter_context(infrastructure(auth_volume, manifest))
         if args.action == "login":
@@ -246,21 +280,22 @@ def main():
             **os.environ,
             "ANTA_CONTROLLER": controller,
             "ANTA_BENCHMARK_MANIFEST": json.dumps(manifest),
-            "ANTA_BENCHMARK_RUNNER": json.dumps(runner_revision()),
+            "ANTA_BENCHMARK_RUNNER": json.dumps(revision),
         }
-        if "cohort=onboarding" in args.task_arg:
+        if onboarding:
             eval_env["ANTA_INSTALL_NETWORK"] = cleanup.enter_context(install_network(manifest))
         else:
             eval_env.pop("ANTA_INSTALL_NETWORK", None)
         eval_env.pop("HF_TOKEN", None)
         subprocess.run(
-            [sys.executable, str(HERE / "inspect_codex.py"), "eval", *remaining],
+            [sys.executable, str(HERE / "inspect_codex.py"), inspect_action, *remaining],
             cwd=HERE,
             env=eval_env,
             check=True,
         )
     if api:
-        logs = sorted([*log_dir.glob("*.eval"), *log_dir.glob("*.json")])
+        logs = sorted(set(log_dir.glob("*.eval")) | set(log_dir.glob("*.json")))
+        logs = [log for log in logs if log not in previous_logs]
         if not logs:
             raise SystemExit(f"Inspect produced no logs in {log_dir}.")
         for log in logs:

@@ -1,1 +1,0 @@
-import {useState} from 'react'; export function App(){const [v,setV]=useState('overview');return <main><select aria-label="Report" value={v} onChange={e=>setV(e.target.value)}><option value="overview">Overview</option><option value="finance">Finance</option></select><button onClick={()=>history.pushState({},'', '/details')}>Details</button><p>{v} report</p></main>}

@@ -1,1 +1,0 @@
-Create a saved-query toolbar with several query buttons and a trailing New query action. At wide widths, the action belongs at the far edge. At narrow widths, the groups may wrap naturally, but every label and action must remain visible and usable. Query labels can change length after selection.

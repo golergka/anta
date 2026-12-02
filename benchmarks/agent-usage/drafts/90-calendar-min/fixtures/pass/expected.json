@@ -1,8 +1,0 @@
-{
-  "use": true,
-  "behavior": true,
-  "steps": {
-    "earlier day is disabled": true,
-    "allowed day can be selected": true
-  }
-}

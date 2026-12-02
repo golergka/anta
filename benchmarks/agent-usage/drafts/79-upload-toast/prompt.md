@@ -1,1 +1,0 @@
-Make the upload notification show the same percentage as the Upload indicator. As progress advances, update the existing notification so it shows the current percentage and remains a single notification.

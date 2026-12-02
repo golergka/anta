@@ -1,1 +1,0 @@
-Add a Project autocomplete using the project suggestions. Show the chosen project ID below it. Start with no chosen project. Typing alone must not choose a project, even when the text matches an ID. Choosing a suggestion must record its ID. Keep the existing team field working.

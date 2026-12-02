@@ -1,9 +1,0 @@
-{
-  "use": true,
-  "behavior": true,
-  "steps": {
-    "typed query is retained": true,
-    "related result is visible": true,
-    "choosing a result updates the field": true
-  }
-}

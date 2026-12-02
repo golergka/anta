@@ -1,7 +1,0 @@
-{
-  "use": true,
-  "behavior": false,
-  "steps": {
-    "open action works": true
-  }
-}

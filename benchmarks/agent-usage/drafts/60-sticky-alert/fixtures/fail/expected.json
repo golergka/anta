@@ -1,9 +1,0 @@
-{
-  "use": true,
-  "behavior": false,
-  "steps": {
-    "alert appears": true,
-    "alert can be dismissed": true,
-    "alert stays visible": false
-  }
-}

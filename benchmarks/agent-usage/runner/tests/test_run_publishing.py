@@ -70,6 +70,32 @@ class RunPublishing(unittest.TestCase):
                     run.host_auth()
                 auth.assert_not_called()
 
+    def test_retry_recreates_onboarding_network_with_original_environment(self):
+        manifest = {"anta_commit": "test", "runtime_image": "image"}
+        identity = run.hashlib.sha256(json.dumps([manifest, run.runner_revision()], sort_keys=True).encode()).hexdigest()
+        with TemporaryDirectory() as directory:
+            log = Path(directory) / "original.eval"
+            log.touch()
+            spec = SimpleNamespace(task_args={"cohort": "onboarding"}, metadata={"benchmark_environment": identity})
+            argv = ["run.py", "retry", "--no-publish", str(log), "--max-samples", "8"]
+            with patch.object(sys, "argv", argv), patch.object(run, "load_manifest", return_value=manifest), \
+                 patch.object(run, "read_eval_log", return_value=SimpleNamespace(eval=spec)), \
+                 patch.object(run, "host_auth", return_value=None), patch.object(run, "infrastructure", fake_infrastructure), \
+                 patch.object(run, "install_network", return_value=fake_infrastructure(None, None)), \
+                 patch.object(run, "docker", return_value=SimpleNamespace(returncode=0, stdout="Logged in using ChatGPT", stderr="")), \
+                 patch.object(run.subprocess, "run") as execute:
+                run.main()
+            command = execute.call_args.args[0]
+            self.assertEqual(command[2:4], ["eval-retry", str(log.resolve())])
+            self.assertEqual(execute.call_args.kwargs["env"]["ANTA_INSTALL_NETWORK"], "controller")
+
+            spec.metadata["benchmark_environment"] = "mismatch"
+            with patch.object(sys, "argv", argv), patch.object(run, "load_manifest", return_value=manifest), \
+                 patch.object(run, "read_eval_log", return_value=SimpleNamespace(eval=spec)), \
+                 patch.object(run, "infrastructure") as infrastructure, self.assertRaises(SystemExit):
+                run.main()
+            infrastructure.assert_not_called()
+
     def test_named_evaluation_publishes_only_its_own_log(self):
         with TemporaryDirectory() as directory:
             parent = Path(directory)

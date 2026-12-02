@@ -1,9 +1,0 @@
-{
-  "use": true,
-  "behavior": false,
-  "steps": {
-    "partial selection is mixed": false,
-    "select all": true,
-    "clear all": true
-  }
-}

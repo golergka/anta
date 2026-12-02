@@ -1,1 +1,0 @@
-Add a third release channel, Experimental, to the existing tabs. It has the custom accent color `#8b5cf6`. Like the existing channels, its label and selected indicator should use its own accent. The other tabs should retain their current appearance and all three should remain selectable.

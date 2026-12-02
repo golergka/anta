@@ -16,9 +16,9 @@
 
 - Put all files for a sample in `samples/<id>/`. Put the default task in `prompt.md`.
   Put each variant in `contexts/<level>/prompt.md`. A sample with only variants
-  can omit the default prompt. Keep candidates in `drafts/` until the grader
-  passes its reference checks and the sample has a documented role in a cohort.
-  Record the blocker and the next trial in the draft's private README.
+  can omit the default prompt. Commit a sample after both reference checks pass
+  and its role in a cohort is documented. Keep unfinished work outside this
+  benchmark directory.
 - For each runnable sample, record its tested failure classes in
   `samples/failure-classes.json`. Use the [class definitions](samples/FAILURE-CLASSES.md).
   Assign a class when a grader or fixture can establish a library-use mistake.

@@ -1,1 +1,0 @@
-The existing profile form has a **Name** field defaulting to `Ada`, a **Country** selector defaulting to `Canada` (`ca`), and a preview. Add native Reset behavior so editing either control and resetting restores both defaults and the coupled preview text **Ada — Canada**.

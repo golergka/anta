@@ -1,9 +1,0 @@
-{
-  "use": true,
-  "steps": {
-    "first activation copies the first report": true,
-    "second activation copies a fresh report": true,
-    "keyboard activation copies a fresh report": true,
-    "existing copy control remains": true
-  }
-}

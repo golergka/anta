@@ -1,1 +1,0 @@
-export function App(){return <div style={{display:'flex',width:320}}><div>{['Recent','Long saved query name','Everything'].map(x=><button key={x}>{x}</button>)}</div><span style={{width:240}}/><button>New query</button></div>}

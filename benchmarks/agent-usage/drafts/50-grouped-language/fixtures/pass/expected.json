@@ -1,8 +1,0 @@
-{
-  "use": true,
-  "behavior": true,
-  "steps": {
-    "Web English is saved separately": true,
-    "Mobile English is saved separately": true
-  }
-}

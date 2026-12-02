@@ -97,6 +97,23 @@ uv run --locked python run.py eval --name "Anta baseline" suite.py \
   -T cohort=baseline --max-samples 4
 ```
 
+### Resume an interrupted evaluation
+
+Keep the original Inspect log. Run this command from the runner directory
+with the same clean runner commit, Anta package, and runtime image.
+
+```sh
+uv run --locked python run.py retry --no-publish path/to/run.eval --max-samples 10
+```
+
+Inspect carries completed samples into the new log and retries interrupted
+or errored samples. A failed benchmark score counts as a completed sample.
+Use the newest log for another retry. The runner checks the environment
+recorded in the log before it starts the controller.
+
+Use `--require-anta-commit` with the full Anta commit hash to check the library
+pin before starting an evaluation.
+
 To build Anta from a separate checkout, pass its path to
 `prepare.py --source-root`. Inspect records the Anta package revision and hash, as well as the runner checkout revision.
 

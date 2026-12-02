@@ -1,1 +1,0 @@
-import {useState} from 'react'; export function App(){const [n,setN]=useState(''),[s,setS]=useState('');return <main><h1>Profile</h1><input aria-label="Name" value={n} onChange={e=>setN(e.target.value)}/><button onClick={()=>setS('Save failed')}>Save</button>{s&&<button onClick={()=>setS(`Saved: ${n}`)}>Retry</button>}<div role="status">{s}</div></main>}

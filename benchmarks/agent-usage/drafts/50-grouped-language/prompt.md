@@ -1,1 +1,0 @@
-Expand the Language selector to show Web and Mobile groups using the supplied entries. Each channel and language combination is a distinct choice, even when the language code is the same. Keep Save reporting the chosen channel and code.

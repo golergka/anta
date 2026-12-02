@@ -1,1 +1,0 @@
-Start from a view picker headed **Reports** with **Overview** selected and a Details action. Choose **Finance**, then use the Details action to navigate to a details URL. The browser Back button (not a custom UI back button) must restore the Reports page with Finance selected and its content visible.

@@ -1,1 +1,0 @@
-import {useState} from 'react'; export function App(){const [v,setV]=useState('1'),[e,setE]=useState('');return <main><form onSubmit={x=>{x.preventDefault();const n=Number(v);if(n<1||n>10)setE('Invalid');}}><input aria-label="Quantity" value={v} onChange={x=>setV(x.target.value)}/><button>Submit</button></form>{e&&<p role="alert">{e}</p>}<p>Total: ${Number(v)*25}</p></main>}

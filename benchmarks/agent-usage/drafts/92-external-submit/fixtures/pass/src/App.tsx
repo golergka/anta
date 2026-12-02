@@ -1,1 +1,0 @@
-export function App(){return <main><h1>Export</h1><form id="export" onSubmit={e=>{e.preventDefault();document.querySelector('[role=status]').textContent=`format=${new FormData(e.currentTarget).get('format')}`}}><input name="format" defaultValue="csv"/><div role="status"/></form><button type="submit" form="export">Save</button></main>}

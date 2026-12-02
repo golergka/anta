@@ -1,9 +1,0 @@
-{
-  "use": true,
-  "behavior": false,
-  "steps": {
-    "starts with both filters": true,
-    "Clear all removes both filters": false,
-    "a new status can be selected": true
-  }
-}

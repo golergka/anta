@@ -1,1 +1,0 @@
-Add a visible countdown bar labeled “Time remaining” to the update notification. It should follow the notification's remaining lifetime, pause while the notification is hovered or contains keyboard focus, and resume afterward. Keep the notification dismissible.

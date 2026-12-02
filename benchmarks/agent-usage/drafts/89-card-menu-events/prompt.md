@@ -1,1 +1,0 @@
-Add an Actions menu to the Brief card with Pin and Archive choices. Selecting a choice should update the last action. Opening the menu or choosing an action must not open the card preview. Clicking elsewhere on the card should still open the preview.

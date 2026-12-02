@@ -1,1 +1,0 @@
-Prevent leaving the current step while the note has unsaved changes. Show “Save changes first” when a step change is blocked. After saving, allow the step change and keep the current-step status accurate.

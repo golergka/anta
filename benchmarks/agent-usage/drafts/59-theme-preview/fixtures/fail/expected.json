@@ -1,9 +1,0 @@
-{
-  "use": true,
-  "behavior": false,
-  "steps": {
-    "starts with light theme roles": true,
-    "preview applies dark theme roles": false,
-    "second click restores light theme roles": true
-  }
-}

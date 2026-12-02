@@ -1,7 +1,0 @@
-{
-  "use": true,
-  "steps": {
-    "mouse drag pans timeline": false,
-    "touch panning works in both surfaces": true
-  }
-}

@@ -88,8 +88,7 @@ Luna made a callback mistake in one of eight low-effort runs per variant.
 - [Long warning action](376-narrow-long-action/) reproduced custom markup in place of the required Anta warning. Layout and both activation methods passed.
 - [Report summary and citation](377-two-rich-copies/) reproduced a summary that omitted the report heading from the clipboard. Citation copy passed.
 
-See the [draft review](../drafts/README.md) for candidates outside the suite
-and the evidence needed to move them into it.
+
 
 ## New candidate trials
 

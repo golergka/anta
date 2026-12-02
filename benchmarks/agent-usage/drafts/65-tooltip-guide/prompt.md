@@ -1,1 +1,0 @@
-Add a tooltip to “Retry policy” that says “Retry settings control automatic retries” and includes a “Read guide” link to #retry-guide. People should be able to move the pointer into the tooltip and use the link.

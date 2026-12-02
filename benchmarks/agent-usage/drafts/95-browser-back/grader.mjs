@@ -1,2 +1,0 @@
-import { runGrader } from '../../runner/suite.mjs'
-async function sample({page,check}){const select=page.getByRole('combobox',{name:'Report'});await select.selectOption('finance');await page.getByRole('button',{name:'Details'}).click();await page.goBack();await check('browser Back restores Finance',async()=>await select.inputValue()==='finance'&&await page.getByText('Finance report',{exact:true}).isVisible());return null}await runGrader(sample)

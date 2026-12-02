@@ -1,1 +1,0 @@
-Use the package search function to show suggested packages as the user types. Show the results in the order returned by the search, including matches for related terms. Keep the selected or typed text visible in the package field.

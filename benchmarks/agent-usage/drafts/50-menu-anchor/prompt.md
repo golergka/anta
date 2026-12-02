@@ -1,1 +1,0 @@
-Add a Help button beside the Environment picker. Help should reveal the text “Choose where to deploy” without opening the options. Keep the options menu aligned with the right edge of the picker field, and preserve selection.

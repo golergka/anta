@@ -8,7 +8,7 @@ Each [sample](samples/) has a private `README.md`, a browser grader, and
 reference fixtures. The agent-facing prompt is in `prompt.md` or
 `contexts/<level>/prompt.md`. The [two-view sample](samples/01-two-views/) shows the layout.
 
-The runner sends the selected prompt to the model. The grading notes and reference fixtures stay on the host during inference. [Draft candidates](drafts/README.md) stay outside every cohort.
+The runner sends the selected prompt to the model. The grading notes and reference fixtures stay on the host during inference.
 
 ## Run the benchmark
 
@@ -30,8 +30,7 @@ a new run for current coverage and scores. Repeat trials remain postponed.
 
 The runnable suite includes greenfield tasks, existing-project tasks, and
 five [install and migration tasks](calibration/onboarding-2026-12-01.md).
-See the [recorded library failures](samples/README.md) and
-[held candidates](drafts/README.md) before adding cases to a cohort.
+See the [recorded library failures](samples/README.md) before adding cases to a cohort.
 
 ## Read the scores
 

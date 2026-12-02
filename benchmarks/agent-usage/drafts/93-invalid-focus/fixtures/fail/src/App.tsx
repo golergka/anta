@@ -1,1 +1,0 @@
-export function App(){return <main><form><input aria-label="Email" required/><select aria-label="Role" required><option value="">Choose</option><option>Admin</option></select><button>Submit</button></form></main>}

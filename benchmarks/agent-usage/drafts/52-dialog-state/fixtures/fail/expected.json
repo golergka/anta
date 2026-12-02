@@ -1,9 +1,0 @@
-{
-  "use": true,
-  "behavior": false,
-  "steps": {
-    "starts closed": true,
-    "button opens dialog": true,
-    "Escape closes dialog and updates status": false
-  }
-}
