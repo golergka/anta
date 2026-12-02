@@ -1,5 +1,4 @@
 import { chromium } from '/opt/benchmark/node_modules/playwright-core/index.mjs'
-import { createServer } from '/workspace/node_modules/vite/dist/node/index.js'
 
 function tracksCode(session) {
   const scripts = new Map()
@@ -73,8 +72,9 @@ async function hasInstalledCss(locator, tag, origin) {
   return false
 }
 
-export async function withBrowser(run) {
-  const server = await createServer({
+export async function withBrowser(run, { appOrigin } = {}) {
+  const createServer = appOrigin ? null : (await import('/workspace/node_modules/vite/dist/node/index.js')).createServer
+  const server = createServer && await createServer({
     root: '/workspace',
     configFile: false,
     cacheDir: '/tmp/anta-benchmark-vite',
@@ -88,8 +88,8 @@ export async function withBrowser(run) {
 
   let browser
   try {
-    await server.listen()
-    const origin = `http://127.0.0.1:${server.httpServer.address().port}`
+    await server?.listen()
+    const origin = appOrigin ?? `http://127.0.0.1:${server.httpServer.address().port}`
     browser = await chromium.launch({ executablePath: '/usr/bin/chromium-headless-shell', args: ['--disable-dev-shm-usage'] })
     const page = await browser.newPage({ viewport: { width: 800, height: 600 }, reducedMotion: 'reduce' })
     page.setDefaultTimeout(2500)
@@ -112,6 +112,6 @@ export async function withBrowser(run) {
     return await run({ page, session, origin, errors, isAnta })
   } finally {
     await browser?.close()
-    await server.close()
+    await server?.close()
   }
 }

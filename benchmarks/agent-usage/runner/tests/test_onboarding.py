@@ -1,0 +1,77 @@
+"""Check the real installer, package provenance, and onboarding fixtures without inference."""
+
+import json
+import os
+import unittest
+
+from grading import SAMPLES, verify
+from prepare import PACKAGE_FINGERPRINT
+from run import install_network
+from workspace import docker, load_manifest, overlay_workspace, sample_workspace
+
+
+class InstallNetwork(unittest.TestCase):
+    def test_documented_installers_get_the_same_development_package(self):
+        manifest = load_manifest()
+        with install_network(manifest) as network:
+            for command in (("npm", "install"), ("pnpm", "add"), ("bun", "add")):
+                with self.subTest(manager=command[0]), sample_workspace(manifest, install_network=network) as worker:
+                    docker("exec", worker, "sh", "-ec",
+                           "test ! -e node_modules/@antadesign/anta && test ! -e /opt/anta-source && test ! -e .anta.tgz")
+                    docker("exec", worker, *command, "@antadesign/anta", timeout=150)
+                    package = "/workspace/node_modules/@antadesign/anta"
+                    digest = docker("exec", worker, "python", "-c", PACKAGE_FINGERPRINT, package)
+                    self.assertEqual(digest.stdout.strip(), manifest["anta_package_tree_sha256"])
+                    docker("exec", worker, "sh", "-ec",
+                           'test -f "$1/docs/install-config.md" && test -z "$(find -L "$1" -type d -name benchmarks)"',
+                           "verify", package)
+                    if command[0] == "npm":
+                        docker("exec", worker, "npm", "ci", timeout=150)
+                        digest = docker("exec", worker, "python", "-c", PACKAGE_FINGERPRINT, package)
+                        self.assertEqual(digest.stdout.strip(), manifest["anta_package_tree_sha256"])
+
+    def test_online_workers_cannot_fetch_the_site_or_the_public_benchmark(self):
+        manifest = load_manifest()
+        with install_network(manifest) as network, sample_workspace(manifest, install_network=network) as worker:
+            for origin in ("https://anta.design", "https://github.com", "https://raw.githubusercontent.com",
+                           "https://registry.npmjs.org"):
+                result = docker("exec", worker, "curl", "-sS", "--connect-timeout", "10", origin, check=False)
+                self.assertIn("CONNECT tunnel failed, response 403", result.stderr)
+            docker("exec", worker, "curl", "-fsS", "--max-time", "30", "https://docs.npmjs.com/")
+            status = docker("exec", worker, "curl", "-sS", "-o", "/dev/null", "-w", "%{http_code}",
+                            "http://127.0.0.1:4873/@antadesign%2fanta/0.3.16").stdout
+            self.assertEqual(status, "404")
+            matches = json.loads(docker("exec", worker, "npm", "search", "--json", "@antadesign/anta").stdout)
+            self.assertIn(("@antadesign/anta", manifest["anta_version"]),
+                          {(match["name"], match["version"]) for match in matches})
+            self.assertEqual(docker("exec", worker, "npm", "view", "preact@11.0.0", "version").stdout.strip(), "11.0.0")
+            self.assertNotEqual(docker("exec", worker, "curl", "--noproxy", "*", "--connect-timeout", "5",
+                                       "https://anta.design", check=False).returncode, 0)
+
+
+class OnboardingFixtures(unittest.TestCase):
+    def test_reference_submissions(self):
+        selected = set(os.environ.get("ANTA_ONBOARDING_SAMPLES", "").split())
+        manifest = load_manifest()
+        with install_network(manifest) as network:
+            for sample in sorted(SAMPLES.glob("onboarding-*")):
+                if selected and sample.name not in selected:
+                    continue
+                for fixture in sorted((sample / "fixtures").iterdir()):
+                    with self.subTest(sample=sample.name, fixture=fixture.name):
+                        self.grade_fixture(manifest, network, sample, fixture)
+
+    def grade_fixture(self, manifest, network, sample, fixture):
+        with sample_workspace(manifest, install_network=network) as worker:
+            starter = sample / "starter"
+            overlay_workspace(worker, starter, app_files=True)
+            if fixture.name != "fail":
+                docker("exec", worker, "npm", "install", "--save-exact", "@antadesign/anta", timeout=150)
+            elif (starter / "package.json").is_file():
+                docker("exec", worker, "npm", "ci", timeout=150)
+            overlay_workspace(worker, fixture, app_files=True)
+            grade = verify(worker, sample.name)
+        expected = json.loads((fixture / "expected.json").read_text())
+        details = (grade["steps"], grade["diagnostics"], grade["browserErrors"])
+        for key, value in expected.items():
+            self.assertEqual(grade[key], value, details)

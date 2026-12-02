@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 
+from prepare import PACKAGE_FINGERPRINT
 from source_view import write_source_view
 from grade_explanation import explain_grade
 from workspace import HERE, docker, load_manifest
@@ -15,7 +16,7 @@ root = Path('/workspace')
 files, omitted = {}, []
 extensions = {'.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.css', '.html', '.json', '.svg', '.md'}
 for base, dirs, names in os.walk(root, followlinks=False):
-    dirs[:] = sorted(d for d in dirs if d not in {'node_modules', 'dist', '.git', '.vite'} and not (Path(base) / d).is_symlink())
+    dirs[:] = sorted(d for d in dirs if d not in {'node_modules', 'dist', '.git', '.vite', '.next'} and not (Path(base) / d).is_symlink())
     for name in sorted(names):
         path = Path(base) / name
         relative = path.relative_to(root).as_posix()
@@ -61,15 +62,34 @@ def verify(worker, sample_id, sample_input=None, baseline=None):
     runner_dir = f"{directory}/runner"
     sample_dir = f"{directory}/samples/{sample_id}"
     docker("exec", worker, "mkdir", "-p", runner_dir, sample_dir)
-    for module in ("browser.mjs", "suite.mjs", "locators.mjs", "tag-tone.mjs", "input-field.mjs"):
+    for module in ("browser.mjs", "suite.mjs", "locators.mjs", "tag-tone.mjs", "input-field.mjs", "onboarding.mjs"):
         docker("cp", str(HERE / module), f"{worker}:{runner_dir}/{module}")
     docker("cp", str(grader), f"{worker}:{sample_dir}/grader.mjs")
     try:
-        result = docker("exec", worker, "node", f"{sample_dir}/grader.mjs", timeout=90)
+        result = docker("exec", worker, "node", f"{sample_dir}/grader.mjs", timeout=240 if sample_id.startswith("onboarding-") else 90)
         outcome = json.loads(result.stdout)
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired, ValueError) as error:
         details = getattr(error, "stderr", None) or str(error)
         raise RuntimeError(f"{sample_id} grader failed: {details}") from error
+    if sample_id.startswith("onboarding-"):
+        fingerprint = docker(
+            "exec", worker, "python", "-c", PACKAGE_FINGERPRINT, "/workspace/node_modules/@antadesign/anta",
+            check=False,
+        )
+        recorded_manifest = os.getenv("ANTA_BENCHMARK_MANIFEST")
+        manifest = json.loads(recorded_manifest) if recorded_manifest else load_manifest()
+        expected = manifest["anta_package_tree_sha256"]
+        provenance = fingerprint.returncode == 0 and fingerprint.stdout.strip() == expected
+        diagnostics = outcome.setdefault("diagnostics", {})
+        diagnostics["evaluatedPackageInstalled"] = provenance
+        try:
+            app = json.loads(captured["files"].get("package.json", "{}"))
+            declared = (app.get("dependencies", {}) | app.get("devDependencies", {})).get("@antadesign/anta")
+        except (AttributeError, TypeError, ValueError):
+            declared = None
+        diagnostics["declaredAntaDependency"] = declared
+        if not provenance or not declared:
+            outcome["use"] = False
     outcome["artifact"] = str(artifact.relative_to(HERE))
     if changed is not None:
         outcome["changed_files"] = changed
@@ -81,16 +101,17 @@ def verify(worker, sample_id, sample_input=None, baseline=None):
     outcome["failure_explanations"] = explain_grade(outcome, sample_document)
     origin = os.environ.get("ANTA_PREVIEW_ORIGIN", "http://127.0.0.1:18765").rstrip("/")
     outcome["source_url"] = f"{origin}/{worker}/source/"
-    # Build the actual submitted app before the isolated worker is removed.
-    try:
-        built = docker("exec", worker, "./node_modules/.bin/vite", "build", "--configLoader", "native", "--base=./", timeout=90, check=False)
-        if built.returncode:
-            outcome["preview_error"] = (built.stderr or built.stdout)[-2000:]
-        else:
-            docker("cp", f"{worker}:/workspace/dist", str(artifact / "dist"))
-            outcome["preview_url"] = f"{origin}/{worker}/dist/"
-    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
-        outcome["preview_error"] = str(error)
+    # Static preview hosting can serve Vite output. Next.js requires a server.
+    if sample_id != "onboarding-settings":
+        try:
+            built = docker("exec", worker, "./node_modules/.bin/vite", "build", "--configLoader", "native", "--base=./", timeout=90, check=False)
+            if built.returncode:
+                outcome["preview_error"] = (built.stderr or built.stdout)[-2000:]
+            else:
+                docker("cp", f"{worker}:/workspace/dist", str(artifact / "dist"))
+                outcome["preview_url"] = f"{origin}/{worker}/dist/"
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+            outcome["preview_error"] = str(error)
     (artifact / "grade.json").write_text(json.dumps(outcome, indent=2) + "\n")
     write_source_view(artifact / "source", captured["files"], captured["omitted"],
                       sample_document=sample_document, agent_prompt=sample_input or "", grade=outcome, document_base=document_base,

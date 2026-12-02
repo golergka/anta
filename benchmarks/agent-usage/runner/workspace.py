@@ -1,5 +1,6 @@
-"""Give each Inspect sample a fresh offline Docker executor."""
+"""Give each Inspect sample a fresh Docker executor."""
 
+import atexit
 import asyncio
 import json
 import os
@@ -8,6 +9,7 @@ import subprocess
 import tarfile
 import time
 from contextlib import asynccontextmanager, contextmanager
+from functools import partial
 from pathlib import Path
 from tempfile import TemporaryFile
 from uuid import uuid4
@@ -16,7 +18,7 @@ from coloph_agent_inspect.codex import codex_solver
 from coloph_agent_runtime import CodexRunOptions
 from inspect_ai.solver import solver
 
-from app_server import SHARED_INSTRUCTIONS, AppServer, SampleClient
+from app_server import SHARED_INSTRUCTIONS, capture_session, start_app_server
 
 HERE = Path(__file__).resolve().parent
 BUILD = HERE / ".build"
@@ -77,11 +79,28 @@ def load_manifest():
 
 
 @contextmanager
-def sample_workspace(manifest):
+def sample_workspace(manifest, *, install_network=None):
     worker = "anta-worker-" + uuid4().hex
     artifact = BUILD / manifest["anta_artifact"]
     if not (artifact / "starter" / ".anta.tgz").is_file():
         raise RuntimeError("Run uv run python prepare.py to refresh the prepared Anta package")
+    if install_network:
+        proxy = "http://127.0.0.1:3128"
+        mounts = [
+            "--cap-add=CHOWN", "--cap-add=DAC_OVERRIDE",
+            "--mount", f"type=volume,src={install_network},dst=/egress,readonly",
+            "--env", f"HTTPS_PROXY={proxy}", "--env", f"https_proxy={proxy}",
+            "--env", f"HTTP_PROXY={proxy}", "--env", f"http_proxy={proxy}",
+            "--env", "NO_PROXY=127.0.0.1,localhost", "--env", "no_proxy=127.0.0.1,localhost",
+            "--env", "NPM_CONFIG_REGISTRY=http://127.0.0.1:4873",
+            "--env", "NPM_CONFIG_AUDIT=false",
+        ]
+    else:
+        mounts = [
+            "--mount", f"type=bind,src={artifact / 'package'},dst=/workspace/node_modules/@antadesign/anta,readonly",
+            "--mount", f"type=bind,src={artifact / 'source'},dst=/opt/anta-source,readonly",
+            "--mount", f"type=bind,src={artifact / 'starter'},dst=/opt/anta-starter,readonly",
+        ]
     try:
         docker(
             "run",
@@ -97,13 +116,9 @@ def sample_workspace(manifest):
             "--memory-swap=2g",
             "--pids-limit=256",
             "--network=none",
-            "--mount",
-            f"type=bind,src={artifact / 'package'},dst=/workspace/node_modules/@antadesign/anta,readonly",
-            "--mount",
-            f"type=bind,src={artifact / 'source'},dst=/opt/anta-source,readonly",
-            "--mount",
-            f"type=bind,src={artifact / 'starter'},dst=/opt/anta-starter,readonly",
+            *mounts,
             manifest["runtime_image"],
+            *(["online"] if install_network else []),
         )
         deadline = time.monotonic() + 15
         while time.monotonic() < deadline:
@@ -123,10 +138,14 @@ def sample_workspace(manifest):
             time.sleep(0.1)
         else:
             raise RuntimeError(f"Worker did not start: {docker('logs', worker).stderr}")
-        docker(
-            "exec", worker, "sh", "-ec",
-            "cp /opt/anta-starter/package*.json . && ln -s /opt/anta-starter/.anta.tgz .anta.tgz",
-        )
+        if install_network:
+            docker("exec", "--user", "root", worker, "sh", "-ec",
+                   "rmdir node_modules/@antadesign/anta /opt/anta-source && chmod -R u+w node_modules && chown -R agent:agent node_modules")
+        else:
+            docker(
+                "exec", worker, "sh", "-ec",
+                "cp /opt/anta-starter/package*.json . && ln -s /opt/anta-starter/.anta.tgz .anta.tgz",
+            )
         yield worker
     finally:
         result = docker("rm", "-fv", worker, check=False)
@@ -190,13 +209,11 @@ async def executor_connection(controller, worker):
             await asyncio.gather(*pumps, return_exceptions=True)
 
 
-def overlay_workspace(worker, directory):
+def overlay_workspace(worker, directory, *, app_files=False):
     """Install app source and optional project names as the worker user."""
     source = directory / "src"
     if source.is_symlink():
         raise ValueError("Fixture source must be a directory inside the fixture")
-    if not source.exists():
-        return
     project_path = directory / "project.json"
     project = None
     if project_path.is_symlink():
@@ -210,6 +227,18 @@ def overlay_workspace(worker, directory):
         if not isinstance(title, str) or not title.strip():
             raise ValueError(f"Expected a browser title in {project_path}")
     files = sorted(source.rglob("*"))
+    if app_files:
+        app = directory / "app"
+        if app.is_symlink():
+            raise ValueError(f"App source must be inside the starter: {app}")
+        if app.is_dir() and (directory / "package.json").is_file():
+            docker("exec", worker, "rm", "-rf", "src", "tsconfig.json", "index.html", "vite.config.mjs")
+        files += sorted(app.rglob("*"))
+        files += [directory / name for name in (
+            "index.html", "package.json", "package-lock.json", "tsconfig.json", "vite.config.mjs",
+        ) if (directory / name).exists()]
+    if not files and project is None:
+        return
     with TemporaryFile() as stream:
         with tarfile.open(fileobj=stream, mode="w") as archive:
             for path in files:
@@ -217,7 +246,9 @@ def overlay_workspace(worker, directory):
                 if path.is_symlink() or any(part.startswith(".") or part == "node_modules" for part in relative.parts):
                     raise ValueError(f"Unexpected file in sample source: {relative}")
                 if path.is_file():
-                    if path.suffix not in {".ts", ".tsx", ".js", ".jsx", ".css"}:
+                    if path.suffix not in {".ts", ".tsx", ".js", ".jsx", ".css"} and not (
+                        app_files and relative.parent == Path(".") and path.suffix in {".html", ".json", ".mjs"}
+                    ):
                         raise ValueError(f"Unexpected file in sample source: {relative}")
                     archive.add(path, arcname=str(relative), recursive=False)
         stream.seek(0)
@@ -232,7 +263,7 @@ def overlay_workspace(worker, directory):
 
 
 @solver
-def isolated_codex(agent_model, verify, timeout=180, *, effort=None, starters=None):
+def isolated_codex(agent_model, verify, timeout=180, *, effort=None, starters=None, onboarding=False):
     async def solve(state, generate):
         global shared_server
         controller = os.getenv("ANTA_CONTROLLER")
@@ -240,24 +271,34 @@ def isolated_codex(agent_model, verify, timeout=180, *, effort=None, starters=No
             raise RuntimeError("Run Inspect through uv run python run.py eval")
         manifest = json.loads(os.environ["ANTA_BENCHMARK_MANIFEST"])
         if shared_server is None:
-            shared_server = AppServer(controller)
-        with sample_workspace(manifest) as worker:
+            shared_server = start_app_server(controller)
+            atexit.register(shared_server.close)
+        network = os.getenv("ANTA_INSTALL_NETWORK") if onboarding else None
+        if onboarding and not network:
+            raise RuntimeError("Start the onboarding cohort through run.py")
+        with sample_workspace(manifest, install_network=network) as worker:
             if starters is not None and (starter := starters.get(state.sample_id)) is not None:
-                await asyncio.to_thread(overlay_workspace, worker, starter)
+                await asyncio.to_thread(overlay_workspace, worker, starter, app_files=onboarding)
+                if onboarding and (starter / "package.json").is_file():
+                    await asyncio.to_thread(
+                        docker, "exec", worker, "npm", "ci", "--no-audit", "--no-fund", timeout=180,
+                    )
             from grading import capture_source
             baseline = await asyncio.to_thread(capture_source, worker)
             state.metadata.update(manifest)
+            state.metadata.update(json.loads(os.environ["ANTA_BENCHMARK_RUNNER"]))
             state.metadata.update(
                 inference="chatgpt", worker=worker, controller=controller,
                 developer_instructions=SHARED_INSTRUCTIONS,
+                package_setup="registry" if onboarding else "preinstalled",
             )
             async with executor_connection(controller, worker) as url:
-                client = SampleClient(shared_server, worker, url)
+                client = shared_server.client(worker, url, developer_instructions=SHARED_INSTRUCTIONS)
                 run = codex_solver(
                     cwd=WORKSPACE,
                     records=HERE / "agent-runs",
                     client=client,
-                    session_capture=client.capture_session,
+                    session_capture=partial(capture_session, controller, shared_server),
                     options=CodexRunOptions(
                         model=agent_model,
                         effort=effort,

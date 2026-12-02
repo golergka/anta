@@ -1,0 +1,1 @@
+Build a warehouse order lookup screen. Show order 101 as Pending and order 102 as Shipped. Staff must be able to show only pending orders and then clear the filter to see both. On a cold visit, loading the page and using both actions must transfer at most 140 KiB.

@@ -20,7 +20,9 @@ class SuiteSelection(unittest.TestCase):
         self.assertEqual(card.metadata, {"context_level": 2})
         self.assertEqual(divider.input, suite.agent_prompt(suite.SAMPLES / divider.id))
         self.assertEqual(divider.metadata, {})
-        solver.assert_called_once_with(None, suite.verify, effort="low", starters=None)
+        solver.assert_called_once_with(
+            None, suite.verify, effort="low", starters=None, onboarding=False, timeout=180,
+        )
 
     def test_existing_project_starters_require_the_explicit_cohort(self):
         greenfield = suite.anta_benchmark()
@@ -60,7 +62,10 @@ class SuiteSelection(unittest.TestCase):
             task = suite.anta_benchmark(cohort="baseline")
 
         ids = [sample.id for sample in task.dataset]
-        self.assertEqual(ids, sorted(p.name for p in suite.SAMPLES.iterdir() if p.is_dir()))
+        self.assertEqual(ids, sorted(
+            path.name for path in suite.SAMPLES.iterdir()
+            if path.is_dir() and not path.name.startswith("onboarding-")
+        ))
         starters = solver.call_args.kwargs["starters"]
         self.assertEqual(set(starters), {
             sample_id for sample_id in ids if (suite.SAMPLES / sample_id / "starter" / "src").is_dir()

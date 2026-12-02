@@ -7,15 +7,15 @@ import subprocess
 import sys
 import time
 from contextlib import ExitStack, contextmanager
-from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
+from coloph_agent_runtime import CodexSessionExpiredError, CodexSubscriptionAuth
 from dotenv import dotenv_values, load_dotenv
 from huggingface_hub import HfApi, get_token
 
 from publish import publish
-from workspace import HERE, docker, load_manifest, load_runtime
+from workspace import BUILD, HERE, docker, load_manifest, load_runtime
 
 DEFAULT_AUTH_VOLUME = "anta-benchmark-codex-auth"
 DEFAULT_AGENT_MODEL = "gpt-5.6-luna"
@@ -31,34 +31,60 @@ def host_auth():
     )
     home = Path(configured_home or os.environ.get("CODEX_HOME", Path.home() / ".codex")).expanduser()
     try:
-        auth = json.loads((home / "auth.json").read_text())
-    except FileNotFoundError:
-        auth = {}
-    source = auth.get("tokens") or {}
-    fields = ("access_token", "id_token", "account_id")
-    if auth.get("auth_mode") != "chatgpt" or not all(source.get(field) for field in fields):
+        return CodexSubscriptionAuth.from_local(codex_home=home).controller_snapshot(min_valid_seconds=300)
+    except CodexSessionExpiredError as error:
+        raise SystemExit(str(error)) from error
+    except (FileNotFoundError, ValueError) as error:
         if configured_home:
-            raise SystemExit(f"Sign in to Codex with ChatGPT in ANTA_CODEX_HOME ({home}).")
+            raise SystemExit(f"Sign in to Codex with ChatGPT in ANTA_CODEX_HOME ({home}).") from error
         return None
-    # The controller gets a short-lived session. The host owns token refresh.
-    return {
-        "auth_mode": "chatgpt",
-        "tokens": {**{field: source[field] for field in fields}, "refresh_token": ""},
-        "last_refresh": datetime.now(timezone.utc).isoformat(),
-    }
 
 
 def install_host_auth(controller, auth):
-    subprocess.run(
-        [
-            "docker", "exec", "-i", controller, "sh", "-c",
-            'umask 077; cat > "$CODEX_HOME/auth.json"',
-        ],
-        input=json.dumps(auth),
-        text=True,
-        stdout=subprocess.DEVNULL,
-        check=True,
-    )
+    auth.install([
+        "docker", "exec", "-i", controller, "sh", "-c",
+        'umask 077; cat > "$CODEX_HOME/auth.json"',
+    ])
+
+
+def runner_revision():
+    root = HERE.parents[2]
+    return {
+        "runner_commit": subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=root, text=True,
+        ).strip(),
+        "runner_dirty_checkout": bool(subprocess.check_output(
+            ["git", "status", "--porcelain"], cwd=root, text=True,
+        )),
+    }
+
+
+@contextmanager
+def install_network(manifest):
+    name = "anta-install-" + uuid4().hex
+    artifact = BUILD / manifest["anta_artifact"]
+    if not (artifact / "starter" / ".anta.tgz").is_file():
+        raise RuntimeError("Run prepare.py before starting the install registry")
+    with ExitStack() as cleanup:
+        docker("volume", "create", name)
+        cleanup.callback(docker, "volume", "rm", name)
+        docker(
+            "run", "-d", "--name", name, "--pull=never", "--init",
+            "--cap-drop=ALL", "--security-opt=no-new-privileges", "--read-only",
+            "--mount", f"type=volume,src={name},dst=/egress",
+            "--mount", f"type=bind,src={artifact},dst=/package,readonly",
+            "--entrypoint", "python", manifest["runtime_image"], "/opt/install_registry.py", "/package",
+        )
+        cleanup.callback(remove, name)
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline:
+            ready = docker("exec", name, "test", "-S", "/egress/registry.sock", check=False)
+            if ready.returncode == 0:
+                break
+            time.sleep(0.1)
+        else:
+            raise RuntimeError(f"The install registry did not start: {docker('logs', name).stdout}")
+        yield name
 
 
 @contextmanager
@@ -184,7 +210,8 @@ def main():
     auth = host_auth() if args.action == "eval" and args.auth_volume is None else None
     auth_volume = None if auth else args.auth_volume or DEFAULT_AUTH_VOLUME
     manifest = load_manifest() if args.action == "eval" else load_runtime()
-    with infrastructure(auth_volume, manifest) as controller:
+    with ExitStack() as cleanup:
+        controller = cleanup.enter_context(infrastructure(auth_volume, manifest))
         if args.action == "login":
             subprocess.run(
                 [
@@ -215,7 +242,12 @@ def main():
             **os.environ,
             "ANTA_CONTROLLER": controller,
             "ANTA_BENCHMARK_MANIFEST": json.dumps(manifest),
+            "ANTA_BENCHMARK_RUNNER": json.dumps(runner_revision()),
         }
+        if "cohort=onboarding" in args.task_arg:
+            eval_env["ANTA_INSTALL_NETWORK"] = cleanup.enter_context(install_network(manifest))
+        else:
+            eval_env.pop("ANTA_INSTALL_NETWORK", None)
         eval_env.pop("HF_TOKEN", None)
         subprocess.run(
             [sys.executable, str(HERE / "inspect_codex.py"), "eval", *remaining],

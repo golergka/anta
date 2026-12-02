@@ -5,6 +5,7 @@ import hashlib
 import json
 import shutil
 import subprocess
+import sys
 import tarfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -12,6 +13,36 @@ from tempfile import TemporaryDirectory
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 BUILD = HERE / ".build"
+
+
+def check_package(archive):
+    published_paths = {"dist", "docs", "package.json", "readme.md", "license.md",
+                       "notices.md", "theme-antithesis-license.md"}
+    for member in archive.getmembers():
+        parts = Path(member.name).parts
+        if (len(parts) < 2 or parts[0] != "package" or parts[1].lower() not in published_paths
+                or any(part.lower() in {"benchmark", "benchmarks", ".git", ".."} for part in parts)
+                or not (member.isfile() or member.isdir())):
+            raise ValueError(f"Unexpected file in the Anta package: {member.name}")
+
+
+PACKAGE_FINGERPRINT = """
+import hashlib
+from pathlib import Path
+import sys
+
+digest = hashlib.sha256()
+package = Path(sys.argv[1])
+if not (package / "package.json").is_file():
+    sys.exit(1)
+for path in sorted(package.rglob("*")):
+    relative = path.relative_to(package)
+    if "node_modules" not in relative.parts and path.is_file():
+        digest.update(relative.as_posix().encode() + b"\\0")
+        with path.open("rb") as stream:
+            digest.update(hashlib.file_digest(stream, "sha256").digest())
+print(digest.hexdigest())
+"""
 
 
 def prepare(source_root=ROOT):
@@ -36,6 +67,7 @@ def prepare(source_root=ROOT):
         snapshot = staging / "snapshot"
         snapshot.mkdir()
         with tarfile.open(tarball) as archive:
+            check_package(archive)
             archive.extractall(snapshot, filter="data")
         package = json.loads((snapshot / "package" / "package.json").read_text())
         template = HERE / "starter"
@@ -48,7 +80,10 @@ def prepare(source_root=ROOT):
             raise RuntimeError(f"Update the runtime dependency pins and lockfile for {missing}")
 
         source = snapshot / "source"
-        shutil.copytree(source_root / "src", source)
+        shutil.copytree(source_root / "src", source, symlinks=True)
+        for path in source.rglob("*"):
+            if path.is_symlink() or path.name.lower() in {"benchmark", "benchmarks", ".git"}:
+                raise ValueError(f"Unexpected path in the Anta source snapshot: {path.relative_to(source)}")
         starter = snapshot / "starter"
         starter.mkdir()
         tarball.rename(starter / ".anta.tgz")
@@ -82,6 +117,11 @@ def prepare(source_root=ROOT):
             "anta_commit": commit,
             "dirty_checkout": dirty,
             "anta_tarball_sha256": package_digest,
+            "anta_version": package["version"],
+            "anta_package_tree_sha256": subprocess.check_output(
+                [sys.executable, "-c", PACKAGE_FINGERPRINT, str(artifact / "package")],
+                text=True,
+            ).strip(),
         }
         pending = staging / "package.json"
         pending.write_text(json.dumps(manifest, indent=2) + "\n")

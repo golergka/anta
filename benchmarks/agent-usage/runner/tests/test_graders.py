@@ -30,7 +30,7 @@ class GraderFixtures(unittest.TestCase):
                 self.assertEqual(grade[key], value, field)
 
     def test_passing_and_failing_submissions(self):
-        topics = sorted(path for path in SAMPLES.iterdir() if path.is_dir())
+        topics = sorted(path for path in SAMPLES.iterdir() if path.is_dir() and not path.name.startswith("onboarding-"))
         selected = set(os.environ.get("ANTA_FIXTURE_SAMPLES", "").split())
         if selected:
             missing = selected.difference(topic.name for topic in topics)
