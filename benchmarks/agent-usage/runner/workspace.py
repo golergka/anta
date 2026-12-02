@@ -283,16 +283,18 @@ def isolated_codex(agent_model, verify, timeout=180, *, effort=None, starters=No
                 package_setup="registry" if onboarding else "preinstalled",
             )
             async with executor_connection(controller, worker) as url:
+                client = SampleClient(shared_server, worker, url)
                 run = codex_solver(
                     cwd=WORKSPACE,
                     records=HERE / "agent-runs",
-                    client=SampleClient(shared_server, worker, url),
+                    client=client,
+                    session_capture=client.capture_session,
                     options=CodexRunOptions(
                         model=agent_model,
                         effort=effort,
                         timeout_seconds=timeout,
                         sandbox="danger-full-access",
-                        ephemeral=True,
+                        ephemeral=False,
                         capture_events=False,
                     ),
                 )

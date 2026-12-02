@@ -262,7 +262,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "coloph-agent-inspect", url = "https://github.com/golergka/coloph-agent-inspect/releases/download/v0.1.1/coloph_agent_inspect-0.1.1-py3-none-any.whl" },
+    { name = "coloph-agent-inspect", url = "https://github.com/golergka/coloph-agent-inspect/releases/download/v0.1.4/coloph_agent_inspect-0.1.4-py3-none-any.whl" },
     { name = "coloph-agent-runtime", url = "https://github.com/golergka/coloph-agent-runtime/releases/download/v0.3.0/coloph_agent_runtime-0.3.0-py3-none-any.whl" },
     { name = "huggingface-hub", specifier = "==2.5.0" },
     { name = "markdown-it-py", specifier = "==4.3.0" },
@@ -502,14 +502,14 @@ wheels = [
 
 [[package]]
 name = "coloph-agent-inspect"
-version = "0.1.1"
-source = { url = "https://github.com/golergka/coloph-agent-inspect/releases/download/v0.1.1/coloph_agent_inspect-0.1.1-py3-none-any.whl" }
+version = "0.1.4"
+source = { url = "https://github.com/golergka/coloph-agent-inspect/releases/download/v0.1.4/coloph_agent_inspect-0.1.4-py3-none-any.whl" }
 dependencies = [
     { name = "inspect-ai" },
     { name = "pydantic" },
 ]
 wheels = [
-    { url = "https://github.com/golergka/coloph-agent-inspect/releases/download/v0.1.1/coloph_agent_inspect-0.1.1-py3-none-any.whl", hash = "sha256:de808178c3ab1240854488428074252538fc75210be6ffc488f9a56f669dff52" },
+    { url = "https://github.com/golergka/coloph-agent-inspect/releases/download/v0.1.4/coloph_agent_inspect-0.1.4-py3-none-any.whl", hash = "sha256:69984d7821a27530b2122bcd4851d4806c0980378f609a8e53481dc025c5f213" },
 ]
 
 [package.metadata]

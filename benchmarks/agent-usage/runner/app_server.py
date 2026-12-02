@@ -4,6 +4,7 @@ import atexit
 import json
 import subprocess
 import time
+from datetime import datetime, timezone
 from itertools import count
 from queue import Empty, Queue
 from threading import Lock, Thread
@@ -16,6 +17,7 @@ SHARED_INSTRUCTIONS = "Use anta.design."
 
 class AppServer:
     def __init__(self, controller):
+        self.controller = controller
         self.lock = Lock()
         self.ids = count(1)
         self.responses = {}
@@ -135,6 +137,7 @@ ITEM_TYPES = {
     "agentMessage": "agent_message",
     "commandExecution": "command_execution",
     "fileChange": "file_change",
+    "mcpToolCall": "mcp_tool_call",
 }
 
 
@@ -143,6 +146,21 @@ class SampleClient:
 
     def __init__(self, server, environment, url):
         self.server, self.environment, self.url = server, environment, url
+
+    def capture_session(self, session_id, destination):
+        thread = self.server.request("thread/read", {"threadId": session_id, "includeTurns": False})["thread"]
+        session_path = thread.get("path")
+        if not session_path:
+            raise RuntimeError(f"Codex did not provide the session file for {session_id}.")
+        reader = (
+            "from pathlib import Path; import sys; "
+            "p=Path(sys.argv[1]).resolve(); root=Path('/home/agent/.codex/sessions').resolve(); "
+            "assert p.is_relative_to(root) and sys.argv[2] in p.name; "
+            "sys.stdout.buffer.write(p.read_bytes())"
+        )
+        copied = subprocess.run(["docker", "exec", self.server.controller, "python", "-c", reader,
+                                 session_path, session_id], capture_output=True, check=True, timeout=30)
+        destination.write_bytes(copied.stdout)
 
     def run(self, prompt, *, cwd, options, on_event, cancel=None, **kwargs):
         deadline = time.monotonic() + options.timeout_seconds
@@ -195,15 +213,18 @@ class SampleClient:
                 method, params = message["method"], message["params"]
                 if params.get("turnId") not in (None, turn):
                     continue
+                observed = datetime.now(timezone.utc).isoformat()
+                on_event({"type": "app_server.notification", "observed_at": observed, "notification": message})
                 if method == "item/completed":
                     item = params["item"]
-                    kind = ITEM_TYPES.get(item["type"])
+                    kind = ITEM_TYPES.get(item["type"], item["type"])
                     if kind == "agent_message":
                         result.response_text = item["text"]
                     if kind:
                         on_event(
                             {
                                 "type": "item.completed",
+                                "observed_at": observed,
                                 "item": {
                                     **item,
                                     "type": kind,
