@@ -4,16 +4,19 @@ import argparse
 import hashlib
 import json
 import os
+import re
+import shlex
 import subprocess
 import sys
 import time
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 from coloph_agent_runtime import CodexSessionExpiredError, CodexSubscriptionAuth
 from dotenv import dotenv_values, load_dotenv
-from huggingface_hub import HfApi, get_token
+from huggingface_hub import HfApi, HfFileSystem, get_token
 from inspect_ai.log import read_eval_log
 
 from checkout_package import copy_checkout_package
@@ -183,6 +186,22 @@ def infrastructure(auth_volume, manifest):
         yield controller
 
 
+def copy_live_logs(remote_dir, log_dir, token):
+    """Save remote logs locally for publication or recovery."""
+    filesystem = HfFileSystem(token=token)
+    for remote in filesystem.glob(f"{remote_dir}/*"):
+        name = remote.rsplit("/", 1)[-1]
+        if not name.endswith((".eval", ".json")) or filesystem.isdir(remote):
+            continue
+        target = log_dir / name
+        if target.exists():
+            raise FileExistsError(f"Refusing to overwrite {target}.")
+        with TemporaryDirectory(dir=log_dir) as temporary:
+            staging = Path(temporary) / name
+            filesystem.get_file(remote, str(staging))
+            staging.replace(target)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--auth-volume", help="Use device login from this Docker volume")
@@ -196,6 +215,9 @@ def main():
     parser.add_argument("action", choices=["login", "eval", "retry"])
     args, remaining = parser.parse_known_args()
     api = None
+    live_dir = None
+    token = None
+    live_token = None
     if args.action == "eval":
         name = (args.name or "").strip()
         if not name or "," in name or "\n" in name or "\r" in name:
@@ -254,9 +276,30 @@ def main():
             space = api.space_info(space_id)
             if space.sdk != "static" or not space.host or space.private:
                 parser.error(f"Use a public Hugging Face Static HTML Space for {space_id}.")
+            live_parent = os.getenv("ANTA_HF_LIVE_LOG_DIR", "").rstrip("/")
+            live_space_id = os.getenv("ANTA_HF_LIVE_SPACE", "")
+            if bool(live_parent) != bool(live_space_id):
+                parser.error("Set both ANTA_HF_LIVE_LOG_DIR and ANTA_HF_LIVE_SPACE for live viewing.")
+            if live_parent:
+                match = re.fullmatch(r"hf://buckets/([a-zA-Z0-9][a-zA-Z0-9_.-]*)/([a-zA-Z0-9][a-zA-Z0-9_.-]*)(?:/[a-zA-Z0-9][a-zA-Z0-9_.-]*)*", live_parent)
+                if not match:
+                    parser.error("ANTA_HF_LIVE_LOG_DIR must be an hf://buckets/owner/bucket path.")
+                bucket_id = f"{match[1]}/{match[2]}"
+                live_token = os.getenv("ANTA_HF_LIVE_TOKEN") or token
+                live_api = HfApi(token=live_token)
+                if not live_api.bucket_info(bucket_id).private:
+                    parser.error(f"Use a private Hugging Face bucket for {bucket_id}.")
+                live_space = live_api.space_info(live_space_id)
+                if not live_space.private or live_space.sdk != "docker" or not live_space.host:
+                    parser.error(f"Use a private Hugging Face Docker Space for {live_space_id}.")
+                live_dir = f"{live_parent}/run-{uuid4().hex}"
+                print(f"Live Inspect viewer: {live_space.host.rstrip('/')}\n"
+                      f"Space access: https://huggingface.co/spaces/{live_space_id}", flush=True)
         log_dir.mkdir(parents=True, exist_ok=args.action == "retry")
         previous_logs = set(log_dir.iterdir())
-        remaining += ["--log-dir", str(log_dir)]
+        remaining += ["--log-dir", live_dir or str(log_dir)]
+        if live_dir:
+            remaining += ["--log-shared", "10"]
 
     auth = host_auth() if args.action != "login" and args.auth_volume is None else None
     auth_volume = None if auth else args.auth_volume or DEFAULT_AUTH_VOLUME
@@ -298,13 +341,30 @@ def main():
             eval_env["ANTA_INSTALL_NETWORK"] = cleanup.enter_context(install_network(manifest))
         else:
             eval_env.pop("ANTA_INSTALL_NETWORK", None)
-        eval_env.pop("HF_TOKEN", None)
-        subprocess.run(
-            [sys.executable, str(HERE / "inspect_codex.py"), inspect_action, *remaining],
-            cwd=HERE,
-            env=eval_env,
-            check=True,
-        )
+        eval_env.pop("ANTA_HF_LIVE_TOKEN", None)
+        if live_dir:
+            eval_env["HF_TOKEN"] = live_token
+        else:
+            eval_env.pop("HF_TOKEN", None)
+        try:
+            subprocess.run(
+                [sys.executable, str(HERE / "inspect_codex.py"), inspect_action, *remaining],
+                cwd=HERE,
+                env=eval_env,
+                check=True,
+            )
+        finally:
+            if live_dir:
+                run_failed = sys.exc_info()[0] is not None
+                try:
+                    copy_live_logs(live_dir, log_dir, live_token)
+                except Exception as error:
+                    recovery = shlex.join(["hf", "buckets", "sync", live_dir, str(log_dir), "--ignore-existing"])
+                    print(f"Could not copy live logs from {live_dir}: {error}\n"
+                          f"Recover with a bucket token: {recovery}", file=sys.stderr, flush=True)
+                    if not run_failed:
+                        raise
+
     if api:
         logs = sorted(set(log_dir.glob("*.eval")) | set(log_dir.glob("*.json")))
         logs = [log for log in logs if log not in previous_logs]

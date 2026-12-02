@@ -41,3 +41,7 @@ passed their reference fixtures and returned scores on both saved apps.
 The baseline uses the two fresh scores from the repaired graders. The other
 146 scores come from the original run. All 153 final scores used the same
 Anta package.
+
+Inspect records: [baseline](https://golergka-anta-benchmark.static.hf.space/runs/f94dd4b0d010a17724587374536a94c3cdee69b3eb2d8d7f72b8f84476027ec0/index.html),
+[onboarding](https://golergka-anta-benchmark.static.hf.space/runs/1317cbc57cc617ee367f91544dbe923675569140e7ca40db4a4d0f202c4ff1cc/index.html),
+and [repaired graders](https://golergka-anta-benchmark.static.hf.space/runs/d186588c83ad073594f186ed71beda7bf1ee7f1389be871f03e9b8fb13b1e55a/index.html).

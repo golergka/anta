@@ -133,6 +133,64 @@ class RunPublishing(unittest.TestCase):
             self.assertEqual(publish.call_args.args[0].name, "new.eval")
             self.assertEqual(publish.call_args.args[0].parent.parent, parent.resolve())
 
+    def test_live_run_uses_private_bucket_and_publishes_local_copy(self):
+        with TemporaryDirectory() as directory:
+            argv = ["run.py", "eval", "suite.py", "--name", "Live", "--log-dir", directory]
+            def space_info(space_id):
+                return (SimpleNamespace(sdk="static", host="https://public.example", private=False)
+                        if space_id == "a/public" else SimpleNamespace(host="https://live.example", private=True, sdk="docker"))
+            api = SimpleNamespace(space_info=space_info, bucket_info=lambda _: SimpleNamespace(private=True))
+            def evaluate(command, **kwargs):
+                self.assertRegex(command[command.index("--log-dir") + 1], r"^hf://buckets/a/logs/runs/run-[0-9a-f]+$")
+                self.assertEqual(command[command.index("--log-shared") + 1], "10")
+                self.assertEqual(kwargs["env"]["HF_TOKEN"], "secret")
+            def copy_logs(remote, local, token):
+                self.assertEqual(token, "secret")
+                (local / "new.eval").write_text("complete")
+            env = {"ANTA_HF_SPACE": "a/public", "ANTA_HF_LIVE_SPACE": "a/live",
+                   "ANTA_HF_LIVE_LOG_DIR": "hf://buckets/a/logs/runs"}
+            with patch.object(sys, "argv", argv), patch.dict(os.environ, env, clear=True), \
+                 patch.object(run, "get_token", return_value="secret"), patch.object(run, "HfApi", return_value=api), \
+                 patch.object(run, "load_dotenv"), patch.object(run, "host_auth", return_value=None), \
+                 patch.object(run, "infrastructure", fake_infrastructure), \
+                 patch.object(run, "load_manifest", return_value={"anta_commit": "test"}), \
+                 patch.object(run, "docker", return_value=SimpleNamespace(returncode=0, stdout="Logged in using ChatGPT", stderr="")), \
+                 patch.object(run.subprocess, "run", side_effect=evaluate), \
+                 patch.object(run, "copy_live_logs", side_effect=copy_logs), \
+                 patch.object(run, "publish", return_value="published") as publish:
+                run.main()
+            self.assertEqual(publish.call_args.args[0].read_text(), "complete")
+
+    def test_copy_live_logs_stages_successful_and_failed_downloads(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            def download(_remote, local):
+                Path(local).write_bytes(b"complete log")
+            filesystem = SimpleNamespace(glob=lambda _: ["buckets/a/b/new.eval"],
+                                         isdir=lambda _: False, get_file=download)
+            with patch.object(run, "HfFileSystem", return_value=filesystem):
+                run.copy_live_logs("hf://buckets/a/b", root, "secret")
+            self.assertEqual((root / "new.eval").read_bytes(), b"complete log")
+            self.assertEqual([path.name for path in root.iterdir()], ["new.eval"])
+
+            def fail(_remote, local):
+                Path(local).write_bytes(b"partial")
+                raise OSError("download interrupted")
+            filesystem.glob = lambda _: ["buckets/a/b/failed.eval"]
+            filesystem.get_file = fail
+            with patch.object(run, "HfFileSystem", return_value=filesystem), self.assertRaises(OSError):
+                run.copy_live_logs("hf://buckets/a/b", root, "secret")
+            self.assertEqual([path.name for path in root.iterdir()], ["new.eval"])
+
+    def test_copy_live_logs_never_overwrites_existing_log(self):
+        with TemporaryDirectory() as directory:
+            target = Path(directory) / "original.eval"
+            target.write_text("original")
+            filesystem = SimpleNamespace(glob=lambda _: ["buckets/a/b/original.eval"], isdir=lambda _: False)
+            with patch.object(run, "HfFileSystem", return_value=filesystem), self.assertRaises(FileExistsError):
+                run.copy_live_logs("hf://buckets/a/b", Path(directory), "secret")
+            self.assertEqual(target.read_text(), "original")
+
     def test_name_required_before_infrastructure(self):
         with patch.object(sys, "argv", ["run.py", "eval", "suite.py", "--no-publish"]), \
              patch.object(run, "infrastructure") as infrastructure, self.assertRaises(SystemExit):
@@ -173,6 +231,7 @@ class RunPublishing(unittest.TestCase):
                     "--agent-model", "example-model", "-T", "context_level=2"]
             with patch.object(sys, "argv", argv), patch.object(run, "host_auth", return_value=None), \
                  patch.object(run, "infrastructure", fake_infrastructure), \
+                 patch.object(run, "load_manifest", return_value={"anta_commit": "test"}), \
                  patch.object(run, "docker", return_value=SimpleNamespace(returncode=0, stdout="Logged in using ChatGPT", stderr="")), \
                  patch.object(run.subprocess, "run") as evaluate:
                 run.main()

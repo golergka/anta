@@ -264,6 +264,36 @@ uv run --locked python run.py eval --name "Default suite" suite.py \
   --max-samples 3
 ```
 
+## Private live viewer
+
+Inspect can write running logs to a private Hugging Face bucket. A separate private
+Docker Space can show those logs with Inspect View. The public results Space still
+contains completed, explicitly published runs. The private viewer shows transcripts
+as plain text. This prevents rich log content from running in the viewer.
+
+A Docker Space requires an eligible Hugging Face plan. Storage usage can incur
+charges. See [Spaces](https://huggingface.co/docs/hub/spaces-overview) and
+[storage pricing](https://huggingface.co/pricing#storage).
+
+1. Create a private bucket and a separate private Docker Space.
+2. Give the runner token read and write access to the bucket and read access to the private Space.
+   Set `ANTA_HF_LIVE_TOKEN` for a separate token, or use `HF_TOKEN`.
+3. Give a separate Space secret named `HF_TOKEN` read access to the bucket.
+4. Set `ANTA_HF_LIVE_LOG_DIR` on the Space to the bucket path, such as
+   `hf://buckets/owner/bucket-name/runs`.
+5. Upload the files in `live-viewer/` to the private Space.
+6. Set `ANTA_HF_LIVE_LOG_DIR` to the same path in the runner's local `.env`.
+7. Set `ANTA_HF_LIVE_SPACE` to the private Space ID in the runner's local `.env`.
+
+The Space must remain private. Its authenticated edge controls access to the
+viewer. The viewer binds to loopback behind nginx and restricts file access to
+the configured log directory. The viewer reads the bucket with its own token.
+The runner writes logs to the bucket while Inspect evaluates the samples.
+The viewer can lag behind the running evaluation between log syncs.
+
+Open the private `hf.space` URL in a top-level tab. Inspect blocks embedding.
+Do not put a token in the URL. The authenticated direct URL requires verification after deployment.
+
 ## Isolation and limits
 
 Each evaluation starts one signed-in Codex controller and one outbound proxy.
