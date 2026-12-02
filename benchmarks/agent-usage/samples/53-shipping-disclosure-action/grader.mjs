@@ -37,6 +37,14 @@ async function behavior({ page, check, reload }) {
       }),
     )
 
+  const waitForOpen = async (expected) => {
+    for (let attempt = 0; attempt < 20; attempt++) {
+      if ((await open()) === expected) return true
+      await page.waitForTimeout(25)
+    }
+    return false
+  }
+
   await waitForContent(disclosure)
   await check('Details start expanded', open)
   await check(
@@ -50,9 +58,9 @@ async function behavior({ page, check, reload }) {
   await reload()
   await check('The disclosure heading closes and reopens details', async () => {
     await disclosure.click()
-    const closed = !(await open())
+    const closed = await waitForOpen(false)
     await disclosure.click()
-    return closed && (await open())
+    return closed && (await waitForOpen(true))
   })
 
   await reload()
@@ -60,7 +68,7 @@ async function behavior({ page, check, reload }) {
     'Pointer preparation shows the label and keeps details collapsed',
     async () => {
       await disclosure.click()
-      if (await open()) return false
+      if (!(await waitForOpen(false))) return false
       await action.click()
       return (await confirmation.isVisible()) && !(await open())
     },

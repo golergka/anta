@@ -1,1 +1,7 @@
-{"use":false,"behaviorScore":1}
+{
+  "use": false,
+  "behaviorScore": 0.6666666666666666,
+  "steps": {
+    "Anta elements registered: a-banner, a-button": false
+  }
+}

@@ -15,6 +15,12 @@ async function behavior({ page, check }) {
   const pending = await check('dismiss is only a request', async () => {
     if (!(await attachedAndPainted(notice))) return false
     await dismiss.click()
+    await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        ),
+    )
     return await attachedAndPainted(notice)
   })
   const visibleUntilSave = await check(

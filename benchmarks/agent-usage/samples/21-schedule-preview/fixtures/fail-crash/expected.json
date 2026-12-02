@@ -1,1 +1,11 @@
-{"use":true,"behavior":false,"behaviorScore":0.5,"diagnostics":{"eventInPreview":false}}
+{
+  "use": true,
+  "behavior": false,
+  "behaviorScore": 0.4,
+  "diagnostics": {
+    "eventInPreview": false
+  },
+  "steps": {
+    "No uncaught browser errors: TypeError: (t ?? \"\").trim is not a function": false
+  }
+}

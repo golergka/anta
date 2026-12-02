@@ -24,6 +24,9 @@ async function sample({ page, check }) {
   )
   await check('Selecting Details updates the selected panel', async () => {
     await details.click()
+    await page
+      .getByRole('heading', { name: 'Details', exact: true })
+      .waitFor({ timeout: 1200 })
     return (
       (await details.evaluate(
         (element) =>
@@ -42,6 +45,7 @@ async function sample({ page, check }) {
       const overview = page
         .getByRole('heading', { name: /^(Report overview|Summary)$/ })
         .filter({ visible: true })
+      await overview.waitFor({ timeout: 1200 })
       const coherentReturn =
         (await overview.count()) === 1 &&
         ((await summary.evaluate(

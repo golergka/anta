@@ -22,6 +22,12 @@ async function behavior({ page, check, note }) {
         : element.getAttribute('aria-checked') === 'true',
     )
   const bothOn = async () => (await checked(email)) && (await checked(push))
+  const waitUntilChecked = async (control) => {
+    const checkedState = page.locator(
+      ':is(:checked, :state(checked), [aria-checked="true"])',
+    )
+    await control.and(checkedState).waitFor({ state: 'visible', timeout: 1200 })
+  }
 
   const open = async () => {
     if (!(await dialog.isVisible())) await trigger.click()
@@ -33,8 +39,10 @@ async function behavior({ page, check, note }) {
       await open()
       if ((await checked(email)) || (await checked(push))) return false
       await email.click()
+      await waitUntilChecked(email)
       if (!(await checked(email)) || (await checked(push))) return false
       await push.click()
+      await waitUntilChecked(push)
       return bothOn()
     },
   )

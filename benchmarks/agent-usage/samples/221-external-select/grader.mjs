@@ -45,11 +45,15 @@ await runGrader(async ({ page, check, requireAnta, note }) => {
       .filter({ visible: true })
       .last()
       .click()
-    return (
-      await form.evaluate((element) =>
-        Array.from(new FormData(element).values()),
-      )
-    ).includes('ca')
+    await page.waitForFunction(
+      () => {
+        const form = document.querySelector('form')
+        return form && Array.from(new FormData(form).values()).includes('ca')
+      },
+      null,
+      { timeout: 1200 },
+    )
+    return true
   })
   await check(
     'Save outside the form submits the selected country',

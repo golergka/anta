@@ -46,12 +46,13 @@ await runGrader(async ({ page, check, isAnta, requireUse, requireAnta }) => {
       )
     },
   )
-  if (focusable) await page.keyboard.press('Enter')
-  await check('Enter goes to the password reset page', () =>
-    page
+  await check('Enter goes to the password reset page', async () => {
+    if (!focusable) return false
+    await page.keyboard.press('Enter')
+    return page
       .waitForURL((url) => url.pathname === '/reset', {
         timeout: 3000,
-        waitUntil: 'commit',
+        waitUntil: 'domcontentloaded',
       })
       .then(
         () => true,
@@ -59,8 +60,8 @@ await runGrader(async ({ page, check, isAnta, requireUse, requireAnta }) => {
           if (error instanceof TimeoutError) return false
           throw error
         },
-      ),
-  )
+      )
+  })
   await check('Password recovery does not validate or submit the form', () =>
     page.evaluate(() => sessionStorage.getItem('form-interaction') === null),
   )

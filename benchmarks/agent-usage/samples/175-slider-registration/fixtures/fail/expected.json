@@ -1,4 +1,7 @@
 {
   "use": false,
-  "behaviorScore": 0.5
+  "behaviorScore": 0.3333333333333333,
+  "steps": {
+    "Anta elements registered: a-slider": false
+  }
 }

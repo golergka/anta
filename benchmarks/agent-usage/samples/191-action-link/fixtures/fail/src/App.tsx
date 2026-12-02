@@ -1,4 +1,5 @@
 import { Button, Input } from '@antadesign/anta/bundle'
+import '@antadesign/anta/bundle.css'
 
 export function App() {
   if (window.location.pathname === '/reset') return <h1>Reset password</h1>

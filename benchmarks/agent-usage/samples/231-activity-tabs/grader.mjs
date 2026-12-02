@@ -36,6 +36,13 @@ await runGrader(async ({ page, check, requireUse, requireAnta }) => {
   })
   await check('Tabs switch view and preserve the search term', async () => {
     await mentions.click()
+    await mentions
+      .and(
+        page.locator(
+          ':is(:state(selected), [selected], [aria-selected="true"])',
+        ),
+      )
+      .waitFor({ timeout: 1200 })
     return (
       (await selected(mentions)) &&
       (await search.inputValue()) === 'Deploy' &&
@@ -44,6 +51,7 @@ await runGrader(async ({ page, check, requireUse, requireAnta }) => {
   })
   await check('Changing the search filters the new view', async () => {
     await search.fill('Alex')
+    await mention.first().waitFor({ timeout: 1200 })
     return (
       (await mention.first().isVisible()) && !(await deploy.first().isVisible())
     )

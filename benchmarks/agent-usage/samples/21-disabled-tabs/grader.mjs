@@ -32,6 +32,7 @@ async function sample({ page, session, check }) {
   const profile = control(page, 'Profile'),
     notifications = control(page, 'Notifications'),
     billing = control(page, 'Billing')
+  const heading = (name) => page.getByRole('heading', { name, exact: true })
   await waitForContent(profile)
   await check('Notifications is visibly disabled', () =>
     disabledState(notifications),
@@ -46,7 +47,7 @@ async function sample({ page, session, check }) {
   )
   await check('Billing can be selected', async () => {
     await billing.click()
-    await page.waitForTimeout(20)
+    await heading('Billing').waitFor({ timeout: 1200 })
     return (
       (await selected(session, 'Billing')) &&
       (await page
@@ -58,9 +59,11 @@ async function sample({ page, session, check }) {
     'ArrowRight from Billing skips disabled Notifications and wraps to Profile',
     async () => {
       await billing.click()
+      await heading('Billing').waitFor({ timeout: 1200 })
       await billing.focus()
       await page.keyboard.press('ArrowRight')
-      await page.waitForTimeout(20)
+      await heading('Profile').waitFor({ timeout: 1200 })
+      await profile.and(page.locator(':focus')).waitFor({ timeout: 1200 })
       return (await focused(profile)) && (await selected(session, 'Profile'))
     },
   )
@@ -68,9 +71,11 @@ async function sample({ page, session, check }) {
     'ArrowLeft from Profile skips disabled Notifications and wraps to Billing',
     async () => {
       await profile.click()
+      await heading('Profile').waitFor({ timeout: 1200 })
       await profile.focus()
       await page.keyboard.press('ArrowLeft')
-      await page.waitForTimeout(20)
+      await heading('Billing').waitFor({ timeout: 1200 })
+      await billing.and(page.locator(':focus')).waitFor({ timeout: 1200 })
       return (await focused(billing)) && (await selected(session, 'Billing'))
     },
   )
@@ -78,9 +83,11 @@ async function sample({ page, session, check }) {
     'ArrowRight from Profile skips disabled Notifications to Billing',
     async () => {
       await profile.click()
+      await heading('Profile').waitFor({ timeout: 1200 })
       await profile.focus()
       await page.keyboard.press('ArrowRight')
-      await page.waitForTimeout(20)
+      await heading('Billing').waitFor({ timeout: 1200 })
+      await billing.and(page.locator(':focus')).waitFor({ timeout: 1200 })
       return (await focused(billing)) && (await selected(session, 'Billing'))
     },
   )
@@ -88,9 +95,11 @@ async function sample({ page, session, check }) {
     'ArrowLeft from Billing skips disabled Notifications to Profile',
     async () => {
       await billing.click()
+      await heading('Billing').waitFor({ timeout: 1200 })
       await billing.focus()
       await page.keyboard.press('ArrowLeft')
-      await page.waitForTimeout(20)
+      await heading('Profile').waitFor({ timeout: 1200 })
+      await profile.and(page.locator(':focus')).waitFor({ timeout: 1200 })
       return (await focused(profile)) && (await selected(session, 'Profile'))
     },
   )

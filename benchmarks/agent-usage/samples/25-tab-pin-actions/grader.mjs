@@ -28,6 +28,9 @@ async function sample({ page, check }) {
   )
   await check('Selecting Shared changes view', async () => {
     await shared.click()
+    await shared
+      .and(page.locator(':is(:state(selected), [aria-selected="true"])'))
+      .waitFor({ timeout: 1200 })
     return await shared.evaluate(
       (element) =>
         element.matches(':state(selected)') ||

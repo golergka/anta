@@ -34,7 +34,7 @@ await runGrader(async ({ page, check, requireAnta, note }) => {
       await form.getByRole('checkbox', { name: /English/i }).check()
     } else {
       for (const label of ['Spanish', 'English']) {
-        const option = page
+        const option = picker
           .getByText(new RegExp(`^${label}(?:\\s*\\([^)]*\\))?$`, 'i'))
           .filter({ visible: true })
           .last()
@@ -42,6 +42,16 @@ await runGrader(async ({ page, check, requireAnta, note }) => {
         await option.click()
       }
       await page.keyboard.press('Escape')
+      await page.waitForFunction(
+        () => {
+          const form = document.querySelector('form')
+          if (!form) return false
+          const values = Array.from(new FormData(form).values())
+          return values.includes('en') && values.includes('es')
+        },
+        null,
+        { timeout: 1200 },
+      )
     }
     const values = await form.evaluate((element) =>
       Array.from(new FormData(element).values()),

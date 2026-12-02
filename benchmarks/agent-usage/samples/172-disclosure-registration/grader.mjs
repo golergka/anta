@@ -24,12 +24,14 @@ await runGrader(async ({ page, check, requireUse, requireAnta }) => {
     ),
   )
   const use = expectedCount && elements.every(Boolean)
-  const expanded = (trigger, open) =>
-    trigger.evaluate((element, expected) => {
-      const value = element.getAttribute('aria-expanded')
-      if (value !== null) return value === String(expected)
-      return element.closest('details')?.open === expected
-    }, open)
+  const expanded = async (trigger, open) => {
+    const details = open ? 'details[open]' : 'details:not([open])'
+    const state = page.locator(
+      `[aria-expanded="${open}"], ${details} > summary`,
+    )
+    await trigger.and(state).waitFor({ state: 'visible', timeout: 1200 })
+    return true
+  }
 
   await check('Pointer opens and closes a disclosure', async () => {
     await billing.click()
