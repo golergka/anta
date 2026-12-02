@@ -1,0 +1,42 @@
+"""Check the shared structure and local links of benchmark sample descriptions."""
+
+from pathlib import Path
+import re
+import unittest
+
+
+SAMPLES = Path(__file__).resolve().parents[2] / "samples"
+HEADINGS = [
+    "Purpose",
+    "Scoring",
+    "Expected failure",
+    "Ideal implementation",
+    "Origin",
+    "Grader reference cases",
+]
+
+
+class SampleDescriptions(unittest.TestCase):
+    def test_headings_and_links(self):
+        descriptions = sorted(SAMPLES.glob("*/README.md"))
+        self.assertTrue(descriptions)
+        for description in descriptions:
+            with self.subTest(sample=description.parent.name):
+                text = description.read_text()
+                self.assertEqual(re.findall(r"^## (.+)$", text, re.MULTILINE), HEADINGS)
+                for heading in HEADINGS:
+                    section = text.split(f"## {heading}\n", 1)[1].split("\n## ", 1)[0]
+                    self.assertTrue(section.strip(), f"Empty section: {heading}")
+                self.assertRegex(text, r"\]\((?:prompt\.md|contexts/[^)]*)\)")
+                self.assertIn("](grader.mjs)", text)
+                self.assertRegex(text, r"\[Reference failure\]\(fixtures/fail[^/)]*/?\)")
+                self.assertRegex(text, r"\[Reference pass\]\(fixtures/pass[^/)]*/?\)")
+                for target in re.findall(r"\]\(([^)]+)\)", text):
+                    if target.startswith(("https:", "http:", "#", "mailto:")):
+                        continue
+                    path = target.split("#", 1)[0]
+                    self.assertTrue((description.parent / path).exists(), target)
+
+
+if __name__ == "__main__":
+    unittest.main()
