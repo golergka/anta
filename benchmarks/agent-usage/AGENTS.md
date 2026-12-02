@@ -50,7 +50,10 @@
 1. Describe the shortest browser or source check for each outcome in the
    sample's `README.md`. Ask a reviewer to identify plausible false passes and
    false failures before implementing a check with ambiguous criteria.
-2. Grade behavior separately from Anta use or app-authored markup. Use the
+2. Grade every requested product outcome. Score implicit requirements when
+   they matter to correct Anta use and follow from the starter, available docs,
+   or standard engineering practices. Record other observations as diagnostics.
+   Grade behavior separately from Anta use or app-authored markup. Use the
    behavior of the visible control as evidence. Wait for the resulting UI state
    when an action changes it. Require particular markup only when it demonstrates
    the failure class. Give valid alternatives full behavior credit.
