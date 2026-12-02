@@ -47,6 +47,11 @@ Use `--no-publish` only when a run needs to stay local. Record the reason.
 Inspect writes scores to a new directory under `logs/`. Coloph writes agent
 records to `agent-runs/`.
 
+[Coloph Agent Runtime 0.3.2](https://github.com/golergka/coloph-agent-runtime/releases/tag/v0.3.2)
+disables account apps and orchestrator skills and MCP tools by default.
+Session capture rejects app instructions and an orchestrator skill catalog.
+Codex's built-in system skills remain available.
+
 ## Run the two-view sample
 
 ```sh
