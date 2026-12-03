@@ -34,7 +34,11 @@ with the fixture or run. Each sample must check Anta use.
 
 ## Find samples in Inspect
 
-Open a sample's **Metadata** tab for `failure_classes` and
+In a published run, open **Samples → Browse by failure class**.
+Each group lists samples that can test that failure class.
+A sample can appear in more than one group.
+
+Open a sample's **Info → Metadata** section for `failure_classes` and
 `application_behavior`. Use the sample's scoring and submission evidence
 to investigate the result. These fields use
 [Inspect sample metadata](https://inspect.aisi.org.uk/datasets.html#typed-metadata).

@@ -49,7 +49,7 @@ class ScoringDisplayTest(unittest.TestCase):
 
     def test_one_score_preserves_metric_aggregation(self):
         navigation = "01-two-views"
-        status = "03-initials-avatar"
+        status = "10-success-tag"
 
         @solver
         def populate():
@@ -88,8 +88,8 @@ class ScoringDisplayTest(unittest.TestCase):
             self.assertEqual(list(headlines.values()), [{"label": "Behavior", "value": 0.75}])
             topics = json.loads((viewer / "sample-topics.json").read_text())
             self.assertEqual(list(topics.values()), [{
-                "Navigation & views": [[navigation, 1]],
-                "Status & identity": [[status, 1]],
+                "component-choice": [[navigation, 1], [status, 1]],
+                "component-contract": [[status, 1]],
             }])
 
 

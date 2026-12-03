@@ -1,17 +1,13 @@
 """Run the authored Anta benchmark samples in Inspect."""
 
-import json
-
 from inspect_ai import Task, task
 from inspect_ai.dataset import Sample
 from inspect_ai.scorer import CORRECT, INCORRECT, Score, Scorer, accuracy, mean, scorer
 from inspect_ai.viewer import TaskSamplesColumn, TaskSamplesView, ViewerConfig
 
 from grading import SAMPLES, agent_prompt, verify
-from topics import TOPIC_BY_SAMPLE
+from sample_attribution import SAMPLE_ATTRIBUTION
 from workspace import isolated_codex
-
-SAMPLE_ATTRIBUTION = json.loads((SAMPLES / "failure-classes.json").read_text())
 
 COHORTS = {
     "reproductions": {
@@ -165,7 +161,7 @@ def anta_benchmark(
         attribution = SAMPLE_ATTRIBUTION[sample_id]
         if not requested.issubset(attribution["failure_classes"]):
             continue
-        metadata = {**attribution, "topic": TOPIC_BY_SAMPLE[sample_id]}
+        metadata = dict(attribution)
         if level:
             metadata["context_level"] = level
         dataset.append(Sample(id=sample_id, input=agent_prompt(directory), metadata=metadata))

@@ -90,46 +90,51 @@ function formatTaskList() {
   }
 }
 
-let sampleTopics
-let requestedTopics = false
+let sampleFailureClasses
+let requestedFailureClasses = false
 
-function showSampleTopics() {
+function showSampleFailureClasses() {
   const file = location.hash.match(/^#\/tasks\/([^/]+)(?:\/samples)?\/?$/)?.[1]
   const grid = document
     .querySelector('[data-col-id="sampleId"]')
     ?.closest('[role="grid"]')
-  const current = document.getElementById('anta-sample-topics')
+  const current = document.getElementById('anta-sample-failure-classes')
   if (file && grid && current?.dataset.file === file) return
   current?.remove()
   if (!file || !grid) return
 
-  if (!requestedTopics) {
-    requestedTopics = true
+  if (!requestedFailureClasses) {
+    requestedFailureClasses = true
     fetch(new URL('./sample-topics.json', location.href))
       .then((response) => (response.ok ? response.json() : {}))
-      .then((topics) => {
-        sampleTopics = topics
-        showSampleTopics()
+      .then((failureClasses) => {
+        sampleFailureClasses = failureClasses
+        showSampleFailureClasses()
       })
       .catch(() => {})
   }
-  if (!sampleTopics || !Object.hasOwn(sampleTopics, file)) return
+  if (!sampleFailureClasses || !Object.hasOwn(sampleFailureClasses, file))
+    return
 
   const panel = document.createElement('details')
-  panel.id = 'anta-sample-topics'
+  panel.id = 'anta-sample-failure-classes'
   panel.dataset.file = file
   panel.className = 'mb-2 px-2 py-1 border rounded'
   panel.style.maxHeight = 'min(18rem, 35vh)'
   panel.style.overflow = 'auto'
   const summary = document.createElement('summary')
   summary.className = 'fw-semibold'
-  summary.textContent = 'Browse by topic'
+  summary.textContent = 'Browse by failure class'
   panel.append(summary)
-  for (const [topic, samples] of Object.entries(sampleTopics[file])) {
+  for (const [failureClass, samples] of Object.entries(
+    sampleFailureClasses[file],
+  )) {
     const group = document.createElement('details')
     group.className = 'ms-3 my-1'
     const label = document.createElement('summary')
-    label.textContent = `${topic} (${samples.length})`
+    const name =
+      failureClass[0].toUpperCase() + failureClass.slice(1).replaceAll('-', ' ')
+    label.textContent = `${name} (${samples.length})`
     group.append(label)
     const list = document.createElement('ul')
     list.className = 'mb-1'
@@ -150,7 +155,7 @@ function showSampleTopics() {
 
 function formatBenchmarkScores() {
   formatTaskList()
-  showSampleTopics()
+  showSampleFailureClasses()
   if (
     !document.querySelector('#task-title[title="anta_benchmark"]') &&
     !document.title.endsWith(' - anta_benchmark')

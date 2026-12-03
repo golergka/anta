@@ -1,9 +1,5 @@
 # Samples
 
-The [topic catalog](topics.json) lists samples by the interface work in their prompts.
-In the published Inspect run, open **Samples → Browse by topic**.
-Open a topic to see its samples and select a sample to open its result.
-
 See the [failure classes](FAILURE-CLASSES.md) to browse the samples by the mistakes they test.
 
 The `reproductions` and `controls` cohorts select greenfield variants based on earlier Luna results. The results below describe the runs as recorded. Historical prompt and starter settings can differ from the current files. [Runner commands](../runner/README.md#run-the-calibrated-cohorts)

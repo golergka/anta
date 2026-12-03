@@ -26,8 +26,6 @@ JavaScript, TypeScript, or CSS. The `pnpm lint` command checks their formatting.
   `samples/failure-classes.json`. Use the [class definitions](samples/FAILURE-CLASSES.md).
   Assign a class when a grader or fixture can establish a library-use mistake.
   Mark application behavior separately.
-- Add each runnable sample to one primary topic in `samples/topics.json`.
-  Choose the topic from the main task in the prompt.
 - Start with the smallest greenfield task that preserves the production decision.
   Keep the request's level of detail. Remove unrelated screens, branding, and
   requirements.

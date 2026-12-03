@@ -15,7 +15,7 @@ from huggingface_hub.errors import HfHubHTTPError
 from inspect_ai.event import InfoEvent
 from inspect_ai.log import bundle_log_dir, read_eval_log, read_eval_log_sample_summaries, write_eval_log
 
-from topics import TOPIC_BY_SAMPLE
+from sample_attribution import SAMPLE_ATTRIBUTION
 
 
 def prepare_viewer(viewer: Path) -> None:
@@ -31,17 +31,18 @@ def prepare_viewer(viewer: Path) -> None:
     logs = viewer / "logs"
     listing = json.loads((logs / "listing.json").read_text())
     scores = {}
-    topics = {}
+    failure_classes = {}
     for filename, entry in listing.items():
         if entry.get("task") != "anta_benchmark":
             continue
         groups = {}
         for sample in read_eval_log_sample_summaries(logs / filename):
-            topic = TOPIC_BY_SAMPLE.get(sample.id)
-            if topic:
-                groups.setdefault(topic, []).append([sample.id, sample.epoch])
+            attribution = SAMPLE_ATTRIBUTION.get(sample.id)
+            if attribution:
+                for failure_class in attribution["failure_classes"]:
+                    groups.setdefault(failure_class, []).append([sample.id, sample.epoch])
         if groups:
-            topics[filename] = {topic: sorted(groups[topic]) for topic in sorted(groups)}
+            failure_classes[filename] = {key: sorted(groups[key]) for key in sorted(groups)}
         if not entry.get("primary_metric"):
             continue
         results = read_eval_log(logs / filename, header_only=True).results
@@ -50,7 +51,7 @@ def prepare_viewer(viewer: Path) -> None:
             if label:
                 scores[filename] = {"label": label, "value": entry["primary_metric"]["value"]}
     (viewer / "score-headlines.json").write_text(json.dumps(scores))
-    (viewer / "sample-topics.json").write_text(json.dumps(topics))
+    (viewer / "sample-topics.json").write_text(json.dumps(failure_classes))
 
 
 def refresh_index(api: HfApi, space_id: str) -> None:
