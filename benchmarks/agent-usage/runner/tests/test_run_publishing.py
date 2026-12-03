@@ -103,8 +103,39 @@ class RunPublishing(unittest.TestCase):
                 run.main()
             infrastructure.assert_not_called()
 
+    def test_incomplete_log_stays_local_when_inspect_exits_normally(self):
+        api = SimpleNamespace(space_info=lambda _: SimpleNamespace(sdk="static", host="https://example.com", private=False))
+
+        def evaluate(command, **kwargs):
+            log_dir = Path(command[command.index("--log-dir") + 1])
+            (log_dir / "retry.eval").touch()
+
+        for status, completed in (("error", 9), ("success", 9), ("cancelled", 10)):
+            with self.subTest(status=status, completed=completed), TemporaryDirectory() as directory:
+                header = SimpleNamespace(status=status, results=SimpleNamespace(completed_samples=completed, total_samples=10))
+                argv = ["run.py", "eval", "suite.py", "--name", "Incomplete", "--log-dir", directory]
+                with (
+                    patch.object(sys, "argv", argv),
+                    patch.dict(os.environ, {"ANTA_HF_SPACE": "a/b"}),
+                    patch.object(run, "get_token", return_value="test"),
+                    patch.object(run, "HfApi", return_value=api),
+                    patch.object(run, "load_dotenv"),
+                    patch.object(run, "host_auth", return_value=None),
+                    patch.object(run, "infrastructure", fake_infrastructure),
+                    patch.object(run, "load_manifest", return_value={"anta_commit": "test"}),
+                    patch.object(run, "docker", return_value=SimpleNamespace(returncode=0, stdout="Logged in using ChatGPT", stderr="")),
+                    patch.object(run, "read_eval_log", return_value=header),
+                    patch.object(run.subprocess, "run", side_effect=evaluate),
+                    patch.object(run, "publish") as publish,
+                    self.assertRaisesRegex(SystemExit, "Evaluation incomplete"),
+                ):
+                    run.main()
+                publish.assert_not_called()
+                self.assertEqual(len(list(Path(directory).rglob("retry.eval"))), 1)
+
     def test_named_evaluation_publishes_only_its_own_log(self):
-        with TemporaryDirectory() as directory:
+        header = SimpleNamespace(status="success", results=SimpleNamespace(completed_samples=10, total_samples=10))
+        with TemporaryDirectory() as directory, patch.object(run, "read_eval_log", return_value=header):
             parent = Path(directory)
             (parent / "old.eval").write_text("old")
             api = SimpleNamespace(space_info=lambda _: SimpleNamespace(sdk="static", host="https://example.com", private=False))
@@ -134,7 +165,8 @@ class RunPublishing(unittest.TestCase):
             self.assertEqual(publish.call_args.args[0].parent.parent, parent.resolve())
 
     def test_live_run_uses_private_bucket_and_publishes_local_copy(self):
-        with TemporaryDirectory() as directory:
+        header = SimpleNamespace(status="success", results=SimpleNamespace(completed_samples=10, total_samples=10))
+        with TemporaryDirectory() as directory, patch.object(run, "read_eval_log", return_value=header):
             argv = ["run.py", "eval", "suite.py", "--name", "Live", "--log-dir", directory]
             def space_info(space_id):
                 return (SimpleNamespace(sdk="static", host="https://public.example", private=False)

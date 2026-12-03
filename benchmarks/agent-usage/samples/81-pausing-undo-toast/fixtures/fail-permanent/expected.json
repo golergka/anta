@@ -1,0 +1,7 @@
+{
+  "use": true,
+  "steps": {
+    "unfocused toast expires after five seconds": false,
+    "Undo blur resumes the remaining time": false
+  }
+}

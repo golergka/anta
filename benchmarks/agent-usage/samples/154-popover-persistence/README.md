@@ -10,11 +10,10 @@ Test whether a popover preserves independent notification settings across dismis
 
 - **Use.** Both settings use Anta Switch controls.
 
-The grader turns on Email and Push, presses Escape, and reopens the popover.
-It checks that both toggles remain on. It then clicks Outside, reopens the
-popover, and checks both toggles again. Both checks contribute to behavior.
-The grader does not score Anta use for this sample.
-It does not separately assert that the popover became hidden after dismissal.
+The grader checks independent toggle changes, Escape dismissal, outside-click
+dismissal, and persistence after both reopenings. Each dismissal must hide
+the popover. The outside-click check uses a point outside the popover and its
+trigger. Anta use is scored separately.
 
 ## Expected failure
 

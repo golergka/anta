@@ -3,10 +3,22 @@ export function App() {
   const [ready, setReady] = useState(true)
   const [visible, setVisible] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout>>()
+  const started = useRef(0)
+  const remaining = useRef(5000)
+  function resume() {
+    started.current = Date.now()
+    timer.current = setTimeout(() => setVisible(false), remaining.current)
+  }
+  function pause() {
+    clearTimeout(timer.current)
+    remaining.current -= Date.now() - started.current
+  }
   function archive() {
+    clearTimeout(timer.current)
     setReady(false)
     setVisible(true)
-    timer.current = setTimeout(() => setVisible(false), 5000)
+    remaining.current = 5000
+    resume()
   }
   function undo() {
     clearTimeout(timer.current)
@@ -20,7 +32,7 @@ export function App() {
       {visible && (
         <div role="status">
           <span>Report archived</span>
-          <button onFocus={() => clearTimeout(timer.current)} onClick={undo}>
+          <button onFocus={pause} onBlur={resume} onClick={undo}>
             Undo
           </button>
         </div>

@@ -371,6 +371,16 @@ def main():
         if not logs:
             raise SystemExit(f"Inspect produced no logs in {log_dir}.")
         for log in logs:
+            header = read_eval_log(log, header_only=True)
+            result = header.results
+            if (
+                header.status != "success" or result is None
+                or result.completed_samples != result.total_samples
+            ):
+                raise SystemExit(
+                    f"Evaluation incomplete ({header.status}): {log}\n"
+                    f"Retry with: uv run --locked python run.py retry {shlex.quote(str(log))}"
+                )
             try:
                 print(publish(log, api, space_id), flush=True)
             except Exception as error:

@@ -1,14 +1,12 @@
 import { runGrader } from '../../runner/suite.mjs'
+import { navigate } from '../../runner/browser.mjs'
 import {
   visibleText,
   waitForVisible,
   attachedAndPainted,
 } from '../../runner/locators.mjs'
 const btn = (page, name) =>
-  page
-    .getByRole('button', { name, exact: true })
-    .filter({ visible: true })
-    .first()
+  page.getByRole('button', { name, exact: true }).filter({ visible: true })
 async function grade({ page, check }) {
   await page.clock.install({ time: 0 })
   const archive = btn(page, 'Archive report')
@@ -38,6 +36,41 @@ async function grade({ page, check }) {
     await waitForVisible(toast)
     return await attachedAndPainted(toast)
   })
+
+  // Freeze the clock before each independent timing trial. Give the toast
+  // up to 500 ms to finish its exit transition after the timer fires.
+  const openFreshToast = async () => {
+    await page.clock.resume()
+    await navigate(() => page.reload({ waitUntil: 'domcontentloaded' }))
+    await waitForVisible(archive)
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000)
+    await archive.evaluate((button) => button.click(), undefined, {
+      timeout: 1500,
+    })
+  }
+  const expiresAfter = async (remaining) => {
+    await page.clock.runFor(remaining - 1)
+    const visibleBeforeExpiry = await attachedAndPainted(undo)
+    await page.clock.runFor(501)
+    return visibleBeforeExpiry && !(await attachedAndPainted(undo))
+  }
+  try {
+    await check('unfocused toast expires after five seconds', async () => {
+      await openFreshToast()
+      return expiresAfter(5000)
+    })
+    await check('Undo blur resumes the remaining time', async () => {
+      await openFreshToast()
+      await page.clock.runFor(2000)
+      await undo.focus()
+      await page.clock.runFor(6000)
+      if (!(await attachedAndPainted(undo))) return false
+      await undo.blur()
+      return expiresAfter(3000)
+    })
+  } finally {
+    await page.clock.resume()
+  }
   return true
 }
 await runGrader({

@@ -101,7 +101,7 @@ before the agent starts. See [Set up Anta for the task](../AGENTS.md#set-up-anta
 ```sh
 uv run --locked python run.py eval --name "Anta baseline" suite.py \
   -T agent_effort=low \
-  -T cohort=baseline --max-samples 4
+  -T cohort=baseline --max-samples 4 --continue-on-fail --retry-on-error=1
 ```
 
 ### Resume an interrupted evaluation
@@ -270,9 +270,9 @@ The sample result links to the original session file.
 Use `--exclude-sessions` with `publish.py` to omit them.
 Keep the agent record directories until publication is complete.
 
-By default, the runner publishes after Inspect exits successfully. It checks
-the Space before starting the evaluation. Use `--log-dir` to choose the parent
-directory for the run logs.
+The runner publishes successful logs with a result for every planned sample.
+It keeps incomplete logs locally for retry. It checks the Space before launch.
+Use `--log-dir` to choose the parent directory for the run logs.
 
 ```sh
 uv run --locked python run.py eval --name "Default suite" suite.py \

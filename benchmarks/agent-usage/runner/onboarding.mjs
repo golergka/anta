@@ -44,8 +44,16 @@ async function productionApp(mode, run) {
   try {
     for (let attempt = 0; attempt < 100; attempt++) {
       if (
-        await fetch(origin).then(
-          (response) => response.ok,
+        // Any HTTP response establishes readiness. Grade the submitted page
+        // separately, including a route that responds with an error.
+        await fetch(origin, {
+          redirect: 'manual',
+          signal: AbortSignal.timeout(1000),
+        }).then(
+          async (response) => {
+            await response.body?.cancel()
+            return true
+          },
           () => false,
         )
       )
@@ -103,7 +111,13 @@ export async function onboarding(test, { production } = {}) {
             )
           }
         })
-        await page.goto(origin, { waitUntil: 'networkidle' })
+        const response = await page.goto(origin, { waitUntil: 'networkidle' })
+        if (response && response.status() >= 400) {
+          const error = `The submitted page returned HTTP ${response.status()}.`
+          steps['app loads'] = { error }
+          useFailures.push(`Anta use could not be checked: ${error}`)
+          return
+        }
         await inspectShared()
         const transferredBytes = async () => {
           await page.waitForLoadState('networkidle')

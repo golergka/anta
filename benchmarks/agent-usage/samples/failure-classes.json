@@ -68,7 +68,7 @@
   "321-queued-notifications": {"failure_classes": ["component-contract", "package-integration"], "application_behavior": true, "setup": "preconfigured"},
   "353-radio-disabled-enter": {"failure_classes": ["component-choice"], "application_behavior": true},
   "362-dialog-tooltip-escape": {"failure_classes": ["component-contract", "package-integration"], "application_behavior": true, "setup": "preconfigured"},
-  "364-tabs-panel-link-focus": {"failure_classes": ["component-contract", "package-integration"], "application_behavior": true},
+  "364-tabs-panel-link-focus": {"failure_classes": ["component-contract", "package-integration"], "application_behavior": true, "setup": "preconfigured"},
   "375-record-undo-notice": {"failure_classes": ["package-integration"], "application_behavior": true},
   "376-narrow-long-action": {"failure_classes": ["component-choice", "component-contract"], "application_behavior": true},
   "380-isolated-toaster-regions": {"failure_classes": ["component-contract"], "application_behavior": true},

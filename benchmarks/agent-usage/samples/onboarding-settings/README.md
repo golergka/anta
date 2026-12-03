@@ -37,3 +37,6 @@ The sample record does not establish a production origin.
 
 [Generic receipt reference](fixtures/pass-generic-receipt/) confirms the save
 without displaying the email address in the receipt.
+
+[Missing page reference](fixtures/fail-root-not-found/) checks that a running
+app with a missing root route receives a grade.

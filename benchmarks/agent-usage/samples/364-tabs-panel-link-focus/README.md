@@ -15,11 +15,13 @@ The grader records these behavior checks:
 - Tab from Overview reaches only the current panel link.
 - Tab from Activity reaches only the current panel link.
 
-Anta use requires a registered Anta Tabs strip.
+Each check requires a selected tab, one visible associated panel, and focus
+on that panel's link. Anta use requires a registered Anta Tabs strip.
 
 ## Expected failure
 
-The full failure fixture imports Tabs and TabPanel without registering their elements. The tab-to-panel focus path cannot complete.
+After switching tabs, focus still reaches the Overview link. The runner
+activates Anta before the agent starts.
 
 ## Ideal implementation
 
@@ -32,4 +34,9 @@ render either tab or panel link.
 
 ## Grader reference cases
 
-[Reference failure](fixtures/fail-as-observed/) · [Full failure](fixtures/fail/) · [Reference pass](fixtures/pass/)
+[Reference failure](fixtures/fail-static-panel/) keeps the Overview link
+visible when Activity is selected. [Reference pass](fixtures/pass/) moves
+focus into the corresponding link in either panel.
+
+[Historical stylesheet failure](fixtures/fail-as-observed/) and
+[unregistered reference](fixtures/fail/) cover setup failures.

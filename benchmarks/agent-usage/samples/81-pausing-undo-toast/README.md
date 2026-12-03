@@ -16,6 +16,8 @@ The grader records these behavior checks:
 - Focused Undo pauses the timer.
 - Undo restores and removes the toast.
 - Later archive creates a fresh toast.
+- An unfocused toast expires after five seconds.
+- When Undo loses focus, the timer resumes for its remaining time.
 
 ## Expected failure
 
@@ -34,3 +36,5 @@ The sample record does not establish a production origin.
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
 
 [Native reference](fixtures/fail-native/) passes behavior and fails Anta use.
+
+[Permanent toast reference](fixtures/fail-permanent/) uses Anta but never expires.
