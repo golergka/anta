@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -22,6 +23,21 @@ def prepare_viewer(viewer: Path) -> None:
         html = html.replace(f"{directive} 'self';", f"{directive} 'self' https://*.cdn.hf.co;", 1)
     shutil.copyfile(Path(__file__).with_name("hf-viewer.js"), viewer / "hf-viewer.js")
     index.write_text(html.replace("</head>", '<script src="./hf-viewer.js"></script>\n</head>', 1))
+
+    # Inspect's task listing contains the metric name (e.g. "mean"), without
+    # the score key. Use the actual headline to label old and new runs.
+    logs = viewer / "logs"
+    listing = json.loads((logs / "listing.json").read_text())
+    scores = {}
+    for filename, entry in listing.items():
+        if entry.get("task") != "anta_benchmark" or not entry.get("primary_metric"):
+            continue
+        results = read_eval_log(logs / filename, header_only=True).results
+        if results and results.headline and results.headline.scorer == "benchmark_result":
+            label = {"behavior": "Behavior", "result": "Full pass"}.get(results.headline.score)
+            if label:
+                scores[filename] = {"label": label, "value": entry["primary_metric"]["value"]}
+    (viewer / "score-headlines.json").write_text(json.dumps(scores))
 
 
 def refresh_index(api: HfApi, space_id: str) -> None:

@@ -26,97 +26,151 @@ globalThis.fetch = (input, options) => {
   return fetchLog(input, options)
 }
 
-// Inspect renders dictionary scores as JSON in its samples table. Keep the
-// numeric scores in the log, but present the benchmark verdict as a word.
-function formatBenchmarkScores() {
-  if (document.querySelector('#task-title[title="anta_benchmark"]')) {
-    for (const code of document.querySelectorAll(
-      '[class*="_paramsWithChanges_"] code',
-    )) {
-      const text = code.textContent.replace(
-        /, (?:cohort|agent_effort): null/g,
-        '',
-      )
-      if (text !== code.textContent) code.textContent = text
-    }
-    for (const row of document.querySelectorAll(
-      '[data-testid="score-grid"] tr',
-    )) {
-      const cells = row.querySelectorAll('td')
-      if (
-        cells.length === 2 &&
-        cells[0].textContent.trim().startsWith('source') &&
-        cells[1].textContent === 'NaN'
-      ) {
-        cells[1].textContent = 'N/A'
-        cells[1].title = 'No samples had an applicable source check.'
-      }
-    }
+const scoreLabels = {
+  behavior: 'Behavior',
+  result: 'Full pass',
+  use: 'Anta use',
+  source: 'Source',
+}
+const percent = new Intl.NumberFormat('en', {
+  style: 'percent',
+  maximumFractionDigits: 1,
+})
+
+function scoreText(key, value, aggregate = false) {
+  if (value === 'NaN') return 'N/A'
+  if (key === 'result' && !aggregate)
+    return { C: 'Passed', I: 'Failed' }[value] ?? value
+  if (!/^\d+(?:\.\d+)?$/.test(value)) return value
+  if (key === 'use' && !aggregate) return { 0: 'No', 1: 'Yes' }[value] ?? value
+  return percent.format(Number(value))
+}
+
+function setText(element, text) {
+  if (!element || element.textContent === text) return
+  const first = element.firstChild
+  if (first?.nodeType === Node.TEXT_NODE && !first.nextSibling)
+    first.data = text
+  else element.textContent = text
+}
+
+let headlines
+let requestedHeadlines = false
+
+function formatTaskList() {
+  const cells = document.querySelectorAll('[data-col-id="score"]')
+  if (!cells.length) return
+  if (!requestedHeadlines) {
+    requestedHeadlines = true
+    fetch(new URL('./score-headlines.json', location.href))
+      .then((response) => (response.ok ? response.json() : {}))
+      .then((scores) => {
+        headlines = scores
+        formatTaskList()
+      })
+      .catch(() => {})
   }
-  if (document.querySelector('[data-col-id="score_benchmark_result"]')) {
-    for (const cell of document.querySelectorAll(
-      '[role="gridcell"][data-col-id="status"]',
-    )) {
-      const value = cell.firstElementChild
-      if (value?.textContent === 'success') value.textContent = 'Completed'
-      if (value?.textContent === 'Completed')
-        cell.title =
-          'The evaluation completed. See the benchmark result for pass or fail.'
-    }
-    for (const cell of document.querySelectorAll(
-      '[role="gridcell"][data-col-id="sampleStatus"][title="ok"]',
-    )) {
-      cell.title =
-        'The sample completed. See the benchmark result for pass or fail.'
+  if (!headlines) return
+  for (const cell of cells) {
+    const href = cell.closest('[role="row"][href]')?.getAttribute('href')
+    const file = href?.split('/tasks/')[1]?.split('/')[0]
+    const score = Object.hasOwn(headlines, file) && headlines[file]
+    const value = cell.firstElementChild
+    if (!score || !value) continue
+    const text = percent.format(score.value)
+    cell.title = `${score.label}: ${text}`
+    if (value.dataset.antaHeadline === cell.title && value.childElementCount)
+      continue
+    setText(value, text)
+    const label = document.createElement('small')
+    label.className = 'd-block text-body-secondary lh-1'
+    label.textContent = score.label
+    value.append(label)
+    value.dataset.antaHeadline = cell.title
+  }
+}
+
+function formatBenchmarkScores() {
+  formatTaskList()
+  if (
+    !document.querySelector('#task-title[title="anta_benchmark"]') &&
+    !document.title.endsWith(' - anta_benchmark')
+  )
+    return
+
+  for (const code of document.querySelectorAll(
+    '[class*="_paramsWithChanges_"] code',
+  )) {
+    setText(
+      code,
+      code.textContent.replace(/, (?:cohort|agent_effort): null/g, ''),
+    )
+  }
+  for (const row of document.querySelectorAll(
+    '[data-testid="score-grid"] tr',
+  )) {
+    const [key, ...values] = row.cells
+    const name = key?.title
+    if (!Object.hasOwn(scoreLabels, name)) continue
+    const label = key.querySelector('span')?.firstChild
+    if (
+      label?.nodeType === Node.TEXT_NODE &&
+      label.data !== scoreLabels[name] + ' '
+    )
+      label.data = scoreLabels[name] + ' '
+    for (const value of values) {
+      setText(value, scoreText(name, value.textContent.trim(), true))
+      if (value.textContent === 'N/A')
+        value.title = 'No samples had an applicable score.'
     }
   }
   for (const cell of document.querySelectorAll(
-    '[role="gridcell"][data-col-id="score_benchmark_result"]',
+    '[data-col-id="sampleStatus"][title="ok"]',
+  )) {
+    cell.title = 'Sample completed. See Full pass for its grade.'
+  }
+  for (const cell of document.querySelectorAll(
+    '[data-col-id="score_benchmark_result"]',
   )) {
     const value = cell.firstElementChild
-    if (!value || !value.textContent.trim().startsWith('{')) continue
+    if (!value?.textContent.trim().startsWith('{')) continue
     try {
       const score = JSON.parse(value.textContent)
-      if (score.result !== 'C' && score.result !== 'I') continue
-      value.textContent = score.result === 'C' ? 'Passed' : 'Failed'
-      value.title = ['behavior', 'use', 'source']
-        .filter((key) => score[key] != null)
-        .map((key) => `${key}: ${score[key]}`)
-        .join(', ')
+      if (score.result === 'C' || score.result === 'I')
+        setText(value, scoreText('result', score.result))
     } catch {
-      /* Leave scores from other formats unchanged. */
+      // Leave other score formats to Inspect.
     }
   }
-
-  const scoring = document.querySelector('#scoring-contents')
-  if (scoring && scoring.textContent.includes('benchmark_result')) {
-    for (const key of scoring.querySelectorAll(
-      '[title="result"], [title="source"]',
+  for (const [key, label] of Object.entries(scoreLabels)) {
+    for (const cell of document.querySelectorAll(
+      `[data-col-id="score__benchmark_result__${key}"]`,
     )) {
-      const value = key.nextElementSibling
-      if (!value) continue
-      const replacements =
-        key.title === 'result'
-          ? { C: 'Passed', I: 'Failed' }
-          : { NaN: 'Not applicable' }
-      if (replacements[value.textContent])
-        value.textContent = replacements[value.textContent]
+      const value = cell.firstElementChild
+      if (value) setText(value, scoreText(key, value.textContent.trim()))
     }
-  }
-  // The sample header uses a compact circle for the result.
-  if (document.body.textContent.includes('anta_benchmark')) {
-    for (const chip of document.querySelectorAll('span[title="result"]')) {
-      const [circle, label] = chip.children
-      if (!circle || !label) continue
-      if (circle.textContent === 'C') {
-        circle.textContent = '✓'
-        label.textContent = 'Passed'
-        chip.title = 'Passed'
-      }
-      if (circle.textContent === 'I') {
-        circle.textContent = '×'
-        label.textContent = 'Failed'
-        chip.title = 'Failed'
+    for (const item of document.querySelectorAll(
+      `#scoring-contents [title="${key}"]`,
+    )) {
+      const value = item.nextElementSibling
+      setText(item, label)
+      if (value) setText(value, scoreText(key, value.textContent.trim()))
+    }
+    for (const chip of document.querySelectorAll(
+      `span[title="${key}"]:not(#scoring-contents *)`,
+    )) {
+      const [value, name] = chip.children
+      if (!name) continue
+      if (key === 'result') {
+        const verdict = { C: 'Passed', I: 'Failed' }[value.textContent]
+        if (verdict) {
+          setText(value, verdict === 'Passed' ? '✓' : '×')
+          setText(name, `${label}: ${verdict}`)
+        }
+      } else {
+        setText(value, scoreText(key, value.textContent.trim()))
+        value.title = value.textContent
+        setText(name, label)
       }
     }
   }
@@ -124,6 +178,7 @@ function formatBenchmarkScores() {
 
 new MutationObserver(formatBenchmarkScores).observe(document.documentElement, {
   childList: true,
+  characterData: true,
   subtree: true,
 })
 document.addEventListener('DOMContentLoaded', formatBenchmarkScores)

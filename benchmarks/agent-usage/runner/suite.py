@@ -59,7 +59,7 @@ COHORTS = {
 }
 
 
-@scorer(metrics={"result": [accuracy()], "behavior": [mean()], "use": [mean()], "source": [mean()]})
+@scorer(metrics={"behavior": [mean()], "result": [accuracy()], "use": [mean()], "source": [mean()]})
 def benchmark_result() -> Scorer:
     async def score(state, target) -> Score:
         grade = state.metadata["verification"]
@@ -80,8 +80,8 @@ def benchmark_result() -> Scorer:
             explanation += f"\n\n[Browse submitted source]({grade['source_url']})"
         return Score(
             value={
-                "result": INCORRECT if failures else CORRECT,
                 "behavior": grade["behaviorScore"],
+                "result": INCORRECT if failures else CORRECT,
                 "use": int(grade["use"] is True),
                 "source": grade.get("sourceScore", float("nan")),
             },
@@ -189,17 +189,17 @@ def anta_benchmark(
             onboarding=cohort == "onboarding", timeout=300 if cohort == "onboarding" else 180,
         ),
         scorer=benchmark_result(),
-        headline_metric="benchmark_result.result",
+        headline_metric="benchmark_result.behavior",
         viewer=ViewerConfig(task_samples_view=TaskSamplesView(
             name="Anta benchmark",
             columns=[
                 TaskSamplesColumn(id="sampleId"),
-                TaskSamplesColumn.score("benchmark_result", "result"),
                 TaskSamplesColumn.score("benchmark_result", "behavior"),
+                TaskSamplesColumn.score("benchmark_result", "result"),
                 TaskSamplesColumn.score("benchmark_result", "use"),
                 TaskSamplesColumn.score("benchmark_result", "source"),
                 TaskSamplesColumn(id="sampleStatus"),
             ],
-            score_labels={"result": "Result", "behavior": "Behavior", "use": "Anta use", "source": "Source"},
+            score_labels={"behavior": "Behavior", "result": "Full pass", "use": "Anta use", "source": "Source"},
         )),
     )

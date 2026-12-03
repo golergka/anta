@@ -1,13 +1,17 @@
 import asyncio
+import json
 import tempfile
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 
-from suite import benchmark_result
+from publish import prepare_viewer
+from suite import anta_benchmark, benchmark_result
 from two_views import two_views_score
 from grade_explanation import explain_grade
 from inspect_ai import Task, eval
 from inspect_ai.dataset import Sample
+from inspect_ai.log import bundle_log_dir
 from inspect_ai.solver import solver
 
 
@@ -48,25 +52,37 @@ class ScoringDisplayTest(unittest.TestCase):
         def populate():
             async def solve(state, generate):
                 state.metadata["verification"] = {
-                    "behaviorScore": 1, "use": False if state.sample_id == "a" else True,
+                    "behaviorScore": 0.5 if state.sample_id == "a" else 1,
+                    "use": state.sample_id == "b",
                     "sourceScore": float("nan") if state.sample_id == "a" else 1,
                 }
                 return state
             return solve
 
         with tempfile.TemporaryDirectory() as directory:
-            task = Task(dataset=[Sample(id="a", input="a"), Sample(id="b", input="b")],
-                        solver=populate(), scorer=benchmark_result(), headline_metric="benchmark_result.result")
-            log = eval(task, model="mockllm/model", log_dir=directory, display="none")[0]
+            logs = Path(directory) / "logs"
+            viewer = Path(directory) / "viewer"
+            benchmark = anta_benchmark(cohort="baseline")
+            task = Task(name="anta_benchmark",
+                        dataset=[Sample(id="a", input="a"), Sample(id="b", input="b")],
+                        solver=populate(), scorer=benchmark_result(),
+                        headline_metric=benchmark.headline_metric, viewer=benchmark.viewer)
+            log = eval(task, model="mockllm/model", log_dir=str(logs), display="none")[0]
             self.assertEqual(log.status, "success")
             scores = {item.name: item for item in log.results.scores}
             self.assertEqual(scores["result"].metrics["accuracy"].value, 0.5)
-            self.assertEqual(scores["behavior"].metrics["mean"].value, 1)
+            self.assertEqual(log.results.headline.score, "behavior")
+            self.assertEqual(log.results.headline.metric, "mean")
+            self.assertEqual(scores["behavior"].metrics["mean"].value, 0.75)
             self.assertEqual(scores["use"].scored_samples, 2)
             self.assertEqual(scores["use"].metrics["mean"].value, 0.5)
             self.assertEqual(scores["source"].scored_samples, 1)
             self.assertTrue(all(len(sample.scores) == 1 for sample in log.samples))
             self.assertTrue(all(sum(event.event == "score" for event in sample.events) == 1 for sample in log.samples))
+            bundle_log_dir(log_dir=str(logs), output_dir=str(viewer))
+            prepare_viewer(viewer)
+            headlines = json.loads((viewer / "score-headlines.json").read_text())
+            self.assertEqual(list(headlines.values()), [{"label": "Behavior", "value": 0.75}])
 
 
 if __name__ == "__main__":
