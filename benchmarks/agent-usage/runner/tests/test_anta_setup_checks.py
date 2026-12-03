@@ -70,7 +70,9 @@ class AntaSetupCheck(unittest.TestCase):
             import '@antadesign/anta/bundle.css'
             import '@antadesign/anta/elements/a-tag.css'
         """)
-        self.assertEqual(self.grade(mixed, "bundle")["sourceScore"], 0)
+        grade = self.grade(mixed, "bundle")
+        self.assertEqual(grade["sourceScore"], 0)
+        self.assertIn("omit individual element imports", grade["sourceFailures"][0])
 
     def test_css_only_and_raw_element_setup(self):
         css_only = {

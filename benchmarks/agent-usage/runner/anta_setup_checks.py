@@ -65,7 +65,11 @@ def add_setup_route_check(outcome, files, mode):
     has_components = any(COMPONENT_ENTRY.fullmatch(specifier) for specifier in imports)
     if mode == "bundle":
         passed = has_bundle and has_bundle_styles and not (has_elements or has_components)
-        failure = "Use Anta's JavaScript bundle and bundle.css together for the app's setup."
+        failure = (
+            "The full-bundle setup must omit individual element imports and the all-elements entry."
+            if has_elements or has_components
+            else "Use Anta's JavaScript bundle and bundle.css together for the app's setup."
+        )
     else:
         passed = has_components and not (has_bundle or has_bundle_styles or has_elements)
         failure = "Use Anta's per-component entries without loading the bundle or the all-elements entry."
