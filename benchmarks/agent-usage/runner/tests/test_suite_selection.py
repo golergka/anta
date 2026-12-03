@@ -5,6 +5,7 @@ import unittest
 from unittest.mock import patch
 
 import suite
+from topics import SAMPLE_TOPICS
 
 
 class SuiteSelection(unittest.TestCase):
@@ -20,10 +21,12 @@ class SuiteSelection(unittest.TestCase):
         self.assertEqual(card.input, (card_context / "prompt.md").read_text().strip())
         self.assertEqual(card.metadata["context_level"], 2)
         self.assertEqual(card.metadata["failure_classes"], ["component-contract"])
+        self.assertEqual(card.metadata["topic"], "Cards & responsive layouts")
         self.assertEqual(tabs.input, suite.agent_prompt(suite.SAMPLES / tabs.id))
         self.assertNotIn("context_level", tabs.metadata)
         self.assertEqual(tabs.metadata["failure_classes"], ["component-choice"])
         self.assertTrue(tabs.metadata["application_behavior"])
+        self.assertEqual(tabs.metadata["topic"], "Navigation & views")
         solver.assert_called_once_with(
             None, suite.verify, effort="low", starters=None, onboarding=False, timeout=180,
         )
@@ -41,6 +44,13 @@ class SuiteSelection(unittest.TestCase):
                     set(classes), {"component-choice", "package-integration", "component-contract"},
                 )
                 self.assertEqual(classes, sorted(set(classes)))
+
+    def test_topic_catalog_assigns_each_runnable_sample_once(self):
+        assigned = [sample for samples in SAMPLE_TOPICS.values() for sample in samples]
+        self.assertCountEqual(assigned, list(suite.SAMPLE_ATTRIBUTION))
+        for topic, samples in SAMPLE_TOPICS.items():
+            self.assertTrue(topic and samples)
+            self.assertEqual(samples, sorted(samples))
 
     def test_failure_class_filter_intersects_classes_and_cohort(self):
         baseline = suite.anta_benchmark(cohort="baseline")

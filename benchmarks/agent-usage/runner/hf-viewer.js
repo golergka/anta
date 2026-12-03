@@ -90,8 +90,67 @@ function formatTaskList() {
   }
 }
 
+let sampleTopics
+let requestedTopics = false
+
+function showSampleTopics() {
+  const file = location.hash.match(/^#\/tasks\/([^/]+)(?:\/samples)?\/?$/)?.[1]
+  const grid = document
+    .querySelector('[data-col-id="sampleId"]')
+    ?.closest('[role="grid"]')
+  const current = document.getElementById('anta-sample-topics')
+  if (file && grid && current?.dataset.file === file) return
+  current?.remove()
+  if (!file || !grid) return
+
+  if (!requestedTopics) {
+    requestedTopics = true
+    fetch(new URL('./sample-topics.json', location.href))
+      .then((response) => (response.ok ? response.json() : {}))
+      .then((topics) => {
+        sampleTopics = topics
+        showSampleTopics()
+      })
+      .catch(() => {})
+  }
+  if (!sampleTopics || !Object.hasOwn(sampleTopics, file)) return
+
+  const panel = document.createElement('details')
+  panel.id = 'anta-sample-topics'
+  panel.dataset.file = file
+  panel.className = 'mb-2 px-2 py-1 border rounded'
+  panel.style.maxHeight = 'min(18rem, 35vh)'
+  panel.style.overflow = 'auto'
+  const summary = document.createElement('summary')
+  summary.className = 'fw-semibold'
+  summary.textContent = 'Browse by topic'
+  panel.append(summary)
+  for (const [topic, samples] of Object.entries(sampleTopics[file])) {
+    const group = document.createElement('details')
+    group.className = 'ms-3 my-1'
+    const label = document.createElement('summary')
+    label.textContent = `${topic} (${samples.length})`
+    group.append(label)
+    const list = document.createElement('ul')
+    list.className = 'mb-1'
+    const multipleEpochs = samples.some(([, epoch]) => epoch > 1)
+    for (const [id, epoch] of samples) {
+      const item = document.createElement('li')
+      const link = document.createElement('a')
+      link.href = `#/tasks/${file}/samples/sample/${encodeURIComponent(id)}/${epoch}/`
+      link.textContent = multipleEpochs ? `${id} (epoch ${epoch})` : id
+      item.append(link)
+      list.append(item)
+    }
+    group.append(list)
+    panel.append(group)
+  }
+  grid.before(panel)
+}
+
 function formatBenchmarkScores() {
   formatTaskList()
+  showSampleTopics()
   if (
     !document.querySelector('#task-title[title="anta_benchmark"]') &&
     !document.title.endsWith(' - anta_benchmark')

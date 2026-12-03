@@ -13,7 +13,9 @@ from dotenv import load_dotenv
 from huggingface_hub import CommitOperationAdd, HfApi, get_token
 from huggingface_hub.errors import HfHubHTTPError
 from inspect_ai.event import InfoEvent
-from inspect_ai.log import bundle_log_dir, read_eval_log, write_eval_log
+from inspect_ai.log import bundle_log_dir, read_eval_log, read_eval_log_sample_summaries, write_eval_log
+
+from topics import TOPIC_BY_SAMPLE
 
 
 def prepare_viewer(viewer: Path) -> None:
@@ -29,8 +31,18 @@ def prepare_viewer(viewer: Path) -> None:
     logs = viewer / "logs"
     listing = json.loads((logs / "listing.json").read_text())
     scores = {}
+    topics = {}
     for filename, entry in listing.items():
-        if entry.get("task") != "anta_benchmark" or not entry.get("primary_metric"):
+        if entry.get("task") != "anta_benchmark":
+            continue
+        groups = {}
+        for sample in read_eval_log_sample_summaries(logs / filename):
+            topic = TOPIC_BY_SAMPLE.get(sample.id)
+            if topic:
+                groups.setdefault(topic, []).append([sample.id, sample.epoch])
+        if groups:
+            topics[filename] = {topic: sorted(groups[topic]) for topic in sorted(groups)}
+        if not entry.get("primary_metric"):
             continue
         results = read_eval_log(logs / filename, header_only=True).results
         if results and results.headline and results.headline.scorer == "benchmark_result":
@@ -38,6 +50,7 @@ def prepare_viewer(viewer: Path) -> None:
             if label:
                 scores[filename] = {"label": label, "value": entry["primary_metric"]["value"]}
     (viewer / "score-headlines.json").write_text(json.dumps(scores))
+    (viewer / "sample-topics.json").write_text(json.dumps(topics))
 
 
 def refresh_index(api: HfApi, space_id: str) -> None:

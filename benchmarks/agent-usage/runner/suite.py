@@ -8,6 +8,7 @@ from inspect_ai.scorer import CORRECT, INCORRECT, Score, Scorer, accuracy, mean,
 from inspect_ai.viewer import TaskSamplesColumn, TaskSamplesView, ViewerConfig
 
 from grading import SAMPLES, agent_prompt, verify
+from topics import TOPIC_BY_SAMPLE
 from workspace import isolated_codex
 
 SAMPLE_ATTRIBUTION = json.loads((SAMPLES / "failure-classes.json").read_text())
@@ -164,7 +165,7 @@ def anta_benchmark(
         attribution = SAMPLE_ATTRIBUTION[sample_id]
         if not requested.issubset(attribution["failure_classes"]):
             continue
-        metadata = dict(attribution)
+        metadata = {**attribution, "topic": TOPIC_BY_SAMPLE[sample_id]}
         if level:
             metadata["context_level"] = level
         dataset.append(Sample(id=sample_id, input=agent_prompt(directory), metadata=metadata))

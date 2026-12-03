@@ -48,13 +48,16 @@ class ScoringDisplayTest(unittest.TestCase):
         self.assertNotIn('"behaviorScore"', standalone.explanation)
 
     def test_one_score_preserves_metric_aggregation(self):
+        navigation = "01-two-views"
+        status = "03-initials-avatar"
+
         @solver
         def populate():
             async def solve(state, generate):
                 state.metadata["verification"] = {
-                    "behaviorScore": 0.5 if state.sample_id == "a" else 1,
-                    "use": state.sample_id == "b",
-                    "sourceScore": float("nan") if state.sample_id == "a" else 1,
+                    "behaviorScore": 0.5 if state.sample_id == navigation else 1,
+                    "use": state.sample_id == status,
+                    "sourceScore": float("nan") if state.sample_id == navigation else 1,
                 }
                 return state
             return solve
@@ -64,7 +67,7 @@ class ScoringDisplayTest(unittest.TestCase):
             viewer = Path(directory) / "viewer"
             benchmark = anta_benchmark(cohort="baseline")
             task = Task(name="anta_benchmark",
-                        dataset=[Sample(id="a", input="a"), Sample(id="b", input="b")],
+                        dataset=[Sample(id=navigation, input="a"), Sample(id=status, input="b")],
                         solver=populate(), scorer=benchmark_result(),
                         headline_metric=benchmark.headline_metric, viewer=benchmark.viewer)
             log = eval(task, model="mockllm/model", log_dir=str(logs), display="none")[0]
@@ -83,6 +86,11 @@ class ScoringDisplayTest(unittest.TestCase):
             prepare_viewer(viewer)
             headlines = json.loads((viewer / "score-headlines.json").read_text())
             self.assertEqual(list(headlines.values()), [{"label": "Behavior", "value": 0.75}])
+            topics = json.loads((viewer / "sample-topics.json").read_text())
+            self.assertEqual(list(topics.values()), [{
+                "Navigation & views": [[navigation, 1]],
+                "Status & identity": [[status, 1]],
+            }])
 
 
 if __name__ == "__main__":
