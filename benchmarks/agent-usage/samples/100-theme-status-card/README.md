@@ -14,7 +14,7 @@ The grader records these behavior checks:
 
 - Status is visible.
 
-The grader source also defines any use, source, or diagnostic checks.
+Healthy status text must have at least 4.5:1 contrast in both themes.
 
 ## Expected failure
 

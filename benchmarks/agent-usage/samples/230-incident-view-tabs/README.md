@@ -17,7 +17,7 @@ The grader records these behavior checks:
 - Keyboard selection commits.
 - Resolved search updates rows and count.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires an Anta Tabs strip for the incident views.
 
 ## Expected failure
 

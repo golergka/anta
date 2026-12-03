@@ -15,7 +15,7 @@ The grader records these behavior checks:
 - Canada can be selected.
 - Save outside the form submits the selected country.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires a registered Anta Menu for the country picker.
 
 ## Expected failure
 

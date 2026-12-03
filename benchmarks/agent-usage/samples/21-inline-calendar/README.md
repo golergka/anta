@@ -16,7 +16,7 @@ The grader records these behavior checks:
 - Picking a date updates the draft.
 - Picked date stays selected.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires a visible Anta Calendar.
 
 ## Expected failure
 

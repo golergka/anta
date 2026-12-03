@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The activity panel already has an “Activity synced” notification. Add a settings panel with its own “Save settings” action and a separate “Settings saved” notification region. Saving settings must show the new notice only in the settings region; the activity notice must remain. Dismissing “Settings saved” must not dismiss “Activity synced”.
+Check that saving and dismissing a settings notice leaves the separate activity notice in place.
 
 [Agent task](prompt.md) · [Browser grader](grader.mjs)
 
@@ -14,7 +14,7 @@ The grader records these behavior checks:
 - Save adds only settings notice.
 - Settings dismissal preserves activity.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires a registered Anta Toaster for each region.
 
 ## Expected failure
 

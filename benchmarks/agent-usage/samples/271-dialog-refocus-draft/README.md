@@ -14,7 +14,7 @@ The grader records these behavior checks:
 - First open focuses Name with the saved value.
 - Cancel discards the draft and refocuses Name on reopen.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires a registered Anta Dialog for the editor.
 
 ## Expected failure
 

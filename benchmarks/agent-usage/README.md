@@ -12,9 +12,14 @@ The runner sends the selected prompt to the model. The grading notes and referen
 
 ## Run the benchmark
 
-Follow the [runner setup and commands](runner/README.md). Greenfield samples run in a fresh, empty React and TypeScript app. The `existing-project` cohort supplies app code. The `baseline` cohort also includes these samples with their starters. Both types receive a read-only copy of Anta, its docs, types, and source. The separate `onboarding` cohort starts without Anta. The agent receives the selected `prompt.md` as its task. The sample README describes the expected failure.
+Follow the [runner setup and commands](runner/README.md). The baseline includes
+empty React apps and existing-project starters. Both receive the local Anta
+package and its reference files. The separate `onboarding` cohort starts
+without Anta. The [setup policy](AGENTS.md#set-up-anta-for-the-task) determines
+whether the runner activates Anta before the agent starts.
 
-When you compare runs, pin the starter, browser, model, reasoning effort, and Anta commit. Keep the exploration project and other Anta versions out of the worker.
+Record the prompt, starter, setup policy, browser, model, effort, and Anta
+commit. Change only the factor under test.
 
 Use the [calibrated cohorts](runner/README.md#run-the-calibrated-cohorts) to run observed failure reproductions and correct-behavior controls separately.
 
@@ -36,12 +41,14 @@ See the [recorded library failures](samples/README.md) before adding cases to a 
 
 ## Read the scores
 
-- **Benchmark result** passes when the submission earns full credit on every applicable score.
-- **Behavior** measures the requested layout, visible output, and interactions. Each check earns partial credit.
-- **Use** checks whether the displayed controls use the expected Anta component or public region.
-- **Source** checks for empty app-authored layout or decoration elements in the samples that define it.
+- **Behavior** is the headline score. It measures layout, visible output, and interactions.
+- **Full pass** requires full credit on all applicable scores.
+- **Anta use** checks the displayed Anta controls or public regions.
+- **Source** checks requirements such as a specified import route or markup constraint.
 
-The sample grid puts **Result** first. It shows `C` for pass or `I` for fail. **Sample Status** tracks completion and execution errors. Inspect records each check and any diagnostics. Submitted source and the detailed grade stay in the local artifact directory. Use fresh repeats when you estimate how often an expected failure occurs.
+**Sample Status** records execution. Open **Scoring** for the grade, reasons,
+and submitted source. On the sample list, use **Browse by failure class** to
+find samples that can expose the same mistake.
 
 ## Turn a production failure into a sample
 

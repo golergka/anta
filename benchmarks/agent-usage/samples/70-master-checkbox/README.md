@@ -16,8 +16,6 @@ The grader records these behavior checks:
 - Selects enabled rows only.
 - Clears enabled rows and keeps disabled row.
 
-The grader source also defines any use, source, or diagnostic checks.
-
 ## Expected failure
 
 The reference does not set the master checkbox to its mixed state when enabled rows differ.

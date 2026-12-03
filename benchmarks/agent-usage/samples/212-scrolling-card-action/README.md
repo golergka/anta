@@ -17,8 +17,6 @@ The grader records these behavior checks:
 - The history scrolls independently of Refresh.
 - Refresh changes the visible timestamp.
 
-The grader source also defines any use, source, or diagnostic checks.
-
 ## Expected failure
 
 [Reference failure](fixtures/fail/) always leaves the timestamp at Just now.

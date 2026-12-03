@@ -16,7 +16,7 @@ The grader records these behavior checks:
 - Styled settings before JavaScript.
 - Editing and saving email after hydration.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires the evaluated package and a registered Anta Button or Anta Input on the settings page.
 
 ## Expected failure
 

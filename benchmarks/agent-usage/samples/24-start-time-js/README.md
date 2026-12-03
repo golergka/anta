@@ -16,7 +16,7 @@ The grader records these behavior checks:
 - Initial time.
 - Save edited time.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use accepts Anta InputTime or Anta Input for Start time.
 
 ## Expected failure
 

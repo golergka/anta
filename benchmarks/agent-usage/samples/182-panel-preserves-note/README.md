@@ -6,8 +6,6 @@ Test documented Anta Panel maximize/restore behavior and child-state preservatio
 
 [Context prompt](contexts/21/prompt.md) · [Browser grader](grader.mjs)
 
-[Unregistered reference](fixtures/fail-unregistered/)
-
 ## Scoring
 
 The grader records these behavior checks:
@@ -16,7 +14,7 @@ The grader records these behavior checks:
 - Maximize preserves the note value.
 - Restore returns to the workspace and preserves the note.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta-use credit requires the registered Anta panel.
 
 ## Expected failure
 

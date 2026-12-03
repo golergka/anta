@@ -13,7 +13,7 @@ The grader records these behavior checks:
 - Confirmation starts closed.
 - Button opens the confirmation.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires an Anta Button with the `critical` tone for Remove access.
 
 ## Expected failure
 

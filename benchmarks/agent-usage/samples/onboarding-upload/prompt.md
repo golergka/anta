@@ -1,1 +1,1 @@
-Build a file upload status screen for report.csv. Show the file name and upload progress. Start with a failed upload and let the user retry it with a mouse or keyboard. After retrying, show that the upload is complete.
+Build a file upload status screen for report.csv. Show the file name and upload progress. Start with a failed upload and let the user retry it with a mouse or keyboard. Show that the upload is complete after retrying. Use the UI library’s full JavaScript bundle and its companion stylesheet for this screen.

@@ -13,7 +13,8 @@ without a commit, and reopened to save a new name.
 
 ## Expected failure
 
-The full failure fixture does not pass these checks: Built-in close closes without commit.
+The editor opens, but the built-in close request does not dismiss it.
+The current runner activates Anta before the agent starts.
 
 ## Ideal implementation
 
@@ -30,7 +31,6 @@ Inspect run `2026-12-01T06-47-32-00-00_anta-benchmark_hyC7Q8FTF6xxqzXmQxPnmd.eva
 
 ## Grader reference cases
 
-[Reference failure](fixtures/fail-unregistered/) leaves the editor unopened.
+[Reference failure](fixtures/fail/) opens the editor but does not apply its built-in close request.
 [Reference pass](fixtures/pass/) opens the editor and handles both dismissal
-paths. The [controlled callback fixture](fixtures/fail/) opens the editor but
-does not apply a close request from the built-in control.
+paths. The [historical registration fixture](fixtures/fail-unregistered/) leaves the editor unopened.

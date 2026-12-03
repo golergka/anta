@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Make the timeline canvas respond to the mouse wheel. Scrolling down over it should increase the timeline offset, and scrolling up should decrease it. Keep drag selection working.
+Check that the wheel changes the timeline offset in both directions and drag selection still works.
 
 [Agent task](prompt.md) · [Browser grader](grader.mjs)
 
@@ -14,7 +14,7 @@ The grader records these behavior checks:
 - Wheel up reverses the offset.
 - Drag selection still works.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires a registered Anta Capture for the timeline canvas.
 
 ## Expected failure
 

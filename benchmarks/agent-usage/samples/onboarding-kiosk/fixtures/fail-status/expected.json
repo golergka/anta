@@ -1,4 +1,5 @@
 {
   "use": true,
-  "behaviorScore": 0.75
+  "behaviorScore": 0.75,
+  "sourceScore": 1
 }

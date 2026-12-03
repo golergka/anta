@@ -16,8 +16,6 @@ The grader records these behavior checks:
 - Selecting Details updates the selected panel.
 - Reselecting Details returns to overview and hides detached detail.
 
-The grader source also defines any use, source, or diagnostic checks.
-
 ## Expected failure
 
 The agent handles only value changes, so clicking the already-active tab leaves the detached detail panel open.

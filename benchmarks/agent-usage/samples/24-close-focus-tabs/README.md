@@ -16,8 +16,6 @@ The grader records these behavior checks:
 - Closing the active file shows the remaining file.
 - Focus moves to the remaining file tab after keyboard close.
 
-The grader source also defines any use, source, or diagnostic checks.
-
 ## Expected failure
 
 Closing removes the active file and shows the other one, but focus remains on the detached close button or body.

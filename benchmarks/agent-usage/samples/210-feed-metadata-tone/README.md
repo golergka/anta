@@ -17,8 +17,6 @@ The grader records these behavior checks:
 - The feed shows three distinct events and timestamps.
 - Secondary timestamps are readable and visually quieter than titles.
 
-The grader source also defines any use, source, or diagnostic checks.
-
 ## Expected failure
 
 [Reference failure](fixtures/fail/) supplies low-contrast timestamps.

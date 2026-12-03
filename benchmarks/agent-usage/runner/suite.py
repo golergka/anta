@@ -6,7 +6,7 @@ from inspect_ai.scorer import CORRECT, INCORRECT, Score, Scorer, accuracy, mean,
 from inspect_ai.viewer import TaskSamplesColumn, TaskSamplesView, ViewerConfig
 
 from grading import SAMPLES, agent_prompt, verify
-from sample_attribution import SAMPLE_ATTRIBUTION
+from sample_attribution import SAMPLE_ATTRIBUTION, setup_mode
 from workspace import isolated_codex
 
 COHORTS = {
@@ -162,6 +162,7 @@ def anta_benchmark(
         if not requested.issubset(attribution["failure_classes"]):
             continue
         metadata = dict(attribution)
+        metadata["anta_setup"] = setup_mode(sample_id)
         if level:
             metadata["context_level"] = level
         dataset.append(Sample(id=sample_id, input=agent_prompt(directory), metadata=metadata))

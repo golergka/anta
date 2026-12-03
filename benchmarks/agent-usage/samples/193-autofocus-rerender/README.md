@@ -16,7 +16,7 @@ The grader records these behavior checks:
 - Refresh updates status and keeps keyboard focus.
 - Closing restores focus to Edit.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires an Anta Dialog and an Anta Input for Name.
 
 ## Expected failure
 

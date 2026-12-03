@@ -17,7 +17,7 @@ The grader records these behavior checks:
 - Enabling updates preview.
 - Disabling updates preview.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires an Anta Switch for Email alerts.
 
 ## Expected failure
 

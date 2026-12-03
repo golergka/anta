@@ -17,7 +17,7 @@ The grader records these behavior checks:
 - Selection is visible.
 - Save submits the selected country code.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires a registered Anta Menu for the country picker.
 
 ## Expected failure
 

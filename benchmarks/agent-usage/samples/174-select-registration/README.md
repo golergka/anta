@@ -14,8 +14,6 @@ The grader records these behavior checks:
 
 - ArrowDown and Enter select Bob.
 
-The grader source also defines any use, source, or diagnostic checks.
-
 ## Expected failure
 
 The reference imports Select without registering its element. Keyboard selection cannot complete.

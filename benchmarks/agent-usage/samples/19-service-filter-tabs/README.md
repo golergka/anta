@@ -50,10 +50,3 @@ The second failure fixture keeps native search to isolate Tabs registration.
 ## Grader reference cases
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
-
-The run earned two of nine behavior checks. It reproduced the missing
-selection state and arrow navigation. Pointer selection also failed.
-A replay that changed only the import passed all nine checks. A second fresh
-Luna run registered its controls and also passed every check.
-The second failure fixture keeps native search to isolate Tabs registration.
-[Unregistered Tabs reference](fixtures/fail-unregistered)

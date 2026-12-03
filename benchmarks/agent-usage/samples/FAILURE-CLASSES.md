@@ -28,6 +28,10 @@ attribute an individual run. The [controlled editor](181-controlled-dialog-reque
 can expose an unavailable primitive or a wrong state callback. Its fixtures
 show the two causes independently.
 
+The catalog also supplies the setup policy. For current runs, the controlled
+editor starts with Anta activated so that the agent can reach the state
+interaction. See [Set up Anta for the task](../AGENTS.md#set-up-anta-for-the-task).
+
 Add a class only when a check, fixture, or replay can distinguish that cause.
 When a class does not apply, leave it out. Record new attribution evidence
 with the fixture or run. Each sample must check Anta use.
@@ -38,8 +42,8 @@ In a published run, open **Samples → Browse by failure class**.
 Each group lists samples that can test that failure class.
 A sample can appear in more than one group.
 
-Open a sample's **Info → Metadata** section for `failure_classes` and
-`application_behavior`. Use the sample's scoring and submission evidence
+Open a sample's **Info → Metadata** section for `failure_classes`,
+`application_behavior`, and `anta_setup`. Use its score and submitted code
 to investigate the result. These fields use
 [Inspect sample metadata](https://inspect.aisi.org.uk/datasets.html#typed-metadata).
 

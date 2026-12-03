@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Make the Incident summary expandable like Release notes. Readers should be able to show the full summary and collapse it again repeatedly.
+Check that readers can repeatedly expand and collapse the incident summary.
 
 [Agent task](prompt.md) · [Browser grader](grader.mjs)
 
@@ -16,7 +16,7 @@ The grader records these behavior checks:
 - Collapses again.
 - Can expand again.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires expandable Anta Text for the incident summary.
 
 ## Expected failure
 

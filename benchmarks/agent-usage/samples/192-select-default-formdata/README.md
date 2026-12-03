@@ -14,7 +14,7 @@ The grader records these behavior checks:
 
 - Untouched default serializes on submit.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires a registered Anta Menu for the delivery picker.
 
 ## Expected failure
 

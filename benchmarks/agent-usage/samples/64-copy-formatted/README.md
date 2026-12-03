@@ -16,7 +16,7 @@ The grader records these behavior checks:
 - Copies release text.
 - Preserves formatting.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires a registered Anta Copy element inside the copy action.
 
 ## Expected failure
 

@@ -15,7 +15,7 @@ The grader records these behavior checks:
 - The disabled Region keeps its visible value.
 - Submit includes the enabled country and omits Region.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires two registered Anta Menus in the form.
 
 ## Expected failure
 

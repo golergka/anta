@@ -15,7 +15,7 @@ The grader records these behavior checks:
 - Enter uses default draft submitter.
 - Explicit publish remains publish.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires an Anta Input for Title.
 
 ## Expected failure
 

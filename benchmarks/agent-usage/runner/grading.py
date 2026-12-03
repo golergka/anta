@@ -5,7 +5,9 @@ import math
 import os
 import subprocess
 
+from anta_setup_checks import add_setup_route_check
 from checkout_package import PACKAGE_FINGERPRINT
+from sample_attribution import SAMPLES, setup_mode
 from source_view import write_source_view
 from grade_explanation import explain_grade
 from workspace import HERE, docker, load_manifest
@@ -15,7 +17,7 @@ import json, os
 from pathlib import Path
 root = Path('/workspace')
 files, omitted = {}, []
-extensions = {'.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.css', '.html', '.json', '.svg', '.md'}
+extensions = {'.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs', '.css', '.html', '.json', '.svg', '.md'}
 for base, dirs, names in os.walk(root, followlinks=False):
     dirs[:] = sorted(d for d in dirs if d not in {'node_modules', 'dist', '.git', '.vite', '.next'} and not (Path(base) / d).is_symlink())
     for name in sorted(names):
@@ -31,9 +33,6 @@ for base, dirs, names in os.walk(root, followlinks=False):
             omitted.append(relative)
 print(json.dumps({'files': files, 'omitted': omitted}))
 '''
-
-
-SAMPLES = HERE.parent / "samples"
 
 
 def validate_outcome(outcome):
@@ -75,6 +74,7 @@ def verify(worker, sample_id, sample_input=None, baseline=None, *, context_level
     grader = SAMPLES / sample_id / "grader.mjs"
     if not grader.is_file() or grader.parent.parent != SAMPLES:
         raise ValueError(f"Unknown sample {sample_id}")
+    mode = setup_mode(sample_id)
     runner_dir = f"{directory}/runner"
     sample_dir = f"{directory}/samples/{sample_id}"
     docker("exec", worker, "mkdir", "-p", runner_dir, sample_dir)
@@ -84,6 +84,7 @@ def verify(worker, sample_id, sample_input=None, baseline=None, *, context_level
     try:
         result = docker(
             "exec", "--env", f"ANTA_GRADER_CONTEXT_LEVEL={context_level}",
+            "--env", f"ANTA_GRADER_SETUP_MODE={mode}",
             worker, "node", f"{sample_dir}/grader.mjs",
             timeout=240 if sample_id.startswith("onboarding-") else 90,
         )
@@ -116,6 +117,7 @@ def verify(worker, sample_id, sample_input=None, baseline=None, *, context_level
                 failures.append("The installed Anta package does not match the package under evaluation.")
             if not declared:
                 failures.append("package.json does not declare an @antadesign/anta dependency.")
+    add_setup_route_check(outcome, captured["files"], mode)
     outcome["artifact"] = str(artifact.relative_to(HERE))
     if changed is not None:
         outcome["changed_files"] = changed

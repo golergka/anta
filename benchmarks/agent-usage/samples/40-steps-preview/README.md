@@ -17,7 +17,7 @@ The grader records these behavior checks:
 - Review updates preview.
 - Finish updates preview.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires an Anta Tabs strip for the steps.
 
 ## Expected failure
 

@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 from app_server import capture_session, start_app_server
 from run import infrastructure
-from workspace import overlay_workspace, sample_workspace
+from workspace import PRECONFIGURE_ANTA, overlay_workspace, sample_workspace
 
 
 class SampleThread(unittest.TestCase):
@@ -97,6 +97,19 @@ class WorkerMounts(unittest.TestCase):
 
 
 class StarterFiles(unittest.TestCase):
+    def test_preconfigured_app_entry_loads_bundle_without_adding_interface_code(self):
+        with TemporaryDirectory() as temporary:
+            entry = Path(temporary) / "src" / "main.tsx"
+            entry.parent.mkdir()
+            source = "import { App } from './App'\n"
+            entry.write_text(source)
+            run_process([sys.executable, "-c", PRECONFIGURE_ANTA], cwd=temporary, check=True)
+            self.assertEqual(entry.read_text(), (
+                "import '@antadesign/anta/bundle.css'\n"
+                "import '@antadesign/anta/bundle'\n\n"
+                + source
+            ))
+
     def test_only_app_source_is_sent(self):
         with TemporaryDirectory() as temporary:
             fixture = Path(temporary)

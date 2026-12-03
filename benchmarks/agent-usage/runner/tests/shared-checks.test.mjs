@@ -71,6 +71,25 @@ test('registration checks respect granular imports and CSS-only elements', async
   )
 })
 
+test('preconfigured setup failures fail use without adding behavior checks', () => {
+  const grade = addSharedChecks(
+    { use: true, behavior: true, behaviorScore: 1, steps: { task: true } },
+    {
+      unregistered: new Set(['a-menu']),
+      missingStyles: new Set(),
+      missingTokens: new Set(),
+    },
+    [],
+    'preconfigured',
+  )
+  assert.equal(grade.use, false)
+  assert.equal(grade.behaviorScore, 1)
+  assert.deepEqual(grade.steps, { task: true })
+  assert.deepEqual(grade.diagnostics.antaSetupFailures, [
+    'Anta elements registered: a-menu',
+  ])
+})
+
 test('component CSS and tokens are checked separately from other styles', async () => {
   const tokens = await css('tokens.css')
   const tag = await css('elements/a-tag.css')

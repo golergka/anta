@@ -18,8 +18,6 @@ The grader records these behavior checks:
 - Removing status updates data and keeps owner chip.
 - Remaining owner filter can still be removed.
 
-The grader source also defines any use, source, or diagnostic checks.
-
 ## Expected failure
 
 The agent uses decorative × glyphs, hides the remove action from keyboard users, leaves stale filtered data, or clips chips at narrow widths.

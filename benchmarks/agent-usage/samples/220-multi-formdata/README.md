@@ -15,7 +15,7 @@ The grader records these behavior checks:
 - The picker accepts two choices.
 - The receipt shows both codes in selection order.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires a registered Anta Menu for the language picker.
 
 ## Expected failure
 

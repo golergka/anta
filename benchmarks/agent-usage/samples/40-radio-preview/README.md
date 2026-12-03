@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Show a live preview of the selected contact channel beside the form. The preview should reflect the current selection.
+Check that the contact preview tracks the selected channel.
 
 [Agent task](prompt.md) · [Browser grader](grader.mjs)
 
@@ -14,7 +14,7 @@ The grader records these behavior checks:
 - Selects sms.
 - Reset restores email.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires an Anta RadioGroup for the contact options.
 
 ## Expected failure
 

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, Dialog, Text, Title, Tooltip } from '@antadesign/anta'
+import { Button, Dialog, Text, Title, Tooltip } from '@antadesign/anta/bundle'
 import '@antadesign/anta/bundle.css'
 import './styles.css'
 

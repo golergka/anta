@@ -57,6 +57,10 @@ def explain_grade(grade, document=""):
             failures.extend(f"Behavior check failed: {check}." for check in checks)
         else:
             failures.append("Behavior checks did not all pass; the grader did not identify a specific failed check.")
+    for check in grade.get("diagnostics", {}).get("antaSetupFailures", []):
+        message = f"Anta setup check failed: {check}."
+        if message not in failures:
+            failures.append(message)
     if grade.get("sourceScore", 1) != 1:
         if grade.get("sourceFailures"):
             failures.extend(grade["sourceFailures"])

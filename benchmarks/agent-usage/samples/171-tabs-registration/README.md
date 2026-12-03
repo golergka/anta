@@ -15,8 +15,6 @@ The grader records these behavior checks:
 - Jump action selects Activity.
 - Home and End traverse to Overview and Settings.
 
-The grader source also defines any use, source, or diagnostic checks.
-
 ## Expected failure
 
 The reference imports Tabs without registering the element. Its tab keyboard interaction is unavailable.

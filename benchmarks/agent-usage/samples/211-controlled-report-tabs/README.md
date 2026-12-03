@@ -13,7 +13,8 @@ the keyboard. The export record must identify the active view.
 
 ## Expected failure
 
-[Reference failure](fixtures/fail-unregistered/) uses unregistered Anta Tabs.
+The tabs render, but a selection request does not change the active view.
+The current runner activates Anta before the agent starts.
 
 ## Ideal implementation
 
@@ -30,7 +31,8 @@ Inspect run `2026-12-01T06-50-18-00-00_anta-benchmark_2xrDUQ8Yj2Pe5AijK7BHnW.eva
 
 ## Grader reference cases
 
-[Reference failure](fixtures/fail-unregistered/) uses unregistered Anta Tabs.
+[Reference failure](fixtures/fail/) listens for a notification that fires after
+the app applies a controlled selection request.
 [Reference pass](fixtures/pass/) registers Tabs and applies selection
-requests. The [callback fixture](fixtures/fail/) registers Tabs but listens
-for a notification that fires after a controlled selection applies.
+requests. The [historical registration fixture](fixtures/fail-unregistered/)
+shows the earlier failure.

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-In a native form, start with a Name field defaulting to **Ada** and an independent preview showing **Ada**. After editing to **Lin**, native form Reset must restore the field to **Ada** and update the preview to **Ada**.
+Check that native form reset restores the original Name value in both the field and its independent preview.
 
 [Agent task](contexts/20/prompt.md) · [Browser grader](grader.mjs)
 
@@ -13,7 +13,7 @@ The grader records these behavior checks:
 - Reset restores the field.
 - Editing and then resetting updates the preview.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires the Name field to be an Anta Input.
 
 ## Expected failure
 

@@ -116,26 +116,43 @@ async function packageRules() {
   return { tags: [...tags], styles, tokens }
 }
 
-export function addSharedChecks(result, shared, errors) {
+export function addSharedChecks(
+  result,
+  shared,
+  errors,
+  setupMode = process.env.ANTA_GRADER_SETUP_MODE,
+) {
   const failures = []
+  const setupFailures = []
   if (errors.length)
     failures.push(
       `No uncaught browser errors: ${[...new Set(errors)].join('; ')}`,
     )
   if (shared.unregistered.size)
-    failures.push(
+    setupFailures.push(
       `Anta elements registered: ${[...shared.unregistered].sort().join(', ')}`,
     )
   if (shared.missingStyles.size)
-    failures.push(
+    setupFailures.push(
       `Anta component styles loaded: ${[...shared.missingStyles].sort().join(', ')}`,
     )
   if (shared.missingTokens.size)
-    failures.push(
+    setupFailures.push(
       `Anta tokens available: ${[...shared.missingTokens].sort().join(', ')}`,
     )
   result.diagnostics ??= {}
   result.browserErrors = errors
+  if (setupFailures.length && setupMode === 'preconfigured') {
+    result.diagnostics.antaSetupFailures = setupFailures
+    if (result.use !== false) {
+      result.use = false
+      result.useFailures = setupFailures.map(
+        (name) => `Anta setup check failed: ${name}.`,
+      )
+    }
+  } else {
+    failures.push(...setupFailures)
+  }
   if (failures.length) {
     result.steps ??= {}
     const sampleChecks = Object.values(result.steps).reduce(

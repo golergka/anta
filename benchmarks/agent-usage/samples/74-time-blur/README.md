@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Start from a reminder panel headed **Reminder time** with a time field initially `09:30`. Add behavior for a manual incomplete edit: after blur, show an accessible error **Enter a complete time** and do not show a new false time in the summary. When corrected to `10:45`, clear the error and show `10:45`. Native time input or an equivalent accessible time control is valid.
+Check that an incomplete time shows an accessible error on blur and preserves the last valid summary. A correction clears the error and updates the summary.
 
 [Agent task](contexts/20/prompt.md) · [Browser grader](grader.mjs)
 
@@ -14,8 +14,6 @@ The grader records these behavior checks:
 
 - Incomplete blur shows error without false time.
 - Correction clears error and updates summary.
-
-The grader source also defines any use, source, or diagnostic checks.
 
 ## Expected failure
 

@@ -19,8 +19,6 @@ The grader records these behavior checks:
 - Pinning Shared leaves Shared selected.
 - Pin controls are not nested inside tab activation controls.
 
-The grader source also defines any use, source, or diagnostic checks.
-
 ## Expected failure
 
 The agent nests the pin button in the tab activation target, so pinning also changes selection or creates inaccessible nested interactive markup.

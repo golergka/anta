@@ -7,11 +7,6 @@ a native form reset. The grader checks the checkbox and visible status on load,
 after toggling off, and after resetting from unchecked. It verifies Anta use
 on the Notifications checkbox.
 
-[Reset failure](fixtures/fail-reset/) toggles correctly and leaves the
-controlled state unchecked on reset. [Callback variant](fixtures/fail-callback/)
-reads the current event target and has the same post-change dependency as the
-reference failure.
-
 [Agent task](prompt.md) · [Browser grader](grader.mjs)
 
 ## Scoring
@@ -22,7 +17,7 @@ The grader records these behavior checks:
 - Toggle updates preview.
 - Reset restores the enabled state.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta-use credit requires the registered Anta checkbox.
 
 ## Expected failure
 

@@ -15,7 +15,7 @@ The grader records these behavior checks:
 - Untouched Net 30 submits net30.
 - Changed Net 60 submits net60.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires a registered Anta Menu for the invoice terms picker.
 
 ## Expected failure
 

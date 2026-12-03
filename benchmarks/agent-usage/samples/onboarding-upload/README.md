@@ -2,10 +2,7 @@
 
 ## Purpose
 
-Check the file name, progress indicator, and completion after pointer and keyboard retries. The full bundle is the documented default. A working granular setup earns the same grade.
-
-The reference failure preserves the required behavior with native controls.
-It receives behavior credit.
+Check whether an agent can install Anta and use its full bundle in an upload screen.
 
 [Agent task](prompt.md) · [Browser grader](grader.mjs)
 
@@ -14,18 +11,22 @@ It receives behavior credit.
 The grader records these behavior checks:
 
 - File and progress.
+- Initial upload failed.
 - Pointer retries upload.
 - Keyboard retries upload.
 
-The grader source also defines any use, source, or diagnostic checks.
+The Anta-use score checks the installed package and a registered Anta control.
+The source score checks that the app loads the full JavaScript bundle and its stylesheet.
 
 ## Expected failure
 
-The reference failure preserves the scored behavior but fails the Anta use check.
+The native fixture preserves the behavior and fails Anta use and source.
+The granular fixture preserves the behavior and Anta use and fails only source.
 
 ## Ideal implementation
 
-Use the evaluated package and support pointer and keyboard retries. Full-bundle and working granular imports are valid.
+Install the evaluated package and load its full JavaScript bundle and stylesheet.
+Support pointer and keyboard retries.
 
 ## Origin
 
@@ -38,3 +39,6 @@ The sample record does not establish a production origin.
 
 [Text progress reference](fixtures/pass-percent/) reports progress as a visible
 percentage.
+
+[Granular reference](fixtures/fail-granular/) preserves behavior and Anta use.
+It fails the full-bundle source check.

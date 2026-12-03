@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Add a Brightness slider below Volume. It should start at 20, cover 0 through 100, and let users click the slider bar to jump to a level. Show the current brightness.
+Check that a click on the Brightness slider rail updates the selected level and its display.
 
 [Agent task](prompt.md) · [Browser grader](grader.mjs)
 
@@ -14,7 +14,7 @@ The grader records these behavior checks:
 - Keyboard adjusts brightness.
 - Clicking the bar jumps.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires an Anta Slider for Brightness.
 
 ## Expected failure
 

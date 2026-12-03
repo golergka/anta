@@ -8,6 +8,7 @@ The smoke sample renders one Anta Button with React.
 
 Use [uv](https://docs.astral.sh/uv/), Docker with Buildx, and the
 Node version in [`.node-version`](../../../.node-version).
+Set up [Hugging Face publishing](#publish-a-run) before launching the smoke sample.
 
 From the repository root, run:
 
@@ -94,6 +95,8 @@ sample. Run `cohort=onboarding` separately. The baseline uses the calibrated
 prompt when available. For other samples, it
 uses the top-level prompt or the highest context level if there is no
 top-level prompt. Existing-project samples keep their own starters.
+The sample's setup policy determines whether the runner activates Anta
+before the agent starts. See [Set up Anta for the task](../AGENTS.md#set-up-anta-for-the-task).
 
 ```sh
 uv run --locked python run.py eval --name "Anta baseline" suite.py \
@@ -120,7 +123,7 @@ Anta source and package files without the benchmark directory.
 
 Use `cohort=reproductions` to select variants with prior evidence of a target mistake.
 Use `cohort=controls` to select variants with prior evidence of the requested behavior. Some earlier runs supplied app code.
-Each cohort selects the recorded context for each task. Every submission receives the same grading rules as a context-level run.
+Each cohort selects the recorded prompt variant and uses the current setup policy.
 
 ```sh
 uv run --locked python run.py eval --name "Reproduction cohort" suite.py \
@@ -134,7 +137,7 @@ existing-project prompt variant, pass both `-T cohort=existing-project` and
 
 ## Filter by failure class
 
-The Inspect sample Metadata tab lists the [failure classes](../samples/FAILURE-CLASSES.md)
+The sample's **Info → Metadata** section lists the [failure classes](../samples/FAILURE-CLASSES.md)
 that each sample tests. Keep the cohort and context settings for the experiment.
 Run this command to select samples that test both package integration and the component contract.
 
@@ -169,9 +172,10 @@ uv run --locked python calibration_results.py logs/my-batch/*.eval
 
 ## Compare the shared prompt offline
 
-Prepare Anta once. Use the same task IDs, runtime, package, and model for both
-conditions. Keep the workers offline. Run this command with descriptive names
-for the two conditions:
+The [original cue pilot](../calibration/offline-cue-2026-12-01.md) used an
+earlier starter without Anta registration. For a new comparison, keep the setup
+policy, tasks, runtime, package, model, and effort fixed across both conditions.
+Keep the workers offline.
 
 ```sh
 uv run --locked python run.py eval --name "Offline cue" suite.py \
@@ -198,6 +202,8 @@ read the guide in `node_modules/@antadesign/anta/docs/install-config.md`.
 
 The runner supports `npm install`, `pnpm add`, and `bun add` with the same
 tarball. Inspect checks the digest of the installed package.
+The kiosk requires granular imports. The upload task requires the full
+JavaScript and CSS bundle. Inspect records the route under **Source**.
 
 ```sh
 uv run --locked python run.py eval --name "Anta onboarding" suite.py \
@@ -212,7 +218,7 @@ uv run --locked python -m unittest discover -s tests -p test_onboarding.py -v
 
 ## Test the graders without inference
 
-After building the runtime image and preparing Anta, run:
+With the runtime image and the checkout package from a recent evaluation, run:
 
 ```sh
 uv run --locked python -m unittest discover -s tests -v

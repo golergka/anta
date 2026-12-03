@@ -15,7 +15,7 @@ The grader records these behavior checks:
 - Tabs switch view and preserve the search term.
 - Changing the search filters the new view.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires a registered Anta Tabs strip and two registered Anta Tab elements.
 
 ## Expected failure
 

@@ -5,6 +5,7 @@ import unittest
 from unittest.mock import patch
 
 import suite
+from sample_attribution import setup_mode
 
 
 class SuiteSelection(unittest.TestCase):
@@ -41,6 +42,28 @@ class SuiteSelection(unittest.TestCase):
                     set(classes), {"component-choice", "package-integration", "component-contract"},
                 )
                 self.assertEqual(classes, sorted(set(classes)))
+
+    def test_setup_policy_tracks_the_skill_under_test(self):
+        expected = {
+            "01-two-views": "preconfigured",
+            "181-controlled-dialog-request": "preconfigured",
+            "170-menu-registration": "agent-managed",
+            "74-granular-retry": "granular",
+            "76-granular-select": "granular",
+            "onboarding-kiosk": "granular",
+            "onboarding-upload": "bundle",
+        }
+        baseline = suite.anta_benchmark(cohort="baseline")
+        onboarding = suite.anta_benchmark(cohort="onboarding")
+        samples = {sample.id: sample for task in (baseline, onboarding) for sample in task.dataset}
+        for sample_id, mode in expected.items():
+            self.assertEqual(setup_mode(sample_id), mode)
+            self.assertEqual(samples[sample_id].metadata["anta_setup"], mode)
+        self.assertTrue(all(sample.metadata["anta_setup"] != "preconfigured" for sample in onboarding.dataset))
+        self.assertTrue(all(
+            sample.metadata["anta_setup"] in {"preconfigured", "agent-managed", "bundle", "granular"}
+            for sample in samples.values()
+        ))
 
     def test_failure_class_filter_intersects_classes_and_cohort(self):
         baseline = suite.anta_benchmark(cohort="baseline")

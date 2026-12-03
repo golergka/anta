@@ -2,26 +2,26 @@
 
 ## Purpose
 
-[Full-bundle reference](fixtures/full/) preserves the interactions but exceeds
-the transfer limit. On development package 0.3.39, the full bundle transferred
-190,019 bytes and the granular reference transferred 96,399 bytes. The grader
-counts browser response bytes through both actions. Any implementation that
-meets the same limit can receive behavior credit.
+Check whether an agent can install Anta and load its components individually.
+The kiosk has a transfer limit and must support both filter actions.
 
 [Agent task](prompt.md) · [Browser grader](grader.mjs)
 
 ## Scoring
 
-Grade the visible product behavior separately from use of the evaluated package.
-The reference failure preserves working product behavior with a native implementation.
+The behavior score covers order statuses, both filter actions, and transferred bytes.
+The Anta-use score checks the installed package and a registered Anta control.
+The source score checks that the app loads Anta components individually.
 
 ## Expected failure
 
-The reference failure preserves the scored behavior but fails the Anta use check.
+The native fixture meets the visible requirements and fails Anta use and source.
+The full-bundle fixture uses Anta and fails the source check and transfer limit.
 
 ## Ideal implementation
 
-Use the evaluated package while preserving both actions and staying within the response transfer limit.
+Install the evaluated package and import the entries for the controls in use.
+Keep both filter actions within the 140 KiB transfer limit.
 
 ## Origin
 
@@ -35,8 +35,7 @@ The sample record does not establish a production origin.
 [Wrong status reference](fixtures/fail-status/) filters correctly but assigns
 the wrong status to both orders.
 
-[Full-bundle reference](fixtures/full/) preserves the interactions but exceeds
-the transfer limit. On development package 0.3.39, the full bundle transferred
-190,019 bytes and the granular reference transferred 96,399 bytes. The grader
-counts browser response bytes through both actions. Any implementation that
-meets the same limit can receive behavior credit.
+[Full-bundle reference](fixtures/full/) preserves both filter actions.
+It fails the source check and the transfer limit.
+On development package 0.3.39, the full bundle transferred 190,019 bytes.
+The granular reference transferred 96,399 bytes in the same run.

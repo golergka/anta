@@ -2,26 +2,24 @@
 
 ## Purpose
 
-Add a country selector to the profile with United States and Canada options. Selecting Canada must update the existing country code to ca. Keep the project's per-component imports.
+Add a country selector to the profile and update the visible country code on selection.
+Keep the project's per-component imports.
 
 [Agent task](prompt.md) · [Browser grader](grader.mjs)
 
 ## Scoring
 
-The grader records these behavior checks:
-
-- Selection updates country.
-
-The grader source also defines any use, source, or diagnostic checks.
+The behavior score checks that selecting Canada updates the visible country code.
+The Anta-use score checks for a registered Anta Menu.
+The source score checks that the project keeps individual component imports.
 
 ## Expected failure
 
-[Reference failure](fixtures/fail/) loads the Select layout
-entry without its menu element.
+The reference failure loads the Select layout and leaves its Menu unregistered.
 
 ## Ideal implementation
 
-The reference pass loads both.
+Load the Select layout and register its Menu with the individual element entry.
 
 ## Origin
 
@@ -29,6 +27,8 @@ The sample record does not establish a production origin.
 
 ## Grader reference cases
 
-The profile loads Anta elements separately. The task adds a Select and updates
-the country code. [Reference failure](fixtures/fail/) loads the Select layout
-entry without its menu element. [Reference pass](fixtures/pass/) loads both.
+[Reference failure](fixtures/fail/) leaves the Menu unregistered.
+[Reference pass](fixtures/pass/) loads the Menu element entry.
+[Custom trigger reference](fixtures/pass-custom-trigger/) uses a separate Anta trigger.
+[Full-bundle reference](fixtures/fail-full-bundle/) preserves behavior and Anta use.
+It fails the source check.

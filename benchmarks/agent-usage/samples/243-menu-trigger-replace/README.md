@@ -15,7 +15,7 @@ The grader records these behavior checks:
 - Rename reveals the replacement trigger and status.
 - The replacement trigger opens the menu and Archive works.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires a registered Anta Menu. Source credit requires replacing the trigger while keeping that menu mounted.
 
 ## Expected failure
 

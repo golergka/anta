@@ -17,7 +17,7 @@ The grader records these behavior checks:
 - All preset still applies and closes.
 - Cancel closes without changing the filter.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires a registered Anta Menu for the filter.
 
 ## Expected failure
 

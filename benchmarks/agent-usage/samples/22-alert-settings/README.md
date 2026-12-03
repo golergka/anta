@@ -8,8 +8,6 @@ This sample tests [event-as-value](../09-input-and-select/) on a Switch and an I
 
 The failure reference stores the Switch event as the alert setting. The preview then shows an object in place of the boolean. The other two settings still work.
 
-The [recipient failure fixture](fixtures/fail-recipient) stores the Input event instead of the typed address. The field shows `[object InputEvent]`. The preview contains an event object where it should contain a string.
-
 The default-effort submission used the correct callback arguments. The first grader missed its preview because the label and JSON had separate parents. The corrected grader gave the unmodified submission full credit. [Default-effort run](https://golergka-anta-benchmark.static.hf.space/runs/5efce7208c0762fc48ceeb26d72cd178d8fc4f403dfe189f781c9f9dfd636741/index.html)
 
 ## Scoring
@@ -22,7 +20,7 @@ The grader records these behavior checks:
 - Turning alerts on stores true.
 - Turning alerts off stores false.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta-use credit requires the registered Anta switch for Alerts.
 
 ## Expected failure
 

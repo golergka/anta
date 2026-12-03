@@ -15,7 +15,7 @@ The grader records these behavior checks:
 - One ArrowDown skips disabled Export to Delete.
 - Enter activates Delete.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires a registered Anta Menu for the available actions.
 
 ## Expected failure
 

@@ -9,7 +9,8 @@ passed 11 controls across the greenfield and existing-project samples.
 
 ## Existing-project samples
 
-These experiments require `-T cohort=existing-project`. The default dataset starts with empty apps.
+Use `-T cohort=existing-project` to select these experiments alone.
+The baseline includes them. The default greenfield dataset starts with empty apps.
 
 - [Profile country trigger](20-profile-country/) checks form submission with a custom Select trigger.
 - [Inline calendar](21-inline-calendar/) checks controlled date selection.
@@ -180,7 +181,9 @@ In three parallel comparison runs, the historical exploration brief still asked 
 
 The historical level 10 trials asked for specific Anta components. The current prompts describe the interface. The Card tasks leave the layout API open. The notebook finder changes the query through typing, recent searches, and Clear. The run history asks for three distinct Tag appearances. These variants use the same graders and start from an empty app.
 
-The first level 10 run used a starter with no Anta entry in `package.json`. Anta was mounted, but Luna used native HTML in all four submissions. The runner now declares Anta as a direct dependency before each agent turn. [First level 10 run](https://golergka-anta-benchmark.static.hf.space/runs/d8a994bf37a5d10619f00fc8eec524916180686fcb3d9c93f1967546d512f7c9/index.html)
+The first level 10 run mounted Anta without declaring it in `package.json`.
+Luna used native HTML in all four submissions. Current offline cohorts
+declare Anta before the agent starts. [First level 10 run](https://golergka-anta-benchmark.static.hf.space/runs/d8a994bf37a5d10619f00fc8eec524916180686fcb3d9c93f1967546d512f7c9/index.html)
 
 The next level 10 run used the updated starter. Luna built the cards and badge from native HTML. It imported Input without registering the custom element, so the field was unusable. Level 11 names the installed package in each task and leaves the component API open. [Second level 10 run](https://golergka-anta-benchmark.static.hf.space/runs/91bc69a4fb3b198ffa4bfce432e7eb1045a195b967399e54ccc02929871a1c37/index.html)
 
@@ -210,12 +213,13 @@ In the level 11 notebook trial, Luna imported the Anta bundle and read the field
 
 [Notebook and test-run trials](https://golergka-anta-benchmark.static.hf.space/runs/f646a03a8806cbe7ce4800bb829367313a538b551f0e7ebf2b39eec0de2ea57e/index.html)
 
-Saved Luna submissions cover all ten original failure classes across trial settings. Earlier trials for the Card and editor samples supplied partial apps.
-The current greenfield variants start with empty apps.
+Saved Luna submissions cover failures from the ten exploration tasks.
+Earlier Card and editor trials supplied partial apps. Greenfield variants
+now begin with an empty UI and the sample's [setup policy](../AGENTS.md#set-up-anta-for-the-task).
 
 The unsupported-tone class appeared in a greenfield feed trial. Luna wrote `tone="muted"` on eight Anta Text elements. The original failure used `positive` on Tag. In a local Chrome replay with the same Anta package, `muted` was neither a named tone nor a valid CSS color. The text changed color when the replay removed that tone and applied Anta's lower text priority. The earlier Tag trial that inherited `positive` supplies separate evidence. [Greenfield feed trial](https://golergka-anta-benchmark.static.hf.space/runs/666c5e8736305124daee839c4ce80ab2df8c6bb9320785949fcae5cbcb75742f/index.html)
 
-## Evidence for the ten failure classes
+## Evidence from the ten original exploration tasks
 
 | Original sample ID | Reproduction level | Observed result |
 | --- | ---: | --- |

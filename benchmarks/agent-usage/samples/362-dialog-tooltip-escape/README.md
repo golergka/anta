@@ -14,7 +14,8 @@ closes Settings and returns focus to the opener.
 
 ## Expected failure
 
-The full failure fixture imports Dialog and Tooltip without registering their elements. The required two-stage Escape interaction cannot complete.
+The first Escape fails to dismiss the tooltip while keeping the dialog open.
+The current runner activates Anta before the agent starts.
 
 ## Ideal implementation
 
@@ -27,6 +28,8 @@ components alone still failed to preserve the two-stage Escape interaction.
 
 ## Grader reference cases
 
-[Reference failure](fixtures/fail-as-observed/) · [Full failure](fixtures/fail/) · [Reference pass](fixtures/pass/)
+[Reference failure](fixtures/fail-as-observed/) replays the original app with
+Anta registered. The [historical registration fixture](fixtures/fail/) leaves
+the dialog unregistered. [Reference pass](fixtures/pass/) handles both keys.
 
 [Missing dialog and tooltip](fixtures/fail-missing-both/) checks that the grader reports both missing components.

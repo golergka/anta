@@ -14,7 +14,7 @@ The grader records these behavior checks:
 - Report opens.
 - Header fits at narrow width.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires an Anta Card. Its title region contains the title and subtitle. Its header contains the View report action.
 
 ## Expected failure
 

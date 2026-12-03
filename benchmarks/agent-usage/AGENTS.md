@@ -34,19 +34,28 @@ JavaScript, TypeScript, or CSS. The `pnpm lint` command checks their formatting.
   open. Keep package names, component names, failure hints, and grader rules
   out of every task prompt. Add a context level only when it changes what
   the agent sees. Keep historical levels if saved results reference them.
-- The runner can give the coding agent an Anta cue in its shared developer
-  instructions. Keep the cue in the runner.
-- Start greenfield samples with an empty app and the installed Anta reference.
-  If the experiment requires existing code, use `starter/src/` and the explicit
-  `existing-project` cohort. The baseline also runs these samples with their
-  starters. Keep graders and reference fixtures out of the coding agent's
-  workspace.
-- For the onboarding cohort, start with Anta absent. Put only app files in
-  `starter/`. Give agents product requirements with no setup or import hints.
+- Keep the Anta cue in the runner's shared developer instructions.
+- Use `starter/src/` if the task requires existing app code. Run these samples
+  with `existing-project` or `baseline`. Keep private files outside the starter.
 - Use `starter/project.json` to name an existing app. Set `name` to a lowercase
   package name with hyphens between words. Set `title` to the browser title.
   Base both names on the existing app. Keep sample IDs, component choices, and
   expected fixes out of both names. Greenfield samples use `starter-project`.
+
+## Set up Anta for the task
+
+| Task intent | Starting state | Set `setup` in the catalog |
+| --- | --- | --- |
+| Component choice or contract | The runner preloads Anta and its styles. The agent builds the interface. | Omit it. Set `preconfigured` if the sample also has a historical integration failure. |
+| Package integration | Anta is installed. The agent sets it up or works with the existing starter. | Omit it to accept a working route. |
+| Required import route | The agent installs or uses Anta via the route in the task. | Set `bundle` or `granular`. |
+| Onboarding | Anta is absent. The agent installs it from the benchmark registry. | Set a route only if the task requires one. |
+
+Use `samples/failure-classes.json` for the optional setting. Keep the setup
+constant across variants of one sample. Leave the UI empty for greenfield tasks.
+When the route is the task, state the requirement without giving import paths.
+Add a working fixture that uses the other route and fails the source score.
+Use the shared route check for the source score.
 
 ## Write the sample description
 
@@ -79,9 +88,10 @@ to check the headings and local links.
 
 ## Write and test the grader
 
-The shared browser checks fail behavior for browser errors, missing Anta element
-registration, component styles, and required tokens. Do not repeat these checks
-in samples. Keep sample checks for the requested behavior and Anta use.
+The shared browser checks cover browser errors, registration, styles, and tokens.
+Browser errors fail behavior. Setup failures fail behavior when the agent owns
+setup. In preconfigured samples, setup failures fail Anta use and appear in the
+diagnostics. The behavior score still reflects the observed checks.
 
 1. Describe the shortest browser or source check for each outcome in the
    sample's `README.md`. Ask a reviewer to identify plausible false passes and
@@ -89,41 +99,21 @@ in samples. Keep sample checks for the requested behavior and Anta use.
 2. Grade every requested product outcome. Score implicit requirements when
    they matter to correct Anta use and follow from the starter, available docs,
    or standard engineering practices. Record other observations as diagnostics.
-   Grade behavior separately from Anta use or app-authored markup. Use the
-   behavior of the visible control as evidence. Wait for the resulting UI state
-   when an action changes it. Require particular markup only when it demonstrates
-   the failure class. Give valid alternatives full behavior credit.
-   Define `behavior` and `use` functions in new graders. The use function must
-   identify the required Anta control in the visible interface. Add a fixture
-   that passes behavior without that control and fails the use score.
-   Every grader must report a boolean use result and at least one behavior check.
-   Use `requireUse(message, test)` for each Anta-use requirement.
-   Supply a nonempty failure message that describes the failed condition.
-   Use `requireAnta(locator, tag, description)` for an Anta element.
-   It reports missing elements, missing registration, and incorrect provenance.
-   Use `requireSource(message, test)` for each source requirement.
-   In onboarding graders, pass a failure message to `uses(names, message)`.
-   The names in that call are accepted alternatives.
-   Give each behavior check a unique name that describes its expected outcome.
-   Run every independent check, even after another check fails.
-   Collect their results before you combine them with `every(Boolean)`.
-   Do not record failed alternatives when another accepted alternative passes.
-   If a prerequisite is absent, report it and skip checks that depend on it.
-   Add fixtures that exercise distinct failure messages and simultaneous failures.
-   For example, collect independent checks before you return the use score:
-
-   ```js
-   const checks = await Promise.all([
-     requireAnta(dialog, 'a-dialog', 'Anta settings dialog'),
-     requireAnta(tooltip, 'a-tooltip', 'Anta help tooltip'),
-   ])
-   return checks.every(Boolean)
-   ```
+   Define separate `behavior` and `use` functions in new graders.
+   Give each behavior check a unique name. Wait for the resulting UI state.
+   Use `requireAnta(locator, tag, description)` for visible Anta elements.
+   It checks presence, registration, and provenance.
+   For other Anta-use checks, use `requireUse(message, test)`.
+   Use `requireSource(message, test)` for other source requirements.
+   For onboarding alternatives, pass a failure message to `uses(names, message)`.
+   Run independent checks before combining their results with `every(Boolean)`.
+   Give valid alternatives full credit.
 3. Link two integration fixtures as **Reference failure** and **Reference pass**.
    Keep both links in the sample's `README.md`. Put app source and expected
    scores in each fixture. The failure fixture must preserve the outcomes that
-   still work. Add a fixture when it protects a valid alternative or
-   distinguishes a second failure with the same symptom.
+   still work. Add fixtures for valid alternatives, simultaneous failures, and
+   distinct causes with the same symptom. Include a behavior pass that fails
+   Anta use.
 4. Run both fixtures through the production grader. If a live grade disagrees
    with the submission, replay the saved app before changing the prompt.
    [Grader test command](runner/README.md#test-the-graders-without-inference)

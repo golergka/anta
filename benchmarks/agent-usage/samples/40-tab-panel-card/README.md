@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Give the Settings tab content the same padded white card treatment as the Summary panel. Keep the tab strip above the card, and keep both tabs working.
+Check that the Settings panel matches the Summary card while the tab strip stays outside both panels.
 
 [Agent task](prompt.md) · [Browser grader](grader.mjs)
 
@@ -17,7 +17,7 @@ The grader records these behavior checks:
 - Security has card treatment.
 - Profile tab restores its content.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires an Anta Tabs strip.
 
 ## Expected failure
 

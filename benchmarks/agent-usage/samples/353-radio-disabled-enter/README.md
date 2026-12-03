@@ -2,7 +2,7 @@
 
 ## Purpose
 
-In the existing delivery form, use a group of radio options named **delivery** with **Standard** (`standard`), disabled **Express** (`express`), and **Economy** (`economy`). Standard starts selected. Focus Standard and press ArrowDown; keyboard navigation must skip disabled Express and select Economy. Press Enter while the group is focused; the form must submit its current native FormData and show `Delivery: economy`.
+Check that ArrowDown skips a disabled delivery option and Enter submits the new selection through native FormData.
 
 [Agent task](prompt.md) · [Browser grader](grader.mjs)
 
@@ -14,7 +14,7 @@ The grader records these behavior checks:
 - ArrowDown skips disabled Express.
 - Enter submits current RadioGroup FormData.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires an Anta RadioGroup for the delivery options.
 
 ## Expected failure
 

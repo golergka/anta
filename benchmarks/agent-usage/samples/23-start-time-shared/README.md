@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Add a start-time field beside the start date. Initialize it from the draft and save edits in HH:mm format.
+Check that the Start time field loads from the shared draft and saves edits in `HH:mm` format.
 
 [Agent task](prompt.md) · [Browser grader](grader.mjs)
 
@@ -13,7 +13,7 @@ The grader records these behavior checks:
 - Initial time.
 - Save edited time.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use accepts Anta InputTime or Anta Input for Start time.
 
 ## Expected failure
 

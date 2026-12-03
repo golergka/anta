@@ -18,7 +18,7 @@ The grader records these behavior checks:
 - On matches brand.
 - Switches are independent.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires a registered Anta Switch for Security alerts.
 
 ## Expected failure
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Add a searchable faceted filter for teams using the existing team options. Match the Team selector's prefix-search behavior. Connect it to the existing active-filters output.
+Check that team prefix search tolerates surrounding spaces and selecting a result updates the active filters.
 
 [Agent task](prompt.md) · [Browser grader](grader.mjs)
 
@@ -15,7 +15,7 @@ The grader records these behavior checks:
 - Surrounding spaces do not change matches.
 - Selection updates filters.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires an Anta Menu for the Team filter.
 
 ## Expected failure
 

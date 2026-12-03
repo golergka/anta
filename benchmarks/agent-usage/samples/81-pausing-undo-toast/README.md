@@ -17,8 +17,6 @@ The grader records these behavior checks:
 - Undo restores and removes the toast.
 - Later archive creates a fresh toast.
 
-The grader source also defines any use, source, or diagnostic checks.
-
 ## Expected failure
 
 The agent uses a permanent or one-off notice, creates duplicate toasts, or lets the 5000ms timer expire while Undo is focused.

@@ -15,7 +15,7 @@ The grader records these behavior checks:
 - Tab from Overview reaches only the current panel link.
 - Tab from Activity reaches only the current panel link.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires a registered Anta Tabs strip.
 
 ## Expected failure
 

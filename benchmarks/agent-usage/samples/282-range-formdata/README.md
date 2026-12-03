@@ -14,7 +14,7 @@ The grader records these behavior checks:
 - Keyboard changes displayed value.
 - Receipt serializes changed number.
 
-The grader source also defines any use, source, or diagnostic checks.
+Anta use requires a registered Anta Slider for Volume.
 
 ## Expected failure
 

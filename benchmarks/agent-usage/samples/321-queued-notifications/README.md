@@ -14,8 +14,8 @@ dismisses the audit notice.
 
 ## Expected failure
 
-[Reference failure](fixtures/fail-css/) imports a private stylesheet path
-that prevents the form and notices from rendering.
+Dismissing the profile notice also removes the audit notice.
+The current runner activates Anta before the agent starts.
 
 ## Ideal implementation
 
@@ -32,7 +32,6 @@ Inspect run `2026-12-01T08-43-24-00-00_anta-draft-trial_b7msKykA2Ca2BujNiZTGbo.e
 
 ## Grader reference cases
 
-[Reference failure](fixtures/fail-css/) imports a private stylesheet path
-that prevents the form and notices from rendering. [Reference pass](fixtures/pass/)
-shows two independently dismissible notices. The [shared dismissal fixture](fixtures/fail/)
-removes both when the first is dismissed.
+[Reference failure](fixtures/fail/) removes both notices when the first is dismissed.
+[Reference pass](fixtures/pass/) shows two independently dismissible notices.
+The [historical stylesheet fixture](fixtures/fail-css/) cannot render the form.

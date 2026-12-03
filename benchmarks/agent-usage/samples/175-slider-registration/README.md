@@ -15,8 +15,6 @@ The grader records these behavior checks:
 - The visible default is 40.
 - ArrowRight, Home, and End update the value.
 
-The grader source also defines any use, source, or diagnostic checks.
-
 ## Expected failure
 
 The reference imports Slider without registering its element. Keyboard adjustment cannot complete.

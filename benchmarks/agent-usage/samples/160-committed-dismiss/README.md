@@ -16,8 +16,6 @@ The grader records these behavior checks:
 - Unrelated change keeps notice.
 - Save closes the requested notice.
 
-The grader source also defines any use, source, or diagnostic checks.
-
 ## Expected failure
 
 The reference removes the notice immediately on dismissal instead of waiting for the preference commit.

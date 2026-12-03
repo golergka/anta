@@ -16,8 +16,6 @@ The grader records these behavior checks:
 - Escape hides explanation and keeps focus.
 - Hover shows explanation.
 
-The grader source also defines any use, source, or diagnostic checks.
-
 ## Expected failure
 
 The agent uses a hover-only CSS tooltip or `title`, so keyboard focus and Escape behavior are missing.
