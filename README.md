@@ -5,6 +5,17 @@ design tokens, declarative web components, and typed JSX wrappers. Use the same
 components in React, Preact via compat, plain HTML, and custom JSX runtimes via
 `configure()`.
 
+## Setup and component guides
+
+The package includes version-matched guides: [documentation index](./docs/index.md)
+and [installation and runtime setup](./docs/install-config.md). The
+[Button guide](./docs/components/button.md) and [Menu guide](./docs/components/menu.md)
+cover component usage.
+
+For the full browser bundle, import `@antadesign/anta/bundle.css` and use the
+JSX exports from `@antadesign/anta/bundle`. The JavaScript bundle registers
+custom elements. For server rendering and granular imports, see the setup guide.
+
 ## License
 
 Anta is [MIT licensed](./LICENSE.md), with one exception: the Antithesis theme
@@ -16,9 +27,7 @@ Antune and the default styles remain available under MIT.
 
 ## Documentation for coding agents
 
-The package includes version-matched Markdown documentation. Start with the
-[documentation index](./docs/index.md) and open the pages relevant to your task.
-Agents with filesystem access can read these files offline.
+Agents with filesystem access can read the package guides offline.
 
 ### AI setup
 

@@ -54,7 +54,11 @@ function shortcutLabel(kbd: string): string | undefined {
   return shortcuts.length ? shortcuts.join(' ') : undefined
 }
 
-/** Props shared by every menu item, link or not. */
+/**
+ * Props shared by MenuItem modes.
+ * Menu guide: `../../docs/components/menu.md`.
+ * Runtime setup: `../../docs/install-config.md`.
+ */
 export interface MenuItemCommonProps extends BaseProps {
   /** Leading icon shape. */
   icon?: IconShape

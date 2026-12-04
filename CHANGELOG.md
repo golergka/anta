@@ -5,6 +5,10 @@ changes are not listed.
 
 ## Unreleased
 
+### Documentation
+
+- Add local guide links to package metadata, the README, and Button and MenuItem declarations.
+
 ### Fixed
 
 - [Slider](/slider/) keeps committed drag values within the current bounds when they change mid-drag.

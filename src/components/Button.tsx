@@ -3,7 +3,11 @@ import type { BaseProps } from "../general_types"
 import type { IconShape } from '../elements/a-icon.shapes'
 import { neutralToneAttr, toneStyle, roundStyle, roundAttr, wrapLabel } from "../anta_helpers"
 
-/** Always-allowed props, independent of content/submit/priority mode. */
+/**
+ * Props shared by Button modes.
+ * Button guide: `../../docs/components/button.md`.
+ * Runtime setup: `../../docs/install-config.md`.
+ */
 export type BaseButtonProps = {
   /** Semantic tone, or any literal CSS color (`'#ff1493'`, `'rebeccapurple'`)
    *  for a one-off custom tone. Primary uses the color as-is; secondary,
