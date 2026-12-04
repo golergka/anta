@@ -53,6 +53,19 @@ disables account apps and orchestrator skills and MCP tools by default.
 Session capture rejects app instructions and an orchestrator skill catalog.
 Codex's built-in system skills remain available.
 
+## Inspect documentation exposure
+
+Open **Transcript** and find **Anta documentation exposure** for the summary.
+Open **Metadata** for package provenance, tool event IDs, and matched line ranges.
+The runner matches command output against the exact package used in the run.
+It prefers the output from the original Codex session when both tool records exist.
+Numbered matches can include individual search results.
+The diagnostic records what text appeared in tool output.
+
+A target section can show a body excerpt, a heading only, or no observed text.
+An unavailable transcript, package, or target heading gives an unknown result.
+The benchmark score uses the existing application checks.
+
 ## Run the two-view sample
 
 ```sh

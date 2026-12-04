@@ -16,9 +16,11 @@ from uuid import uuid4
 
 from coloph_agent_inspect.codex import codex_solver
 from coloph_agent_runtime import CodexRunOptions
+from inspect_ai.log import transcript
 from inspect_ai.solver import solver
 
 from app_server import SHARED_INSTRUCTIONS, capture_session, start_app_server
+from documentation_exposure import documentation_exposure, exposure_summary, targets_for
 from sample_attribution import setup_mode
 
 HERE = Path(__file__).resolve().parent
@@ -333,6 +335,15 @@ def isolated_codex(
                     ),
                 )
                 state = await run(state, generate)
+            trace = transcript()
+            exposure = documentation_exposure(
+                BUILD / manifest["anta_artifact"] / "package",
+                manifest.get("anta_package_tree_sha256"),
+                trace.events,
+                targets_for(state.sample_id),
+            )
+            state.metadata["documentation_exposure"] = exposure
+            trace.info(exposure_summary(exposure), source="Anta documentation exposure")
             state.metadata["verification"] = await asyncio.to_thread(
                 verify, worker, state.sample_id, state.input if isinstance(state.input, str) else None, baseline,
                 context_level=state.metadata.get("context_level", 0),
