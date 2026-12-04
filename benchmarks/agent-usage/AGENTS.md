@@ -75,9 +75,10 @@ Use the shared route check for the source score.
 ## Write the sample description
 
 If a sample investigates documentation discovery, add optional targets to
-`samples/<id>/doc-targets.json`. Use a list of objects with `path` and `heading`.
-Use the path in the published package and the exact Markdown heading text.
-Choose a narrow heading that contains the guidance the sample investigates.
+`samples/<id>/doc-targets.json`. Use topic IDs from the [shared catalog](runner/doc-sections.json).
+Choose a topic that describes the guidance the sample investigates.
+If a guide moves or a heading changes, add the new location to the catalog.
+Keep the old location so past packages can still resolve the topic.
 Read the matched line ranges to see which part of the section the agent received.
 See the [toolbar targets](samples/onboarding-toolbar/doc-targets.json).
 

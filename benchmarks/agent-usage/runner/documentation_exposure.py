@@ -6,6 +6,7 @@ import subprocess
 import sys
 from collections import defaultdict
 from functools import lru_cache
+from pathlib import Path
 
 from inspect_ai.event import ToolEvent
 from inspect_ai.model import ContentText
@@ -20,6 +21,7 @@ NUMBERED_LINE = re.compile(r"^(?:.*?/)?" + PACKAGE_PATH + r":(?P<line>[1-9]\d*):
 LOCAL_NUMBER = re.compile(r"^\s*(?P<line>[1-9]\d*)[:\t](?P<text>.*)$")
 SHELL_TOOLS = {"exec", "exec_command", "command_execution"}
 SESSION_SOURCE = "original Codex session"
+DOC_SECTIONS = json.loads(Path(__file__).with_name("doc-sections.json").read_text(encoding="utf-8"))
 
 
 @lru_cache(maxsize=4)
@@ -102,15 +104,15 @@ def targets_for(sample_id):
     return json.loads(file.read_text(encoding="utf-8")) if file.is_file() else []
 
 
-def section_evidence(target, lines, observed):
+def section_evidence(heading_text, lines, observed):
     headings = []
     tokens = MarkdownIt().parse("\n".join(lines))
     for index, token in enumerate(tokens):
         if token.type == "heading_open":
             headings.append((tokens[index + 1].content, int(token.tag[1]), *token.map))
-    matches = [index for index, heading in enumerate(headings) if heading[0] == target["heading"]]
+    matches = [index for index, heading in enumerate(headings) if heading[0] == heading_text]
     if len(matches) != 1:
-        return {"status": "unknown", "line_ranges": []}
+        return None
     index, = matches
     _, level, start, body_start = headings[index]
     end = next((start for _, depth, start, _ in headings[index + 1:] if depth <= level), len(lines))
@@ -138,11 +140,11 @@ def documentation_exposure(package, digest, events, targets):
     ]
     available = [event for event in shell_events if (text := output_text(event))
                  and not text.startswith("attachment://")]
+    pages, by_text = index if index is not None else ({}, {})
     observed = defaultdict(set)
     if index is not None and available:
         complete = len(available) == len(shell_events) and all(event.truncated is None for event in available)
         data["status"] = "matched_transcript" if complete else "partial_transcript"
-        pages, by_text = index
         for event in available:
             if event.error is not None or (event.metadata or {}).get("exit_code") not in (None, 0):
                 continue
@@ -158,13 +160,15 @@ def documentation_exposure(package, digest, events, targets):
                         "line_ranges": ranges(numbers),
                     })
     for target in targets:
-        path = target["path"]
-        evidence = {"status": "unknown", "line_ranges": []}
-        if data["status"] != "unknown" and path in index[0]:
-            evidence = section_evidence(target, index[0][path], observed[path])
-            if data["status"] == "partial_transcript" and evidence["status"] == "not_observed":
-                evidence["status"] = "unknown"
-        data["sections"].append({**target, **evidence})
+        matches = []
+        for location in DOC_SECTIONS[target]:
+            path, heading = location["path"], location["heading"]
+            if path in pages and (evidence := section_evidence(heading, pages[path], observed[path])):
+                matches.append({**location, **evidence})
+        resolved = matches[0] if len(matches) == 1 else {"status": "unknown", "line_ranges": []}
+        if data["status"] != "matched_transcript" and resolved["status"] == "not_observed":
+            resolved["status"] = "unknown"
+        data["sections"].append({"target": target, **resolved})
     return data
 
 
@@ -179,5 +183,6 @@ def exposure_summary(data):
     for section in data["sections"]:
         label = section["status"].replace("_", " ")
         spans = ", ".join(str(a) if a == b else f"{a}–{b}" for a, b in section["line_ranges"])
-        lines.append(f"- {section['heading']} · {label}" + (f" · lines {spans}" if spans else ""))
+        title = section.get("heading", section["target"])
+        lines.append(f"- {title} · {label}" + (f" · lines {spans}" if spans else ""))
     return "\n\n".join(lines)

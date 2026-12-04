@@ -4,6 +4,7 @@ import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from inspect_ai.event import ToolEvent
 
@@ -13,7 +14,7 @@ from documentation_exposure import documentation_exposure, exposure_summary
 DOC = "docs/install-config.md"
 INSTALLED = f"node_modules/@antadesign/anta/{DOC}"
 GUIDANCE = "Call configure() with Preact's factory before rendering the app."
-TARGET = {"path": DOC, "heading": "Preact without compat"}
+TARGET = "preact-explicit-renderer"
 
 
 def command(id, result, *, args=f"sed -n '1,5p' {INSTALLED}", source="original Codex session"):
@@ -36,7 +37,10 @@ class DocumentationExposure(unittest.TestCase):
             "## Preact without compat\n\n"
             f"{GUIDANCE}\n\n## React\n\nUse the full bundle in a client app.\n",
         )
-        self.digest = subprocess.check_output(
+        self.digest = self.package_digest()
+
+    def package_digest(self):
+        return subprocess.check_output(
             [sys.executable, "-c", PACKAGE_FINGERPRINT, str(self.package)], text=True,
         ).strip()
 
@@ -45,7 +49,10 @@ class DocumentationExposure(unittest.TestCase):
 
     def test_one_verified_search_line_is_a_section_excerpt(self):
         data = self.match(command("rg", f"{INSTALLED}:7:{GUIDANCE}", args=f"rg -n configure {INSTALLED}"))
-        self.assertEqual(data["sections"], [{**TARGET, "status": "body_excerpt", "line_ranges": [[7, 7]]}])
+        self.assertEqual(data["sections"], [{
+            "target": TARGET, "path": DOC, "heading": "Preact without compat",
+            "status": "body_excerpt", "line_ranges": [[7, 7]],
+        }])
         self.assertEqual(data["pages"][DOC], [
             {"event_id": "rg", "kind": "numbered_line", "line_ranges": [[7, 7]]},
         ])
@@ -82,5 +89,28 @@ class DocumentationExposure(unittest.TestCase):
         self.assertEqual([record["event_id"] for record in data["pages"][DOC]], ["first"])
 
     def test_changed_heading_is_unknown(self):
-        data = self.match(command("sed", GUIDANCE), targets=[{**TARGET, "heading": "Former heading"}])
+        file = self.package / DOC
+        file.write_text(file.read_text().replace("Preact without compat", "Former heading"))
+        self.digest = self.package_digest()
+        data = self.match(command("sed", GUIDANCE))
         self.assertEqual(data["sections"][0]["status"], "unknown")
+
+    def test_same_topic_resolves_a_moved_guide_in_another_package(self):
+        old = {"path": DOC, "heading": "Preact without compat"}
+        new = {"path": "docs/preact.md", "heading": "Configure the Preact renderer"}
+        with patch.dict("documentation_exposure.DOC_SECTIONS", {TARGET: [old, new]}):
+            before = self.match(command("sed", GUIDANCE))["sections"][0]
+            source = self.package / DOC
+            (self.package / new["path"]).write_text(
+                source.read_text().replace(old["heading"], new["heading"])
+            )
+            self.digest = self.package_digest()
+            both = self.match(command("sed", GUIDANCE))["sections"][0]
+            source.unlink()
+            self.digest = self.package_digest()
+            path = f"node_modules/@antadesign/anta/{new['path']}"
+            after = self.match(command("sed", GUIDANCE, args=f"sed -n '7p' {path}"))["sections"][0]
+        self.assertEqual(both["status"], "unknown")
+        self.assertEqual(before["target"], after["target"])
+        self.assertEqual(before["status"], after["status"])
+        self.assertEqual(after["path"], new["path"])
