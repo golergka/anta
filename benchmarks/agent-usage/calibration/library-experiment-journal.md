@@ -24,3 +24,25 @@ The declaration audit found limited opportunities in the root headers. It record
 | Independent tab actions | [`558da129`](https://github.com/golergka/anta/commit/558da12902f68cf8f405c640bc0d9fa900bfc5c3) | None of three target submissions used the option. Anta use went from 2/7 to 0/7. [Pilot](https://golergka-anta-benchmark.static.hf.space/runs/5406c2ead4007aa48e953eb031ffadef88a1fcc7af097fca2985694b601600b5/index.html) |
 | Button help text | [`150b6eb5`](https://github.com/golergka/anta/commit/150b6eb5890553625dbe619d3eb9378f625f76c9) | Neither target used the new prop. Anta use stayed at 2/4 and all behavior checks passed. [Pilot](https://golergka-anta-benchmark.static.hf.space/runs/36c8395b7b50b16673fada74de1e9e716b00c30fead4490873184498d98bbc7c/index.html) |
 | Card header action | [`e6686e71`](https://github.com/golergka/anta/commit/e6686e7130ce93bf7c72defbab79154f5320982f) | Two agents read the declaration and used the prop. Anta use stayed at 3/6. Mean behavior fell from 100% to 88.9%. [Control](https://golergka-anta-benchmark.static.hf.space/runs/8aff7e3bc337d666d18449723c06b64f6c14804d4aa3ab17718345168e0d7260/index.html) · [Candidate](https://golergka-anta-benchmark.static.hf.space/runs/9ee04af02d0074dacc644132f779ef89bfec87574136a4c80c4cb35c91839afa/index.html) |
+
+## Install messages and document links
+
+| Experiment | Candidate | Result |
+| --- | --- | --- |
+| Install-time documentation message | [`4e52bdf5`](https://github.com/golergka/anta/commit/4e52bdf5b7f3026b5dab88a7b6a92eeb8f6b5664) | npm 11.5.1 hid successful lifecycle output by default. Package metadata printed no instruction. A deprecation warning printed the message but falsely marked the release deprecated. The experiment stopped before inference. |
+| Links in installed metadata and declarations | [`1a3833ca`](https://github.com/golergka/anta/commit/1a3833ca2194b53e1d62a71add03c67d4d867f44) | The experiment tests guide links in the outputs agents already request. A paired Luna pilot measures whether agents open and use the guides. |
+
+### Documentation exposure in Luna transcripts
+
+This audit covers the 100 frozen regular traces and the seven regraded onboarding traces. The count uses direct output that contains guide text. A filename, search snippet, or failed read is insufficient. A result that contains guide text shows exposure. The transcript cannot show which text the agent understood.
+
+| Returned text | Regular (100) | Onboarding (7) |
+| --- | ---: | ---: |
+| Package README | 6 | 3 |
+| Documentation index or setup guide | 8 | 3 |
+| Guide for at least one component that the task uses | 20 | 3 |
+| Web `llms.txt` | 0 | 0 |
+
+The two install-only tasks have no component guide target. The five migrations include three that open a relevant component guide. [Regular traces](https://golergka-anta-benchmark.static.hf.space/runs/5509f8821b637bade4f5c43fa7201e04746abba850235d78594b7182437ed1b8/index.html) · [Onboarding traces](https://golergka-anta-benchmark.static.hf.space/runs/f815fe7b26f923e814d39cf8033260733dda7520beef1c4eef2ac9fdef4dd6ac/index.html)
+
+The toolbar agent opened the index, the Button guide, and lines 1–220 of the setup guide. The Preact procedure starts at line 350. The submitted app used the default React renderer for Anta wrappers in a Preact app without compatibility aliases. The build passed. The rendered toolbar and its sign-out behavior failed. [Toolbar trace](https://golergka-anta-benchmark.static.hf.space/runs/f815fe7b26f923e814d39cf8033260733dda7520beef1c4eef2ac9fdef4dd6ac/index.html#/tasks/run.eval/samples/sample/onboarding-toolbar/1/)
