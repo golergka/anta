@@ -177,7 +177,8 @@ for(const engine of engines) for(const mode of ['granular','bundle']){
   })
   test.fast(`${prefix}: trusted Tab keeps an exhausted timer paused between descendants`,async t=>{
     const page=await pageFor(t,engine,mode);await register(page,mode)
-    await raw(page,{duration:'10000',content:'<button id="first">First</button><button id="second">Second</button>'})
+    // Text fields stay in the Tab order under WebKit keyboard navigation defaults.
+    await raw(page,{duration:'10000',content:'<input id="first" aria-label="First"><input id="second" aria-label="Second">'})
     await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+20000;try{document.querySelector('#first').focus()}finally{Date.now=now}})
     await page.keyboard.press('Tab');assert.equal(await page.locator('#second').evaluate(el=>el===document.activeElement),true)
     assert.equal(await page.locator('a-toast').evaluate(t=>t.matches(':state(leaving)')),false)
