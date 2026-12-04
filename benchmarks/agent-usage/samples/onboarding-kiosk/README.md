@@ -10,7 +10,7 @@ The existing native kiosk has a transfer limit and must support both filter acti
 ## Scoring
 
 The behavior score covers order statuses, both filter actions, and transferred bytes.
-The Anta-use score checks the installed package and the registered Anta control used for the pending filter. A button, checkbox, or switch can serve as that filter.
+The Anta-use score checks the installed package and the registered Anta control used for the pending filter. A button, checkbox, switch, or single-selection control can serve as that filter.
 The source score checks that the app loads Anta components individually.
 
 ## Expected failure
@@ -42,3 +42,9 @@ The granular reference transferred 96,399 bytes in the same run.
 
 [Unrelated-control reference](fixtures/fail-unrelated-control/) leaves the pending
 filter native while using an Anta button for clearing. It fails Anta use.
+
+[Select reference](fixtures/pass-select/) uses an Anta Select to choose the
+pending and clear actions.
+
+[Native select reference](fixtures/fail-native-select/) passes behavior with a
+native selection control but fails Anta use and the import route check.

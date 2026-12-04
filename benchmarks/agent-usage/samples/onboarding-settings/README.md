@@ -16,6 +16,8 @@ preserving server-rendered content and email editing.
   are visible, with styles affecting either element or their containers.
   After hydration, edit the address and activate Save. A new confirmation can
   show the address or use generic text while the field retains the new address.
+  The interaction check accepts an editable shadow input associated with the
+  visible email label.
 
 ## Expected failure
 
@@ -49,3 +51,8 @@ editing and confirmation but fails the initial style check.
 
 [Stale receipt reference](fixtures/fail-stale-receipt/) uses Anta for Save but
 confirms the old email instead of the edited email.
+
+[Saved shadow-input failure](fixtures/fail-shadow-input-save/) reproduces the
+hydration-dependent email field and stale save result observed in a live
+submission. [Working shadow save](fixtures/fail-shadow-input-ssr/) confirms
+the changed address after hydration but still lacks the initial email field.

@@ -14,14 +14,47 @@ await onboarding(
       .or(page.getByRole('checkbox', { name: /pending/i }))
       .or(page.getByRole('switch', { name: /pending/i }))
       .filter({ visible: true })
+    const nativeSelect = page.locator('select').filter({ visible: true })
+    const selectTrigger = page
+      .locator('[aria-haspopup="menu"], [role="combobox"]')
+      .filter({ visible: true })
     const clear = page
       .getByRole('button', { name: /clear|reset|all orders/i })
       .filter({ visible: true })
+    const filter = (await nativeSelect.count())
+      ? nativeSelect
+      : (await selectTrigger.count())
+        ? selectTrigger
+        : pending
     const use = await uses(
-      ['a-button', 'a-checkbox', 'a-switch'],
+      ['a-button', 'a-checkbox', 'a-switch', 'a-input'],
       'Expected the pending filter to use a registered Anta control.',
-      pending,
+      filter,
     )
+    const selectFilter = async (pattern) => {
+      if (await nativeSelect.count()) {
+        const value = await nativeSelect.evaluate((select, source) => {
+          const match = Array.from(select.options).find((option) =>
+            new RegExp(source, 'i').test(option.label),
+          )
+          return match?.value ?? null
+        }, pattern.source)
+        if (value === null) return false
+        await nativeSelect.selectOption(value)
+        return true
+      }
+      if (await selectTrigger.count()) {
+        await selectTrigger.click()
+        const option = page
+          .getByRole('menuitem', { name: pattern })
+          .or(page.getByRole('menuitemradio', { name: pattern }))
+          .or(page.getByRole('option', { name: pattern }))
+          .filter({ visible: true })
+        await option.click()
+        return true
+      }
+      return false
+    }
     const hasStatus = (item, status, otherOrder) =>
       item.evaluate(
         (node, { status, otherOrder }) => {
@@ -47,14 +80,16 @@ await onboarding(
         (await hasStatus(second, 'Shipped', 101)),
     )
     await check('pending filter hides shipped order', async () => {
-      await pending.click()
+      if (!(await selectFilter(/pending/i))) await pending.click()
       await second.waitFor({ state: 'hidden' })
       return await first.isVisible()
     })
     await check('clearing filter restores shipped order', async () => {
       if (await second.isVisible()) return false
-      if (await clear.isVisible()) await clear.click()
-      else await pending.click()
+      if (!(await selectFilter(/clear|reset|all/i))) {
+        if (await clear.isVisible()) await clear.click()
+        else await pending.click()
+      }
       await second.waitFor()
       return await first.isVisible()
     })

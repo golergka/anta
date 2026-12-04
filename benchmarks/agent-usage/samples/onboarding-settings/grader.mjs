@@ -1,4 +1,5 @@
 import { navigate } from '../../runner/browser.mjs'
+import { labeledInput } from '../../runner/input-field.mjs'
 import { onboarding } from '../../runner/onboarding.mjs'
 
 await onboarding(
@@ -63,7 +64,7 @@ await onboarding(
       }
     })
     await check('editing and saving email after hydration', async () => {
-      const email = page.getByRole('textbox', { name: /email/i })
+      const email = labeledInput(page, /email/i)
       const receipt = page
         .getByText(
           /\b(?:saved|updated|stored|changes applied|email changed|success(?:ful(?:ly)?)?|done|all set)\b/i,
