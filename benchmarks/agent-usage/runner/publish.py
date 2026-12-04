@@ -30,10 +30,15 @@ def prepare_viewer(viewer: Path) -> None:
     # the score key. Use the actual headline to label old and new runs.
     logs = viewer / "logs"
     listing = json.loads((logs / "listing.json").read_text())
+    names = {}
     scores = {}
     failure_classes = {}
     for filename, entry in listing.items():
-        if entry.get("task") != "anta_benchmark":
+        header = read_eval_log(logs / filename, header_only=True)
+        run_name = (header.eval.metadata or {}).get("run_name")
+        if isinstance(run_name, str) and run_name.strip():
+            names[filename] = run_name
+        if header.eval.task != "anta_benchmark":
             continue
         groups = {}
         for sample in read_eval_log_sample_summaries(logs / filename):
@@ -45,11 +50,12 @@ def prepare_viewer(viewer: Path) -> None:
             failure_classes[filename] = {key: sorted(groups[key]) for key in sorted(groups)}
         if not entry.get("primary_metric"):
             continue
-        results = read_eval_log(logs / filename, header_only=True).results
+        results = header.results
         if results and results.headline and results.headline.scorer == "benchmark_result":
             label = {"behavior": "Behavior", "result": "Full pass"}.get(results.headline.score)
             if label:
                 scores[filename] = {"label": label, "value": entry["primary_metric"]["value"]}
+    (viewer / "run-names.json").write_text(json.dumps(names))
     (viewer / "score-headlines.json").write_text(json.dumps(scores))
     (viewer / "sample-topics.json").write_text(json.dumps(failure_classes))
 

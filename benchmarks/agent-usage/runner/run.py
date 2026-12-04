@@ -208,7 +208,7 @@ def main():
     parser.add_argument("--name", help="Human-readable evaluation name")
     parser.add_argument("--no-publish", action="store_true", help="Keep the run local")
     parser.add_argument("--log-dir", type=Path, help="Parent directory for evaluation logs")
-    parser.add_argument("--tags", help="Additional comma-separated Inspect tags")
+    parser.add_argument("--tags", help="Comma-separated Inspect tags")
     parser.add_argument("--agent-model", help="Codex model (default: gpt-5.6-luna)")
     parser.add_argument("--model", help=argparse.SUPPRESS)
     parser.add_argument("-T", "--task-arg", action="append", default=[])
@@ -236,8 +236,9 @@ def main():
         remaining.extend(["--model", f"codex/{agent_model}"])
         log_parent = (args.log_dir or HERE / "logs").resolve()
         log_dir = log_parent / f"run-{uuid4().hex}"
-        tags = ",".join(filter(None, [name, args.tags]))
-        remaining += ["--tags", tags, "--metadata", f"run_name={name}"]
+        remaining += ["--metadata", f"run_name={json.dumps(name, ensure_ascii=False)}"]
+        if args.tags:
+            remaining += ["--tags", args.tags]
         onboarding = "cohort=onboarding" in args.task_arg
         inspect_action = "eval"
     elif args.action == "retry":

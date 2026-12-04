@@ -43,7 +43,8 @@ Use `--max-samples 4` to run up to four samples at once.
 The runner uses `gpt-5.6-luna` by default. Use `--agent-model <model>` to select another Codex model.
 Inspect labels the run `codex/<model>`. The Codex controller makes the model calls.
 For `suite.py`, use `-T agent_effort=<effort>` to override the model's default reasoning effort.
-Give each evaluation a `--name`. Inspect displays the name in its Tags column.
+Give each evaluation a `--name`. The published run list displays it in the Task column.
+Use `--tags` to add comma-separated labels. The runner adds no tags by default.
 The runner publishes each completed evaluation and retry to the configured Space.
 Use `--no-publish` only when a run needs to stay local. Record the reason.
 Inspect writes scores to a new directory under `logs/`. Coloph writes agent

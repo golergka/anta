@@ -11,7 +11,7 @@ from two_views import two_views_score
 from grade_explanation import explain_grade
 from inspect_ai import Task, eval
 from inspect_ai.dataset import Sample
-from inspect_ai.log import bundle_log_dir
+from inspect_ai.log import bundle_log_dir, read_eval_log
 from inspect_ai.solver import solver
 
 
@@ -70,7 +70,8 @@ class ScoringDisplayTest(unittest.TestCase):
                         dataset=[Sample(id=navigation, input="a"), Sample(id=status, input="b")],
                         solver=populate(), scorer=benchmark_result(),
                         headline_metric=benchmark.headline_metric, viewer=benchmark.viewer)
-            log = eval(task, model="mockllm/model", log_dir=str(logs), display="none")[0]
+            log = eval(task, model="mockllm/model", log_dir=str(logs), display="none",
+                       metadata={"run_name": "Baseline run"}, tags=["experiment"])[0]
             self.assertEqual(log.status, "success")
             scores = {item.name: item for item in log.results.scores}
             self.assertEqual(scores["result"].metrics["accuracy"].value, 0.5)
@@ -84,6 +85,12 @@ class ScoringDisplayTest(unittest.TestCase):
             self.assertTrue(all(sum(event.event == "score" for event in sample.events) == 1 for sample in log.samples))
             bundle_log_dir(log_dir=str(logs), output_dir=str(viewer))
             prepare_viewer(viewer)
+            names = json.loads((viewer / "run-names.json").read_text())
+            (filename, name), = names.items()
+            self.assertEqual(name, "Baseline run")
+            bundled_log = read_eval_log(viewer / "logs" / filename, header_only=True)
+            self.assertEqual(bundled_log.tags, ["experiment"])
+            self.assertEqual(bundled_log.eval.task, "anta_benchmark")
             headlines = json.loads((viewer / "score-headlines.json").read_text())
             self.assertEqual(list(headlines.values()), [{"label": "Behavior", "value": 0.75}])
             topics = json.loads((viewer / "sample-topics.json").read_text())

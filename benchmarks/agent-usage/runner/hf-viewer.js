@@ -54,6 +54,42 @@ function setText(element, text) {
   else element.textContent = text
 }
 
+function runFile(href) {
+  return href?.match(
+    /\/(?:tasks|logs|samples)\/([^/]+\.(?:eval|json))(?:\/|$)/,
+  )?.[1]
+}
+
+let runNames
+let requestedRunNames = false
+
+function showRunNames() {
+  if (!requestedRunNames) {
+    requestedRunNames = true
+    fetch(new URL('./run-names.json', location.href))
+      .then((response) => (response.ok ? response.json() : {}))
+      .then((names) => {
+        runNames = names
+        showRunNames()
+      })
+      .catch(() => {})
+  }
+  if (!runNames) return
+  for (const cell of document.querySelectorAll('[data-col-id="task"]')) {
+    const href = cell.closest('[role="row"][href]')?.getAttribute('href')
+    const file = runFile(href)
+    if (!Object.hasOwn(runNames, file)) continue
+    const name = runNames[file]
+    setText(cell.querySelector('span'), name)
+    cell.title = name
+  }
+  const file = runFile(location.hash)
+  if (!Object.hasOwn(runNames, file)) return
+  for (const id of ['task-title', 'task-title-collapsed']) {
+    setText(document.getElementById(id), runNames[file])
+  }
+}
+
 let headlines
 let requestedHeadlines = false
 
@@ -73,7 +109,7 @@ function formatTaskList() {
   if (!headlines) return
   for (const cell of cells) {
     const href = cell.closest('[role="row"][href]')?.getAttribute('href')
-    const file = href?.split('/tasks/')[1]?.split('/')[0]
+    const file = runFile(href)
     const score = Object.hasOwn(headlines, file) && headlines[file]
     const value = cell.firstElementChild
     if (!score || !value) continue
@@ -154,6 +190,7 @@ function showSampleFailureClasses() {
 }
 
 function formatBenchmarkScores() {
+  showRunNames()
   formatTaskList()
   showSampleFailureClasses()
   if (

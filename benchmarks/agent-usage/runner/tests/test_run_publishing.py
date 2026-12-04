@@ -143,15 +143,16 @@ class RunPublishing(unittest.TestCase):
             def evaluate(command, **kwargs):
                 log_dir = Path(command[command.index("--log-dir") + 1])
                 (log_dir / "new.eval").write_text("new")
-                self.assertEqual(command[command.index("--tags") + 1], "Baseline run,experiment")
-                self.assertIn("run_name=Baseline run", command)
+                self.assertEqual(command[command.index("--tags") + 1], "experiment,baseline")
+                self.assertIn('run_name="Baseline run"', command)
                 self.assertNotIn("HF_TOKEN", kwargs["env"])
                 self.assertEqual(kwargs["env"]["ANTA_BENCHMARK_MANIFEST"], '{"anta_commit": "test"}')
                 self.assertEqual(json.loads(kwargs["env"]["ANTA_BENCHMARK_RUNNER"])["runner_commit"], "runner-test")
                 self.assertEqual(command[command.index("--model") + 1], "codex/gpt-5.6-luna")
                 self.assertIn("agent_model=gpt-5.6-luna", command)
 
-            argv = ["run.py", "eval", "suite.py", "--name", "Baseline run", "--tags", "experiment", "--log-dir", directory]
+            argv = ["run.py", "eval", "suite.py", "--name", "Baseline run",
+                    "--tags", "experiment,baseline", "--log-dir", directory]
             with patch.object(sys, "argv", argv), patch.dict(os.environ, {"ANTA_HF_SPACE": "a/b", "HF_TOKEN": "secret"}), \
                  patch.object(run, "get_token", return_value="secret"), patch.object(run, "HfApi", return_value=api), \
                  patch.object(run, "load_dotenv"), patch.object(run, "host_auth", return_value=None), \
@@ -175,6 +176,8 @@ class RunPublishing(unittest.TestCase):
             def evaluate(command, **kwargs):
                 self.assertRegex(command[command.index("--log-dir") + 1], r"^hf://buckets/a/logs/runs/run-[0-9a-f]+$")
                 self.assertEqual(command[command.index("--log-shared") + 1], "10")
+                self.assertIn('run_name="Live"', command)
+                self.assertNotIn("--tags", command)
                 self.assertEqual(kwargs["env"]["HF_TOKEN"], "secret")
             def copy_logs(remote, local, token):
                 self.assertEqual(token, "secret")
