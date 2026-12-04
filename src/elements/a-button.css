@@ -14,6 +14,10 @@
   a[role="button"][data-anta],
   button[data-anta],
   input[data-anta]:is([type="reset"], [type="submit"]) {
+    & > a-tooltip[data-anta-button-tooltip]:not(:defined) {
+      display: none;
+    }
+
     --button-primary-fg: #ffffff;
 
     --bg-primary-disabled: light-dark(#ece9ec, #272329);

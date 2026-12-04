@@ -231,6 +231,24 @@ Text and number children receive the same label styling as the `label` prop.
 </Button>
 ```
 
+## Tooltip
+
+Set `tooltip` to show plain-text help on pointer hover or keyboard focus.
+Escape closes the tooltip and keeps focus on the button. The help text
+provides an accessible description. Give icon-only buttons an accessible name
+with `aria-label`.
+
+```tsx
+<Button icon="link" aria-label="Copy link" tooltip="Copies the share link" />
+```
+
+Disabled and loading buttons keep their usual pointer and keyboard behavior.
+For custom placement or rich content, use a `Tooltip` child. An
+explicit `Tooltip` child takes precedence over the prop.
+
+If you import elements individually, also import
+`@antadesign/anta/elements/a-tooltip` to show the tooltip.
+
 ## Underline
 
 Tertiary and quaternary buttons support solid, dashed, and dotted underlines.

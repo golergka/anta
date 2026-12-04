@@ -25,8 +25,12 @@ let server, origin
 const containmentEventTypes = []
 const components = consumerRoot ? "import {Tooltip, Button, Text, Steps, TabPanel, Select, SelectFaceted, Capture, isContainedEvent, configure} from '@antadesign/anta'" :
   `import {Tooltip, Button, Text, Steps, TabPanel, Select, SelectFaceted, Capture, isContainedEvent, configure} from '${source}/index'`
-const factory = `const app = (props = {}) => React.createElement(Button, {label: 'Save', 'aria-label': 'Save', 'aria-description': 'Saves your work'},
-  React.createElement(Tooltip, {id:'hint', delay:30, ...props}, props.content ?? 'Saves your work'))`
+const factory = `const app = ({buttonProps, explicit, ...props} = {}) => props.inDialog ? React.createElement(React.Fragment, null,
+  React.createElement(Button, {label:'Open settings', 'data-dialog-open':'settings'}),
+  React.createElement('a-dialog', {name:'settings', 'aria-label':'Settings'},
+    React.createElement(Button, {label:'Help', tooltip:'More information'}))) : React.createElement(Button,
+  buttonProps ?? {label: 'Save', 'aria-label': 'Save', 'aria-description': 'Saves your work'},
+  !buttonProps || explicit ? React.createElement(Tooltip, {id:'hint', delay:30, ...props}, props.content ?? 'Saves your work') : undefined)`
 const stepsFactory = `const stepsApp = (props = {}) => React.createElement(Steps, {
   orientation:'vertical', defaultValue:'1', label:'Release phases',
   options:Array.from({length:12},(_,i)=>({value:String(i),label:'Phase '+i,state:'completed'})), ...props,
@@ -57,7 +61,7 @@ async function compile(options) {
 }
 before(async () => {
   for (const mode of ['granular', 'bundle']) {
-    const entries = ['a-tooltip', 'a-capture', 'a-button', 'a-text', 'a-steps', 'a-tabs', 'a-tab', 'a-tabpanel', 'a-select', 'a-select-faceted', 'a-input', 'a-menu', 'a-menu-item', 'a-menu-group', 'a-menu-separator', 'a-icon', 'a-checkbox']
+    const entries = ['a-tooltip', 'a-capture', 'a-button', 'a-dialog', 'a-text', 'a-steps', 'a-tabs', 'a-tab', 'a-tabpanel', 'a-select', 'a-select-faceted', 'a-input', 'a-menu', 'a-menu-item', 'a-menu-group', 'a-menu-separator', 'a-icon', 'a-checkbox']
     const base = consumerRoot ? '@antadesign/anta' : source
     const contents = mode === 'bundle'
       ? `import '${base}/bundle'; ${consumerRoot || process.env.ANTA_TOOLTIP_PACKAGE_ROOT ? `import '${base}/bundle.css'` : ''}`
@@ -118,7 +122,10 @@ before(async () => {
     res.setHeader('Content-Security-Policy', policy)
     res.setHeader('Content-Type', `${url.pathname.endsWith('.js') ? 'text/javascript' : url.pathname.endsWith('.css') ? 'text/css' : 'text/html'}; charset=utf-8`)
     const renderer = (url.searchParams.has('containment') ? containmentRenderers : url.searchParams.has('steps') ? stepsRenderers : renderers).get(url.searchParams.get('framework') ?? 'React')
-    res.end(assets.get(url.pathname) ?? `<!doctype html><link rel="stylesheet" href="/${mode}.css"><link rel="stylesheet" href="/fixture.css"><script src="/boot.js"></script><main id="mount">${url.searchParams.has('ssr') ? renderer(url.searchParams.has('native') ? {contain:'native'} : {}) : ''}</main><a href="#after" id="after">After</a>`)
+    const props = url.searchParams.has('button-help') ? {buttonProps:{label:'Copy link', tooltip:'Copies the share link'}} :
+      url.searchParams.has('button-dialog') ? {inDialog:true} :
+      url.searchParams.has('native') ? {contain:'native'} : {}
+    res.end(assets.get(url.pathname) ?? `<!doctype html><link rel="stylesheet" href="/${mode}.css"><link rel="stylesheet" href="/fixture.css"><script src="/boot.js"></script><main id="mount">${url.searchParams.has('ssr') ? renderer(props) : ''}</main><a href="#after" id="after">After</a>`)
   })
   await new Promise(r=>server.listen(0,'127.0.0.1',r)); origin=`http://127.0.0.1:${server.address().port}`
   for (const engine of engines) {
@@ -153,6 +160,27 @@ const geometry=(page,selector='a-tooltip')=>page.locator(selector).evaluate(t=>{
 test.fast('React and Preact SSR keep Tooltip content authored without structural inline styles',()=>{
   for(const render of renderers.values()) {const html=render({});assert.match(html,/<a-tooltip/);assert.match(html,/aria-description="Saves your work"/);assert.doesNotMatch(html,/style=|part=|popover=/);assert.match(render({containEvents:true}),/contain-events(?:="")?(?=[ >])/);assert.doesNotMatch(render({containEvents:false}),/contain-events/);assert.match(render({containEvents:'native'}),/contain-events="native"/)}
 })
+test.fast('Button tooltip keeps consumer descriptions, disabled state, and explicit children', () => {
+  for (const render of renderers.values()) {
+    const buttonProps = {icon:'link', tooltip:'Copy the URL'}
+    const icon = render({buttonProps})
+    assert.match(icon, /aria-label="link"/)
+    assert.match(icon, /aria-description="Copy the URL"/)
+    assert.match(icon, /<a-tooltip [^>]*><span aria-hidden="true">Copy the URL<\/span><\/a-tooltip>/)
+    assert.doesNotMatch(icon, / tooltip=/)
+    const custom = render({buttonProps:{...buttonProps, 'aria-description':'Custom description'}})
+    assert.match(custom, /aria-description="Custom description"/)
+    for (const state of ['disabled', 'loading']) {
+      const unavailable = render({buttonProps:{...buttonProps, [state]:true}})
+      assert.match(unavailable, /aria-disabled="true"/)
+      assert.match(unavailable, /tabindex="-1"/i)
+      assert.doesNotMatch(unavailable, /<a-tooltip/)
+    }
+    const explicit = render({buttonProps, explicit:true, placement:'top'})
+    assert.match(explicit, /<a-tooltip [^>]*placement="top"/)
+    assert.doesNotMatch(explicit, /Copy the URL/)
+  }
+})
 test.fast('exported containment event types resist mutation',()=>{
   for(const types of containmentEventTypes) {
     assert.ok(Object.isFrozen(types))
@@ -172,6 +200,59 @@ test.fast('React and Preact SSR render vertical Steps without structural inline 
 })
 for(const engine of engines) for(const mode of ['granular','bundle']) {
   const name=`${engine.name()} ${mode}`
+  test.fast(`${name}: Button help dismisses before Dialog`, async t => {
+    const page = await pageFor(t, engine, mode, '&ssr&button-dialog')
+    await register(page, mode)
+    const trigger = page.getByRole('button', {name:'Open settings'})
+    const help = page.getByRole('button', {name:'Help', exact:true})
+    await trigger.click()
+    await page.waitForFunction(() => document.querySelector('a-tooltip').listening)
+    await help.focus()
+    await help.hover()
+    await waitOpen(page)
+    await page.keyboard.press('Escape')
+    await waitOpen(page, 'a-tooltip', false)
+    assert.equal(await help.isVisible(), true)
+    assert.equal(await help.evaluate(node => document.activeElement === node), true)
+    await page.keyboard.press('Escape')
+    await help.waitFor({state:'hidden'})
+    assert.equal(await trigger.evaluate(node => document.activeElement === node), true)
+  })
+  for (const framework of ['React', 'Preact']) test.fast(`${name} ${framework}: Button help opens on focus and hover without renaming the button`, async t => {
+    const page = await pageFor(t, engine, mode, `&ssr&button-help&framework=${framework}`)
+    const tip = page.locator('a-tooltip')
+    const button = page.getByRole('button', {name:'Copy link', exact:true})
+    assert.equal(await tip.isVisible(), false)
+    const ax = engine === chromium ? await page.context().newCDPSession(page) : undefined
+    const checkDescription = async () => {
+      assert.equal(await button.getAttribute('aria-description'), 'Copies the share link')
+      if (ax) {
+        const {nodes} = await ax.send('Accessibility.getFullAXTree')
+        const control = nodes.find(node => node.role?.value === 'button' && node.name?.value === 'Copy link')
+        assert.equal(control?.description?.value, 'Copies the share link')
+      }
+    }
+    await checkDescription()
+    await register(page, mode)
+    await page.evaluate(framework => import(`/${framework}.js`), framework)
+    await page.evaluate(() => {
+      window.serverButton = document.querySelector('a-button')
+      hydrateTooltip({buttonProps:{label:'Copy link', tooltip:'Copies the share link'}})
+    })
+    await page.waitForFunction(() => document.querySelector('a-tooltip').listening)
+    assert.equal(await page.evaluate(() => serverButton === document.querySelector('a-button')), true)
+    assert.deepEqual(await page.evaluate(() => recoverableErrors), [])
+    await page.keyboard.press('Tab')
+    await waitOpen(page)
+    await checkDescription()
+    await page.keyboard.press('Escape')
+    await waitOpen(page, 'a-tooltip', false)
+    assert.equal(await button.evaluate(node => document.activeElement === node), true)
+    await button.blur()
+    await button.hover()
+    await waitOpen(page)
+    assert.equal(await button.count(), 1)
+  })
   for(const framework of ['React','Preact']) test.fast(`${name} ${framework}: vertical Steps panels follow selection under strict CSP`,async t=>{
     const page=await pageFor(t,engine,mode,`&ssr&steps&framework=${framework}`)
     await page.evaluate(()=>window.serverSteps=document.querySelector('a-steps'))

@@ -119,6 +119,24 @@ Text and number children receive the same label styling as the `label` prop.
 </Button>
 ```
 
+## Tooltip
+
+Set `tooltip` to show plain-text help on pointer hover or keyboard focus.
+Escape closes the tooltip and keeps focus on the button. The help text
+provides an accessible description. Give icon-only buttons an accessible name
+with `aria-label`.
+
+```tsx
+<Button icon="link" aria-label="Copy link" tooltip="Copies the share link" />
+```
+
+Disabled and loading buttons keep their usual pointer and keyboard behavior.
+For custom placement or rich content, use a `Tooltip` child. An
+explicit `Tooltip` child takes precedence over the prop.
+
+If you import elements individually, also import
+`@antadesign/anta/elements/a-tooltip` to show the tooltip.
+
 ## Underline
 
 Tertiary and quaternary buttons support solid, dashed, and dotted underlines.
@@ -250,6 +268,7 @@ clipboard format explicit.
 | `tabIndex?` | number | 0 | Tab order. The button is keyboard-focusable by default (`0`) and becomes `-1` automatically while `disabled` or `loading` — `<a-button>` and `<a role="button">` aren't focusable without an explicit tabindex, and a loading button must stay out of the tab order so Enter/Space can't fire it mid-flight. |
 | `target?` | string | — | Anchor target. |
 | `tone?` | 'neutral' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'critical' \| (string & {}) | neutral | Semantic tone, or any literal CSS color (`'#ff1493'`, `'rebeccapurple'`) for a one-off custom tone. Primary uses the color as-is; secondary, tertiary, and quaternary take its hue and pin lightness/chroma to the brand curve so any input stays legible. |
+| `tooltip?` | string | — | Plain-text help for pointer hover and keyboard focus. Escape dismisses it. Use a `Tooltip` child for rich content or custom placement. Granular imports also need `@antadesign/anta/elements/a-tooltip`. |
 | `type?` | 'button' \| 'submit' \| 'reset' | — | Form submission type. |
 | `underline?` | 'solid' \| 'dashed' \| 'dotted' | — | Underline style. |
 | `underlineOnHover?` | boolean | — | Hide the underline at rest and reveal it on hover. |
@@ -344,6 +363,7 @@ take ownership of `onClick`.
 | `tabIndex?` | number | 0 | Tab order. The button is keyboard-focusable by default (`0`) and becomes `-1` automatically while `disabled` or `loading` — `<a-button>` and `<a role="button">` aren't focusable without an explicit tabindex, and a loading button must stay out of the tab order so Enter/Space can't fire it mid-flight. |
 | `target?` | string | — | Anchor target. |
 | `tone?` | 'neutral' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'critical' \| (string & {}) | neutral | Semantic tone, or any literal CSS color (`'#ff1493'`, `'rebeccapurple'`) for a one-off custom tone. Primary uses the color as-is; secondary, tertiary, and quaternary take its hue and pin lightness/chroma to the brand curve so any input stays legible. |
+| `tooltip?` | string | — | Plain-text help for pointer hover and keyboard focus. Escape dismisses it. Use a `Tooltip` child for rich content or custom placement. Granular imports also need `@antadesign/anta/elements/a-tooltip`. |
 | `type?` | 'button' \| 'submit' \| 'reset' | — | Form submission type. |
 | `underline?` | 'solid' \| 'dashed' \| 'dotted' | — | Underline style. |
 | `underlineOnHover?` | boolean | — | Hide the underline at rest and reveal it on hover. |

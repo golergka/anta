@@ -794,7 +794,13 @@ export class ATooltipElement extends HTMLElementBase {
   }
 
   private onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') this.hide() // Escape dismisses immediately
+    if (e.key !== 'Escape') return
+    // Keep a focused Button in its dialog when Escape dismisses its help.
+    if (this.shown && this.hasAttribute('data-anta-button-tooltip') &&
+        this.anchor && e.composedPath().includes(this.anchor)) {
+      e.preventDefault()
+    }
+    this.hide()
   }
 
   /** Open now if another tooltip is hot (skip delay), else (re)arm the delayed

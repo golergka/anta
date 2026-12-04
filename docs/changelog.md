@@ -3,6 +3,12 @@
 This page tracks changes that ship in `@antadesign/anta`. Documentation-only
 changes are not listed.
 
+## Unreleased
+
+### Added
+
+- [Button](/button/#tooltip) accepts plain-text help through the `tooltip` prop.
+
 ## 0.3.39 — November 22, 2026
 
 ### Added

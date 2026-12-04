@@ -5,6 +5,10 @@ changes are not listed.
 
 ## Unreleased
 
+### Added
+
+- [Button](/button/#tooltip) accepts plain-text help through the `tooltip` prop.
+
 ### Fixed
 
 - [Slider](/slider/) keeps committed drag values within the current bounds when they change mid-drag.

@@ -1,4 +1,4 @@
-import { hasButtonContent } from "../button-content"
+import { hasButtonContent, hasButtonTooltip } from "../button-content"
 import type { BaseProps } from "../general_types"
 import type { IconShape } from '../elements/a-icon.shapes'
 import { neutralToneAttr, toneStyle, roundStyle, roundAttr, wrapLabel } from "../anta_helpers"
@@ -28,6 +28,10 @@ export type BaseButtonProps = {
   loading?: boolean
   /** Disable the button. */
   disabled?: boolean
+  /** Plain-text help for pointer hover and keyboard focus. Escape dismisses it.
+   *  Use a `Tooltip` child for rich content or custom placement. Granular imports
+   *  also need `@antadesign/anta/elements/a-tooltip`. */
+  tooltip?: string
   /** Toggled-on / pressed state, e.g. for filter chips. */
   selected?: boolean
   /** Fully-round corners — a pill for text buttons, a circle for icon-only ones
@@ -160,6 +164,11 @@ export type ButtonProps = BaseButtonProps & PriorityMode & ContentMode & SubmitM
  * <Button label="Save" onClick={save} />
  * ```
  *
+ * @example Help for an icon-only button
+ * ```tsx
+ * <Button icon="link" aria-label="Copy link" tooltip="Copies the share link" />
+ * ```
+ *
  * @example Anchor styled as a button
  * ```tsx
  * <Button href="/docs" target="_blank" label="Read the docs" />
@@ -177,6 +186,7 @@ export const Button = ({
   size,
   loading,
   disabled,
+  tooltip,
   selected,
   round,
   onClick,
@@ -194,6 +204,7 @@ export const Button = ({
 }: ButtonProps) => {
   const toneAttr = neutralToneAttr(tone)
   const unavailable = disabled || loading
+  const help = typeof tooltip === 'string' && tooltip.trim() && !hasButtonTooltip(children) ? tooltip : undefined
   // A non-named tone is a literal CSS color: feed it to the element's oklch
   // derivation via the inline custom property (shared helper — see anta_helpers).
   const computedStyle = roundStyle(round, '--button-round', toneStyle(toneAttr, '--button-tone-source', style))
@@ -235,6 +246,7 @@ export const Button = ({
     // own `aria-label` (via ...rest) wins by spread order — that's the channel
     // ButtonCopy uses to name an icon-only copy button "Copy".
     'aria-label': isIconOnly ? icon : undefined,
+    'aria-description': help,
     class: className,
     style: computedStyle,
     onClick: unavailable ? undefined : onClick,
@@ -246,6 +258,11 @@ export const Button = ({
       {label != null && <a-button-label>{label}</a-button-label>}
       {wrapLabel(children, 'a-button-label')}
       {iconTrailing && <a-icon shape={iconTrailing} aria-hidden="true" />}
+      {help && !unavailable && (
+        <a-tooltip data-anta-button-tooltip="" aria-hidden="true">
+          <span aria-hidden="true">{help}</span>
+        </a-tooltip>
+      )}
     </>
   )
 
