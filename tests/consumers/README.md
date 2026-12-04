@@ -31,7 +31,7 @@ pnpm test:consumers --skip-build --keep-apps
 | Option | Behavior |
 | --- | --- |
 | `--framework all\|nextjs\|preact` | Select a framework; default `all`. |
-| `--mode all\|full\|granular` | Select the import strategy; default `all`. |
+| `--mode all\|full\|root\|granular` | Select the import strategy. The default is `all`. |
 | `--skip-build` | Reuse verified current package output and packaged docs. Use after workspace installation has already built them. |
 | `--keep-apps` | Keep temporary apps, installed dependencies, and the tarball for troubleshooting. |
 
@@ -48,6 +48,8 @@ Next.js builds always use Turbopack through `next build --turbopack`.
 | --- | --- |
 | `nextjs-full` | Bundle JS and CSS, App Router rendering, and hydration. |
 | `preact-full` | Bundle JS and CSS through Vite and `preact/compat`. |
+| `nextjs-root` | Root JSX and bundle CSS, including Steps SSR and hydration. |
+| `preact-root` | Root JSX and bundle CSS through Vite and `preact/compat`. |
 | `preact-granular-basic` | Tokens, reset, Button/Title/Tag UI entries, and root JSX wrappers. No composed CSS. |
 | `nextjs-granular` | Basic elements plus Steps and its primitives. Only Steps composed CSS. |
 | `preact-granular-composed` | Breadcrumbs, Steps, InputDate, Select, and SelectFaceted, with their explicit UI entries and primitives. |

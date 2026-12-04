@@ -54,7 +54,7 @@ export async function checkBrowser({ origin, artifacts, framework, mode, compose
     await page.getByRole('button', { name: 'Count: 3', exact: true }).waitFor();
     report.buttonCount = 3;
 
-    const steps = mode === 'granular' && (framework === 'nextjs' || composed);
+    const steps = (framework === 'nextjs' && (mode === 'root' || mode === 'granular')) || composed;
     if (steps) {
       report.marker = await page.locator('a-step-marker').first().evaluate(element => ({ width: element.getBoundingClientRect().width, height: element.getBoundingClientRect().height }));
       assert.deepEqual(report.marker, { width: 28, height: 28 });

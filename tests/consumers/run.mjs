@@ -16,15 +16,17 @@ const { values: options } = parseArgs({ options: {
   'skip-build': { type: 'boolean', default: false }, 'keep-apps': { type: 'boolean', default: false }, help: { type: 'boolean', default: false },
 } });
 if (options.help) {
-  console.log('Usage: pnpm test:consumers [--framework all|nextjs|preact] [--mode all|full|granular]\n       [--skip-build] [--keep-apps]\n\nManual production consumer checks. Next.js uses Turbopack. Reports: tests/consumers/.runs/');
+  console.log('Usage: pnpm test:consumers [--framework all|nextjs|preact] [--mode all|full|root|granular]\n       [--skip-build] [--keep-apps]\n\nManual production consumer checks. Next.js uses Turbopack. Reports: tests/consumers/.runs/');
   process.exit(0);
 }
-for (const [key, allowed] of Object.entries({ framework: ['all', 'nextjs', 'preact'], mode: ['all', 'full', 'granular'] })) {
+for (const [key, allowed] of Object.entries({ framework: ['all', 'nextjs', 'preact'], mode: ['all', 'full', 'root', 'granular'] })) {
   assert.ok(allowed.includes(options[key]), `${key} must be ${allowed.join(', ')}`);
 }
 const cases = [
   { name: 'nextjs-full', framework: 'nextjs', mode: 'full' },
   { name: 'preact-full', framework: 'preact', mode: 'full' },
+  { name: 'nextjs-root', framework: 'nextjs', mode: 'root' },
+  { name: 'preact-root', framework: 'preact', mode: 'root' },
   { name: 'preact-granular-basic', framework: 'preact', mode: 'granular' },
   { name: 'nextjs-granular', framework: 'nextjs', mode: 'granular' },
   { name: 'preact-granular-composed', framework: 'preact', mode: 'granular', composed: true },
@@ -89,7 +91,7 @@ async function checkCss(app, item, reports) {
   const css = (await Promise.all(files.map(path => readFile(path, 'utf8')))).join('\n');
   const layouts = Object.fromEntries(['a-breadcrumbs', 'a-input-date-time-container', 'a-select-leading', 'a-steps'].map(selector => [selector, css.includes(selector)]));
   for (const [selector, present] of Object.entries(layouts)) {
-    const expected = item.mode === 'full' || item.composed || (item.framework === 'nextjs' && selector === 'a-steps');
+    const expected = item.mode === 'full' || item.mode === 'root' || item.composed || (item.framework === 'nextjs' && selector === 'a-steps');
     assert.equal(present, !!expected, `${selector} CSS in ${item.name}`);
   }
   if (layouts['a-select-leading']) assert.equal([...css.matchAll(/a-select-chevron\[open\]/g)].length, 1, 'Shared Select styles are emitted once');
@@ -135,6 +137,7 @@ try {
     try {
       await cp(join(here, 'templates', item.framework), app, { recursive: true });
       if (item.mode === 'granular') await cp(join(here, 'variants', item.name), app, { recursive: true });
+      if (item.mode === 'root') await cp(join(here, 'variants', item.name), app, { recursive: true });
       await cp(tarball, join(app, tarballName));
       await run('npm', ['ci', '--no-audit', '--no-fund'], app, join(reports, 'install-framework.log'));
       await run('npm', ['install', '--no-save', '--package-lock=false', '--no-audit', '--no-fund', `./${tarballName}`], app, join(reports, 'install-anta.log'));

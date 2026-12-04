@@ -11,13 +11,14 @@ function bundleImports(paths) {
   return bundleSource(paths.map(path => `import '${path}'`).join('\n'))
 }
 
-function bundleSource(contents) {
+function bundleSource(contents, conditions) {
   return build({
     stdin: {
       contents,
       resolveDir: root,
     },
     bundle: true,
+    conditions,
     write: false,
     outfile: 'consumer.js',
     format: 'esm',
@@ -38,11 +39,16 @@ test('consumers can import every shipped element stylesheet through package expo
 })
 
 test('the complete JSX API can be bundled for a worker without CSS or browser elements', async () => {
-  const result = await bundleSource("export * from '@antadesign/anta'")
-  const inputs = Object.keys(result.metafile.inputs)
-  assert.deepEqual(inputs.filter(path => path.endsWith('.css')), [])
-  assert.deepEqual(inputs.filter(path => /dist\/elements\/a-[^.]+\.js$/.test(path)), [])
-  assert.ok(!result.outputFiles.some(file => file.path.endsWith('.css')))
+  const workerEntries = [
+    await bundleSource("export * from '@antadesign/anta'", ['worker']),
+    await bundleSource("export * from '@antadesign/anta/components'"),
+  ]
+  for (const result of workerEntries) {
+    const inputs = Object.keys(result.metafile.inputs)
+    assert.deepEqual(inputs.filter(path => path.endsWith('.css')), [])
+    assert.deepEqual(inputs.filter(path => /dist\/elements\/a-[^.]+(?:\.impl)?\.js$/.test(path)), [])
+    assert.ok(!result.outputFiles.some(file => file.path.endsWith('.css')))
+  }
 })
 
 const composedStyles = {

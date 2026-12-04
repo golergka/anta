@@ -11,7 +11,7 @@ on:
         description: Import strategy
         type: choice
         default: all
-        options: [all, full, granular]
+        options: [all, full, root, granular]
 permissions:
   contents: read
 jobs:

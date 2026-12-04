@@ -12,8 +12,22 @@
     "theme-antithesis-license.md"
   ],
   "packageManager": "pnpm@10.11.1",
+  "sideEffects": [
+    "./dist/*.js",
+    "./dist/components/*.js",
+    "./dist/elements/*.js",
+    "./src/**/*.ts",
+    "./src/**/*.tsx",
+    "**/*.css"
+  ],
   "exports": {
     ".": {
+      "types": "./dist/index.d.ts",
+      "worker": "./dist/index.js",
+      "browser": "./dist/browser/index.js",
+      "default": "./dist/index.js"
+    },
+    "./components": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
@@ -26,6 +40,7 @@
       "default": "./dist/elements/index.js"
     },
     "./elements/*.css": "./dist/elements/*.css",
+    "./elements/*.impl": null,
     "./elements/*": {
       "types": "./dist/elements/*.d.ts",
       "default": "./dist/elements/*.js"
@@ -64,7 +79,7 @@
     "build:css": "esbuild $(find src -name '*.css') --minify --outdir=dist --outbase=src && cp scripts/generate-icons.mjs dist/",
     "build:css:dev": "find src -name '*.css' | while IFS= read -r f; do d=\"dist/${f#src/}\"; mkdir -p \"$(dirname \"$d\")\"; cp \"$f\" \"$d\"; done && cp scripts/generate-icons.mjs dist/",
     "build:js": "esbuild $(find src \\( -name '*.ts' -o -name '*.tsx' \\) ! -name '*.d.ts') --outdir=dist --outbase=src --jsx=automatic --jsx-import-source=@antadesign/anta --format=esm --target=ES2022 --loader:.css=global-css",
-    "build:bundle": "node scripts/build-bundle.mjs",
+    "build:bundle": "node scripts/build-bundle.mjs && node scripts/build-browser-entry.mjs",
     "build:types": "tsc -p src/tsconfig.json",
     "build:docs": "pnpm --filter anta-site run docs:api && pnpm --filter anta-site run docs:pages && node scripts/generate-package-docs.mjs",
     "audit:contrast": "node scripts/audit-contrast.mjs",
