@@ -36,10 +36,15 @@ def explain_grade(grade, document=""):
             failures.append("Required Anta usage was not detected." + (f" Expected: {requirement}" if requirement else ""))
     if grade.get("behaviorScore", 1) != 1:
         checks = []
+        blocked = []
         diagnostics = grade.get("diagnostics", {})
         interaction_errors = diagnostics.get("interactionErrors", {})
+        blocked_checks = diagnostics.get("blockedChecks", {})
         for name, value in grade.get("steps", {}).items():
             if value is False:
+                if prerequisite := blocked_checks.get(name):
+                    blocked.append(f"Behavior check blocked: {name}. Prerequisite failed: {prerequisite}.")
+                    continue
                 reason = interaction_errors.get(name)
                 checks.append(f"{name} ({reason})" if reason else name)
             elif isinstance(value, dict):
@@ -55,8 +60,9 @@ def explain_grade(grade, document=""):
             checks.append(f"A browser action could not complete ({interaction_error})")
         if checks:
             failures.extend(f"Behavior check failed: {check}." for check in checks)
-        else:
+        elif not blocked:
             failures.append("Behavior checks did not all pass; the grader did not identify a specific failed check.")
+        failures.extend(blocked)
     for check in grade.get("diagnostics", {}).get("antaSetupFailures", []):
         message = f"Anta setup check failed: {check}."
         if message not in failures:

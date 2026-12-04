@@ -7,6 +7,22 @@ from grade_explanation import explain_grade
 
 
 class SourceViewTest(unittest.TestCase):
+    def test_reports_blocked_check_with_its_failed_prerequisite(self):
+        grade = {
+            "use": True,
+            "behaviorScore": 0,
+            "steps": {"Focus item": False, "Activate item": False},
+            "diagnostics": {"blockedChecks": {"Activate item": "Focus item"}},
+        }
+        self.assertEqual(explain_grade(grade), [
+            "Behavior check failed: Focus item.",
+            "Behavior check blocked: Activate item. Prerequisite failed: Focus item.",
+        ])
+        with tempfile.TemporaryDirectory() as temp:
+            write_source_view(Path(temp), {}, [], grade=grade)
+            page = (Path(temp) / "index.html").read_text()
+            self.assertIn("Activate item — prerequisite: Focus item</td><td>Blocked", page)
+
     def test_highlights_source_without_executing_html(self):
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp)

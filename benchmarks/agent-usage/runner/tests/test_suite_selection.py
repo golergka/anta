@@ -27,7 +27,18 @@ class SuiteSelection(unittest.TestCase):
         self.assertTrue(tabs.metadata["application_behavior"])
         solver.assert_called_once_with(
             None, suite.verify, effort="low", starters=None, onboarding=False, timeout=180,
+            developer_instructions=suite.SHARED_INSTRUCTIONS,
         )
+
+    def test_naming_the_package_changes_only_the_shared_instruction(self):
+        with patch.object(suite, "isolated_codex", wraps=suite.isolated_codex) as solver:
+            baseline = suite.anta_benchmark(cohort="onboarding")
+            comparison = suite.anta_benchmark(cohort="onboarding", name_anta_package=True)
+        self.assertEqual(list(baseline.dataset), list(comparison.dataset))
+        original, named = (dict(call.kwargs) for call in solver.call_args_list)
+        self.assertEqual(original.pop("developer_instructions"), suite.SHARED_INSTRUCTIONS)
+        self.assertEqual(named.pop("developer_instructions"), suite.PACKAGE_INSTRUCTIONS)
+        self.assertEqual(original, named)
 
     def test_failure_class_catalog_covers_each_runnable_sample(self):
         self.assertEqual(set(suite.SAMPLE_ATTRIBUTION), {

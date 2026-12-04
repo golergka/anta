@@ -149,8 +149,8 @@ A fallback locator can exercise behavior. It gives no credit for the
 required accessible name, role, or description.
 
 If one check blocks later behavior, record the failed prerequisite. Keep
-the dependent requirements in the score. Treat them as blocked when
-explaining the result.
+the dependent requirements in the score. Use `note('blockedChecks', ...)` to
+map each blocked check name to its failed prerequisite.
 
 Let unexpected exceptions reach Inspect as execution errors. Examples
 include an invalid selector, a programming error, and a browser that

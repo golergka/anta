@@ -279,7 +279,10 @@ def overlay_workspace(worker, directory, *, app_files=False):
 
 
 @solver
-def isolated_codex(agent_model, verify, timeout=180, *, effort=None, starters=None, onboarding=False):
+def isolated_codex(
+    agent_model, verify, timeout=180, *, effort=None, starters=None, onboarding=False,
+    developer_instructions=SHARED_INSTRUCTIONS,
+):
     async def solve(state, generate):
         global shared_server
         controller = os.getenv("ANTA_CONTROLLER")
@@ -307,12 +310,12 @@ def isolated_codex(agent_model, verify, timeout=180, *, effort=None, starters=No
             state.metadata.update(json.loads(os.environ["ANTA_BENCHMARK_RUNNER"]))
             state.metadata.update(
                 inference="chatgpt", worker=worker, controller=controller,
-                developer_instructions=SHARED_INSTRUCTIONS,
+                developer_instructions=developer_instructions,
                 package_setup="registry" if onboarding else "preinstalled",
                 anta_setup=mode,
             )
             async with executor_connection(controller, worker) as url:
-                client = shared_server.client(worker, url, developer_instructions=SHARED_INSTRUCTIONS)
+                client = shared_server.client(worker, url, developer_instructions=developer_instructions)
                 run = codex_solver(
                     cwd=WORKSPACE,
                     records=HERE / "agent-runs",

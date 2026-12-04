@@ -5,6 +5,7 @@ from inspect_ai.dataset import Sample
 from inspect_ai.scorer import CORRECT, INCORRECT, Score, Scorer, accuracy, mean, scorer
 from inspect_ai.viewer import TaskSamplesColumn, TaskSamplesView, ViewerConfig
 
+from app_server import PACKAGE_INSTRUCTIONS, SHARED_INSTRUCTIONS
 from grading import SAMPLES, agent_prompt, verify
 from sample_attribution import SAMPLE_ATTRIBUTION, setup_mode
 from workspace import isolated_codex
@@ -139,6 +140,7 @@ def anta_benchmark(
     cohort: str | None = None,
     agent_effort: str | None = None,
     failure_class: str | list[str] | None = None,
+    name_anta_package: bool = False,
 ):
     if isinstance(failure_class, str):
         failure_class = failure_class.split(",")
@@ -185,6 +187,7 @@ def anta_benchmark(
         solver=isolated_codex(
             agent_model, verify, effort=agent_effort, starters=starters,
             onboarding=cohort == "onboarding", timeout=300 if cohort == "onboarding" else 180,
+            developer_instructions=PACKAGE_INSTRUCTIONS if name_anta_package else SHARED_INSTRUCTIONS,
         ),
         scorer=benchmark_result(),
         headline_metric="benchmark_result.behavior",

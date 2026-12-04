@@ -1,0 +1,9 @@
+{
+  "use": true,
+  "behaviorScore": 0.3333333333333333,
+  "steps": {
+    "Keyboard opens the actions menu and focuses Duplicate": false,
+    "The open menu offers Rename, Duplicate, and Archive": true,
+    "Enter activates Duplicate": false
+  }
+}

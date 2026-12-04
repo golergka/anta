@@ -211,6 +211,10 @@ uv run --locked python run.py eval --name "Anta onboarding" suite.py \
   -T cohort=onboarding --max-samples 2
 ```
 
+To test package discovery, add `-T name_anta_package=true` to an onboarding run.
+This adds the npm package name to the shared developer instructions.
+Use the same sample, Anta revision, model, and effort for the comparison.
+
 To check all three package managers and the onboarding fixtures without inference:
 
 ```sh

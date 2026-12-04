@@ -1,0 +1,8 @@
+{
+  "use": true,
+  "behaviorScore": 0.5,
+  "steps": {
+    "The disabled Region keeps its visible value": false,
+    "Submit includes the enabled country and omits Region": true
+  }
+}

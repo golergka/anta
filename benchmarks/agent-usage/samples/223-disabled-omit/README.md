@@ -15,7 +15,9 @@ The grader records these behavior checks:
 - The disabled Region keeps its visible value.
 - Submit includes the enabled country and omits Region.
 
-Anta use requires two registered Anta Menus in the form.
+Anta use requires a registered Anta menu associated with each selector.
+The Region check reads the named control. The receipt can explain why Region
+is absent, and the submit control can use another label.
 
 ## Expected failure
 
@@ -39,3 +41,6 @@ Inspect run `2026-12-01T08-14-47-00-00_anta-draft-trial_KuSHbJAF7RM48fTLL7kqNF.e
 [Reference pass](fixtures/pass/) reports the enabled country and omits Region.
 
 The [native fixture](fixtures/fail-native-use/) verifies behavior independently of Anta use.
+[Receipt prose](fixtures/pass-receipt-prose/) uses a different submit label and
+explains the omission. [Westfield](fixtures/fail-westfield/) checks the exact
+label. [Wrong Region](fixtures/fail-wrong-region/) puts West in a separate field.
