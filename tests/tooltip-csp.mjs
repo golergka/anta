@@ -79,7 +79,7 @@ before(async () => {
     const alias = {...jsxAlias, ...(react ? consumerRoot ? {} : {react:process.env.ANTA_TOOLTIP_REACT_ROOT?requireReact.resolve('react'):resolve('node_modules/react')} : {react:preactCompat})}
     const result = await compile({stdin:{contents:`import React from 'react'; ${components};
       ${react ? "import {renderToString} from 'react-dom/server'" : "import renderToString from 'preact-render-to-string'"};
-      export {CONTAINED_EVENT_TYPES} from '${consumerRoot ? '@antadesign/anta/event-containment' : source+'/event-containment'}';
+      export {CONTAINED_EVENT_TYPES} from '${consumerRoot ? '@antadesign/anta/event-containment.js' : source+'/event-containment'}';
       ${factory}; ${stepsFactory}; ${containmentFactory}; export const render = props => renderToString(app(props));
       export const renderSteps = props => renderToString(stepsApp(props));
       export const renderContainment = props => renderToString(containmentApp(props));`, resolveDir}, platform:'node', format:'cjs',
