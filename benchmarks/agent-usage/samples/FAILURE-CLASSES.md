@@ -7,7 +7,7 @@ or a comparison with a reference implementation to identify why.
 | Class | What the agent failed to do | Example |
 | --- | --- | --- |
 | `component-choice` | Choose a library primitive that fits the requested behavior. | [Two views](01-two-views/) builds a button row in place of the tabs primitive. |
-| `package-integration` | Make the chosen library capability available and operational in the host app. | [Name editor](193-autofocus-rerender/) fails to render because it imports a private stylesheet path. |
+| `onboarding` | Install Anta when needed and make its components operational through the correct imports, styles, and registration. | [Upload](onboarding-upload/) tests installation and bundle setup. [Menu](170-menu-registration/) tests registration with Anta already installed. |
 | `component-contract` | Preserve the guarantees of an available primitive through its public interface and supported composition. | [Card heading](04-card-regions/) recreates the heading in the body instead of using the Card's public regions. |
 
 Record app-owned behavior separately. The app can fail to implement its own
@@ -31,6 +31,9 @@ show the two causes independently.
 The catalog also supplies the setup policy. For current runs, the controlled
 editor starts with Anta activated so that the agent can reach the state
 interaction. See [Set up Anta for the task](../AGENTS.md#set-up-anta-for-the-task).
+
+The onboarding failure class covers setup mistakes in any cohort. The
+`onboarding` cohort selects the samples that start without Anta installed.
 
 Add a class only when a check, fixture, or replay can distinguish that cause.
 When a class does not apply, leave it out. Record new attribution evidence

@@ -39,7 +39,7 @@ class SuiteSelection(unittest.TestCase):
                 self.assertIsInstance(record["application_behavior"], bool)
                 self.assertTrue(classes, "Every sample must test Anta use")
                 self.assertLessEqual(
-                    set(classes), {"component-choice", "package-integration", "component-contract"},
+                    set(classes), {"component-choice", "onboarding", "component-contract"},
                 )
                 self.assertEqual(classes, sorted(set(classes)))
 
@@ -69,11 +69,11 @@ class SuiteSelection(unittest.TestCase):
         baseline = suite.anta_benchmark(cohort="baseline")
         expected = [
             sample for sample in baseline.dataset
-            if {"package-integration", "component-contract"}.issubset(sample.metadata["failure_classes"])
+            if {"onboarding", "component-contract"}.issubset(sample.metadata["failure_classes"])
         ]
         self.assertTrue(expected)
         self.assertLess(len(expected), len(baseline.dataset))
-        for selection in ("package-integration, component-contract", ["package-integration", "component-contract"]):
+        for selection in ("onboarding, component-contract", ["onboarding", "component-contract"]):
             with self.subTest(selection=selection):
                 selected = suite.anta_benchmark(cohort="baseline", failure_class=selection)
                 self.assertEqual(list(selected.dataset), expected)
@@ -81,8 +81,16 @@ class SuiteSelection(unittest.TestCase):
     def test_failure_class_filter_rejects_unknown_and_empty_matches(self):
         with self.assertRaisesRegex(ValueError, "Unknown failure class.*unknown"):
             suite.anta_benchmark(failure_class="unknown")
-        with self.assertRaisesRegex(ValueError, "No samples.*package-integration"):
-            suite.anta_benchmark(failure_class="package-integration")
+        with self.assertRaisesRegex(ValueError, "No samples.*onboarding"):
+            suite.anta_benchmark(failure_class="onboarding")
+
+    def test_onboarding_class_covers_installation_and_registration(self):
+        installs = suite.anta_benchmark(cohort="onboarding")
+        filtered = suite.anta_benchmark(cohort="onboarding", failure_class="onboarding")
+        self.assertEqual(list(installs.dataset), list(filtered.dataset))
+
+        preinstalled = suite.anta_benchmark(cohort="baseline", failure_class="onboarding")
+        self.assertIn("170-menu-registration", {sample.id for sample in preinstalled.dataset})
 
     def test_existing_project_starters_require_the_explicit_cohort(self):
         greenfield = suite.anta_benchmark()

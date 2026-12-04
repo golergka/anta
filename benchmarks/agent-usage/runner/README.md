@@ -139,15 +139,16 @@ existing-project prompt variant, pass both `-T cohort=existing-project` and
 
 The sample's **Info → Metadata** section lists the [failure classes](../samples/FAILURE-CLASSES.md)
 that each sample tests. Keep the cohort and context settings for the experiment.
-Run this command to select samples that test both package integration and the component contract.
+Run this command to select samples that test both onboarding and component contracts.
 
 ```sh
-uv run --locked python run.py eval --name "Package integration and component contracts" \
-  suite.py -T cohort=baseline -T failure_class=package-integration,component-contract
+uv run --locked python run.py eval --name "Onboarding and component contracts" \
+  suite.py -T cohort=baseline -T failure_class=onboarding,component-contract
 ```
 
 Use one class to select any sample in that class. Run names and tags still
 identify the whole evaluation.
+Use `-T cohort=onboarding -T failure_class=onboarding` to select the installation samples.
 
 ## Reproduce exploration failures
 

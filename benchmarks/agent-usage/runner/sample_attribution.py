@@ -15,6 +15,6 @@ def setup_mode(sample_id: str) -> str:
         return "agent-managed"
     if "setup" in sample:
         return sample["setup"]
-    if sample_id.startswith("onboarding-") or "package-integration" in sample["failure_classes"]:
+    if "onboarding" in sample["failure_classes"]:
         return "agent-managed"
     return "preconfigured"

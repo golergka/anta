@@ -25,6 +25,7 @@ JavaScript, TypeScript, or CSS. The `pnpm lint` command checks their formatting.
 - For each runnable sample, record its tested failure classes in
   `samples/failure-classes.json`. Use the [class definitions](samples/FAILURE-CLASSES.md).
   Assign a class when a grader or fixture can establish a library-use mistake.
+  Use `onboarding` if the sample tests installation, imports, styles, or registration.
   Mark application behavior separately.
 - Start with the smallest greenfield task that preserves the production decision.
   Keep the request's level of detail. Remove unrelated screens, branding, and
@@ -46,10 +47,10 @@ JavaScript, TypeScript, or CSS. The `pnpm lint` command checks their formatting.
 
 | Task intent | Starting state | Set `setup` in the catalog |
 | --- | --- | --- |
-| Component choice or contract | The runner preloads Anta and its styles. The agent builds the interface. | Omit it. Set `preconfigured` if the sample also has a historical integration failure. |
-| Package integration | Anta is installed. The agent sets it up or works with the existing starter. | Omit it to accept a working route. |
+| Component choice or contract | The runner preloads Anta and its styles. The agent builds the interface. | Omit it. Set `preconfigured` if the sample also has a historical onboarding failure. |
+| Onboarding with Anta installed | The agent sets up Anta or works with the existing starter. | Omit it to accept a working route. |
 | Required import route | The agent installs or uses Anta via the route in the task. | Set `bundle` or `granular`. |
-| Onboarding | Anta is absent. The agent installs it from the benchmark registry. | Set a route only if the task requires one. |
+| Onboarding with installation | Anta is absent. The agent installs it from the benchmark registry. | Set a route only if the task requires one. |
 
 Use `samples/failure-classes.json` for the optional setting. Keep the setup
 constant across variants of one sample. Leave the UI empty for greenfield tasks.
