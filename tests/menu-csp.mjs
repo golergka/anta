@@ -49,6 +49,11 @@ before(async()=>{
       window.hydrateMenu=()=>{configure(React.createElement,React.Fragment,React,{hydratingEvents:true});${react?"root=hydrateRoot(document.querySelector('#mount'),app({open:false,...handlers('first')}),{onRecoverableError:e=>recoverableErrors.push(e.message)})":"hydrate(app({open:false,...handlers('first')}),document.querySelector('#mount'))"}};
       window.renderMenu=(props={},version='second')=>commit(app({...handlers(version),...props}));
       window.noHandlers=()=>commit(app({}));window.unmountMenu=()=>commit(null);
+      window.renderComposed=(bad=false)=>commit(h(React.Fragment,null,
+        h('button',{id:'unrelated'},'Unrelated'),
+        h(Menu,{id:'menu',trigger:bad===true?null:bad==='multiple'?h(React.Fragment,null,h('button',{id:'first'},'First'),h('button',{id:'second'},'Second')):h(Button,{id:'trigger',label:'Actions'})},
+          h(MenuItem,{id:'alpha',label:'Alpha'}),
+          h(MenuItem,{id:'parent',label:'More',submenu:true},h(Menu,{id:'child'},h(MenuItem,{id:'leaf',label:'Leaf'}))))));
       const EmptyTrigger=props=>h(Button,{...props,label:'Assign'});
       const SelectedTrigger=props=>h(Button,{...props,label:'Alice'});
       window.renderTriggerDemo=(kind,compact=true)=>{
@@ -263,6 +268,19 @@ for(const engine of engines)for(const mode of ['granular','bundle']){
       assert.equal(await page.evaluate(()=>document.querySelector('#trigger')===originalTrigger),kind==='stable')
       await page.locator('#trigger').click();await page.waitForFunction(()=>document.querySelector('a-menu').isOpen);await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('a-menu').isOpen)
     }
+  })
+  for(const framework of ['React','Preact'])test(`${name}: ${framework} composed trigger isolates its anchor and supports keyboard and submenu`,{tier:mode==='granular'?'fast':'slow'},async t=>{
+    const page=await pageFor(t,engine,mode);await register(page,mode);await page.evaluate(framework=>import(`/${framework}.js`),framework)
+    await page.evaluate(()=>renderComposed());await page.waitForFunction(()=>document.querySelector('#menu')?.listening)
+    assert.equal(await page.locator('#menu').evaluate(el=>el.triggerAnchor.id),'trigger')
+    await page.locator('#trigger').click();await shown(page);await page.keyboard.press('Escape');await shown(page,false);assert.equal(await page.evaluate(()=>document.activeElement.id),'trigger')
+    await page.keyboard.press('ArrowDown');await shown(page);assert.equal(await page.evaluate(()=>document.activeElement.id),'alpha')
+    await page.keyboard.press('ArrowDown');await page.keyboard.press('ArrowRight');await shown(page,true,'#child');await page.keyboard.press('Escape');await shown(page,false,'#child');assert.equal(await page.evaluate(()=>document.activeElement.id),'parent')
+    await page.keyboard.press('Escape');await shown(page,false);assert.equal(await page.evaluate(()=>document.activeElement.id),'trigger')
+    await page.evaluate(()=>renderComposed(true));await page.waitForFunction(()=>!document.querySelector('#trigger'));assert.equal(await page.locator('#menu').evaluate(el=>el.triggerAnchor),null)
+    await page.locator('#unrelated').click();assert.equal(await page.locator('#menu').evaluate(el=>el.isOpen),false)
+    await page.evaluate(()=>renderComposed('multiple'));await page.waitForFunction(()=>document.querySelector('#second'));assert.equal(await page.locator('#menu').evaluate(el=>el.triggerAnchor),null)
+    await page.locator('#second').click();assert.equal(await page.locator('#menu').evaluate(el=>el.isOpen),false)
   })
   test.fast(`${name}: controlled updates and cancelable requests never apply optimistically`,async t=>{
     const page=await pageFor(t,engine,mode);await mount(page,raw('state="closed"'));await register(page,mode)

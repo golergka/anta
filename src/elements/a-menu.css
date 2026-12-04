@@ -2,6 +2,10 @@
 @layer anta.reset, anta.components, anta.theme;
 
 @layer anta.components {
+  span[data-anta-menu-composition] {
+    display: contents;
+  }
+
   a-menu:not(:defined) {
     display: none;
   }

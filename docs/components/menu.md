@@ -1,8 +1,8 @@
 # Menu
 
-A dropdown or context menu that anchors to a target. Place
-`<Menu>` immediately after the trigger — a button, an icon, a whole region —
-and it opens on click, positions itself with room-aware flipping, and dismisses
+A dropdown or context menu that anchors to a target. Pass a focusable trigger
+to `trigger`, or place `<Menu>` immediately after the trigger. It opens on click,
+positions itself with room-aware flipping, and dismisses
 on outside-click, `Escape`, or scroll. Rows are dedicated **`MenuItem`s** (not
 buttons), with optional leading icons, trailing keyboard hints, separators,
 grouped sections, and nested submenus.
@@ -22,7 +22,13 @@ open with `event.preventDefault()`. You can also keep a `ref` and call
 
 ## Dropdown from a button
 
-Render `<Menu>` right after the trigger element. A `MenuItem` takes a leading
+Pass one focusable element to `trigger`. Menu renders it with the menu, handles
+opening, and returns focus to it after Escape. The composed form uses a
+`display: contents` span around both elements. For markup that cannot contain a
+span, place the menu immediately after its trigger instead. Use a direct nested
+`Menu` without `trigger` for a submenu.
+
+A `MenuItem` takes a leading
 `icon`, a `label` (or `children`), and a trailing `kbd` hint. Selecting an item
 closes the menu and fires its `onSelect(event, { value, label })`; `Escape` or an
 outside click dismisses without selecting. Give items a `value` to route a single
@@ -34,8 +40,7 @@ from a nested submenu.
 // One handler, keyed by each item's `value`.
 const onSelect = (e, { value }) => act(value)
 
-<Button>Actions</Button>
-<Menu>
+<Menu trigger={<Button>Actions</Button>}>
   <MenuItem icon="edit" label="Edit" kbd="⌘E" value="edit" onSelect={onSelect} />
   <MenuItem icon="copy" label="Duplicate" kbd="⌘D" value="duplicate" onSelect={onSelect} />
   <MenuItem icon="download" label="Export" value="export" onSelect={onSelect} />
@@ -495,6 +500,7 @@ or do nothing to reject. (Submenus are always uncontrolled, regardless of `open`
 | `role?` | string | menu | ARIA role of the menu surface. |
 | `round?` | boolean \| number \| string | — | Round the menu container to a 20px radius. A `number` (px) or CSS length string sets a custom container radius. Items use the container radius minus `inset`, clamped to zero. Nested submenus inherit the container radius unless they set their own `round` value. |
 | `stopPropagation?` | boolean \| string \| string[] | — | Contain events so they don't bubble out of the menu to ancestor handlers (e.g. a clickable row the menu sits in). Selecting an item is always contained; this extends it to whole event types. `true` contains `click`; pass an event name or list (`"click pointerdown"`) to contain those. |
+| `trigger?` | ReactElement | — | Render one focusable trigger element together with this menu. Menu uses the trigger as its anchor. Omit for a menu anchored to its previous sibling or for a direct MenuItem submenu. |
 
 ## MenuItem props
 

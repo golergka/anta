@@ -634,6 +634,11 @@ export class AMenuElement extends HTMLElementBase {
     // `closest('a-menu-item')` here bound such a menu to the wrong ancestor item,
     // so it never opened from its real trigger.)
     const parent = this.parentElement
+    if (parent?.matches('span[data-anta-menu-composition]')) {
+      return parent.children.length === 2 && parent.lastElementChild === this
+        ? this.previousElementSibling as HTMLElement | null
+        : null
+    }
     if (parent && isMenuItemEl(parent)) return parent
     return this.previousElementSibling as HTMLElement | null
   }

@@ -3,6 +3,10 @@ import { useNativeEventProps } from '../native-event-props'
 import type { BaseProps } from '../general_types'
 
 export interface MenuProps extends BaseProps {
+  /** Render one focusable trigger element together with this menu. Menu uses
+   * the trigger as its anchor. Omit for a menu anchored to its previous sibling
+   * or for a direct MenuItem submenu. */
+  trigger?: React.ReactElement
   /** Preferred placement relative to the trigger. `bottom` / `top` place the menu
    *  below / above; `right` / `left` place it beside (like a submenu flyout). The
    *  cross-axis suffix (`-start` / `-end`) aligns the near / far edges, and no suffix
@@ -114,6 +118,7 @@ type StateChangeEvent =
  * ```
  */
 export const Menu = ({
+  trigger,
   placement,
   context,
   coord,
@@ -144,7 +149,7 @@ export const Menu = ({
       : undefined,
     onactivedescendant,
   })
-  return (
+  const menu = (
     <a-menu
       // 'bottom-start' is the implicit default — emit no DOM attribute.
       placement={placement && placement !== 'bottom-start' ? placement : undefined}
@@ -177,4 +182,5 @@ export const Menu = ({
       {children}
     </a-menu>
   )
+  return trigger === undefined ? menu : <span data-anta-menu-composition="">{trigger}{menu}</span>
 }

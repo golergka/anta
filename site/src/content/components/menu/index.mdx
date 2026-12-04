@@ -21,9 +21,9 @@ import { Menu, MenuItem, MenuSeparator, MenuGroup, Button, Input, Tag } from '@a
 
 # Menu
 
-A dropdown or context menu that anchors to a target. Place
-`<Menu>` immediately after the trigger — a button, an icon, a whole region —
-and it opens on click, positions itself with room-aware flipping, and dismisses
+A dropdown or context menu that anchors to a target. Pass a focusable trigger
+to `trigger`, or place `<Menu>` immediately after the trigger. It opens on click,
+positions itself with room-aware flipping, and dismisses
 on outside-click, `Escape`, or scroll. Rows are dedicated **`MenuItem`s** (not
 buttons), with optional leading icons, trailing keyboard hints, separators,
 grouped sections, and nested submenus.
@@ -59,7 +59,13 @@ open with `event.preventDefault()`. You can also keep a `ref` and call
 <Columns reverse>
 <Col>
 
-Render `<Menu>` right after the trigger element. A `MenuItem` takes a leading
+Pass one focusable element to `trigger`. Menu renders it with the menu, handles
+opening, and returns focus to it after Escape. The composed form uses a
+`display: contents` span around both elements. For markup that cannot contain a
+span, place the menu immediately after its trigger instead. Use a direct nested
+`Menu` without `trigger` for a submenu.
+
+A `MenuItem` takes a leading
 `icon`, a `label` (or `children`), and a trailing `kbd` hint. Selecting an item
 closes the menu and fires its `onSelect(event, { value, label })`; `Escape` or an
 outside click dismisses without selecting. Give items a `value` to route a single
@@ -71,8 +77,7 @@ from a nested submenu.
 <Col>
 
 <Preview>
-  <Button>Actions</Button>
-  <Menu>
+  <Menu trigger={<Button>Actions</Button>}>
     <MenuItem icon="edit" label="Edit" kbd="⌘E" />
     <MenuItem icon="copy" label="Duplicate" kbd="⌘D" />
     <MenuItem icon="download" label="Export" />
@@ -85,8 +90,7 @@ from a nested submenu.
 // One handler, keyed by each item's `value`.
 const onSelect = (e, { value }) => act(value)
 
-<Button>Actions</Button>
-<Menu>
+<Menu trigger={<Button>Actions</Button>}>
   <MenuItem icon="edit" label="Edit" kbd="⌘E" value="edit" onSelect={onSelect} />
   <MenuItem icon="copy" label="Duplicate" kbd="⌘D" value="duplicate" onSelect={onSelect} />
   <MenuItem icon="download" label="Export" value="export" onSelect={onSelect} />
