@@ -1,6 +1,7 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:net'
+import { once } from 'node:events'
 import {
   addSharedChecks,
   isInteractionFailure,
@@ -8,6 +9,8 @@ import {
 } from './browser.mjs'
 import { validateUse } from './use-checks.mjs'
 import { createCheck } from './suite.mjs'
+import { unavailableRenderer } from './renderer-spy.mts'
+import { attachServerRendererSpy } from './server-renderer-spy.mts'
 
 export class SubmissionBuildError extends Error {}
 
@@ -57,13 +60,39 @@ export async function productionApp(mode, run) {
     mode === 'next'
       ? ['start', '-H', '127.0.0.1', '-p', port]
       : ['preview', '--host', '127.0.0.1', '--port', port, '--strictPort']
-  const server = spawn(`./node_modules/.bin/${command}`, args, {
-    cwd: '/workspace',
-    env,
-    stdio: 'ignore',
-  })
+  const spawnServer = (inspect = false) =>
+    spawn(
+      inspect ? process.execPath : `./node_modules/.bin/${command}`,
+      inspect
+        ? [
+            '--inspect-brk=127.0.0.1:0',
+            './node_modules/next/dist/bin/next',
+            ...args,
+          ]
+        : args,
+      {
+        cwd: '/workspace',
+        env,
+        stdio: inspect ? ['ignore', 'ignore', 'pipe'] : 'ignore',
+      },
+    )
+  let server = spawnServer(mode === 'next')
+  let serverRenderer
   const origin = `http://127.0.0.1:${port}`
   try {
+    if (mode === 'next') {
+      try {
+        serverRenderer = await attachServerRendererSpy(server)
+      } catch {
+        if (server.exitCode === null && server.signalCode === null) {
+          const exited = once(server, 'exit')
+          server.kill()
+          await exited
+        }
+        server = spawnServer()
+        serverRenderer = { snapshot: unavailableRenderer, close() {} }
+      }
+    }
     for (let attempt = 0; attempt < 100; attempt++) {
       if (
         // Any HTTP response establishes readiness. Grade the submitted page
@@ -79,12 +108,13 @@ export async function productionApp(mode, run) {
           () => false,
         )
       )
-        return await run(origin)
+        return await run(origin, serverRenderer?.snapshot)
       if (server.exitCode !== null) break
       await new Promise((resolve) => setTimeout(resolve, 100))
     }
     throw new Error('The production server did not start')
   } finally {
+    serverRenderer?.close()
     server.kill()
   }
 }
@@ -98,8 +128,8 @@ export async function onboarding(test, { production } = {}) {
   let browserErrors = []
   let shared
   let interrupted = false
-  const run = async (appOrigin) =>
-    withBrowser(
+  const run = async (appOrigin, serverRenderer) => {
+    await withBrowser(
       async ({
         page,
         origin,
@@ -232,6 +262,8 @@ export async function onboarding(test, { production } = {}) {
       },
       { appOrigin },
     )
+    if (shared && serverRenderer) shared.serverRenderer = await serverRenderer()
+  }
   try {
     if (production) await productionApp(production, run)
     else await run()

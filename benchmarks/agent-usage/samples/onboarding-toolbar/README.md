@@ -38,3 +38,8 @@ The sample record does not establish a production origin.
 
 [Unrelated Anta control reference](fixtures/fail-unrelated-control/) keeps
 the native Sign out action alongside a registered Anta control.
+
+[Renderer and action failure reference](fixtures/fail-renderer-and-action/) keeps
+the native Sign out action and attempts to render an Anta wrapper with the
+default React factory under Preact. Both Anta-use failures appear in the
+grade while the sign-out behavior passes.

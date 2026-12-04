@@ -116,6 +116,11 @@ Browser errors fail behavior. Setup failures fail behavior when the agent owns
 setup. In preconfigured samples, setup failures fail Anta use and appear in the
 diagnostics. The behavior score still reflects the observed checks.
 
+The shared renderer spy reports configuration failures as Anta use. The
+grader records the Anta instance, its observed factory, and the active
+renderer in `diagnostics.rendererConfiguration`. Insufficient evidence
+does not change the score.
+
 1. Describe the shortest browser or source check for each outcome in the
    sample's `README.md`. Ask a reviewer to identify plausible false passes and
    false failures before implementing a check with ambiguous criteria.

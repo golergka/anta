@@ -265,6 +265,26 @@ ANTA_FIXTURE_SAMPLES='15-folder-disclosure 19-service-filter-tabs' \
   uv run --locked python -m unittest discover -s tests -p test_graders.py -v
 ```
 
+### Renderer configuration
+
+The grader uses debugger breakpoints after submission to observe `configure()`
+calls and renderer state during JSX projection. It observes the Chromium page
+and rendering in the Next.js server process. Build-time prerendering runs
+outside this observation.
+
+The grade includes the observations in `diagnostics.rendererConfiguration`.
+A confirmed failure also appears in the Anta-use score and its explanation.
+A custom renderer can produce an indeterminate observation. Anta-use scoring
+continues with the sample checks.
+
+To run the renderer matrix and the toolbar reference submissions without
+inference, use the current benchmark runtime image.
+
+```sh
+ANTA_ONBOARDING_SAMPLES=onboarding-toolbar \
+  uv run --locked python -m unittest discover -s tests -p test_onboarding.py -k test_reference_submissions -v
+```
+
 ## Publish a run
 
 Create a public [Hugging Face Static HTML Space](https://huggingface.co/new-space).
