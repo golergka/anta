@@ -220,7 +220,8 @@ uses native markup without Anta.
 
 The onboarding starters have no Anta dependency. Workers can reach approved
 public documentation and the public npm catalog through separate local services.
-The services block access to `anta.design` and public benchmark sources.
+The shared instruction is `Use Anta.` The services block the Anta website and
+public benchmark sources.
 Anta's npm metadata and tarball come from the prepared development revision.
 The tarball contains version-matched Markdown. After installation, the app can
 read the guide in `node_modules/@antadesign/anta/docs/install-config.md`.

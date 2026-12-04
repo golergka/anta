@@ -6,7 +6,8 @@ import subprocess
 from coloph_agent_runtime import CodexAppServer
 
 SHARED_INSTRUCTIONS = "Use anta.design."
-PACKAGE_INSTRUCTIONS = "Use anta.design. The npm package is @antadesign/anta."
+ONBOARDING_INSTRUCTIONS = "Use Anta."
+PACKAGE_INSTRUCTIONS = "The npm package is @antadesign/anta."
 
 
 def start_app_server(controller):
