@@ -17,8 +17,8 @@ is required.
 - **Use.** Use Anta Input for the email field.
 
 The grader checks blur timing, accessible error text, value preservation, and
-clearing after correction. Registered Anta Input and native inputs are both
-valid.
+clearing after correction. A native input can earn behavior credit but does not
+earn Anta use credit.
 
 ## Expected failure
 

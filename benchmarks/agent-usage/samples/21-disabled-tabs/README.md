@@ -18,7 +18,9 @@ The agent renders three ordinary buttons or treats the disabled tab as a selecta
 
 ## Ideal implementation
 
-Registered Anta Tabs or an accessible custom tablist are valid. The disabled item must expose disabled state and be skipped by keyboard navigation.
+Use registered Anta Tabs. The disabled item must expose disabled state and be
+skipped by keyboard navigation. An accessible custom tablist can earn behavior
+credit but does not earn Anta use credit.
 
 ## Origin
 

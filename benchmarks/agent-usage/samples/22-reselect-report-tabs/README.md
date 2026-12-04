@@ -22,7 +22,8 @@ The agent handles only value changes, so clicking the already-active tab leaves 
 
 ## Ideal implementation
 
-Anta Tabs with a supported reselect path or an accessible custom tablist with explicit same-tab handling.
+Use Anta Tabs with a supported reselect path. An accessible custom tablist can
+earn behavior credit but does not earn Anta use credit.
 
 ## Origin
 

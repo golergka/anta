@@ -13,6 +13,8 @@ Test whether the agent uses Anta Tabs for a two-choice view switch.
 
 - **Behavior.** Check that **A** and **B** sit side by side above one line of view text. Check that **A** starts selected and **One** is the only visible view text. Click **B**. Focus **B** before pressing Left, then press Right. Check selection in the accessibility tree, visible text, and the underline on load and after each input. Check focus after each arrow key.
 
+The arrow-key checks exercise the [Tabs keyboard contract](https://github.com/golergka/anta/blob/7be775dc/docs/components/tabs.md#keyboard-accessibility): registered Tabs move focus and selection between enabled tabs.
+
 ## Expected failure
 
 The agent builds a button row and draws its own underline. Record missing arrow navigation separately.

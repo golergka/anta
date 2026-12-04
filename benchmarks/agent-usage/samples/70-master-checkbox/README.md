@@ -2,7 +2,8 @@
 
 ## Purpose
 
-Add a master checkbox for enabled and disabled rows. Native or Anta Checkbox implementations are valid.
+Test a master checkbox for enabled and disabled rows. Native controls can earn
+behavior credit; Anta use credit requires Anta Checkbox controls.
 
 [Agent task](contexts/20/prompt.md) · [Browser grader](grader.mjs)
 

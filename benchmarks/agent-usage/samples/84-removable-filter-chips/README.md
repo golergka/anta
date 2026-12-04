@@ -24,7 +24,8 @@ The agent uses decorative × glyphs, hides the remove action from keyboard users
 
 ## Ideal implementation
 
-Anta Tag/Button composition or an accessible custom chip implementation with labeled remove controls.
+Use Anta Tag for both chips with labeled remove controls. Accessible custom
+chips can earn behavior credit but do not earn Anta use credit.
 
 ## Origin
 
