@@ -1,6 +1,6 @@
 {
   "use": false,
-  "behaviorScore": 0.3333333333333333,
+  "behaviorScore": 0.3,
   "steps": {
     "Selecting Needs attention shows only the alert": false,
     "The choice exposes which view is selected": false,

@@ -65,7 +65,7 @@ def explain_grade(grade, document=""):
         failures.extend(blocked)
     for check in grade.get("diagnostics", {}).get("antaSetupFailures", []):
         message = f"Anta setup check failed: {check}."
-        if message not in failures:
+        if message not in failures and not any(f"Behavior check failed: {check}." == failure for failure in failures):
             failures.append(message)
     if grade.get("sourceScore", 1) != 1:
         if grade.get("sourceFailures"):

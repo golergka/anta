@@ -112,9 +112,8 @@ to check the headings and local links.
 ## Write and test the grader
 
 The shared browser checks cover browser errors, registration, styles, and tokens.
-Browser errors fail behavior. Setup failures fail behavior when the agent owns
-setup. In preconfigured samples, setup failures fail Anta use and appear in the
-diagnostics. The behavior score still reflects the observed checks.
+They fail behavior in every setup mode. Preconfigured samples also record setup
+failures under Anta use and diagnostics. Do not repeat these checks in samples.
 
 1. Describe the shortest browser or source check for each outcome in the
    sample's `README.md`. Ask a reviewer to identify plausible false passes and

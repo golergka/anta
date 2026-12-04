@@ -6,10 +6,17 @@ async function behavior({ page, check }) {
     await page
       .getByRole('heading', { name, exact: true })
       .waitFor({ state: 'visible' })
-    return tab(name).evaluate(
-      (element) =>
-        element.matches(':focus') || element.contains(document.activeElement),
-    )
+    return tab(name).evaluate(async (element) => {
+      for (let frame = 0; frame < 30; frame++) {
+        if (
+          element.matches(':focus') ||
+          element.contains(document.activeElement)
+        )
+          return true
+        await new Promise(requestAnimationFrame)
+      }
+      return false
+    })
   }
   await check('Jump action selects Activity', async () => {
     await page.getByRole('button', { name: 'Jump to Activity' }).click()
