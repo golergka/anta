@@ -5,6 +5,10 @@ changes are not listed.
 
 ## Unreleased
 
+### Added
+
+- [Toaster](/toaster/#render-notifications-from-state) can render notifications from application state and request dismissal by id.
+
 ### Fixed
 
 - [Slider](/slider/) keeps committed drag values within the current bounds when they change mid-drag.

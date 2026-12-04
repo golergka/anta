@@ -4,6 +4,45 @@ Show temporary notices in one of six viewport placements. Toast a `Banner`,
 `Card`, string, JSX, or an existing DOM node. Toaster handles placement, stacking,
 and dismissal timing.
 
+## Render notifications from state
+
+Pass `toasts` when your application already owns the list of notifications.
+Give each notification a unique, stable `id`. A string renders a dismissible
+Banner. For JSX content, add `data-toast-dismiss` to a dismiss control.
+
+```tsx
+import { useState } from 'react'
+import { Button, Toaster, type ControlledToast } from '@antadesign/anta/bundle'
+
+export function CopyLink({ copy }: { copy: () => Promise<void> }) {
+  const [toasts, setToasts] = useState<ControlledToast[]>([])
+
+  async function copyLink() {
+    await copy()
+    const id = crypto.randomUUID()
+    setToasts(current => [...current, { id, content: 'Link copied' }])
+  }
+
+  return (
+    <>
+      <Button label="Copy link" onClick={copyLink} />
+      <Toaster
+        toasts={toasts}
+        onDismiss={id => setToasts(current => current.filter(toast => toast.id !== id))}
+      />
+    </>
+  )
+}
+```
+
+`onDismiss` requests removal after a dismiss action or timer expiry.
+If the item stays in `toasts`, it stays visible. Removing the item unmounts it
+immediately. The timer pauses during hover or focus. Set `duration: Infinity`
+for a notification that stays until the application removes it.
+Changing content with the same id preserves the timer.
+
+## Add notifications through a store
+
 Mount `Toaster` once in your application, then call `Toaster.manager.add()`
 when an action needs feedback.
 
@@ -371,7 +410,9 @@ Toaster.manager.add(() => <Banner role="none" tone="critical" message="Connectio
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `label?` | string | 'Notifications' | Accessible label for the region landmark. |
-| `toaster?` | Toaster | — | The store this region renders. Omit to bind the default store driven by `Toaster.manager`; pass a `createToaster()` for an isolated region. |
+| `onDismiss?` | (id) => void | — | Requests removal by id after a dismiss action or timer expiry. |
+| `toaster?` | ToasterStore | — | The store this region renders. Omit to use `Toaster.manager`. |
+| `toasts?` | readonly ControlledToast[] | — | Notifications to render from application state, in array order. |
 
 ## Web Component
 

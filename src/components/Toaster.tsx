@@ -1,17 +1,66 @@
 import type { BaseProps } from "../general_types"
-import { useMemo, useSyncExternalStore } from "../jsx-runtime"
-import { createToaster, type Toaster as ToasterStore, type ToastEntry } from "../toaster"
+import { useLayoutEffect, useMemo, useState, useSyncExternalStore } from "../jsx-runtime"
+import { createToaster, type Toaster as ToasterStore, type ToastEntry, type ToastOptions } from "../toaster"
 import { Banner } from "./Banner"
 import { useNativeEventProps } from "../native-event-props"
 import { nativeStateChange, isDOMNode } from "../anta_helpers"
 
-export interface ToasterProps extends BaseProps {
-  /** The store this region renders. Omit to bind the default store driven by
-   *  `Toaster.manager`; pass a `createToaster()` for an isolated region. */
-  toaster?: ToasterStore
+/** A notification whose presence is controlled by the application. */
+export interface ControlledToast extends ToastOptions {
+  /** Unique, stable id within the region. Use a new id for a new notification. */
+  id: string
+  /** Text gets a dismissible Banner. JSX can use `data-toast-dismiss` on a control. */
+  content: React.ReactNode
+}
+
+export type ToasterProps = BaseProps & {
   /** Accessible label for the region landmark.
    *  @defaultValue 'Notifications' */
   label?: string
+} & ({
+  /** The store this region renders. Omit to use `Toaster.manager`. */
+  toaster?: ToasterStore
+  toasts?: never
+  onDismiss?: never
+} | {
+  toaster?: never
+  /** Notifications to render from application state, in array order. */
+  toasts: readonly ControlledToast[]
+  /** Requests removal by id after a dismiss action or timer expiry. */
+  onDismiss: (id: string) => void
+})
+
+const toastRole = (politeness: ToastOptions["politeness"]) =>
+  politeness === "assertive" ? "alert" : politeness === "polite" ? "status" : undefined
+
+const textBanner = (content: string | number, dismiss: () => void, role?: string) => (
+  <Banner round message={content} dismissed={false} onDismiss={dismiss} role={role} />
+)
+
+const ControlledToastItem = ({ toast, onDismiss }: {
+  toast: ControlledToast
+  onDismiss: (id: string) => void
+}) => {
+  const dismiss = () => onDismiss(toast.id)
+  const events = useNativeEventProps({
+    ondismissrequest: (event: CustomEvent) => {
+      if (nativeStateChange(event).isOwn) dismiss()
+    },
+  })
+  const [mounted, setMounted] = useState(false)
+  useLayoutEffect(() => setMounted(true), [])
+  // Start the countdown only after hydration can receive the request.
+  const duration = mounted ? toast.duration : Infinity
+  const { content } = toast
+  const role = toastRole(toast.politeness)
+  return (
+    <a-toast controlled="" slot={toast.placement ?? "bottom-right"}
+      duration={duration === undefined ? undefined : String(duration)}
+      role={role} {...events}>
+      {typeof content === "string" || typeof content === "number"
+        ? textBanner(content, dismiss, role ? "none" : undefined) : content}
+    </a-toast>
+  )
 }
 
 /** One rendered toast. Calls the entry's render function and routes the result by
@@ -41,7 +90,7 @@ const ToastItem = ({ entry, store }: { entry: ToastEntry; store: ToasterStore })
     // it announces when inserted — a plain aria-live region must pre-exist before
     // its content changes, which a freshly-added toast can't satisfy. Omitted (no
     // announcement) unless requested.
-    role: entry.politeness === "assertive" ? "alert" : entry.politeness === "polite" ? "status" : undefined,
+    role: toastRole(entry.politeness),
     // Fires after the exit animation; that's when the entry actually leaves.
     ...eventProps,
   } as const
@@ -53,15 +102,18 @@ const ToastItem = ({ entry, store }: { entry: ToastEntry; store: ToasterStore })
     // `data-banner-dismiss` action) removes the toast.
     return (
       <a-toast {...common}>
-        <Banner
-          round
-          message={content as string | number}
-          dismissed={false}
-          onDismiss={() => store.dismiss(entry.id)}
-        />
+        {textBanner(content as string | number, () => store.dismiss(entry.id))}
       </a-toast>
     )
   return <a-toast {...common}>{content as React.ReactNode}</a-toast>
+}
+
+const StoreToastItems = ({ toaster }: { toaster?: ToasterStore }) => {
+  const store = toaster ?? getDefaultStore()
+  const entries = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot)
+  return entries.map((entry) => (
+    <ToastItem key={entry.id} entry={entry} store={store} />
+  ))
 }
 
 /**
@@ -73,6 +125,9 @@ const ToastItem = ({ entry, store }: { entry: ToastEntry; store: ToasterStore })
  *
  * Announcement is opt-in **per toast** (`add(render, { politeness })`), not a
  * blanket live region on the whole toaster.
+ *
+ * Pass `toasts` and `onDismiss` to render from application state. Remove an
+ * item from the array to accept a dismissal request.
  *
  * Requires `@antadesign/anta/elements` to be imported (client-side only) to
  * register the underlying custom elements.
@@ -92,21 +147,20 @@ const ToastItem = ({ entry, store }: { entry: ToastEntry; store: ToasterStore })
  */
 const ToasterImpl = ({
   toaster,
+  toasts,
+  onDismiss,
   label = "Notifications",
   className,
   style,
-  // The region's children come from the store, not from JSX.
+  // The region renders toasts from either the list or the store.
   children: _children,
   ...rest
 }: ToasterProps) => {
-  const store = toaster ?? getDefaultStore()
-  const entries = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot)
-
   return (
     <a-toaster role="region" aria-label={label} class={className} style={style} {...rest}>
-      {entries.map((entry) => (
-        <ToastItem key={entry.id} entry={entry} store={store} />
-      ))}
+      {toasts !== undefined
+        ? toasts.map((toast) => <ControlledToastItem key={toast.id} toast={toast} onDismiss={onDismiss} />)
+        : <StoreToastItems toaster={toaster} />}
     </a-toaster>
   )
 }

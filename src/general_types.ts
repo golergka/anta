@@ -1493,8 +1493,13 @@ export interface AToasterAttributes extends BaseAttributes {
  * (`slot="bottom-right"`, …). It never removes itself — on dismiss it animates out
  * then emits a bubbling `dismiss`, and the owner removes the node. For an
  * announcement, give it `role="status"` (polite) or `role="alert"` (assertive).
+ * With `controlled`, activation and expiry request dismissal without an exit.
  */
 export interface AToastAttributes extends BaseAttributes {
+  /** Ask the owner to dismiss on timeout or activation. Presence-based. */
+  controlled?: ""
+  /** Request from a timeout or a `data-toast-dismiss` control in controlled mode. */
+  ondismissrequest?: (event: CustomEvent) => void
   /** Auto-dismiss delay in ms (default 5000). Empty / non-positive uses the
    *  default; `Infinity` keeps it until dismissed (sticky). */
   duration?: number | string

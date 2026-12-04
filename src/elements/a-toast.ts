@@ -25,11 +25,13 @@ const DISMISS_ATTR = 'data-toast-dismiss'
  * A `data-toast-dismiss` control, timer expiry, or authored `leaving` attribute
  * starts the exit. After it finishes, the element emits bubbling `dismiss` and
  * its owner removes the toast. The element never removes itself.
+ * With `controlled`, activation and expiry emit `dismissrequest` without
+ * starting the exit. The owner decides when to remove the toast.
  */
 export class AToastElement extends HTMLElementBase {
   // `leaving` triggers the exit; `rev` (bumped on an in-place update) restarts
-  // the timer. `duration` is read on demand, not observed.
-  static observedAttributes = ['leaving', 'rev']
+  // the timer. Controlled toasts restart when their duration changes.
+  static observedAttributes = ['leaving', 'rev', 'duration']
 
   /** Off-DOM state channel — drives `:state(leaving)` for the exit fade. */
   #internals?: ElementInternals
@@ -51,6 +53,7 @@ export class AToastElement extends HTMLElementBase {
   #exitCountdownTime: Animation['currentTime'] = null
   /** Time left on the auto-dismiss timer (ms), tracked across pause/resume. */
   #remaining = 0
+  #expired = false
   /** When the current run started, for computing remaining on pause. */
   #startedAt = 0
   #leaving = false
@@ -78,7 +81,7 @@ export class AToastElement extends HTMLElementBase {
 
     // A control carrying `data-toast-dismiss` dismisses the toast on click (shared
     // helper — see a-banner's `data-banner-dismiss`).
-    installDismissTrigger(this, DISMISS_ATTR, () => this.dismiss())
+    installDismissTrigger(this, DISMISS_ATTR, () => this.#requestDismiss())
   }
 
   connectedCallback() {
@@ -125,7 +128,7 @@ export class AToastElement extends HTMLElementBase {
         // Re-added while dismissing (upsert on the same id) — cancel the exit.
         this.#revive()
       }
-    } else if (name === 'rev') {
+    } else if (name === 'rev' || (name === 'duration' && this.hasAttribute('controlled'))) {
       // An in-place update — restart the countdown from the (possibly new) duration.
       if (this.isConnected) this.restart()
     }
@@ -189,6 +192,7 @@ export class AToastElement extends HTMLElementBase {
   }
 
   #startTimer() {
+    this.#expired = false
     this.#remaining = this.#duration
     this.#startCountdown()
     this.#armIfActive()
@@ -245,9 +249,9 @@ export class AToastElement extends HTMLElementBase {
    *  duration (a non-finite one is sticky), not leaving, not paused, not already
    *  running. */
   #armIfActive() {
-    if (this.#timer != null || this.#leaving || this.#paused || !Number.isFinite(this.#duration)) return
+    if (this.#timer != null || this.#leaving || this.#expired || this.#paused || !Number.isFinite(this.#duration)) return
     if (this.#remaining <= 0) {
-      this.dismiss()
+      this.#expire()
       return
     }
     this.#startedAt = Date.now()
@@ -255,10 +259,23 @@ export class AToastElement extends HTMLElementBase {
     this.#timer = this.#timerView.setTimeout(() => {
       this.#timer = undefined
       this.#timerView = undefined
-      this.dismiss()
+      this.#expire()
     }, this.#remaining)
     // Keep the display countdown in lockstep with the dismiss timer.
     this.#playCountdown()
+  }
+
+  #expire() {
+    this.#expired = true
+    this.#requestDismiss()
+  }
+
+  #requestDismiss() {
+    if (this.hasAttribute('controlled')) {
+      this.dispatchEvent(new this.view.CustomEvent('dismissrequest', { bubbles: true, composed: true }))
+    } else {
+      this.dismiss()
+    }
   }
 
   #clearTimer() {

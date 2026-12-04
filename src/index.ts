@@ -223,6 +223,7 @@ export type { BannerProps } from './components/Banner'
 export { Toaster, createToaster } from './components/Toaster'
 export type {
   ToasterProps,
+  ControlledToast,
   ToasterManager,
   ToastOptions,
   ToastPlacement,

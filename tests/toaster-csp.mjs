@@ -25,7 +25,19 @@ const browsers = new Map(), assets = new Map(), renderers = new Map()
 const imports = `import {Toaster, createToaster, Banner, Card, Button, Input, configure} from '${consumerRoot ? base : source+'/index'}'`
 const factory = `
   let store = createToaster(); const e = React.createElement;
-  const app = (useDefault=false) => e(React.Fragment, {},
+  const ControlledNotices = () => {
+    const [toasts, setToasts] = React.useState([
+      {id:'reminder',content:e('button', {id:'reminder', 'data-toast-dismiss':''}, 'Remind me'), duration:700, politeness:'polite'},
+      {id:'saved',content:'Saved preferences', duration:Infinity},
+    ]);
+    if (typeof window !== 'undefined') {
+      window.removeNotice = id => setToasts(items => items.filter(item => item.id !== id));
+      window.editNotice = () => setToasts(items => items.map(item => item.id === 'saved' ? {...item, content:'Preferences updated'} : item));
+    }
+    return e(Toaster, {id:'controlled',toasts,onDismiss:id=>window.requests.push(id)});
+  };
+  const app = (useDefault=false, controlled=typeof window !== 'undefined' && location.search.includes('controlled')) => e(React.Fragment, {},
+    controlled ? e(ControlledNotices) : null,
     e(Toaster, {id:'toaster', ...(useDefault?{}:{toaster:store})}),
     e('a-toast', {id:'ssr-toast',duration:'Infinity'}, e('a', {id:'ssr-link',href:'#details'}, 'Authored content')));
 `
@@ -64,12 +76,12 @@ before(async () => {
     const alias={...jsxAlias,...(react?consumerRoot?{}:{react:resolve('node_modules/react')}:{react:preactCompat})}
     const result=await compile({stdin:{contents:`import React from 'react';${imports};${factory};
       ${react?"import {renderToString} from 'react-dom/server'":"import renderToString from 'preact-render-to-string'"};
-      export const render=()=>renderToString(app());`,resolveDir},platform:'node',format:'cjs',jsx:'automatic',jsxImportSource:'@antadesign/anta',
+      export const render=controlled=>renderToString(app(false,controlled));`,resolveDir},platform:'node',format:'cjs',jsx:'automatic',jsxImportSource:'@antadesign/anta',
       alias:{...alias,...(consumerRoot?{}:react?{'react-dom/server':requirePlot.resolve('react-dom/server')}:{'preact-render-to-string':requireRenderer.resolve('preact-render-to-string')})}})
     const compiled=new Module(resolve(`tests/toaster-${framework}-server.cjs`));compiled._compile(result.outputFiles[0].text,compiled.id);renderers.set(framework,compiled.exports.render)
     save(framework,await compile({stdin:{contents:`import React from 'react';${imports};${factory};
       ${react?"import {createRoot,hydrateRoot} from 'react-dom/client'":"import {render,hydrate} from 'preact'"};
-      let root;window.recoverableErrors=[];window.store=store;window.manager=Toaster.manager;window.clicks=0;window.subscriptionCount=0;
+      let root;window.recoverableErrors=[];window.requests=[];window.store=store;window.manager=Toaster.manager;window.clicks=0;window.subscriptionCount=0;
       for(const manager of [store,Toaster.manager]){const subscribe=manager.subscribe;manager.subscribe=callback=>{window.subscriptionCount++;const unsubscribe=subscribe(callback);return()=>{window.subscriptionCount--;unsubscribe()}}};
       window.mount=(hydration=false,useDefault=false)=>{
         configure(React.createElement,React.Fragment,React,{hydratingEvents:hydration});
@@ -88,7 +100,7 @@ before(async () => {
       window.update=(id,kind)=>store.update(id,()=>kind==='node'?window.contentNode:e('strong',{},kind));
       window.projectEvents=()=>{
         configure(React.createElement,React.Fragment,{useMemo:f=>f(),useSyncExternalStore:(_s,get)=>get(),useState:()=>{throw Error('Unexpected event hook')},useLayoutEffect:()=>{throw Error('Unexpected event hook')}});
-        try { const tree=Toaster({toaster:store});const item=tree.props.children[0];const toast=item.type(item.props);return typeof toast.props.ondismiss }
+        try { const tree=Toaster({toaster:store});const list=tree.props.children;const item=list.type(list.props)[0];const toast=item.type(item.props);return typeof toast.props.ondismiss }
         finally {configure(React.createElement,React.Fragment,React)}
       };`,resolveDir},outfile:`${framework}.js`,format:'esm',jsx:'automatic',jsxImportSource:'@antadesign/anta',define:{'process.env.NODE_ENV':'"production"'},
       alias:{...alias,...(react&&!consumerRoot?{'react-dom/client':requirePlot.resolve('react-dom/client')}:{})}}))
@@ -102,7 +114,7 @@ before(async () => {
     const screenshot=url.searchParams.has('capture')
     res.setHeader('Content-Security-Policy', original||screenshot?policy.replace("style-src 'self'","style-src 'self' 'unsafe-inline'"):policy)
     res.setHeader('Content-Type',`${url.pathname.endsWith('.js')?'text/javascript':url.pathname.endsWith('.css')?'text/css':'text/html'}; charset=utf-8`)
-    res.end(assets.get(url.pathname)??`<!doctype html><link rel="stylesheet" href="/${mode}.css"><link rel="stylesheet" href="/fixture.css"><script src="/boot.js"></script><button id="under">Underlying action</button><main id="mount">${url.searchParams.has('ssr')?renderers.get(url.searchParams.get('framework')??'React')():''}</main><a href="#after" id="after">After</a>`)
+    res.end(assets.get(url.pathname)??`<!doctype html><link rel="stylesheet" href="/${mode}.css"><link rel="stylesheet" href="/fixture.css"><script src="/boot.js"></script><button id="under">Underlying action</button><main id="mount">${url.searchParams.has('ssr')?renderers.get(url.searchParams.get('framework')??'React')(url.searchParams.has('controlled')):''}</main><a href="#after" id="after">After</a>`)
   })
   await new Promise(r=>server.listen(0,'127.0.0.1',r));origin=`http://127.0.0.1:${server.address().port}`
   for(const engine of engines){
@@ -315,6 +327,36 @@ for(const engine of engines) for(const mode of ['granular','bundle']){
       await page.evaluate(()=>add('banner',{duration:Infinity},true));await page.waitForSelector('#toaster a-banner')
       await page.locator('#toaster a-banner-close a-button').click();await page.waitForFunction(()=>!document.querySelector('#toaster a-toast'))
       await page.evaluate(()=>unmount());assert.equal(await page.evaluate(()=>subscriptionCount),0);await page.evaluate(()=>store.add(()=> 'Unmounted',{duration:Infinity}));assert.equal(await page.locator('#toaster').count(),0)
+    })
+    test.fast(`${prefix} ${framework}: controlled toasts hydrate and defer removal to the parent`, async t => {
+      const page = await pageFor(t, engine, mode, `&ssr&controlled&framework=${framework}`)
+      const reminder = page.locator('#reminder')
+      const saved = page.locator('#controlled a-toast').filter({ hasText: 'Saved preferences' })
+      assert.equal(await reminder.textContent(), 'Remind me')
+      await register(page, mode)
+      await page.waitForTimeout(760)
+      await page.evaluate(() => { window.serverReminder = document.querySelector('#reminder') })
+      await reminder.focus()
+      await page.evaluate(framework => import(`/${framework}.js`), framework)
+      await page.evaluate(() => mount(true))
+      await page.waitForTimeout(760)
+      assert.equal(await page.evaluate(() => serverReminder === document.querySelector('#reminder')), true)
+      assert.deepEqual(await page.evaluate(() => ({ requests, recoverableErrors })), { requests: [], recoverableErrors: [] })
+      await page.keyboard.press('Space')
+      await page.waitForFunction(() => requests.join() === 'reminder')
+      assert.equal(await reminder.isVisible(), true)
+      await page.evaluate(() => document.querySelector('#reminder').blur())
+      await page.waitForFunction(() => requests.join() === 'reminder,reminder')
+      assert.equal(await reminder.isVisible(), true)
+      assert.equal(await reminder.locator('..').getAttribute('role'), 'status')
+      await page.evaluate(() => removeNotice('reminder'))
+      await reminder.waitFor({ state: 'detached' })
+      assert.equal(await saved.isVisible(), true)
+      await saved.locator('a-banner-close a-button').click()
+      await page.waitForFunction(() => requests.at(-1) === 'saved')
+      assert.equal(await saved.isVisible(), true)
+      await page.evaluate(() => editNotice())
+      await page.getByText('Preferences updated').waitFor()
     })
     test(`${prefix} ${framework}: node-to-JSX updates preserve widget behavior and authored attributes`,async t=>{
       const page=await pageFor(t,engine,mode);await register(page,mode);await page.evaluate(framework=>import(`/${framework}.js`),framework);await page.evaluate(()=>mount());await page.waitForSelector('#toaster',{state:'attached'})
