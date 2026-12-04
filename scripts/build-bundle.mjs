@@ -1,8 +1,7 @@
 import { build } from 'esbuild'
 
-await build({
+const options = {
   entryPoints: ['src/bundle.ts'],
-  outfile: 'dist/bundle.js',
   bundle: true,
   format: 'esm',
   target: 'es2022',
@@ -10,4 +9,14 @@ await build({
   jsx: 'automatic',
   jsxImportSource: '@antadesign/anta',
   external: ['react'],
-})
+}
+
+await Promise.all([
+  build({ ...options, outfile: 'dist/bundle.js', define: { ANTA_PREACT_ENTRY: 'false' } }),
+  build({
+    ...options,
+    outfile: 'dist/preact.js',
+    define: { ANTA_PREACT_ENTRY: 'true' },
+    loader: { '.css': 'empty' },
+  }),
+])

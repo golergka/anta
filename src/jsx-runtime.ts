@@ -1,5 +1,7 @@
 import React from 'react'
 
+declare const ANTA_PREACT_ENTRY: boolean
+
 type ComponentType = string | Function | symbol
 
 type JsxFunction = {
@@ -44,6 +46,21 @@ export interface RendererOptions {
 
 let _hooks: RendererHooks = React as RendererHooks
 let _hydratingEvents = false
+const preactEntry = typeof ANTA_PREACT_ENTRY !== 'undefined' && ANTA_PREACT_ENTRY
+let needsPreactConfiguration = preactEntry
+
+function requireRendererConfiguration() {
+  if (needsPreactConfiguration) {
+    throw new Error(
+      'Anta: Configure the Preact renderer before rendering components from @antadesign/anta/preact.\n' +
+      "import { configure } from '@antadesign/anta/preact'\n" +
+      "import { h, Fragment } from 'preact'\n" +
+      "import * as hooks from 'preact/hooks'\n" +
+      "import { useSyncExternalStore } from 'preact/compat'\n" +
+      'configure(h, Fragment, { ...hooks, useSyncExternalStore })',
+    )
+  }
+}
 
 /** @internal Read the hydration option without exposing mutable configuration. */
 export function hydratingEventsEnabled() {
@@ -75,16 +92,20 @@ export function hydratingEventsEnabled() {
 export function configure(
   jsx: JsxFunction,
   Fragment?: ComponentType,
-  hooks: RendererHooks = React as RendererHooks,
+  hooks: RendererHooks | undefined = undefined,
   options: RendererOptions = {},
 ) {
+  if (preactEntry) {
+    needsPreactConfiguration = typeof jsx !== 'function' || Fragment == null || hooks == null
+  }
   _jsx = jsx
   if (Fragment !== undefined) _Fragment = Fragment
-  _hooks = hooks
+  _hooks = hooks === undefined ? React as RendererHooks : hooks
   _hydratingEvents = options.hydratingEvents === true
 }
 
 function rendererHook<K extends keyof RendererHooks>(name: K): NonNullable<RendererHooks[K]> {
+  if (preactEntry) requireRendererConfiguration()
   const hook = _hooks[name]
   if (typeof hook !== 'function') {
     throw new Error(`Anta: the configured renderer is missing ${name}. Pass its hooks object to configure().`)
@@ -111,6 +132,7 @@ export function useLayoutEffect(effect: () => void | (() => void), deps?: unknow
 /** @internal Optional browser cleanup for presets that also support runtimes
  * without lifecycle hooks. Configure hooks before mounting and keep them stable. */
 export function useOptionalClientLayoutEffect(effect: () => void | (() => void), deps?: unknown[]): void {
+  if (preactEntry) requireRendererConfiguration()
   if (typeof window !== 'undefined') _hooks.useLayoutEffect?.(effect, deps)
 }
 export function useSyncExternalStore<T>(
@@ -122,6 +144,7 @@ export function useSyncExternalStore<T>(
 }
 
 export function jsx(type: ComponentType, props: Record<string, unknown> | null, key?: string | number): unknown {
+  if (preactEntry) requireRendererConfiguration()
   const { children, ...rest } = props ?? {}
   const p: Record<string, unknown> = key !== undefined ? { ...rest, key } : rest
   if (children !== undefined) {
@@ -131,6 +154,7 @@ export function jsx(type: ComponentType, props: Record<string, unknown> | null, 
 }
 
 export function jsxs(type: ComponentType, props: Record<string, unknown> | null, key?: string | number): unknown {
+  if (preactEntry) requireRendererConfiguration()
   const { children, ...rest } = props ?? {}
   const p: Record<string, unknown> = key !== undefined ? { ...rest, key } : rest
   if (children !== undefined) {

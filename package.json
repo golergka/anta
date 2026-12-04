@@ -34,6 +34,10 @@
       "types": "./dist/bundle.d.ts",
       "default": "./dist/bundle.js"
     },
+    "./preact": {
+      "types": "./dist/bundle.d.ts",
+      "default": "./dist/preact.js"
+    },
     "./anta_helpers": {
       "types": "./dist/anta_helpers.d.ts",
       "default": "./dist/anta_helpers.js"

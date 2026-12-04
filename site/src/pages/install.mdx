@@ -122,6 +122,7 @@ separately; see [Fonts](#fonts).
 | Import | Provides |
 |---|---|
 | `@antadesign/anta/bundle` | All browser element definitions and the JSX API in one minified ESM runtime. |
+| `@antadesign/anta/preact` | Full browser bundle with a renderer configuration check for Preact. |
 | `@antadesign/anta/bundle.css` | Global tokens, reset, element, and composed wrapper styles in one minified stylesheet. |
 | `@antadesign/anta/tokens.css` | Shared color roles, fonts, dark-mode support, and layer order for granular usage. |
 | `@antadesign/anta/reset.css` | Optional reset and typography defaults in `@layer anta.reset`. |
@@ -361,12 +362,13 @@ enable [browser hydration](#browser-hydration).
 
 ### Preact without compat
 
-If `react` is not aliased to `preact/compat`, pass Preact's JSX factory and hooks
-to `configure()` before rendering Anta components. For full bundle usage:
+For a full bundle in plain Preact, import the JSX wrappers and `configure` from
+`@antadesign/anta/preact`. Keep `@antadesign/anta/bundle.css` as the stylesheet.
+Call `configure()` before you render Anta components.
 
 ```ts
 import '@antadesign/anta/bundle.css'
-import { configure } from '@antadesign/anta/bundle'
+import { configure } from '@antadesign/anta/preact'
 import { h, Fragment } from 'preact'
 import * as hooks from 'preact/hooks'
 import { useSyncExternalStore } from 'preact/compat'
@@ -374,16 +376,16 @@ import { useSyncExternalStore } from 'preact/compat'
 configure(h, Fragment, { ...hooks, useSyncExternalStore })
 ```
 
-Pass the hooks object as a whole. It replaces the previous renderer's hooks;
-missing hooks report an error when used. React's hooks are the default when no
-object is supplied. The extra `useSyncExternalStore` export supports components
-that subscribe to external stores.
+If you omit this call, the first Anta render reports a configuration error.
+Pass the hooks object as a whole. It replaces the previous renderer's hooks.
+If a component uses a missing hook, Anta reports an error.
+The `useSyncExternalStore` export supports components that subscribe to external stores.
+The direct hook import from `preact/compat` works without a bundler alias.
 
-Import JSX wrappers from `@antadesign/anta/bundle` with this setup. For granular
-usage, import both `configure` and the wrappers from `@antadesign/anta` and load
-the UI entries separately. The root package and the prebuilt bundle each have
-their own renderer configuration, so use `configure` from the same entry as
-your wrappers. The explicit `preact/compat` hook import does not require an alias.
+The shared `@antadesign/anta/bundle` and granular `@antadesign/anta` entries also
+accept this Preact configuration. Each entry has its own renderer configuration.
+If you use either shared entry, import `configure` from the same entry as the
+wrappers. For granular usage, load the UI entries separately.
 
 ### Browser hydration
 
@@ -404,11 +406,10 @@ handlers after the first browser commit. With `false` or no option, handlers
 pass through immediately without a listener setup effect or extra mount render.
 Client-only apps use that default without configuration.
 
-Use `configure` from the same entry as your wrappers: `@antadesign/anta` or
-`@antadesign/anta/bundle`. For Preact without compat aliases, pass its factory
-and hooks with the same fourth argument. Configure each rendering process or
-thread separately. Servers and workers without `window` forward immediately,
-even when this option is enabled.
+Use `configure` from the same entry as your wrappers. For plain Preact, pass its
+factory, Fragment, and hooks with the same fourth argument. Configure each
+rendering process or thread separately. Servers and workers without `window`
+forward immediately, even when this option is enabled.
 
 Keep the option unchanged while components are mounted. If any root using that
 package entry hydrates server HTML, enable it before mounting any root. Each

@@ -5,6 +5,10 @@ changes are not listed.
 
 ## Unreleased
 
+### Added
+
+- `@antadesign/anta/preact` reports a missing Preact renderer configuration on the first render.
+
 ### Fixed
 
 - [Slider](/slider/) keeps committed drag values within the current bounds when they change mid-drag.
