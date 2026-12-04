@@ -7,6 +7,8 @@ content yourself.
 
 Options also accept icons, custom content, `className`, `style`, and `data-*`
 attributes. See [Panels](#panels) for content layout.
+Use [`action`](#actions-beside-tabs) for a separate control beside a tab, such
+as a close button or pin toggle.
 
 ## Priority
 
