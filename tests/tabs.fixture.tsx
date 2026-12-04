@@ -1,5 +1,6 @@
 /** @jsxImportSource @antadesign/anta */
 import { render } from 'preact'
+import { useState } from 'preact/hooks'
 import { Tabs } from '../src/components/Tabs'
 import { TabPanel } from '../src/components/TabPanel'
 import { Steps } from '../src/components/Steps'
@@ -8,8 +9,38 @@ import '../src/elements/a-tabs'
 import '../src/elements/a-tab'
 import '../src/elements/a-tabpanel'
 
+function TabsWithActions() {
+  const [pinned, setPinned] = useState(false)
+  const [disabled, setDisabled] = useState(false)
+  const [changes, setChanges] = useState(0)
+  return (
+    <section id="tabs-with-actions">
+      <button onClick={() => setDisabled(!disabled)}>Toggle strip</button>
+      <output data-changes={changes} />
+      <Tabs
+        label="Views"
+        disabled={disabled}
+        defaultValue="recent"
+        onValueChange={() => setChanges(changes + 1)}
+        options={[
+          { value: 'recent', label: 'Recent' },
+          {
+            value: 'archive',
+            label: 'Archive',
+            action: <button aria-pressed={pinned} onClick={() => setPinned(!pinned)}>Pin Archive</button>,
+          },
+        ]}
+      >
+        <TabPanel value="recent" tabIndex={0}>Recent activity</TabPanel>
+        <TabPanel value="archive" tabIndex={0}>Archived activity</TabPanel>
+      </Tabs>
+    </section>
+  )
+}
+
 render(
   <>
+    <TabsWithActions />
     <section id="basic-tabs">
       <Tabs
         defaultValue="account"

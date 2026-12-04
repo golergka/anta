@@ -3,6 +3,12 @@
 This page tracks changes that ship in `@antadesign/anta`. Documentation-only
 changes are not listed.
 
+## Unreleased
+
+### Added
+
+- [Tabs](/tabs/#actions-beside-tabs) accepts a per-tab `action` for an independent control, such as a pin toggle or close button.
+
 ## 0.3.39 — November 22, 2026
 
 ### Added

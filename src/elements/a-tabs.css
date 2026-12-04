@@ -222,6 +222,11 @@
     --tab-fg: var(--tab-fg-rest);
     --tab-bg: transparent;
   }
+  a-tabs > [data-anta-tab-action] {
+    display: flex;
+    align-items: center;
+    flex: none;
+  }
   /* Horizontal sizing — content-sized until the strip overflows, then compress.
      `flex: 1 1 0` grows each tab from a 0 basis (so an overflowing row distributes the
      squeeze evenly), while `max-width: max-content` caps each at its natural width when

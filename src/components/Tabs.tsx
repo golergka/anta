@@ -33,6 +33,10 @@ export interface TabOption extends OptionPresentationProps {
   label?: React.ReactNode
   /** Tab content when you need more than a string — used if `label` is omitted. */
   children?: React.ReactNode
+  /** An independent control next to this tab, such as a close button or pin toggle.
+   *  Give the control an accessible name. It receives focus in the page Tab order
+   *  and keeps its own pointer and keyboard behavior. */
+  action?: React.ReactNode
   /** Leading icon shape, rendered before the label. */
   icon?: IconShape
   /** Trailing icon shape, rendered after the label. */
@@ -71,7 +75,7 @@ export interface TabsProps extends Omit<BaseProps, "onChange"> {
   children?: React.ReactNode
   /** The tabs, as a data array (the strip's single source). Each entry is a
    *  `TabOption` (`value`, `label` or `children`, `icon`, `iconTrailing`, `tone`,
-   *  `disabled`, `round`, `className`, `style`). `className` and `style` land on
+   *  `disabled`, `action`, `round`, `className`, `style`). `className` and `style` land on
    *  that option's individual `<a-tab>`, not on the strip. */
   options?: TabOption[]
   /** Controlled active value — the tab `value` to mark selected (and, when a
@@ -213,6 +217,7 @@ export const Tabs = ({
   const onchange =
     onChange || onValueChange
       ? (e: Event) => {
+          if (e.target !== e.currentTarget) return
           onChange?.(e)
           onValueChange?.(e, { value: (e.currentTarget as any)?.value ?? null })
         }
@@ -254,13 +259,13 @@ export const Tabs = ({
       style={roundStyle(round, "--tabs-round", toneStyle(tone, "--tabs-tone-source", style))}
       {...rest}
     >
-      {tabs.map((p) => {
+      {tabs.flatMap((p) => {
         const tabDisabled = disabled || p.disabled
         const isSelected = p.value === currentValue
         const { className: optionClassName, style: optionStyle, ...optionAttrs } = optionPresentationAttrs(p)
         const tab = (
           <a-tab
-            key={p.value}
+            key={`tab:${p.value}`}
             {...optionAttrs}
             role="tab"
             value={p.value}
@@ -289,7 +294,12 @@ export const Tabs = ({
             ) : null}
           </a-tab>
         )
-        return tab
+        if (p.action == null || p.action === false) return [tab]
+        return [tab, (
+          <span key={`action:${p.value}`} data-anta-tab-action="" inert={disabled || undefined}>
+            {p.action}
+          </span>
+        )]
       })}
     </a-tabs>
   )

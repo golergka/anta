@@ -266,6 +266,36 @@ const [tab, setTab] = useState('overview')
 />
 ```
 
+<a id="actions-beside-tabs"></a>
+
+## Actions beside tabs
+
+Pass an `action` in a tab option to add a control beside that tab. Give each
+action an accessible name. Actions have their own place in the page Tab order.
+Arrow keys move between tabs, and activating an action leaves selection unchanged.
+
+```tsx
+<Tabs
+  label="Workspace views"
+  defaultValue="recent"
+  options={[
+    {
+      value: 'recent',
+      label: 'Recent',
+      action: (
+        <Button priority="tertiary" aria-pressed={pinned} onClick={togglePinned}>
+          Pin Recent
+        </Button>
+      ),
+    },
+    { value: 'archive', label: 'Archive' },
+  ]}
+/>
+```
+
+If an action removes its tab, use controlled selection to select a replacement.
+Move focus to the replacement tab or to the next relevant control.
+
 <a id="keyboard-accessibility"></a>
 
 ## Keyboard and accessibility
@@ -279,7 +309,7 @@ Disabled tabs are skipped and dropped from the tab order.
 Pass `label` to name the tablist for screen readers. Each `TabPanel` uses its
 corresponding tab as its accessible label. Set `tabIndex={0}` when a text-only
 panel should receive keyboard focus. When the panel starts with a focusable
-control, Tab reaches that control directly.
+control, Tab reaches that control after any actions that follow the selected tab.
 
 ## Routing
 

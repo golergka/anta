@@ -145,7 +145,9 @@ export class ATabsElement extends HTMLElementBase {
   }
 
   get #tabs() {
-    return Array.from(this.querySelectorAll("a-tab")) as ATabElement[];
+    return Array.from(this.querySelectorAll<ATabElement>("a-tab")).filter(
+      (tab) => tab.closest("a-tabs") === this,
+    );
   }
 
   #syncResizeObserver() {
@@ -268,7 +270,9 @@ export class ATabsElement extends HTMLElementBase {
 
   private onClick = (e: MouseEvent) => {
     if (this.#isDisabled) return;
-    const tab = (e.target as HTMLElement | null)?.closest("a-tab") as ATabElement | null;
+    const target = e.target as Element;
+    if (target.closest?.("a-tabs, [data-anta-tab-action]") !== this) return;
+    const tab = target.closest("a-tab") as ATabElement | null;
     if (!tab || tab.hasAttribute("disabled")) return;
     // Move real focus to the clicked tab. A no-op in raw/aria-activedescendant mode
     // (the tab has no tabindex); a real move in the wrapper's focusable-tabs mode.
@@ -281,9 +285,11 @@ export class ATabsElement extends HTMLElementBase {
 
   private onKeyDown = (e: KeyboardEvent) => {
     if (this.#isDisabled || isModifiedNavigationKey(e)) return;
+    const target = e.target as Element;
+    if (target.closest?.("a-tabs, [data-anta-tab-action]") !== this) return;
     const enabled = this.#tabs.filter((t) => !t.hasAttribute("disabled"));
     if (enabled.length === 0) return;
-    const focused = (e.target as HTMLElement | null)?.closest("a-tab") as ATabElement | null;
+    const focused = target.closest("a-tab") as ATabElement | null;
 
     if (e.key === " " || e.key === "Enter") {
       if (focused && enabled.includes(focused)) {

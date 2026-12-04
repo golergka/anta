@@ -5,6 +5,10 @@ changes are not listed.
 
 ## Unreleased
 
+### Added
+
+- [Tabs](/tabs/#actions-beside-tabs) accepts a per-tab `action` for an independent control, such as a pin toggle or close button.
+
 ### Fixed
 
 - [Slider](/slider/) keeps committed drag values within the current bounds when they change mid-drag.
