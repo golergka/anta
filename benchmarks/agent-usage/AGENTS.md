@@ -181,6 +181,13 @@ reference to check that the grader can find and exercise the control.
 
 ## Run and refine the sample
 
+Run evaluations from `benchmarks/agent-usage/runner`.
+Use `uv run --locked python run.py eval` and supply a human-readable `--name`.
+Use the log directory that the runner creates by default.
+Pass `--log-dir` when the task needs a specific output location.
+Use `--tags` for labels that group runs.
+See the [runner README](runner/README.md) for setup and examples.
+
 Publish benchmark runs to the configured Hugging Face Space by default.
 Use `--no-publish` only for a specific reason. State that reason in the run report.
 

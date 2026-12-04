@@ -13,7 +13,7 @@ This pnpm workspace contains five publishable packages and one private site:
 
 ## Task routing
 
-Read the closest guidance before changing a scoped area:
+Read the closest guidance before working in a scoped area:
 
 - `src/AGENTS.md` — Anta component architecture, web-component and JSX-wrapper conventions, CSS rules, and component additions.
 - `site/AGENTS.md` — Astro site, interactive playground, client-router, and documentation-page conventions.
@@ -21,6 +21,7 @@ Read the closest guidance before changing a scoped area:
 - `plot/AGENTS.md` — plot entry points, build, and package verification.
 - `virtual-scroll/AGENTS.md` — virtual scroll entry points, build, tests, and the record of intentional divergences from the notebook original.
 - `typedoc-theme/README.md` — TypeDoc theme setup and package behavior.
+- `benchmarks/agent-usage/AGENTS.md` — benchmark runner commands, sample authoring, and publishing.
 - `RELEASING.md` — mandatory publish order and package-manager commands.
 - `FIGMA.md`, `WRITING.md`, and `DESIGN.md` — Figma extraction, prose, and design guidance respectively.
 
