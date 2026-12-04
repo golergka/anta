@@ -9,8 +9,9 @@ import tarfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from host_node import ROOT, bundled_npm, pinned_pnpm
+
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[2]
 BUILD = HERE / ".build"
 
 
@@ -46,6 +47,8 @@ print(digest.hexdigest())
 
 def copy_checkout_package():
     source_root = ROOT
+    npm = bundled_npm()
+    pnpm = pinned_pnpm()
     commit = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=source_root, text=True
     ).strip()
@@ -56,13 +59,13 @@ def copy_checkout_package():
     if dist.exists():
         shutil.rmtree(dist)
     for target in ("build:js", "build:css", "build:bundle", "build:types"):
-        subprocess.run(["pnpm", "run", target], cwd=source_root, stdout=sys.stderr, check=True)
+        subprocess.run([*pnpm, "run", target], cwd=source_root, stdout=sys.stderr, check=True)
     BUILD.mkdir(exist_ok=True)
     with TemporaryDirectory(prefix="anta-preparation-", dir=BUILD) as temporary:
         staging = Path(temporary)
         packed = subprocess.check_output(
             [
-                "npm", "pack", "--ignore-scripts", "--json", "--pack-destination", temporary,
+                *npm, "pack", "--ignore-scripts", "--json", "--pack-destination", temporary,
             ],
             cwd=source_root,
             text=True,
@@ -98,7 +101,7 @@ def copy_checkout_package():
             shutil.copyfile(template / path.name, path)
         subprocess.run(
             [
-                "npm", "install", "--save-prod", "--package-lock-only",
+                *npm, "install", "--save-prod", "--package-lock-only",
                 "--offline", "--ignore-scripts", "--no-audit", "--no-fund", "./.anta.tgz",
             ],
             cwd=starter,

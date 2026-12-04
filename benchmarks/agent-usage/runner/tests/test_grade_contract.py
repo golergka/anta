@@ -3,11 +3,12 @@ import unittest
 from pathlib import Path
 
 from grading import validate_outcome
+from host_node import pinned_node
 
 
 class GradeContractTest(unittest.TestCase):
     def test_browser_grader_contract(self):
-        subprocess.run(["node", "--test", str(Path(__file__).with_name("test_grade_checks.mjs"))], check=True)
+        subprocess.run([pinned_node(), "--test", str(Path(__file__).with_name("test_grade_checks.mjs"))], check=True)
 
     def test_requires_use_and_behavior(self):
         good = {"use": False, "behaviorScore": 1, "steps": {"visible": True}}

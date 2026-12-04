@@ -6,14 +6,13 @@ The smoke sample renders one Anta Button with React.
 
 ## Run the smoke sample
 
-Use [uv](https://docs.astral.sh/uv/), Docker with Buildx, and the
-Node version in [`.node-version`](../../../.node-version).
+Use [uv](https://docs.astral.sh/uv/), Docker with Buildx, and pnpm.
 Set up [Hugging Face publishing](#publish-a-run) before launching the smoke sample.
 
 From the repository root, run:
 
 ```sh
-pnpm install --frozen-lockfile
+pnpm --config.use-node-version="release/$(cat .node-version)" install --frozen-lockfile
 cd benchmarks/agent-usage/runner
 uv sync --locked
 uv run python build_runtime.py
@@ -23,6 +22,8 @@ uv run inspect view
 
 Run `build_runtime.py` after changes to the container setup, starter, or dependency pins.
 Reuse the runtime for prompt and grader edits. The runner builds Anta on the host and copies the package and source from the active checkout.
+For host builds and checks, pnpm selects the Node release in [`.node-version`](../../../.node-version).
+Packaging uses npm from that release.
 On a host with an existing Codex CLI sign-in, the runner reads its ChatGPT session from `auth.json`.
 It passes the session to the temporary controller and keeps the refresh token on the host.
 The runner checks the session expiry before launch. Renew an expiring session in the host CLI.

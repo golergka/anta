@@ -6,6 +6,8 @@ import subprocess
 from html.parser import HTMLParser
 from pathlib import Path
 
+from host_node import pinned_node
+
 
 IMPORT_READER = Path(__file__).with_name("anta-setup-imports.mjs")
 COMPONENT_ENTRY = re.compile(r"elements/a-[\w-]+(?:\.css)?|components/(?:Select|select|select-parts)\.css")
@@ -52,7 +54,7 @@ def add_setup_route_check(outcome, files, mode):
     html = HtmlEntries()
     html.feed(files.get("index.html", ""))
     result = subprocess.run(
-        ["node", str(IMPORT_READER)],
+        [pinned_node(), str(IMPORT_READER)],
         input=json.dumps({"files": {**files, **html.inline}, "htmlEntries": html.entries}),
         capture_output=True, text=True, timeout=30,
     )
