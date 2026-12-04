@@ -233,10 +233,10 @@ Static imports register classes before the app's first client render or
 hydration. Server-rendered HTML can paint before the browser loads JavaScript;
 load its CSS with the initial document, as in the Next.js setup below.
 
-> Loading elements in `useEffect` can delay registration until after paint. The
-> dynamic import resolves later, so unregistered elements can appear first.
-> Moving the dynamic import into `useLayoutEffect` still leaves the import
-> asynchronous. Use a static import at the top of the UI entry.
+In the browser, Anta's JSX renderer throws an error for an unregistered element
+that requires a browser definition. The error names the import to add.
+An import inside an effect runs after the first render. Use a static import at
+the top of the UI entry.
 
 Choose the entry point for your runtime:
 

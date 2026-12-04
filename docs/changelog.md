@@ -9,6 +9,10 @@ changes are not listed.
 
 - `@antadesign/anta/preact` reports a missing Preact renderer configuration on the first render.
 
+### Fixed
+
+- Browser JSX renders report a missing Anta element registration and name the import that registers it.
+
 ## 0.3.39 — November 22, 2026
 
 ### Added

@@ -49,6 +49,24 @@ let _hydratingEvents = false
 const preactEntry = typeof ANTA_PREACT_ENTRY !== 'undefined' && ANTA_PREACT_ENTRY
 let needsPreactConfiguration = preactEntry
 
+const browserElementTags: ReadonlySet<string> = new Set([
+  'a-avatar', 'a-banner', 'a-box', 'a-button', 'a-calendar', 'a-capture',
+  'a-checkbox', 'a-copy', 'a-dialog', 'a-expander', 'a-input', 'a-input-time',
+  'a-menu', 'a-menu-group', 'a-menu-item', 'a-menu-separator', 'a-panel',
+  'a-radio', 'a-radio-group', 'a-slider', 'a-switch', 'a-tab', 'a-tabpanel',
+  'a-tabs', 'a-text', 'a-toast', 'a-toaster', 'a-tooltip',
+])
+
+function requireElementRegistration(type: ComponentType) {
+  if (typeof type !== 'string' || !browserElementTags.has(type)) return
+  if (typeof document === 'undefined' || typeof customElements === 'undefined') return
+  if (!customElements.get(type)) {
+    throw new Error(
+      `Anta: <${type}> is not registered. Import '@antadesign/anta/elements/${type}' in the browser before rendering it.`,
+    )
+  }
+}
+
 function requireRendererConfiguration() {
   if (needsPreactConfiguration) {
     throw new Error(
@@ -145,6 +163,7 @@ export function useSyncExternalStore<T>(
 
 export function jsx(type: ComponentType, props: Record<string, unknown> | null, key?: string | number): unknown {
   if (preactEntry) requireRendererConfiguration()
+  requireElementRegistration(type)
   const { children, ...rest } = props ?? {}
   const p: Record<string, unknown> = key !== undefined ? { ...rest, key } : rest
   if (children !== undefined) {
@@ -155,6 +174,7 @@ export function jsx(type: ComponentType, props: Record<string, unknown> | null, 
 
 export function jsxs(type: ComponentType, props: Record<string, unknown> | null, key?: string | number): unknown {
   if (preactEntry) requireRendererConfiguration()
+  requireElementRegistration(type)
   const { children, ...rest } = props ?? {}
   const p: Record<string, unknown> = key !== undefined ? { ...rest, key } : rest
   if (children !== undefined) {

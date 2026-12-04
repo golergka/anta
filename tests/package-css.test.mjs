@@ -45,6 +45,46 @@ test('the complete JSX API can be bundled for a worker without CSS or browser el
   assert.ok(!result.outputFiles.some(file => file.path.endsWith('.css')))
 })
 
+test('the packaged JSX renderer requires every behavioral element to be registered in the browser', async () => {
+  const result = await bundleSource(`
+    import { Button, Title } from '@antadesign/anta'
+    import { jsx, jsxs } from '@antadesign/anta/jsx-runtime'
+    globalThis.consumer = { Button, Title, jsx, jsxs, register: () => import('@antadesign/anta/elements') }
+  `)
+  const registry = new Map()
+  const context = {
+    HTMLElement: class {},
+    document: {},
+    customElements: {
+      get: tag => registry.get(tag),
+      define: (tag, element) => registry.set(tag, element),
+    },
+  }
+  runInNewContext(result.outputFiles.find(file => file.path.endsWith('.js')).text, context)
+  const { Button, Title, jsx, jsxs, register } = context.consumer
+
+  assert.throws(() => Button({ label: 'Save' }), {
+    message: "Anta: <a-button> is not registered. Import '@antadesign/anta/elements/a-button' in the browser before rendering it.",
+  })
+  assert.equal(Title({ children: 'Title' }).type, 'a-title')
+  for (const tag of ['a-tag', 'a-loader', 'a-icon', 'a-button-label']) {
+    assert.equal(jsx(tag, {}).type, tag)
+  }
+
+  delete context.document
+  assert.equal(Button({ label: 'Save' }).type, 'a-button')
+  await register()
+  context.document = {}
+  assert.equal(Button({ label: 'Save' }).type, 'a-button')
+  assert.ok(registry.has('a-button'))
+  for (const [tag, element] of [...registry]) {
+    registry.delete(tag)
+    assert.throws(() => jsx(tag, {}), { message: new RegExp(`<${tag}> is not registered`) })
+    assert.throws(() => jsxs(tag, { children: [] }), { message: new RegExp(`<${tag}> is not registered`) })
+    registry.set(tag, element)
+  }
+})
+
 const composedStyles = {
   'a-breadcrumbs': ['Breadcrumbs.css', /a-breadcrumbs/],
   'a-steps': ['Steps.css', /a-steps/],

@@ -11,6 +11,7 @@ changes are not listed.
 
 ### Fixed
 
+- Browser JSX renders report a missing Anta element registration and name the import that registers it.
 - [Slider](/slider/) keeps committed drag values within the current bounds when they change mid-drag.
 
 ## 0.3.39 — November 22, 2026

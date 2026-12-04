@@ -105,13 +105,10 @@ export aliases when renaming them.
 
 `@antadesign/anta/elements` registers custom elements using `HTMLElement`, which does not exist in Node.js. In SSR contexts (Astro, Next.js), import it client-side only:
 
-```tsx
-// In Astro: use a <script> tag (client-side by default)
-<script>import '@antadesign/anta/elements'</script>
-
-// In a Preact/React island: dynamic import inside useEffect
-useEffect(() => { import('@antadesign/anta/elements') }, [])
-```
+In Astro, load definitions in a client-side script before islands hydrate.
+For a dynamic import, wait for it to resolve before rendering or hydrating.
+Anta's browser JSX runtime checks registration when it emits a behavioral
+element. CSS-only tags and server or worker projections need no registration.
 
 ## Publishing, changelog, and site work
 
