@@ -1,5 +1,6 @@
 import '@antadesign/anta/tokens.css'
 import '@antadesign/anta/reset.css'
+import '@antadesign/anta/elements/a-select'
 import '@antadesign/anta/elements/a-input'
 import '@antadesign/anta/elements/a-menu'
 import '@antadesign/anta/elements/a-menu-item'
