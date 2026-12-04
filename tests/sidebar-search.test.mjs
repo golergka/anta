@@ -15,6 +15,7 @@ before(async () => {
         import { h, render } from 'preact'
         import { configure } from './src/jsx-runtime'
         import SidebarSearch from './site/src/components/SidebarSearch'
+        import './src/elements/a-button'
         import './src/elements/a-input'
         configure(h)
         render(h(SidebarSearch), document.body)

@@ -7,6 +7,7 @@ import '../src/elements/a-steps'
 import '../src/elements/a-tabs'
 import '../src/elements/a-tab'
 import '../src/elements/a-tabpanel'
+import '../src/elements/a-tooltip'
 
 render(
   <>

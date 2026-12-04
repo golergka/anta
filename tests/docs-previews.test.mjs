@@ -28,6 +28,7 @@ before(async () => {
   const result = await build({
     stdin: {
       contents: `import { render } from 'preact'
+        import '@antadesign/anta/elements'
         import './src/tokens.css'
         import './src/reset.css'
         import { BoxContextProbe } from './site/src/components/BoxContextProbe'
