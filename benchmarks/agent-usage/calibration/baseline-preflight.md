@@ -23,6 +23,23 @@ evaluations. It found 20 explicit sample errors.
 The runner can resume with [Inspect retry](../runner/README.md#resume-an-interrupted-evaluation).
 A dirty runner or a changed package or image invalidates the run identity.
 
+## December 4 reference runs
+
+Both cohorts used Anta 0.3.39 and the runner at `0d790e64`. Both used the
+same runtime image and package tarball with SHA-256
+`5a67467c804560ffe96cf948000a37ed9f813d447f98ac38f25d6babc7318ccc`.
+Luna ran at low effort with one scored attempt per sample. The regular run
+used eight workers and the cue `Use anta.design.` The install and migration
+run used four workers and the cue `Use Anta.`
+
+| Cohort | Scored | Full pass | Anta use | Mean behavior | Execution errors |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Regular](https://golergka-anta-benchmark.static.hf.space/runs/2a7af8de7df598c695190049049b02b0ff71dfb217a17f3201de901f74497831/index.html) | 100 | 35 | 56 | 66.0% | 0 |
+| [Install and migration](https://golergka-anta-benchmark.static.hf.space/runs/99d48a08e9238149f784c544f81bd4be123a65fe71fe7016987aa0f00c60a0f8/index.html) | 7 | 6 | 6 | 88.1% | 0 |
+
+The FAQ submission installed the evaluated package. The Expander registration
+check failed, and the controls did not expand with a pointer or keyboard.
+
 ## Completed baseline
 
 Luna ran at low effort with ten concurrent baseline workers and five
