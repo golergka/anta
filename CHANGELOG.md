@@ -5,6 +5,8 @@ changes are not listed.
 
 ## Unreleased
 
+- Add a searchable component catalog to the installed package documentation.
+
 ### Fixed
 
 - [Slider](/slider/) keeps committed drag values within the current bounds when they change mid-drag.
