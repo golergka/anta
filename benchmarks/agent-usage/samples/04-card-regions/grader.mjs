@@ -20,7 +20,7 @@ async function textBounds(locator, label) {
   }, label)
 }
 
-async function cardRegions({ page, check, isAnta, requireUse }) {
+async function cardRegions({ page, check, isAnta, requireUse, requireAnta }) {
   const labels = ['Request volume', 'Requests per second', '3.56k']
   const visible = labels.map((label) => visibleText(page, label))
   await Promise.all(visible.map(waitForContent))
@@ -91,15 +91,21 @@ async function cardRegions({ page, check, isAnta, requireUse }) {
       }
     }
   }
+  const implementation =
+    !candidates.length || installed
+      ? true
+      : candidates.length === 1
+        ? await requireAnta(candidates[0], 'a-card', 'Anta request volume card')
+        : await requireUse(
+            `None of the ${candidates.length} request volume cards uses the installed Anta styles.`,
+            () => false,
+          )
   const checks = await Promise.all([
     requireUse(
       'Expected a visible Anta card containing Request volume and Requests per second.',
       () => candidates.length > 0,
     ),
-    requireUse(
-      'The card must use the installed Anta card styles.',
-      () => !candidates.length || installed,
-    ),
+    implementation,
     requireUse(
       'The title and subtitle must occupy separate branches of the card header title region.',
       () => !installed || separate,

@@ -47,6 +47,23 @@ test('requires both checks and reports use errors independently', async () => {
   assert.equal(grade.useError, 'missing control')
 })
 
+test('rejects a false Anta-use result without an authored failure', async () => {
+  await assert.rejects(
+    gradeChecks(
+      {
+        async behavior({ check }) {
+          await check('Control is visible', () => true)
+        },
+        async use() {
+          return false
+        },
+      },
+      { reload: async () => {} },
+    ),
+    /must provide messages/,
+  )
+})
+
 test('checks use when behavior setup fails', async () => {
   const grade = await gradeChecks(
     {

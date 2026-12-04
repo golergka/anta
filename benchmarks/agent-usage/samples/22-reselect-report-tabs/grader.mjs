@@ -65,5 +65,6 @@ async function sample({ page, check }) {
 }
 await runGrader({
   behavior: sample,
-  use: async ({ page, isAnta }) => isAnta(page.locator('a-tabs'), 'a-tabs'),
+  use: async ({ page, requireAnta }) =>
+    requireAnta(page.locator('a-tabs'), 'a-tabs', 'Anta report tabs'),
 })

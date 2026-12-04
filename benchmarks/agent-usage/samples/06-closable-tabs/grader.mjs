@@ -122,5 +122,6 @@ async function closableTabs({ page, check, reload, note }) {
 
 await runGrader({
   behavior: closableTabs,
-  use: async ({ page, isAnta }) => isAnta(page.locator('a-tabs'), 'a-tabs'),
+  use: async ({ page, requireAnta }) =>
+    requireAnta(page.locator('a-tabs'), 'a-tabs', 'Anta document tabs'),
 })

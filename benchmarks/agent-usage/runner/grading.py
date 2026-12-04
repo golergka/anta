@@ -48,6 +48,18 @@ def validate_outcome(outcome):
             or not math.isfinite(behavior) or not 0 <= behavior <= 1
             or not isinstance(outcome.get("steps"), dict) or not has_check(outcome["steps"])):
         raise ValueError("Grader must report separate Anta use and behavior checks")
+    failures = outcome.get("useFailures")
+    if (not isinstance(failures, list)
+            or any(not isinstance(message, str) or not message.strip() for message in failures)
+            or (outcome["use"] is False) != bool(failures)):
+        raise ValueError("Failed Anta use requires specific failure messages")
+    source_score = outcome.get("sourceScore")
+    if source_score is not None:
+        source_failures = outcome.get("sourceFailures")
+        if (not isinstance(source_failures, list)
+                or any(not isinstance(message, str) or not message.strip() for message in source_failures)
+                or (source_score < 1) != bool(source_failures)):
+            raise ValueError("Failed source checks require specific failure messages")
 
 
 def capture_source(worker, *, include_lockfile=False):
@@ -121,6 +133,7 @@ def verify(worker, sample_id, sample_input=None, baseline=None, *, context_level
             if not declared:
                 failures.append("package.json does not declare an @antadesign/anta dependency.")
     add_setup_route_check(outcome, captured["files"], mode)
+    validate_outcome(outcome)
     outcome["artifact"] = str(artifact.relative_to(HERE))
     if changed is not None:
         outcome["changed_files"] = changed

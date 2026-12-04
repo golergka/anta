@@ -42,9 +42,10 @@ async function behavior({ page, check }) {
 }
 await runGrader({
   behavior,
-  use: async ({ page, isAnta }) =>
-    isAnta(
+  use: async ({ page, requireAnta }) =>
+    requireAnta(
       page.locator('a-banner').filter({ hasText: 'Draft saved locally' }),
       'a-banner',
+      'Anta Draft saved locally banner',
     ),
 })

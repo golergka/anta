@@ -118,7 +118,13 @@ function findInitials(waitForInitials) {
   return { initials: initials.length > 0, circularFrame: frames.size === 1 }
 }
 
-async function initialsAvatar({ page, check, isAnta, requireUse }) {
+async function initialsAvatar({
+  page,
+  check,
+  isAnta,
+  requireUse,
+  requireAnta,
+}) {
   const appearance = await page
     .waitForFunction(findInitials, true, { timeout: 1500 })
     .then((handle) => handle.jsonValue())
@@ -152,15 +158,21 @@ async function initialsAvatar({ page, check, isAnta, requireUse }) {
     if (inOwnFrame && (await attachedAndPainted(generated)))
       generatedInitials = true
   }
+  const implementation =
+    !candidates.length || installed
+      ? true
+      : candidates.length === 1
+        ? await requireAnta(candidates[0], 'a-avatar', 'Anta Jamie Doe avatar')
+        : await requireUse(
+            `None of the ${candidates.length} Jamie Doe avatars uses the installed Anta implementation.`,
+            () => false,
+          )
   const checks = await Promise.all([
     requireUse(
       'Expected a visible Anta Avatar with name="Jamie Doe".',
       () => candidates.length > 0,
     ),
-    requireUse(
-      'The Jamie Doe avatar must use the registered Anta implementation.',
-      () => !candidates.length || installed,
-    ),
+    implementation,
     requireUse(
       'The Anta avatar must generate visible JD initials inside its own frame.',
       () => !installed || generatedInitials,

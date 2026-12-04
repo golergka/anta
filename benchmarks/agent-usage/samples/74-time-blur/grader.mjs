@@ -1,5 +1,5 @@
 import { runGrader } from '../../runner/suite.mjs'
-import { labeledInput, isAntaInput } from '../../runner/input-field.mjs'
+import { labeledInput, requireAntaInput } from '../../runner/input-field.mjs'
 import { attachedAndPainted, visibleText } from '../../runner/locators.mjs'
 
 async function behavior({ page, check }) {
@@ -56,11 +56,18 @@ async function behavior({ page, check }) {
 }
 await runGrader({
   behavior,
-  use: async ({ page, isAnta }) => {
+  use: async ({ page, requireUse, requireAnta }) => {
     const time = page
       .locator('a-input-time')
       .filter({ hasText: 'Reminder time' })
-    if ((await time.count()) === 1) return isAnta(time, 'a-input-time')
-    return isAntaInput(page, labeledInput(page, /^Reminder time$/i), isAnta)
+    if ((await time.count()) === 1)
+      return requireAnta(time, 'a-input-time', 'Anta Reminder time input')
+    return requireAntaInput(
+      page,
+      labeledInput(page, /^Reminder time$/i),
+      requireUse,
+      requireAnta,
+      'Reminder time field',
+    )
   },
 })

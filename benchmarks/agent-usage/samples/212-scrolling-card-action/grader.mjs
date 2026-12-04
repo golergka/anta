@@ -49,9 +49,10 @@ async function behavior({ page, check }) {
 }
 await runGrader({
   behavior,
-  use: async ({ page, isAnta }) =>
-    await isAnta(
+  use: async ({ page, requireAnta }) =>
+    requireAnta(
       page.locator('a-card').filter({ hasText: 'Service health' }),
       'a-card',
+      'Anta Service health card',
     ),
 })

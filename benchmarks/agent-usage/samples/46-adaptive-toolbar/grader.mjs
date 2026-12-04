@@ -42,11 +42,15 @@ async function toolbar({ page, check, note, requireSource }) {
 }
 await runGrader({
   behavior: toolbar,
-  use: async ({ page, isAnta }) =>
+  use: async ({ page, requireAnta }) =>
     (
       await Promise.all(
         ['Filter', 'Refresh', 'Export'].map((name) =>
-          isAnta(page.getByRole('button', { name, exact: true }), 'a-button'),
+          requireAnta(
+            page.getByRole('button', { name, exact: true }),
+            'a-button',
+            `Anta ${name} button`,
+          ),
         ),
       )
     ).every(Boolean),

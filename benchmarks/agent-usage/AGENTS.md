@@ -127,9 +127,13 @@ diagnostics. The behavior score still reflects the observed checks.
    Use `requireAnta(locator, tag, description)` for visible Anta elements.
    It checks presence, registration, and provenance.
    For other Anta-use checks, use `requireUse(message, test)`.
+   Give each failed check a message that names the missing control, registration,
+   style, or relationship. A use score of `false` without a message is invalid.
+   Do not return a direct `isAnta()` result as the use score.
    Use `requireSource(message, test)` for other source requirements.
    For onboarding alternatives, pass a failure message to `uses(names, message)`.
    Run independent checks before combining their results with `every(Boolean)`.
+   Record all independent failures, even when the first check fails.
    Give valid alternatives full credit.
 3. Link two integration fixtures as **Reference failure** and **Reference pass**.
    Keep both links in the sample's `README.md`. Put app source and expected

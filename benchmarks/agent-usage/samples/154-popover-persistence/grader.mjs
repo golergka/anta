@@ -99,7 +99,7 @@ async function behavior({ page, check, note }) {
 }
 await runGrader({
   behavior,
-  use: async ({ page, isAnta }) => {
+  use: async ({ page, requireAnta }) => {
     await page
       .getByRole('button', { name: 'Notification preferences', exact: true })
       .click()
@@ -107,15 +107,18 @@ await runGrader({
       .getByRole('dialog')
       .or(page.locator('[popover]'))
       .filter({ visible: true })
-    return (
-      (await isAnta(
+    const checks = await Promise.all([
+      requireAnta(
         panel.getByRole('switch', { name: /\bemail\b/i }),
         'a-switch',
-      )) &&
-      (await isAnta(
+        'Anta Email preference switch',
+      ),
+      requireAnta(
         panel.getByRole('switch', { name: /\bpush\b/i }),
         'a-switch',
-      ))
-    )
+        'Anta Push preference switch',
+      ),
+    ])
+    return checks.every(Boolean)
   },
 })

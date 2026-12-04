@@ -45,14 +45,19 @@ async function behavior({ page, check }) {
 }
 await runGrader({
   behavior,
-  use: async ({ page, isAnta }) => {
+  use: async ({ page, requireAnta, requireUse }) => {
     const menu = page.locator('a-menu')
-    if ((await menu.count()) !== 1) return false
     const trigger = menu.locator('xpath=preceding-sibling::*[1]')
-    return (
-      (await isAnta(menu, 'a-menu')) &&
-      (await isAnta(trigger, 'a-input')) &&
-      /assignee/i.test(await trigger.textContent())
-    )
+    const checks = await Promise.all([
+      requireAnta(menu, 'a-menu', 'Anta Assignee menu'),
+      requireAnta(trigger, 'a-input', 'Anta Assignee trigger'),
+      requireUse(
+        'The Assignee trigger does not identify the Assignee field.',
+        async () =>
+          (await trigger.count()) === 1 &&
+          /assignee/i.test(await trigger.textContent()),
+      ),
+    ])
+    return checks.every(Boolean)
   },
 })

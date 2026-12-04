@@ -1,5 +1,5 @@
 import { runGrader } from '../../runner/suite.mjs'
-import { labeledInput, isAntaInput } from '../../runner/input-field.mjs'
+import { labeledInput, requireAntaInput } from '../../runner/input-field.mjs'
 import {
   attachedAndPainted,
   visibleText,
@@ -66,6 +66,12 @@ async function behavior({ page, session, check }) {
 }
 await runGrader({
   behavior,
-  use: async ({ page, isAnta }) =>
-    isAntaInput(page, labeledInput(page, /^email$/i), isAnta),
+  use: async ({ page, requireUse, requireAnta }) =>
+    requireAntaInput(
+      page,
+      labeledInput(page, /^email$/i),
+      requireUse,
+      requireAnta,
+      'email field',
+    ),
 })
