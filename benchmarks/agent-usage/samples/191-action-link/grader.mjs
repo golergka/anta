@@ -22,10 +22,15 @@ await runGrader(async ({ page, check, isAnta, requireUse, requireAnta }) => {
             `<${element.localName}>${element.hasAttribute('href') ? ' with href' : ' without href'}`,
         )
       : `${actionCount} matching controls`
-  await requireUse(
-    `Forgot password must be an Anta Button or an Anta-styled link with an href; found ${found}.`,
-    () => actionUse,
-  )
+  if (!actionUse) {
+    if (actionCount === 1 && found.startsWith('<a-button>'))
+      await requireAnta(action, 'a-button', 'Anta Forgot password button')
+    else
+      await requireUse(
+        `Forgot password must be an Anta Button or an Anta-styled link with an href; found ${found}.`,
+        () => false,
+      )
+  }
   const use = emailUse && actionUse
   await page.evaluate(() => {
     sessionStorage.removeItem('form-interaction')

@@ -66,20 +66,29 @@ def add_setup_route_check(outcome, files, mode):
     has_elements = "elements" in imports or "elements/index" in imports
     has_components = any(COMPONENT_ENTRY.fullmatch(specifier) for specifier in imports)
     if mode == "bundle":
-        passed = has_bundle and has_bundle_styles and not (has_elements or has_components)
-        failure = (
-            "The full-bundle setup must omit individual element imports and the all-elements entry."
-            if has_elements or has_components
-            else "Use Anta's JavaScript bundle and bundle.css together for the app's setup."
-        )
+        failures = []
+        if not has_bundle:
+            failures.append("The app does not load Anta's JavaScript bundle.")
+        if not has_bundle_styles:
+            failures.append("The app does not load Anta's bundle.css stylesheet.")
+        if has_components:
+            failures.append("The full-bundle setup must omit individual element imports.")
+        if has_elements:
+            failures.append("The full-bundle setup must omit the all-elements entry.")
     else:
-        passed = has_components and not (has_bundle or has_bundle_styles or has_elements)
-        failure = "Use Anta's per-component entries without loading the bundle or the all-elements entry."
+        failures = []
+        if not has_components:
+            failures.append("The app does not load an Anta per-component entry.")
+        if has_bundle:
+            failures.append("The granular setup must not load Anta's JavaScript bundle.")
+        if has_bundle_styles:
+            failures.append("The granular setup must not load Anta's bundle.css stylesheet.")
+        if has_elements:
+            failures.append("The granular setup must not load Anta's all-elements entry.")
     outcome.setdefault("diagnostics", {}).update(
         requiredAntaImportRoute=mode, appAntaImports=imports,
     )
     source_score = outcome.get("sourceScore")
-    outcome["sourceScore"] = min(1 if source_score is None else source_score, int(passed))
-    if not passed:
-        outcome.setdefault("sourceFailures", []).append(failure)
+    outcome["sourceScore"] = min(1 if source_score is None else source_score, int(not failures))
+    outcome.setdefault("sourceFailures", []).extend(failures)
     return outcome

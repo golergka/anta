@@ -85,6 +85,7 @@ class GraderFixtures(unittest.TestCase):
                         self.assertEqual(set(grade["useFailures"]), {
                             "The Anta settings dialog (a-dialog) is not registered as a custom element.",
                             "The Anta help tooltip (a-tooltip) is not registered as a custom element.",
+                            "The Anta element a-button is not registered.",
                         })
                     if fixture.parent.parent.name == "82-responsive-panel" and fixture.name == "fail":
                         self.assertEqual(set(grade["useFailures"]), {

@@ -47,7 +47,7 @@ async function fileAvailable(file) {
   )
 }
 
-async function folderDisclosure({ page, check, isAnta, requireUse }) {
+async function folderDisclosure({ page, check, requireUse, requireAnta }) {
   const folder = page
     .getByRole('button', { name: folderName })
     .or(page.getByRole('treeitem', { name: folderName }))
@@ -97,12 +97,18 @@ async function folderDisclosure({ page, check, isAnta, requireUse }) {
         .locator('a-expander-details')
         .filter({ hasText: 'revenue.sql' }),
     })
-  const usesAnta =
-    nativeAnta || (componentTrigger && (await isAnta(expander, 'a-expander')))
-  await requireUse(
-    'Queries must use an Anta-styled native disclosure or a registered Anta Expander containing the folder files.',
-    () => usesAnta,
-  )
+  const usesAnta = nativeAnta
+    ? true
+    : componentTrigger
+      ? await requireAnta(
+          expander,
+          'a-expander',
+          'Anta Queries expander containing the folder files',
+        )
+      : await requireUse(
+          'The Queries folder uses neither an Anta-styled native disclosure nor an Anta Expander containing the folder files.',
+          () => false,
+        )
 
   const initial = await expanded(folder)
   await check(

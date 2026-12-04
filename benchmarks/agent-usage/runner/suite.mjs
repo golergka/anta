@@ -118,7 +118,7 @@ export async function gradeChecks(grader, context) {
     ? 0
     : checks.filter((value) => value === true).length / checks.length
   const { sourceScore: legacySourceScore, useError, ...details } = diagnostics
-  if (!use && !useFailures.length && useError)
+  if (!use && useError)
     useFailures.push(`The Anta-use check could not complete: ${useError}`)
   validateUse(use, useFailures)
   const sourceScore = sourceResults.length

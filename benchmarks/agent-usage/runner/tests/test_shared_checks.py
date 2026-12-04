@@ -1,0 +1,22 @@
+"""Run shared browser checks against the installed benchmark package."""
+
+import unittest
+
+from workspace import HERE, docker, load_manifest, sample_workspace
+
+
+class SharedChecksTest(unittest.TestCase):
+    def test_browser_contract(self):
+        with sample_workspace(load_manifest()) as worker:
+            directory = docker("exec", worker, "mktemp", "-d").stdout.strip()
+            docker("exec", worker, "mkdir", "-p", f"{directory}/tests")
+            docker("cp", str(HERE / "browser.mjs"), f"{worker}:{directory}/browser.mjs")
+            docker("cp", str(HERE / "tests/shared-checks.test.mjs"),
+                   f"{worker}:{directory}/tests/shared-checks.test.mjs")
+            result = docker("exec", worker, "node", "--test",
+                            f"{directory}/tests/shared-checks.test.mjs", timeout=120)
+            self.assertIn("fail 0", result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()
