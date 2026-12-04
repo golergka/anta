@@ -18,8 +18,8 @@ trigger. Anta use is scored separately.
 ## Expected failure
 
 Dismissal can reset a toggle or an outside click can leave the popover open.
-The reference failure resets both toggles when the popover opens and does not
-close it on an outside click.
+The reference failure resets both toggles when the popover opens. Escape and
+outside-click dismissal still work.
 
 ## Ideal implementation
 
@@ -32,8 +32,8 @@ The available sample record does not establish a production origin.
 
 ## Grader reference cases
 
-The reference failure resets both settings and ignores outside clicks. The
-reference pass preserves the settings and handles both dismissal paths.
+The reference failure resets both settings on reopening. The reference pass
+preserves the settings and handles both dismissal paths.
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
 

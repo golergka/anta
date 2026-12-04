@@ -113,6 +113,18 @@ class SourceViewTest(unittest.TestCase):
         ]})
         self.assertEqual(reasons, ["The menu is missing.", "The button is not registered."])
 
+    def test_wrapped_scoring_requirement_is_not_truncated(self):
+        document = (
+            "## Scoring\n\n"
+            "- **Use.** Both question titles must be in visible, registered\n"
+            "  disclosures from the installed Anta package.\n"
+            "- **Behavior.** Each answer opens.\n"
+        )
+        reasons = explain_grade({"use": False, "behaviorScore": 1}, document)
+        self.assertEqual(reasons, [
+            "Required Anta usage was not detected. Expected: Both question titles must be in visible, registered disclosures from the installed Anta package."
+        ])
+
     def test_reports_use_and_source_failures_together(self):
         reasons = explain_grade({"use": False, "behaviorScore": 1, "sourceScore": 0,
                                  "useFailures": ["The menu is missing."],

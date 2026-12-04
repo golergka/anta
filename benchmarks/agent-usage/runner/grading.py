@@ -55,6 +55,18 @@ def capture_source(worker, *, include_lockfile=False):
     return json.loads(docker("exec", *options, worker, "python", "-c", CAPTURE_SOURCE, timeout=30).stdout)
 
 
+def sample_document_base(sample_id):
+    revision = os.environ.get("ANTA_BENCHMARK_REVISION")
+    if not revision:
+        runner = json.loads(os.environ.get("ANTA_BENCHMARK_RUNNER", "{}"))
+        revision = runner.get("runner_commit")
+    if not revision:
+        revision = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=HERE, text=True,
+        ).strip()
+    return f"https://github.com/golergka/anta/tree/{revision}/benchmarks/agent-usage/samples/{sample_id}/"
+
+
 def verify(worker, sample_id, sample_input=None, baseline=None, *, context_level=0, build_preview=True):
     artifact = HERE / ".build" / "artifacts" / worker
     artifact.mkdir(parents=True)
@@ -127,8 +139,7 @@ def verify(worker, sample_id, sample_input=None, baseline=None, *, context_level
         outcome["removed_files"] = removed
     document_path = SAMPLES / sample_id / "README.md"
     sample_document = document_path.read_text() if document_path.is_file() else ""
-    commit = (os.environ.get("ANTA_BENCHMARK_REVISION") or load_manifest()["anta_commit"]) if sample_document else ""
-    document_base = f"https://github.com/golergka/anta/tree/{commit}/benchmarks/agent-usage/samples/{sample_id}/" if commit else ""
+    document_base = sample_document_base(sample_id) if sample_document else ""
     outcome["failure_explanations"] = explain_grade(outcome, sample_document)
     origin = os.environ.get("ANTA_PREVIEW_ORIGIN", "http://127.0.0.1:18765").rstrip("/")
     outcome["source_url"] = f"{origin}/{worker}/source/"
