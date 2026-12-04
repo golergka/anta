@@ -1,0 +1,207 @@
+{
+  "node": "v24.5.0",
+  "npm": "11.5.1",
+  "root": "/var/folders/p9/sl5np6n55_lf_6g3ycx6pt1w0000gn/T/anta-npm-guidance-gcZequ",
+  "outputs": [
+    {
+      "label": "published",
+      "command": "npm install <tarball>",
+      "stdout": "added 8 packages, and audited 9 packages in 1s\n\nfound 0 vulnerabilities",
+      "stderr": "",
+      "marker": false,
+      "guidanceVisible": false
+    },
+    {
+      "label": "metadata-direct",
+      "command": "npm install <tarball>",
+      "stdout": "added 8 packages, and audited 9 packages in 7s\n\n1 package is looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities",
+      "stderr": "",
+      "marker": false,
+      "guidanceVisible": false
+    },
+    {
+      "label": "metadata-ci",
+      "command": "npm ci",
+      "stdout": "added 8 packages, and audited 9 packages in 1s\n\n1 package is looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities",
+      "stderr": "",
+      "marker": false,
+      "guidanceVisible": false
+    },
+    {
+      "label": "metadata-ignored",
+      "command": "npm install <tarball> --ignore-scripts",
+      "stdout": "added 8 packages, and audited 9 packages in 1s\n\n1 package is looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities",
+      "stderr": "",
+      "marker": false,
+      "guidanceVisible": false
+    },
+    {
+      "label": "metadata-ci-ignored",
+      "command": "npm ci --ignore-scripts",
+      "stdout": "added 8 packages, and audited 9 packages in 1s\n\n1 package is looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities",
+      "stderr": "",
+      "marker": false,
+      "guidanceVisible": false
+    },
+    {
+      "label": "metadata-transitive",
+      "command": "npm install <tarball>",
+      "stdout": "added 9 packages, and audited 10 packages in 865ms\n\n1 package is looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities",
+      "stderr": "",
+      "marker": false,
+      "guidanceVisible": false
+    },
+    {
+      "label": "metadata-transitive-ci",
+      "command": "npm ci",
+      "stdout": "added 9 packages, and audited 10 packages in 545ms\n\n1 package is looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities",
+      "stderr": "",
+      "marker": false,
+      "guidanceVisible": false
+    },
+    {
+      "label": "metadata-transitive-ignored",
+      "command": "npm install <tarball> --ignore-scripts",
+      "stdout": "added 9 packages, and audited 10 packages in 617ms\n\n1 package is looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities",
+      "stderr": "",
+      "marker": false,
+      "guidanceVisible": false
+    },
+    {
+      "label": "lifecycle-direct",
+      "command": "npm install <tarball>",
+      "stdout": "added 8 packages, and audited 9 packages in 708ms\n\nfound 0 vulnerabilities",
+      "stderr": "",
+      "marker": true,
+      "guidanceVisible": false
+    },
+    {
+      "label": "lifecycle-ci",
+      "command": "npm ci",
+      "stdout": "added 8 packages, and audited 9 packages in 1s\n\nfound 0 vulnerabilities",
+      "stderr": "",
+      "marker": true,
+      "guidanceVisible": false
+    },
+    {
+      "label": "lifecycle-ignored",
+      "command": "npm install <tarball> --ignore-scripts",
+      "stdout": "added 8 packages, and audited 9 packages in 2s\n\nfound 0 vulnerabilities",
+      "stderr": "",
+      "marker": false,
+      "guidanceVisible": false
+    },
+    {
+      "label": "lifecycle-ci-ignored",
+      "command": "npm ci --ignore-scripts",
+      "stdout": "added 8 packages, and audited 9 packages in 561ms\n\nfound 0 vulnerabilities",
+      "stderr": "",
+      "marker": false,
+      "guidanceVisible": false
+    },
+    {
+      "label": "lifecycle-foreground",
+      "command": "npm install <tarball> --foreground-scripts",
+      "stdout": "> @antadesign/anta@0.3.39 postinstall\n> node -e \"require('node:fs').writeFileSync(process.env.ANTA_TEST_MARKER, 'ran');console.log('Read https://anta.design/llms.txt for Anta documentation.');console.error('Read https://anta.design/llms.txt for Anta documentation.')\"\n\nRead https://anta.design/llms.txt for Anta documentation.\n\nadded 8 packages, and audited 9 packages in 795ms\n\nfound 0 vulnerabilities",
+      "stderr": "Read https://anta.design/llms.txt for Anta documentation.",
+      "marker": true,
+      "guidanceVisible": true
+    },
+    {
+      "label": "lifecycle-transitive",
+      "command": "npm install <tarball>",
+      "stdout": "added 9 packages, and audited 10 packages in 3s\n\nfound 0 vulnerabilities",
+      "stderr": "",
+      "marker": true,
+      "guidanceVisible": false
+    },
+    {
+      "label": "lifecycle-transitive-ci",
+      "command": "npm ci",
+      "stdout": "added 9 packages, and audited 10 packages in 5s\n\nfound 0 vulnerabilities",
+      "stderr": "",
+      "marker": true,
+      "guidanceVisible": false
+    },
+    {
+      "label": "lifecycle-transitive-ignored",
+      "command": "npm install <tarball> --ignore-scripts",
+      "stdout": "added 9 packages, and audited 10 packages in 2s\n\nfound 0 vulnerabilities",
+      "stderr": "",
+      "marker": false,
+      "guidanceVisible": false
+    },
+    {
+      "label": "deprecated-direct",
+      "command": "npm install <tarball>",
+      "stdout": "added 8 packages, and audited 9 packages in 2s\n\nfound 0 vulnerabilities",
+      "stderr": "npm warn deprecated @antadesign/anta@0.3.39: Read https://anta.design/llms.txt for Anta documentation.",
+      "marker": false,
+      "guidanceVisible": true
+    },
+    {
+      "label": "deprecated-ci",
+      "command": "npm ci",
+      "stdout": "added 8 packages, and audited 9 packages in 1s\n\nfound 0 vulnerabilities",
+      "stderr": "npm warn deprecated @antadesign/anta@0.3.39: Read https://anta.design/llms.txt for Anta documentation.",
+      "marker": false,
+      "guidanceVisible": true
+    },
+    {
+      "label": "deprecated-ignored",
+      "command": "npm install <tarball> --ignore-scripts",
+      "stdout": "added 8 packages, and audited 9 packages in 2s\n\nfound 0 vulnerabilities",
+      "stderr": "npm warn deprecated @antadesign/anta@0.3.39: Read https://anta.design/llms.txt for Anta documentation.",
+      "marker": false,
+      "guidanceVisible": true
+    },
+    {
+      "label": "deprecated-ci-ignored",
+      "command": "npm ci --ignore-scripts",
+      "stdout": "added 8 packages, and audited 9 packages in 855ms\n\nfound 0 vulnerabilities",
+      "stderr": "npm warn deprecated @antadesign/anta@0.3.39: Read https://anta.design/llms.txt for Anta documentation.",
+      "marker": false,
+      "guidanceVisible": true
+    },
+    {
+      "label": "deprecated-quiet",
+      "command": "npm install <tarball> --loglevel=error",
+      "stdout": "added 8 packages, and audited 9 packages in 2s\n\nfound 0 vulnerabilities",
+      "stderr": "",
+      "marker": false,
+      "guidanceVisible": false
+    },
+    {
+      "label": "deprecated-repeat",
+      "command": "npm install <tarball>",
+      "stdout": "up to date, audited 9 packages in 1s\n\nfound 0 vulnerabilities",
+      "stderr": "",
+      "marker": false,
+      "guidanceVisible": false
+    },
+    {
+      "label": "deprecated-transitive",
+      "command": "npm install <tarball>",
+      "stdout": "added 9 packages, and audited 10 packages in 2s\n\nfound 0 vulnerabilities",
+      "stderr": "npm warn deprecated @antadesign/anta@0.3.39: Read https://anta.design/llms.txt for Anta documentation.",
+      "marker": false,
+      "guidanceVisible": true
+    },
+    {
+      "label": "deprecated-transitive-ci",
+      "command": "npm ci",
+      "stdout": "added 9 packages, and audited 10 packages in 3s\n\nfound 0 vulnerabilities",
+      "stderr": "npm warn deprecated @antadesign/anta@0.3.39: Read https://anta.design/llms.txt for Anta documentation.",
+      "marker": false,
+      "guidanceVisible": true
+    },
+    {
+      "label": "deprecated-transitive-ignored",
+      "command": "npm install <tarball> --ignore-scripts",
+      "stdout": "added 9 packages, and audited 10 packages in 2s\n\nfound 0 vulnerabilities",
+      "stderr": "npm warn deprecated @antadesign/anta@0.3.39: Read https://anta.design/llms.txt for Anta documentation.",
+      "marker": false,
+      "guidanceVisible": true
+    }
+  ]
+}
