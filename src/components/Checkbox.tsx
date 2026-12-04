@@ -113,6 +113,8 @@ export interface CheckboxProps extends BaseProps {
  * </Checkbox>
  * <Checkbox defaultChecked label="Remember me" hint="On this device" />
  * ```
+ *
+ * See `docs/components/checkbox.md` in the package for a complete consumer example.
  */
 export const Checkbox = ({
   checked,

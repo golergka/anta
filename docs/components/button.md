@@ -3,6 +3,21 @@
 A button starts an action. Use its priority, tone, and size to match the action's
 importance and context.
 
+## Complete example
+
+This React component imports the bundle and its styles.
+
+```tsx
+import { useState } from 'react'
+import { Button } from '@antadesign/anta/bundle'
+import '@antadesign/anta/bundle.css'
+
+export default function App() {
+  const [count, setCount] = useState(0)
+  return <Button label={`Count: ${count}`} onClick={() => setCount(count + 1)} />
+}
+```
+
 ## Priority
 
 Use one primary button for the main action in a group. Lower priorities reduce

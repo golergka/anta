@@ -164,6 +164,8 @@ export type ButtonProps = BaseButtonProps & PriorityMode & ContentMode & SubmitM
  * ```tsx
  * <Button href="/docs" target="_blank" label="Read the docs" />
  * ```
+ *
+ * See `docs/components/button.md` in the package for a complete consumer example.
  */
 export const Button = ({
   priority,

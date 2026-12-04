@@ -6,6 +6,25 @@ Use `defaultChecked` for an initial choice, or pair `checked` with
 `onStateChange` to control it. Pass `'indeterminate'` for a mixed selection,
 such as a parent checkbox whose children have different states.
 
+## Complete example
+
+This React component imports the bundle and its styles.
+
+```tsx
+import { useState } from 'react'
+import { Checkbox } from '@antadesign/anta/bundle'
+import '@antadesign/anta/bundle.css'
+
+export default function App() {
+  const [checked, setChecked] = useState(false)
+  return <>
+    <Checkbox label="Email updates" checked={checked}
+      onStateChange={(_event, { next }) => setChecked(next === true)} />
+    <p>{checked ? 'Updates enabled' : 'Updates disabled'}</p>
+  </>
+}
+```
+
 ## Tone
 
 `tone` colors the **mark** — the checked-box fill and, for a tinted tone, the

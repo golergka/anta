@@ -4,6 +4,25 @@ Use Input for forms, search, passwords, and longer text. Add a label to explain
 what to enter, a hint for guidance, and actions such as clearing or revealing a
 password.
 
+## Complete example
+
+This React component imports the bundle and its styles.
+
+```tsx
+import { useState } from 'react'
+import { Input } from '@antadesign/anta/bundle'
+import '@antadesign/anta/bundle.css'
+
+export default function App() {
+  const [name, setName] = useState('')
+  return <>
+    <Input label="Name" value={name}
+      onValueChange={(_event, { value }) => setName(value)} />
+    <p>Hello, {name || 'guest'}!</p>
+  </>
+}
+```
+
 ## Size
 
 ```tsx

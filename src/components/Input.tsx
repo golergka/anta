@@ -237,6 +237,8 @@ const STATUS_ICON: Record<string, IconShape> = {
  * ```tsx
  * <Input label="Email" type="email" placeholder="you@example.com" clearable />
  * ```
+ *
+ * See `docs/components/input.md` in the package for a complete consumer example.
  */
 export const Input = ({
   label,
