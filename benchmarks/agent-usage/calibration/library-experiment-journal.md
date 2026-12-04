@@ -30,7 +30,9 @@ The declaration audit found limited opportunities in the root headers. It record
 | Experiment | Candidate | Result |
 | --- | --- | --- |
 | Install-time documentation message | [`4e52bdf5`](https://github.com/golergka/anta/commit/4e52bdf5b7f3026b5dab88a7b6a92eeb8f6b5664) | npm 11.5.1 hid successful lifecycle output by default. Package metadata printed no instruction. A deprecation warning printed the message but falsely marked the release deprecated. The experiment stopped before inference. |
-| Links in installed metadata and declarations | [`1a3833ca`](https://github.com/golergka/anta/commit/1a3833ca2194b53e1d62a71add03c67d4d867f44) | The experiment tests guide links in the outputs agents already request. A paired Luna pilot measures whether agents open and use the guides. |
+| Links in installed metadata and declarations | [`1a3833ca`](https://github.com/golergka/anta/commit/1a3833ca2194b53e1d62a71add03c67d4d867f44) | Both arms passed 2/2 tasks. Both candidate agents saw the new pointers and opened the setup guide. The control toolbar agent also opened it. The pilot showed exposure but did not establish an improvement. [Control](https://golergka-anta-benchmark.static.hf.space/runs/e946973256e3e3a5d902c557bddc4e8ebb0e62e3cec2cc85a4bd0585df23eec8/index.html) · [Candidate](https://golergka-anta-benchmark.static.hf.space/runs/294999224ee6ee1b732ca040113b457f8a6787005b61d75f1d0bffccbf109642/index.html) |
+
+The link candidate also regenerated the packed changelog. That file includes a separate Slider entry that was absent from the control package.
 
 ### Documentation exposure in Luna transcripts
 
