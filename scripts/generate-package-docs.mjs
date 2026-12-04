@@ -63,14 +63,30 @@ ${groups.components.map(renderLinks).join('\n\n')}
 ${renderLinks(groups.packages)}
 `
 
+// Each example is also exercised from the packed Markdown by the consumer test.
+const examples = Object.fromEntries(await Promise.all(
+  ['button', 'checkbox', 'input'].map(async name => [
+    `components/${name}.md`,
+    (await readFile(new URL(`../tests/consumer-examples/examples/${name}.tsx`, import.meta.url), 'utf8')).trim(),
+  ]),
+))
+
+function withExample(content, path) {
+  const example = examples[path]
+  if (!example) return content
+  const heading = content.indexOf('\n## ')
+  if (heading === -1) throw new Error(`No section for first example in ${path}`)
+  return `${content.slice(0, heading).trimEnd()}\n\n## Complete example\n\nThis React component imports the bundle and its styles.\n\n\`\`\`tsx\n${example}\n\`\`\`\n${content.slice(heading)}`
+}
+
 const files = [
   { path: 'index.md', content: index },
   ...(await Promise.all(exportedPages.map(async page => ({
     path: page.exportPath,
-    content: await renderCatalogPage(page, {
+    content: withExample(await renderCatalogPage(page, {
       sources, changelog, format: 'package',
       rewriteLinks: content => rewriteSiteLinks(content, page.exportPath),
-    }),
+    }), page.exportPath),
   })))),
 ]
 
