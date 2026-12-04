@@ -15,6 +15,7 @@
   "sideEffects": [
     "./dist/*.js",
     "./dist/components/*.js",
+    "./dist/component-chunks/*.js",
     "./dist/elements/*.js",
     "./src/**/*.ts",
     "./src/**/*.tsx",
@@ -66,6 +67,192 @@
     "./theme-antune.css": "./dist/theme-antune.css",
     "./theme-antithesis.css": "./dist/theme-antithesis.css",
     "./generate-icons.mjs": "./dist/generate-icons.mjs",
+    "./component/avatar": {
+      "types": "./dist/avatar.component.d.ts",
+      "worker": "./dist/avatar.component.js",
+      "browser": "./dist/avatar.component.browser.js",
+      "default": "./dist/avatar.component.js"
+    },
+    "./component/banner": {
+      "types": "./dist/banner.component.d.ts",
+      "worker": "./dist/banner.component.js",
+      "browser": "./dist/banner.component.browser.js",
+      "default": "./dist/banner.component.js"
+    },
+    "./component/box": {
+      "types": "./dist/box.component.d.ts",
+      "worker": "./dist/box.component.js",
+      "browser": "./dist/box.component.browser.js",
+      "default": "./dist/box.component.js"
+    },
+    "./component/breadcrumbs": {
+      "types": "./dist/breadcrumbs.component.d.ts",
+      "worker": "./dist/breadcrumbs.component.js",
+      "browser": "./dist/breadcrumbs.component.browser.js",
+      "default": "./dist/breadcrumbs.component.js"
+    },
+    "./component/button": {
+      "types": "./dist/button.component.d.ts",
+      "worker": "./dist/button.component.js",
+      "browser": "./dist/button.component.browser.js",
+      "default": "./dist/button.component.js"
+    },
+    "./component/capture": {
+      "types": "./dist/capture.component.d.ts",
+      "worker": "./dist/capture.component.js",
+      "browser": "./dist/capture.component.browser.js",
+      "default": "./dist/capture.component.js"
+    },
+    "./component/card": {
+      "types": "./dist/card.component.d.ts",
+      "worker": "./dist/card.component.js",
+      "browser": "./dist/card.component.browser.js",
+      "default": "./dist/card.component.js"
+    },
+    "./component/checkbox": {
+      "types": "./dist/checkbox.component.d.ts",
+      "worker": "./dist/checkbox.component.js",
+      "browser": "./dist/checkbox.component.browser.js",
+      "default": "./dist/checkbox.component.js"
+    },
+    "./component/dialog": {
+      "types": "./dist/dialog.component.d.ts",
+      "worker": "./dist/dialog.component.js",
+      "browser": "./dist/dialog.component.browser.js",
+      "default": "./dist/dialog.component.js"
+    },
+    "./component/expander": {
+      "types": "./dist/expander.component.d.ts",
+      "worker": "./dist/expander.component.js",
+      "browser": "./dist/expander.component.browser.js",
+      "default": "./dist/expander.component.js"
+    },
+    "./component/icon": {
+      "types": "./dist/icon.component.d.ts",
+      "worker": "./dist/icon.component.js",
+      "browser": "./dist/icon.component.browser.js",
+      "default": "./dist/icon.component.js"
+    },
+    "./component/input-autocomplete": {
+      "types": "./dist/input-autocomplete.component.d.ts",
+      "worker": "./dist/input-autocomplete.component.js",
+      "browser": "./dist/input-autocomplete.component.browser.js",
+      "default": "./dist/input-autocomplete.component.js"
+    },
+    "./component/input-date": {
+      "types": "./dist/input-date.component.d.ts",
+      "worker": "./dist/input-date.component.js",
+      "browser": "./dist/input-date.component.browser.js",
+      "default": "./dist/input-date.component.js"
+    },
+    "./component/input-time": {
+      "types": "./dist/input-time.component.d.ts",
+      "worker": "./dist/input-time.component.js",
+      "browser": "./dist/input-time.component.browser.js",
+      "default": "./dist/input-time.component.js"
+    },
+    "./component/input": {
+      "types": "./dist/input.component.d.ts",
+      "worker": "./dist/input.component.js",
+      "browser": "./dist/input.component.browser.js",
+      "default": "./dist/input.component.js"
+    },
+    "./component/loader": {
+      "types": "./dist/loader.component.d.ts",
+      "worker": "./dist/loader.component.js",
+      "browser": "./dist/loader.component.browser.js",
+      "default": "./dist/loader.component.js"
+    },
+    "./component/menu": {
+      "types": "./dist/menu.component.d.ts",
+      "worker": "./dist/menu.component.js",
+      "browser": "./dist/menu.component.browser.js",
+      "default": "./dist/menu.component.js"
+    },
+    "./component/panel": {
+      "types": "./dist/panel.component.d.ts",
+      "worker": "./dist/panel.component.js",
+      "browser": "./dist/panel.component.browser.js",
+      "default": "./dist/panel.component.js"
+    },
+    "./component/progress": {
+      "types": "./dist/progress.component.d.ts",
+      "worker": "./dist/progress.component.js",
+      "browser": "./dist/progress.component.browser.js",
+      "default": "./dist/progress.component.js"
+    },
+    "./component/radio": {
+      "types": "./dist/radio.component.d.ts",
+      "worker": "./dist/radio.component.js",
+      "browser": "./dist/radio.component.browser.js",
+      "default": "./dist/radio.component.js"
+    },
+    "./component/select-faceted": {
+      "types": "./dist/select-faceted.component.d.ts",
+      "worker": "./dist/select-faceted.component.js",
+      "browser": "./dist/select-faceted.component.browser.js",
+      "default": "./dist/select-faceted.component.js"
+    },
+    "./component/select": {
+      "types": "./dist/select.component.d.ts",
+      "worker": "./dist/select.component.js",
+      "browser": "./dist/select.component.browser.js",
+      "default": "./dist/select.component.js"
+    },
+    "./component/slider": {
+      "types": "./dist/slider.component.d.ts",
+      "worker": "./dist/slider.component.js",
+      "browser": "./dist/slider.component.browser.js",
+      "default": "./dist/slider.component.js"
+    },
+    "./component/steps": {
+      "types": "./dist/steps.component.d.ts",
+      "worker": "./dist/steps.component.js",
+      "browser": "./dist/steps.component.browser.js",
+      "default": "./dist/steps.component.js"
+    },
+    "./component/switch": {
+      "types": "./dist/switch.component.d.ts",
+      "worker": "./dist/switch.component.js",
+      "browser": "./dist/switch.component.browser.js",
+      "default": "./dist/switch.component.js"
+    },
+    "./component/tabs": {
+      "types": "./dist/tabs.component.d.ts",
+      "worker": "./dist/tabs.component.js",
+      "browser": "./dist/tabs.component.browser.js",
+      "default": "./dist/tabs.component.js"
+    },
+    "./component/tag": {
+      "types": "./dist/tag.component.d.ts",
+      "worker": "./dist/tag.component.js",
+      "browser": "./dist/tag.component.browser.js",
+      "default": "./dist/tag.component.js"
+    },
+    "./component/text": {
+      "types": "./dist/text.component.d.ts",
+      "worker": "./dist/text.component.js",
+      "browser": "./dist/text.component.browser.js",
+      "default": "./dist/text.component.js"
+    },
+    "./component/title": {
+      "types": "./dist/title.component.d.ts",
+      "worker": "./dist/title.component.js",
+      "browser": "./dist/title.component.browser.js",
+      "default": "./dist/title.component.js"
+    },
+    "./component/toaster": {
+      "types": "./dist/toaster.component.d.ts",
+      "worker": "./dist/toaster.component.js",
+      "browser": "./dist/toaster.component.browser.js",
+      "default": "./dist/toaster.component.js"
+    },
+    "./component/tooltip": {
+      "types": "./dist/tooltip.component.d.ts",
+      "worker": "./dist/tooltip.component.js",
+      "browser": "./dist/tooltip.component.browser.js",
+      "default": "./dist/tooltip.component.js"
+    },
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*"
@@ -79,9 +266,9 @@
     "build:css": "esbuild $(find src -name '*.css') --minify --outdir=dist --outbase=src && cp scripts/generate-icons.mjs dist/",
     "build:css:dev": "find src -name '*.css' | while IFS= read -r f; do d=\"dist/${f#src/}\"; mkdir -p \"$(dirname \"$d\")\"; cp \"$f\" \"$d\"; done && cp scripts/generate-icons.mjs dist/",
     "build:js": "esbuild $(find src \\( -name '*.ts' -o -name '*.tsx' \\) ! -name '*.d.ts') --outdir=dist --outbase=src --jsx=automatic --jsx-import-source=@antadesign/anta --format=esm --target=ES2022 --loader:.css=global-css",
-    "build:bundle": "node scripts/build-bundle.mjs && node scripts/build-browser-entry.mjs",
+    "build:bundle": "node scripts/build-bundle.mjs && node scripts/build-browser-entry.mjs && node scripts/build-component-entries.mjs",
     "build:types": "tsc -p src/tsconfig.json",
-    "build:docs": "pnpm --filter anta-site run docs:api && pnpm --filter anta-site run docs:pages && node scripts/generate-package-docs.mjs",
+    "build:docs": "pnpm --filter anta-site run docs:api && pnpm --filter anta-site run docs:pages && node scripts/generate-package-docs.mjs && node scripts/build-component-entries.mjs --guides-only",
     "audit:contrast": "node scripts/audit-contrast.mjs",
     "dev": "node scripts/dev.mjs",
     "docs-fix": "node scripts/docs-fix.mjs",
