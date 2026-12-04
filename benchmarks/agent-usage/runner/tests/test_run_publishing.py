@@ -103,6 +103,53 @@ class RunPublishing(unittest.TestCase):
                 run.main()
             infrastructure.assert_not_called()
 
+    def test_retry_accepts_json_log(self):
+        manifest = {"anta_commit": "test", "runtime_image": "image"}
+        identity = run.hashlib.sha256(json.dumps([manifest, run.runner_revision()], sort_keys=True).encode()).hexdigest()
+        with TemporaryDirectory() as directory:
+            log = Path(directory) / "original.json"
+            log.touch()
+            spec = SimpleNamespace(task_args={}, metadata={"benchmark_environment": identity})
+            with patch.object(sys, "argv", ["run.py", "retry", "--no-publish", str(log)]), \
+                 patch.object(run, "load_manifest", return_value=manifest), \
+                 patch.object(run, "read_eval_log", return_value=SimpleNamespace(eval=spec)), \
+                 patch.object(run, "host_auth", return_value=None), \
+                 patch.object(run, "infrastructure", fake_infrastructure), \
+                 patch.object(run, "docker", return_value=SimpleNamespace(returncode=0, stdout="Logged in using ChatGPT", stderr="")), \
+                 patch.object(run.subprocess, "run") as execute:
+                run.main()
+            self.assertEqual(execute.call_args.args[0][2:4], ["eval-retry", str(log.resolve())])
+
+    def test_incomplete_dirty_run_does_not_offer_retry_and_complete_logs_publish(self):
+        api = SimpleNamespace(space_info=lambda _: SimpleNamespace(sdk="static", host="https://example.com", private=False))
+        def evaluate(command, **kwargs):
+            log_dir = Path(command[command.index("--log-dir") + 1])
+            for name in ("a-incomplete.json", "b-complete.eval", "c-complete.eval"):
+                (log_dir / name).touch()
+        def read(log, **kwargs):
+            incomplete = log.name.startswith("a-")
+            return SimpleNamespace(status="error" if incomplete else "success", results=SimpleNamespace(
+                completed_samples=1 if incomplete else 2, total_samples=2))
+        with TemporaryDirectory() as directory:
+            argv = ["run.py", "eval", "suite.py", "--name", "Dirty", "--log-dir", directory]
+            with patch.object(sys, "argv", argv), patch.dict(os.environ, {"ANTA_HF_SPACE": "a/b"}, clear=True), \
+                 patch.object(run, "runner_revision", return_value={"runner_commit": "test", "runner_dirty_checkout": True}), \
+                 patch.object(run, "get_token", return_value="test"), patch.object(run, "HfApi", return_value=api), \
+                 patch.object(run, "load_dotenv"), patch.object(run, "host_auth", return_value=None), \
+                 patch.object(run, "infrastructure", fake_infrastructure), \
+                 patch.object(run, "load_manifest", return_value={"anta_commit": "test"}), \
+                 patch.object(run, "docker", return_value=SimpleNamespace(returncode=0, stdout="Logged in using ChatGPT", stderr="")), \
+                 patch.object(run, "read_eval_log", side_effect=read), \
+                 patch.object(run.subprocess, "run", side_effect=evaluate), \
+                 patch.object(run, "publish", side_effect=[RuntimeError("upload error"), "published"]) as publish, \
+                 self.assertRaises(SystemExit) as raised:
+                run.main()
+            message = str(raised.exception)
+            self.assertIn("dirty runner checkout", message)
+            self.assertIn("Publishing failed", message)
+            self.assertNotIn("run.py retry", message)
+            self.assertEqual([call.args[0].name for call in publish.call_args_list], ["b-complete.eval", "c-complete.eval"])
+
     def test_incomplete_log_stays_local_when_inspect_exits_normally(self):
         api = SimpleNamespace(space_info=lambda _: SimpleNamespace(sdk="static", host="https://example.com", private=False))
 
