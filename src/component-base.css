@@ -1,0 +1,14 @@
+@layer base, anta, components, utilities;
+@layer anta.reset, anta.components, anta.theme;
+
+@layer anta.components {
+  :where(
+    a-button,
+    a-tab,
+    a[role="button"][data-anta],
+    button[data-anta],
+    input[data-anta]:is([type="reset"], [type="submit"])
+  ) {
+    box-sizing: border-box;
+  }
+}

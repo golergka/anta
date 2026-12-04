@@ -51,6 +51,272 @@
     "./theme-antune.css": "./dist/theme-antune.css",
     "./theme-antithesis.css": "./dist/theme-antithesis.css",
     "./generate-icons.mjs": "./dist/generate-icons.mjs",
+    "./avatar": {
+      "types": "./dist/avatar.d.ts",
+      "react-server": "./dist/avatar.js",
+      "browser": "./dist/avatar.js",
+      "default": "./dist/component-server/avatar.js"
+    },
+    "./banner": {
+      "types": "./dist/banner.d.ts",
+      "react-server": "./dist/banner.js",
+      "browser": "./dist/banner.js",
+      "default": "./dist/component-server/banner.js"
+    },
+    "./box": {
+      "types": "./dist/box.d.ts",
+      "react-server": "./dist/box.js",
+      "browser": "./dist/box.js",
+      "default": "./dist/component-server/box.js"
+    },
+    "./breadcrumbs": {
+      "types": "./dist/breadcrumbs.d.ts",
+      "react-server": "./dist/breadcrumbs.js",
+      "browser": "./dist/breadcrumbs.js",
+      "default": "./dist/component-server/breadcrumbs.js"
+    },
+    "./button": {
+      "types": "./dist/button.d.ts",
+      "react-server": "./dist/button.js",
+      "browser": "./dist/button.js",
+      "default": "./dist/component-server/button.js"
+    },
+    "./button-copy": {
+      "types": "./dist/button-copy.d.ts",
+      "react-server": "./dist/button-copy.js",
+      "browser": "./dist/button-copy.js",
+      "default": "./dist/component-server/button-copy.js"
+    },
+    "./calendar": {
+      "types": "./dist/calendar.d.ts",
+      "react-server": "./dist/calendar.js",
+      "browser": "./dist/calendar.js",
+      "default": "./dist/component-server/calendar.js"
+    },
+    "./capture": {
+      "types": "./dist/capture.d.ts",
+      "react-server": "./dist/capture.js",
+      "browser": "./dist/capture.js",
+      "default": "./dist/component-server/capture.js"
+    },
+    "./card": {
+      "types": "./dist/card.d.ts",
+      "react-server": "./dist/card.js",
+      "browser": "./dist/card.js",
+      "default": "./dist/component-server/card.js"
+    },
+    "./checkbox": {
+      "types": "./dist/checkbox.d.ts",
+      "react-server": "./dist/checkbox.js",
+      "browser": "./dist/checkbox.js",
+      "default": "./dist/component-server/checkbox.js"
+    },
+    "./dialog": {
+      "types": "./dist/dialog.d.ts",
+      "react-server": "./dist/dialog.js",
+      "browser": "./dist/dialog.js",
+      "default": "./dist/component-server/dialog.js"
+    },
+    "./expander": {
+      "types": "./dist/expander.d.ts",
+      "react-server": "./dist/expander.js",
+      "browser": "./dist/expander.js",
+      "default": "./dist/component-server/expander.js"
+    },
+    "./icon": {
+      "types": "./dist/icon.d.ts",
+      "react-server": "./dist/icon.js",
+      "browser": "./dist/icon.js",
+      "default": "./dist/component-server/icon.js"
+    },
+    "./input": {
+      "types": "./dist/input.d.ts",
+      "react-server": "./dist/input.js",
+      "browser": "./dist/input.js",
+      "default": "./dist/component-server/input.js"
+    },
+    "./input-autocomplete": {
+      "types": "./dist/input-autocomplete.d.ts",
+      "react-server": "./dist/input-autocomplete.js",
+      "browser": "./dist/input-autocomplete.js",
+      "default": "./dist/component-server/input-autocomplete.js"
+    },
+    "./input-date": {
+      "types": "./dist/input-date.d.ts",
+      "react-server": "./dist/input-date.js",
+      "browser": "./dist/input-date.js",
+      "default": "./dist/component-server/input-date.js"
+    },
+    "./input-time": {
+      "types": "./dist/input-time.d.ts",
+      "react-server": "./dist/input-time.js",
+      "browser": "./dist/input-time.js",
+      "default": "./dist/component-server/input-time.js"
+    },
+    "./loader": {
+      "types": "./dist/loader.d.ts",
+      "react-server": "./dist/loader.js",
+      "browser": "./dist/loader.js",
+      "default": "./dist/component-server/loader.js"
+    },
+    "./menu": {
+      "types": "./dist/menu.d.ts",
+      "react-server": "./dist/menu.js",
+      "browser": "./dist/menu.js",
+      "default": "./dist/component-server/menu.js"
+    },
+    "./menu-group": {
+      "types": "./dist/menu-group.d.ts",
+      "react-server": "./dist/menu-group.js",
+      "browser": "./dist/menu-group.js",
+      "default": "./dist/component-server/menu-group.js"
+    },
+    "./menu-item": {
+      "types": "./dist/menu-item.d.ts",
+      "react-server": "./dist/menu-item.js",
+      "browser": "./dist/menu-item.js",
+      "default": "./dist/component-server/menu-item.js"
+    },
+    "./menu-item-copy": {
+      "types": "./dist/menu-item-copy.d.ts",
+      "react-server": "./dist/menu-item-copy.js",
+      "browser": "./dist/menu-item-copy.js",
+      "default": "./dist/component-server/menu-item-copy.js"
+    },
+    "./menu-separator": {
+      "types": "./dist/menu-separator.d.ts",
+      "react-server": "./dist/menu-separator.js",
+      "browser": "./dist/menu-separator.js",
+      "default": "./dist/component-server/menu-separator.js"
+    },
+    "./panel": {
+      "types": "./dist/panel.d.ts",
+      "react-server": "./dist/panel.js",
+      "browser": "./dist/panel.js",
+      "default": "./dist/component-server/panel.js"
+    },
+    "./progress": {
+      "types": "./dist/progress.d.ts",
+      "react-server": "./dist/progress.js",
+      "browser": "./dist/progress.js",
+      "default": "./dist/component-server/progress.js"
+    },
+    "./radio-group": {
+      "types": "./dist/radio-group.d.ts",
+      "react-server": "./dist/radio-group.js",
+      "browser": "./dist/radio-group.js",
+      "default": "./dist/component-server/radio-group.js"
+    },
+    "./select": {
+      "types": "./dist/select.d.ts",
+      "react-server": "./dist/select.js",
+      "browser": "./dist/select.js",
+      "default": "./dist/component-server/select.js"
+    },
+    "./select-faceted": {
+      "types": "./dist/select-faceted.d.ts",
+      "react-server": "./dist/select-faceted.js",
+      "browser": "./dist/select-faceted.js",
+      "default": "./dist/component-server/select-faceted.js"
+    },
+    "./slider": {
+      "types": "./dist/slider.d.ts",
+      "react-server": "./dist/slider.js",
+      "browser": "./dist/slider.js",
+      "default": "./dist/component-server/slider.js"
+    },
+    "./steps": {
+      "types": "./dist/steps.d.ts",
+      "react-server": "./dist/steps.js",
+      "browser": "./dist/steps.js",
+      "default": "./dist/component-server/steps.js"
+    },
+    "./switch": {
+      "types": "./dist/switch.d.ts",
+      "react-server": "./dist/switch.js",
+      "browser": "./dist/switch.js",
+      "default": "./dist/component-server/switch.js"
+    },
+    "./tab-panel": {
+      "types": "./dist/tab-panel.d.ts",
+      "react-server": "./dist/tab-panel.js",
+      "browser": "./dist/tab-panel.js",
+      "default": "./dist/component-server/tab-panel.js"
+    },
+    "./tabs": {
+      "types": "./dist/tabs.d.ts",
+      "react-server": "./dist/tabs.js",
+      "browser": "./dist/tabs.js",
+      "default": "./dist/component-server/tabs.js"
+    },
+    "./tag": {
+      "types": "./dist/tag.d.ts",
+      "react-server": "./dist/tag.js",
+      "browser": "./dist/tag.js",
+      "default": "./dist/component-server/tag.js"
+    },
+    "./text": {
+      "types": "./dist/text.d.ts",
+      "react-server": "./dist/text.js",
+      "browser": "./dist/text.js",
+      "default": "./dist/component-server/text.js"
+    },
+    "./title": {
+      "types": "./dist/title.d.ts",
+      "react-server": "./dist/title.js",
+      "browser": "./dist/title.js",
+      "default": "./dist/component-server/title.js"
+    },
+    "./toaster": {
+      "types": "./dist/toaster-component.d.ts",
+      "react-server": "./dist/toaster-component.js",
+      "browser": "./dist/toaster-component.js",
+      "default": "./dist/component-server/toaster-component.js"
+    },
+    "./tooltip": {
+      "types": "./dist/tooltip.d.ts",
+      "react-server": "./dist/tooltip.js",
+      "browser": "./dist/tooltip.js",
+      "default": "./dist/component-server/tooltip.js"
+    },
+    "./dist/avatar.js": {"types": "./dist/avatar.d.ts", "react-server": "./dist/avatar.js", "browser": "./dist/avatar.js", "default": "./dist/component-server/avatar.js"},
+    "./dist/banner.js": {"types": "./dist/banner.d.ts", "react-server": "./dist/banner.js", "browser": "./dist/banner.js", "default": "./dist/component-server/banner.js"},
+    "./dist/box.js": {"types": "./dist/box.d.ts", "react-server": "./dist/box.js", "browser": "./dist/box.js", "default": "./dist/component-server/box.js"},
+    "./dist/breadcrumbs.js": {"types": "./dist/breadcrumbs.d.ts", "react-server": "./dist/breadcrumbs.js", "browser": "./dist/breadcrumbs.js", "default": "./dist/component-server/breadcrumbs.js"},
+    "./dist/button.js": {"types": "./dist/button.d.ts", "react-server": "./dist/button.js", "browser": "./dist/button.js", "default": "./dist/component-server/button.js"},
+    "./dist/button-copy.js": {"types": "./dist/button-copy.d.ts", "react-server": "./dist/button-copy.js", "browser": "./dist/button-copy.js", "default": "./dist/component-server/button-copy.js"},
+    "./dist/calendar.js": {"types": "./dist/calendar.d.ts", "react-server": "./dist/calendar.js", "browser": "./dist/calendar.js", "default": "./dist/component-server/calendar.js"},
+    "./dist/capture.js": {"types": "./dist/capture.d.ts", "react-server": "./dist/capture.js", "browser": "./dist/capture.js", "default": "./dist/component-server/capture.js"},
+    "./dist/card.js": {"types": "./dist/card.d.ts", "react-server": "./dist/card.js", "browser": "./dist/card.js", "default": "./dist/component-server/card.js"},
+    "./dist/checkbox.js": {"types": "./dist/checkbox.d.ts", "react-server": "./dist/checkbox.js", "browser": "./dist/checkbox.js", "default": "./dist/component-server/checkbox.js"},
+    "./dist/dialog.js": {"types": "./dist/dialog.d.ts", "react-server": "./dist/dialog.js", "browser": "./dist/dialog.js", "default": "./dist/component-server/dialog.js"},
+    "./dist/expander.js": {"types": "./dist/expander.d.ts", "react-server": "./dist/expander.js", "browser": "./dist/expander.js", "default": "./dist/component-server/expander.js"},
+    "./dist/icon.js": {"types": "./dist/icon.d.ts", "react-server": "./dist/icon.js", "browser": "./dist/icon.js", "default": "./dist/component-server/icon.js"},
+    "./dist/input.js": {"types": "./dist/input.d.ts", "react-server": "./dist/input.js", "browser": "./dist/input.js", "default": "./dist/component-server/input.js"},
+    "./dist/input-autocomplete.js": {"types": "./dist/input-autocomplete.d.ts", "react-server": "./dist/input-autocomplete.js", "browser": "./dist/input-autocomplete.js", "default": "./dist/component-server/input-autocomplete.js"},
+    "./dist/input-date.js": {"types": "./dist/input-date.d.ts", "react-server": "./dist/input-date.js", "browser": "./dist/input-date.js", "default": "./dist/component-server/input-date.js"},
+    "./dist/input-time.js": {"types": "./dist/input-time.d.ts", "react-server": "./dist/input-time.js", "browser": "./dist/input-time.js", "default": "./dist/component-server/input-time.js"},
+    "./dist/loader.js": {"types": "./dist/loader.d.ts", "react-server": "./dist/loader.js", "browser": "./dist/loader.js", "default": "./dist/component-server/loader.js"},
+    "./dist/menu.js": {"types": "./dist/menu.d.ts", "react-server": "./dist/menu.js", "browser": "./dist/menu.js", "default": "./dist/component-server/menu.js"},
+    "./dist/menu-group.js": {"types": "./dist/menu-group.d.ts", "react-server": "./dist/menu-group.js", "browser": "./dist/menu-group.js", "default": "./dist/component-server/menu-group.js"},
+    "./dist/menu-item.js": {"types": "./dist/menu-item.d.ts", "react-server": "./dist/menu-item.js", "browser": "./dist/menu-item.js", "default": "./dist/component-server/menu-item.js"},
+    "./dist/menu-item-copy.js": {"types": "./dist/menu-item-copy.d.ts", "react-server": "./dist/menu-item-copy.js", "browser": "./dist/menu-item-copy.js", "default": "./dist/component-server/menu-item-copy.js"},
+    "./dist/menu-separator.js": {"types": "./dist/menu-separator.d.ts", "react-server": "./dist/menu-separator.js", "browser": "./dist/menu-separator.js", "default": "./dist/component-server/menu-separator.js"},
+    "./dist/panel.js": {"types": "./dist/panel.d.ts", "react-server": "./dist/panel.js", "browser": "./dist/panel.js", "default": "./dist/component-server/panel.js"},
+    "./dist/progress.js": {"types": "./dist/progress.d.ts", "react-server": "./dist/progress.js", "browser": "./dist/progress.js", "default": "./dist/component-server/progress.js"},
+    "./dist/radio-group.js": {"types": "./dist/radio-group.d.ts", "react-server": "./dist/radio-group.js", "browser": "./dist/radio-group.js", "default": "./dist/component-server/radio-group.js"},
+    "./dist/select.js": {"types": "./dist/select.d.ts", "react-server": "./dist/select.js", "browser": "./dist/select.js", "default": "./dist/component-server/select.js"},
+    "./dist/select-faceted.js": {"types": "./dist/select-faceted.d.ts", "react-server": "./dist/select-faceted.js", "browser": "./dist/select-faceted.js", "default": "./dist/component-server/select-faceted.js"},
+    "./dist/slider.js": {"types": "./dist/slider.d.ts", "react-server": "./dist/slider.js", "browser": "./dist/slider.js", "default": "./dist/component-server/slider.js"},
+    "./dist/steps.js": {"types": "./dist/steps.d.ts", "react-server": "./dist/steps.js", "browser": "./dist/steps.js", "default": "./dist/component-server/steps.js"},
+    "./dist/switch.js": {"types": "./dist/switch.d.ts", "react-server": "./dist/switch.js", "browser": "./dist/switch.js", "default": "./dist/component-server/switch.js"},
+    "./dist/tab-panel.js": {"types": "./dist/tab-panel.d.ts", "react-server": "./dist/tab-panel.js", "browser": "./dist/tab-panel.js", "default": "./dist/component-server/tab-panel.js"},
+    "./dist/tabs.js": {"types": "./dist/tabs.d.ts", "react-server": "./dist/tabs.js", "browser": "./dist/tabs.js", "default": "./dist/component-server/tabs.js"},
+    "./dist/tag.js": {"types": "./dist/tag.d.ts", "react-server": "./dist/tag.js", "browser": "./dist/tag.js", "default": "./dist/component-server/tag.js"},
+    "./dist/text.js": {"types": "./dist/text.d.ts", "react-server": "./dist/text.js", "browser": "./dist/text.js", "default": "./dist/component-server/text.js"},
+    "./dist/title.js": {"types": "./dist/title.d.ts", "react-server": "./dist/title.js", "browser": "./dist/title.js", "default": "./dist/component-server/title.js"},
+    "./dist/toaster-component.js": {"types": "./dist/toaster-component.d.ts", "react-server": "./dist/toaster-component.js", "browser": "./dist/toaster-component.js", "default": "./dist/component-server/toaster-component.js"},
+    "./dist/tooltip.js": {"types": "./dist/tooltip.d.ts", "react-server": "./dist/tooltip.js", "browser": "./dist/tooltip.js", "default": "./dist/component-server/tooltip.js"},
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*"
@@ -63,7 +329,7 @@
     "build:dev": "pnpm run build:js && pnpm run build:css:dev && pnpm run build:bundle && pnpm run build:types",
     "build:css": "esbuild $(find src -name '*.css') --minify --outdir=dist --outbase=src && cp scripts/generate-icons.mjs dist/",
     "build:css:dev": "find src -name '*.css' | while IFS= read -r f; do d=\"dist/${f#src/}\"; mkdir -p \"$(dirname \"$d\")\"; cp \"$f\" \"$d\"; done && cp scripts/generate-icons.mjs dist/",
-    "build:js": "esbuild $(find src \\( -name '*.ts' -o -name '*.tsx' \\) ! -name '*.d.ts') --outdir=dist --outbase=src --jsx=automatic --jsx-import-source=@antadesign/anta --format=esm --target=ES2022 --loader:.css=global-css",
+    "build:js": "esbuild $(find src \\( -name '*.ts' -o -name '*.tsx' \\) ! -name '*.d.ts') --outdir=dist --outbase=src --jsx=automatic --jsx-import-source=@antadesign/anta --format=esm --target=ES2022 --loader:.css=global-css && node scripts/build-component-entries.mjs",
     "build:bundle": "node scripts/build-bundle.mjs",
     "build:types": "tsc -p src/tsconfig.json",
     "build:docs": "pnpm --filter anta-site run docs:api && pnpm --filter anta-site run docs:pages && node scripts/generate-package-docs.mjs",
