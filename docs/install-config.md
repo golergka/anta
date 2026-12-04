@@ -1,5 +1,7 @@
 # Install and configure
 
+Framework setup: [React](#react) · [Next.js](#nextjs) · [Preact with compat](#preact-with-compat) · [Preact without compat](#preact-without-compat) · [Astro](#astro)
+
 ## Installation
 
 ```sh
@@ -13,6 +15,8 @@ of a floating tag such as `"latest"`.
 
 Use the full bundle as the default setup. Import the JavaScript entry and its
 stylesheet in your browser app entry:
+
+For Preact, configure [compat aliases](#preact-with-compat) or [the Preact runtime](#preact-without-compat) before rendering Anta components.
 
 ```tsx
 import '@antadesign/anta/bundle.css'
