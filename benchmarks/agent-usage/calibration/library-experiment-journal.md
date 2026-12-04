@@ -35,6 +35,27 @@ The declaration audit found limited opportunities in the root headers. It record
 
 The link candidate also regenerated the packed changelog. That file includes a separate Slider entry that was absent from the control package.
 
+### Five toolbar attempts per guide
+
+Five fresh Luna attempts per guide used low effort and the same toolbar task. The runs alternated the guide order and reused the same Docker image. The packages differed only in the install guide. The earlier pair is separate.
+
+| Measure | Old guide | Updated guide |
+| --- | ---: | ---: |
+| Passed all checks | 5/5 | 4/5 |
+| Setup guide text appeared | 4/5 | 4/5 |
+| Explicit Preact setup instruction appeared in the guide output | 3/5 | 4/5 |
+| New Preact reminder appeared | — | 4/5 |
+
+The failed agent saw the reminder and the explicit setup. It passed `undefined` as the fragment argument to `configure()`. Anta retained React’s Fragment and the toolbar failed to render. The small sample leaves the effect on success uncertain.
+
+| Attempt | Old guide | Updated guide |
+| --- | --- | --- |
+| 1 | [Pass](https://golergka-anta-benchmark.static.hf.space/runs/9c985772f3e5a3140bcf6bbfaf3aa3ceb065b60670bd5d387c5e970d838b182f/index.html) | [Fail](https://golergka-anta-benchmark.static.hf.space/runs/4f76eb5735dcb5d5985855bc215ff17e6b23159b2793e6bd073c05c22d3b5743/index.html) |
+| 2 | [Pass](https://golergka-anta-benchmark.static.hf.space/runs/9f8ab95895b0a630503399aebf02149d0616283ec2cd9939df980db42c4783d6/index.html) | [Pass](https://golergka-anta-benchmark.static.hf.space/runs/ecbac3a80d4a1a6876667dc4a4c5ff2beea38cc2478911452d83189509fe7c32/index.html) |
+| 3 | [Pass](https://golergka-anta-benchmark.static.hf.space/runs/ea5698593ffb2091da6b9d893cc130b92e5d8d65b6a89582831b3e54c2b39fad/index.html) | [Pass](https://golergka-anta-benchmark.static.hf.space/runs/6c53e45bd601c58b87d26da34772dbc9e9d6f0c6b9770ff399076f5534d241b3/index.html) |
+| 4 | [Pass](https://golergka-anta-benchmark.static.hf.space/runs/8997aedce1c9be2ef63ff27fca83a127640dd14f95368c66789dd0b0d0a748d7/index.html) | [Pass](https://golergka-anta-benchmark.static.hf.space/runs/aaa174e5f8dfd6ec1583900ccc2282f33b4cb6ebe02b244eb5f81b128ca8c9c0/index.html) |
+| 5 | [Pass](https://golergka-anta-benchmark.static.hf.space/runs/b40ed0587fc533ab33a0c0209abaef8b74a1ee0829d5fe7d19d0052358fffe27/index.html) | [Pass](https://golergka-anta-benchmark.static.hf.space/runs/f7e862979ceb61f9cdeb5dd6cfe1f5da6141d43c92c1d0f931c33fdae9cb3e19/index.html) |
+
 ### Documentation exposure in Luna transcripts
 
 This audit covers the 100 frozen regular traces and the seven regraded onboarding traces. The count uses direct output that contains guide text. A filename, search snippet, or failed read is insufficient. A result that contains guide text shows exposure. The transcript cannot show which text the agent understood.
