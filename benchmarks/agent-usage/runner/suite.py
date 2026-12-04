@@ -5,7 +5,7 @@ from inspect_ai.dataset import Sample
 from inspect_ai.scorer import CORRECT, INCORRECT, Score, Scorer, accuracy, mean, scorer
 from inspect_ai.viewer import TaskSamplesColumn, TaskSamplesView, ViewerConfig
 
-from app_server import PACKAGE_INSTRUCTIONS, SHARED_INSTRUCTIONS
+from app_server import ONBOARDING_INSTRUCTIONS, PACKAGE_INSTRUCTIONS, SHARED_INSTRUCTIONS
 from grading import SAMPLES, agent_prompt, verify
 from sample_attribution import SAMPLE_ATTRIBUTION, setup_mode
 from workspace import isolated_codex
@@ -182,12 +182,15 @@ def anta_benchmark(
             sample.id: SAMPLES / sample.id / "starter"
             for sample in dataset if (SAMPLES / sample.id / "starter").is_dir()
         }
+    developer_instructions = ONBOARDING_INSTRUCTIONS if cohort == "onboarding" else SHARED_INSTRUCTIONS
+    if name_anta_package:
+        developer_instructions = " ".join(filter(None, (developer_instructions, PACKAGE_INSTRUCTIONS)))
     return Task(
         dataset=dataset,
         solver=isolated_codex(
             agent_model, verify, effort=agent_effort, starters=starters,
             onboarding=cohort == "onboarding", timeout=300 if cohort == "onboarding" else 180,
-            developer_instructions=PACKAGE_INSTRUCTIONS if name_anta_package else SHARED_INSTRUCTIONS,
+            developer_instructions=developer_instructions,
         ),
         scorer=benchmark_result(),
         headline_metric="benchmark_result.behavior",

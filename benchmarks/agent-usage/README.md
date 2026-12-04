@@ -24,17 +24,17 @@ The [library experiment journal](calibration/library-experiment-journal.md) link
 
 Use the [calibrated cohorts](runner/README.md#run-the-calibrated-cohorts) to run observed failure reproductions and correct-behavior controls separately.
 
-## Baseline and current coverage
+## Reference runs and current coverage
 
-The [published Luna baseline](https://golergka-anta-benchmark.static.hf.space/runs/b9db1a4472c5d13cf3d23fb8d6df1b617ab5247dcb84053e0fa3526ac9d775a8/index.html)
-used Anta 0.3.39 at revision `c1addb2e`. Inspect recorded 117 samples.
-Of those, 110 reached grading and seven had grader errors. The repaired
-graders gave all seven saved submissions full behavior credit in a local
-replay with the prepared Anta 0.3.39 package at `e1296083`.
-The published run remains a historical baseline. A later [baseline](calibration/baseline-preflight.md#completed-baseline)
-covers 148 samples and five onboarding samples. The current suite requires Anta
-use and excludes application-only samples. Its results are not directly
-comparable with those historical scores. Repeat trials remain postponed.
+The [library experiment journal](calibration/library-experiment-journal.md)
+links the reference runs for the current sample set. The regular reference
+covers 100 samples. The install and migration reference covers seven samples.
+Each run records its package, grader revision, and shared instruction in Inspect.
+Use the same sample set, grader revision, and shared instruction to compare runs.
+
+The [historical baseline](calibration/baseline-preflight.md#completed-baseline)
+covers 148 regular samples and five install and migration samples. It predates
+the requirement for every sample to check Anta use.
 
 The runnable suite includes greenfield tasks, existing-project tasks, and
 seven onboarding tasks. Two start with an empty app and ask for installation.

@@ -36,8 +36,8 @@ class SuiteSelection(unittest.TestCase):
             comparison = suite.anta_benchmark(cohort="onboarding", name_anta_package=True)
         self.assertEqual(list(baseline.dataset), list(comparison.dataset))
         original, named = (dict(call.kwargs) for call in solver.call_args_list)
-        self.assertEqual(original.pop("developer_instructions"), suite.SHARED_INSTRUCTIONS)
-        self.assertEqual(named.pop("developer_instructions"), suite.PACKAGE_INSTRUCTIONS)
+        self.assertEqual(original.pop("developer_instructions"), "Use Anta.")
+        self.assertEqual(named.pop("developer_instructions"), "Use Anta. The npm package is @antadesign/anta.")
         self.assertEqual(original, named)
 
     def test_failure_class_catalog_covers_each_runnable_sample(self):
