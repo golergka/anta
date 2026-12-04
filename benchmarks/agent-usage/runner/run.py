@@ -242,8 +242,8 @@ def main():
         onboarding = "cohort=onboarding" in args.task_arg
         inspect_action = "eval"
     elif args.action == "retry":
-        if not remaining or not remaining[0].endswith(".eval"):
-            parser.error("Pass the original .eval log immediately after retry.")
+        if not remaining or not remaining[0].endswith((".eval", ".json")):
+            parser.error("Pass the original .eval or .json log immediately after retry.")
         original = Path(remaining[0]).resolve()
         if not original.is_file():
             parser.error(f"No evaluation log at {original}.")
@@ -371,21 +371,33 @@ def main():
         logs = [log for log in logs if log not in previous_logs]
         if not logs:
             raise SystemExit(f"Inspect produced no logs in {log_dir}.")
+        failures = []
         for log in logs:
-            header = read_eval_log(log, header_only=True)
+            try:
+                header = read_eval_log(log, header_only=True)
+            except Exception as error:
+                failures.append(f"Cannot read evaluation log {log}: {error}")
+                continue
             result = header.results
             if (
                 header.status != "success" or result is None
                 or result.completed_samples != result.total_samples
             ):
-                raise SystemExit(
-                    f"Evaluation incomplete ({header.status}): {log}\n"
-                    f"Retry with: uv run --locked python run.py retry {shlex.quote(str(log))}"
-                )
+                message = f"Evaluation incomplete ({header.status}): {log}"
+                if revision["runner_dirty_checkout"]:
+                    message += "\nThis run used a dirty runner checkout and cannot be retried reproducibly. Start a new evaluation."
+                else:
+                    command = shlex.join(["uv", "run", "--locked", "python", "run.py", "retry", str(log)])
+                    message += f"\nRetry with the original clean environment: {command}"
+                failures.append(message)
+                continue
             try:
                 print(publish(log, api, space_id), flush=True)
             except Exception as error:
-                raise SystemExit(f"Publishing failed: {error}\nRetry with: python publish.py {log}") from error
+                command = shlex.join(["uv", "run", "--locked", "python", "publish.py", str(log)])
+                failures.append(f"Publishing failed for {log}: {error}\nRetry with: {command}")
+        if failures:
+            raise SystemExit("\n".join(failures))
 
 
 if __name__ == "__main__":

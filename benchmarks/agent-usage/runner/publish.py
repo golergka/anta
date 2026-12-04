@@ -42,10 +42,11 @@ def prepare_viewer(viewer: Path) -> None:
             continue
         groups = {}
         for sample in read_eval_log_sample_summaries(logs / filename):
-            attribution = SAMPLE_ATTRIBUTION.get(sample.id)
-            if attribution:
-                for failure_class in attribution["failure_classes"]:
-                    groups.setdefault(failure_class, []).append([sample.id, sample.epoch])
+            classes = sample.metadata.get("failure_classes")
+            if classes is None:
+                classes = SAMPLE_ATTRIBUTION.get(sample.id, {}).get("failure_classes", [])
+            for failure_class in classes:
+                groups.setdefault(failure_class, []).append([sample.id, sample.epoch])
         if groups:
             failure_classes[filename] = {key: sorted(groups[key]) for key in sorted(groups)}
         if not entry.get("primary_metric"):

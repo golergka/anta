@@ -67,7 +67,8 @@ class ScoringDisplayTest(unittest.TestCase):
             viewer = Path(directory) / "viewer"
             benchmark = anta_benchmark(cohort="baseline")
             task = Task(name="anta_benchmark",
-                        dataset=[Sample(id=navigation, input="a"), Sample(id=status, input="b")],
+                        dataset=[Sample(id=navigation, input="a", metadata={"failure_classes": ["historical-class"]}),
+                                 Sample(id=status, input="b")],
                         solver=populate(), scorer=benchmark_result(),
                         headline_metric=benchmark.headline_metric, viewer=benchmark.viewer)
             log = eval(task, model="mockllm/model", log_dir=str(logs), display="none",
@@ -95,8 +96,9 @@ class ScoringDisplayTest(unittest.TestCase):
             self.assertEqual(list(headlines.values()), [{"label": "Behavior", "value": 0.75}])
             topics = json.loads((viewer / "sample-topics.json").read_text())
             self.assertEqual(list(topics.values()), [{
-                "component-choice": [[navigation, 1], [status, 1]],
+                "component-choice": [[status, 1]],
                 "component-contract": [[status, 1]],
+                "historical-class": [[navigation, 1]],
             }])
 
 
