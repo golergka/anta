@@ -78,6 +78,13 @@ export interface CardProps extends BaseProps {
   ping?: string
 }
 
+export interface CardWithHeaderActionProps extends CardProps {
+  /** Control at the inline end of the header. Pass a named button or link. */
+  headerAction: React.ReactNode
+  /** An independent header action requires a card without a whole-card link. */
+  href?: undefined
+}
+
 /**
  * A surface container: a bordered, toned box laying out an optional `media`
  * region plus a `header` / body / `footer` stack. Pass `href` to turn the whole
@@ -95,6 +102,14 @@ export interface CardProps extends BaseProps {
  * </Card>
  * ```
  *
+ * @example Header action
+ * ```tsx
+ * <Card header="Build history" subtitle="Last seven days"
+ *   headerAction={<Button label="Refresh" onClick={refresh} />}>
+ *   Build results
+ * </Card>
+ * ```
+ *
  * @example Link card
  * ```tsx
  * <Card href="/docs/ci" header="CI integration guide">
@@ -103,10 +118,10 @@ export interface CardProps extends BaseProps {
  * ```
  */
 export const Card = ({
-  header, subtitle, icon, footer, media, mediaPosition, tone, priority, size,
+  header, subtitle, headerAction, icon, footer, media, mediaPosition, tone, priority, size,
   selected, loading, round, href, target, rel, ping, className, style, children,
   tabIndex, ...rest
-}: CardProps) => {
+}: (CardProps & { headerAction?: never }) | CardWithHeaderActionProps) => {
   const toneAttr = neutralToneAttr(tone)
   const computedStyle = roundStyle(round, "--card-round", toneStyle(toneAttr, "--card-tone-source", style))
   const titleLevel = size === "small" ? 5 : size === "large" ? 3 : 4
@@ -121,13 +136,14 @@ export const Card = ({
     typeof node === "string" || typeof node === "number" ? String(node).replace(/\s+/g, " ").trim() || undefined : undefined
   const textName = textValue(header) ?? textValue(children)
   const present = (node: React.ReactNode) => typeof node !== "boolean" && hasChildren(node)
+  const showHeaderAction = !linked && present(headerAction)
   const busy = aria["aria-busy"] as React.AriaAttributes["aria-busy"]
   const label = aria["aria-label"] as string | undefined
   const content = (
     <>
       {present(media) && <a-card-media>{media}</a-card-media>}
       <a-card-content>
-        {(present(header) || present(subtitle) || present(icon)) && (
+        {(present(header) || present(subtitle) || present(icon) || showHeaderAction) && (
           <a-card-header>
             {present(icon) && (
               <a-card-icon>
@@ -146,6 +162,7 @@ export const Card = ({
                 )}
               </a-card-title>
             )}
+            {showHeaderAction && <a-card-action>{headerAction}</a-card-action>}
           </a-card-header>
         )}
         {present(children) && (

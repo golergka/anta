@@ -7,6 +7,7 @@ changes are not listed.
 
 ### Added
 
+- [Card](/card/#header-controls) accepts `headerAction` for a control beside its title and subtitle.
 - Browser JSX imports from `@antadesign/anta` register the custom elements they use when they render. Load styles through the existing stylesheet entries.
 
 ### Fixed

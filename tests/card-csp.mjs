@@ -16,9 +16,13 @@ const policy = "default-src 'self'; script-src 'self'; style-src 'self'; style-s
 const browsers = new Map()
 let server, origin, renderServer
 
-const nodeFactory = `const node = props => React.createElement(Card, {
+const nodeFactory = `const node = ({ actionLabel, richHeader, ...props }) => React.createElement(Card, {
   header: 'Heading', footer: props.href != null ? 'Footer' : [React.createElement('button', {key: 1}, 'First'), React.createElement('button', {key: 2}, 'Second')],
   ...props,
+  ...(richHeader && { header: React.createElement('h2', null, React.createElement('em', null, 'Build history')) }),
+  ...(actionLabel && { headerAction: React.createElement('button', {
+    'aria-label': 'Refresh build history', onClick: () => { window.actionCount = (window.actionCount ?? 0) + 1 },
+  }, actionLabel) }),
 }, 'children' in props ? props.children : React.createElement('div', null, 'Body'))`
 const serverProps = { href: '#server', role: 'article', 'data-owner': 'app' }
 
@@ -226,6 +230,54 @@ for (const engine of engines) {
     })
   }
   for (const framework of ['React', 'Preact']) {
+    test.fast(`${engine.name()}: ${framework} Card header action stays separate and wraps at the inline end`, async t => {
+      const page = await pageFor(t, engine)
+      await page.setViewportSize({ width: 580, height: 640 })
+      await page.evaluate(framework => import(`/${framework}.js`), framework)
+      const props = {
+        richHeader: true,
+        className: 'wide',
+        subtitle: 'Latest activity',
+        actionLabel: 'Refresh the service history for this environment',
+      }
+      await page.evaluate(props => window.renderCard(props), props)
+      const header = page.locator('a-card-header')
+      const title = header.locator(':scope > a-card-title')
+      const action = header.locator(':scope > a-card-action')
+      const button = action.getByRole('button', { name: 'Refresh build history' })
+      await button.waitFor()
+      assert.equal(await title.getByRole('heading', { level: 2, name: 'Build history' }).count(), 1)
+      assert.equal(await title.getByText('Latest activity').count(), 1)
+      assert.equal(await page.locator('a-card-body').innerText(), 'Body')
+      assert.equal(await page.locator('a-card-footer button').count(), 2)
+      const boxes = () => Promise.all([title.boundingBox(), action.boundingBox()])
+      const [heading, control] = await boxes()
+      assert.ok(heading.x + heading.width <= control.x + 1 && control.y <= heading.y + heading.height)
+      await button.press('Enter')
+      await button.press('Space')
+      await button.click()
+      assert.equal(await page.evaluate(() => window.actionCount), 3)
+
+      await page.evaluate(props => window.renderCard({ ...props, dir: 'rtl' }), props)
+      await page.waitForSelector('a-card[dir="rtl"]')
+      const [rtlHeading, rtlControl] = await boxes()
+      assert.ok(rtlControl.x + rtlControl.width <= rtlHeading.x + 1)
+      await page.evaluate(props => window.renderCard({ ...props, dir: 'rtl', className: 'narrow' }), props)
+      await page.waitForSelector('a-card.narrow')
+      const [narrowHeading, narrowControl] = await boxes()
+      assert.ok(narrowHeading.y + narrowHeading.height <= narrowControl.y)
+      assert.ok(Math.abs(narrowHeading.x - narrowControl.x) < 1)
+      assert.ok(narrowControl.width <= narrowHeading.width)
+      assert.ok((await button.boundingBox()).width <= narrowHeading.width)
+
+      await page.evaluate(props => window.renderCard({ ...props, href: '#card-link' }), props)
+      const link = page.getByRole('link', { name: /Build history/ })
+      await link.waitFor()
+      assert.equal(await action.count(), 0)
+      assert.equal(await link.getByRole('button').count(), 0)
+      await link.press('Enter')
+      await page.waitForURL(url => url.hash === '#card-link')
+    })
     test.fast(`${engine.name()}: ${framework} hydrates Card without layout or ownership changes`, async t => {
       const page = await pageFor(t, engine, 'granular', true)
       assert.equal(await page.locator('a-card > a[data-anta-card-link] > a-card-layout').count(),1)

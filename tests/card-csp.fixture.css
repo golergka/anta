@@ -7,6 +7,7 @@ a-card {
 }
 a-card.tall { height: 260px; }
 a-card.narrow { width: 180px; }
+a-card.wide { width: 500px; }
 a-card a-card-footer button { font: inherit; font-variation-settings: inherit; }
 a-card-media > div { width: 80px; height: 70px; background: blue; }
 a-card-icon > div { width: 40px; height: 40px; background: red; }

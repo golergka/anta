@@ -18,9 +18,8 @@ optional full-bleed `media` region. Each is optional; omit unused regions. Spaci
 gap are a full `--card-padding`, and the header sits a half-step closer to its body
 (`--card-padding / 2`). A string `header` becomes a `<Title>` and a string body a
 `<Text>`; pass your own node (`<Title>`, `<Text>`, a layout) to take over. An
-optional `subtitle` renders under the title as smaller text (`<Text size="small">`). There's
-no dedicated actions region: lay out header controls (a button, a tag) inside the
-`header` itself.
+optional `subtitle` renders under the title as smaller text (`<Text size="small">`).
+Use `headerAction` for a control beside the title and subtitle.
 
 ```tsx
 <Card
@@ -115,17 +114,27 @@ the card fully round, clamped to its box.
 
 ## Header controls
 
-There is no dedicated actions region. To place a control in the top-right of the
-header, pass a layout node as `header`. For example, use a flex row containing
-the title and a "more" button. That layout determines where both items appear.
+Pass a button or link to `headerAction`. Card places it at the inline end of the
+header and moves it to the next row when space is tight.
+The control keeps its own accessible name and event handlers. Give an icon-only
+button an `aria-label`.
+
+If a card needs both navigation and a separate action, use a link in the content
+and omit `href` on the Card. Card omits `headerAction` when it has an `href`.
+Use `CardWithHeaderActionProps` to type props for a card with a header action.
 
 ```tsx
 <Card
-  header={
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-      <Title level={4}>Production database</Title>
-      <Button size="small" priority="tertiary" icon="more" aria-label="More" />
-    </div>
+  header="Production database"
+  subtitle="Last checked five minutes ago"
+  headerAction={
+    <Button
+      size="small"
+      priority="tertiary"
+      icon="more"
+      aria-label="Database actions"
+      onClick={openDatabaseActions}
+    />
   }
 >
   Region us-east-1 · 4 vCPU · 16 GB
@@ -318,7 +327,7 @@ styles in server-rendered JSX and need separate CSP handling.
 
 Card renders its complete light-DOM structure immediately. Its regions are
 `a-card-layout` in link mode, `a-card-media`, `a-card-content`, `a-card-header`,
-`a-card-icon`, `a-card-title`, `a-card-body`, and `a-card-footer`. Use child selectors to style
+`a-card-icon`, `a-card-title`, `a-card-action`, `a-card-body`, and `a-card-footer`. Use child selectors to style
 these tags. Card needs no shadow parts or pre-upgrade layout.
 
 Each example keeps its CSS in a `<style>` **inside** its own preview, targeting a

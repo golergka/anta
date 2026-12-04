@@ -204,6 +204,24 @@
     flex: 1 1 auto;
     min-width: 0;
   }
+  a-card-header:has(> a-card-action) {
+    flex-wrap: wrap;
+  }
+  a-card-header:has(> a-card-action) > a-card-title {
+    /* Reserve space for the title before wrapping the action to the next row. */
+    flex-basis: min(12ch, 65%);
+    overflow-wrap: anywhere;
+  }
+  a-card-action {
+    display: flex;
+    flex-wrap: wrap;
+    align-self: flex-start;
+    justify-content: flex-end;
+    gap: 1ch;
+    margin-inline-start: auto;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+  }
   a-card-body {
     display: block;
     flex: 1 1 auto;
