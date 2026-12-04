@@ -24,7 +24,7 @@ before(async () => {
         import './src/elements/a-radio'
         import './src/elements/a-radio-group'
         import './src/elements/a-switch'
-        import './src/elements/a-tab.css'
+        import './src/elements/a-tab'
         import './src/elements/a-tag'
         import './src/elements/a-select'
         import './src/elements/a-slider'
