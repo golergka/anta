@@ -20,6 +20,7 @@ whether the runner activates Anta before the agent starts.
 
 Record the prompt, starter, setup policy, browser, model, effort, and Anta
 commit. Change only the factor under test.
+The [library experiment journal](calibration/library-experiment-journal.md) links candidate commits and results.
 
 Use the [calibrated cohorts](runner/README.md#run-the-calibrated-cohorts) to run observed failure reproductions and correct-behavior controls separately.
 
