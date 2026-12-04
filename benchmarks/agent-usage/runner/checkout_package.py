@@ -102,7 +102,7 @@ def copy_checkout_package():
         subprocess.run(
             [
                 *npm, "install", "--save-prod", "--package-lock-only",
-                "--offline", "--ignore-scripts", "--no-audit", "--no-fund", "./.anta.tgz",
+                "--prefer-offline", "--ignore-scripts", "--no-audit", "--no-fund", "./.anta.tgz",
             ],
             cwd=starter,
             check=True,
