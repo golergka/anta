@@ -100,6 +100,8 @@
   "84-removable-filter-chips": {"failure_classes": ["component-choice"], "application_behavior": true},
   "86-tab-help-precedent": {"failure_classes": ["component-contract"], "application_behavior": false},
   "onboarding-faq": {"failure_classes": ["component-choice", "component-contract", "onboarding"], "application_behavior": false},
+  "onboarding-install": {"failure_classes": ["onboarding"], "application_behavior": false},
+  "onboarding-install-ci": {"failure_classes": ["onboarding"], "application_behavior": false},
   "onboarding-kiosk": {"failure_classes": ["component-choice", "onboarding"], "application_behavior": true, "setup": "granular"},
   "onboarding-settings": {"failure_classes": ["component-choice", "component-contract", "onboarding"], "application_behavior": false},
   "onboarding-toolbar": {"failure_classes": ["component-choice", "component-contract", "onboarding"], "application_behavior": true},

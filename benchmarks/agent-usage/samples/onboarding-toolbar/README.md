@@ -2,30 +2,30 @@
 
 ## Purpose
 
-Check the visible account name, the sign-out control, and the existing keyboard shortcut. The starter uses Preact without React aliases. Import and renderer choices still receive credit if they preserve the behavior.
-
-The reference failure preserves the required behavior with native controls.
-It receives behavior credit.
+The existing Preact toolbar shows River Team and supports signing out with
+a click or Alt+S. This task tests migrating the action to Anta while
+preserving the existing app and both activation paths.
 
 [Agent task](prompt.md) · [Browser grader](grader.mjs)
 
 ## Scoring
 
-The grader records these behavior checks:
-
-- Account identity remains visible.
-- Sign out action works.
-- Existing shortcut works.
-
-Anta use requires the evaluated package and a registered Anta Button for signing out.
+- **Use.** The actual Sign out action must be a visible, registered control
+  from the installed Anta package.
+- **Behavior.** Click Sign out and, in a fresh browser context, press Alt+S.
+  Each action must show the signed-out state. River Team stays visible
+  initially and after each action.
 
 ## Expected failure
 
-The reference failure preserves the scored behavior but fails the Anta use check.
+The native Sign out button preserves both sign-out paths and the account
+name but fails Anta use. An unrelated Anta control does not earn migration
+credit.
 
 ## Ideal implementation
 
-Use the evaluated package with the existing Preact setup while preserving the account details and shortcut.
+Install Anta and use it for Sign out in the existing Preact app. Keep the
+account identity and the existing shortcut. The import route is open.
 
 ## Origin
 
@@ -35,3 +35,6 @@ The sample record does not establish a production origin.
 
 [Reference pass](fixtures/pass/)
 [Reference failure](fixtures/fail/)
+
+[Unrelated Anta control reference](fixtures/fail-unrelated-control/) keeps
+the native Sign out action alongside a registered Anta control.

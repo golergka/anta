@@ -32,12 +32,15 @@ JavaScript, TypeScript, or CSS. The `pnpm lint` command checks their formatting.
   requirements.
 - Describe the interface and observable behavior in product terms. Use names
   such as “date picker” or “status badge.” Leave Anta component and API choices
-  open. Keep package names, component names, failure hints, and grader rules
-  out of every task prompt. Add a context level only when it changes what
-  the agent sees. Keep historical levels if saved results reference them.
+  open. Keep package names out of regular task prompts. For the `onboarding`
+  cohort, ask the agent to install `@antadesign/anta`. Keep Anta
+  component names, failure hints, and grader rules out of every task prompt.
+  If a context level changes what the agent sees, add it. If saved results
+  reference a historical level, keep it.
 - Keep the Anta cue in the runner's shared developer instructions.
-- Use `starter/src/` if the task requires existing app code. Run these samples
-  with `existing-project` or `baseline`. Keep private files outside the starter.
+- If the task requires existing app code, use `starter/src/`. Run regular
+  samples with starters in `existing-project` or `baseline`. Keep private files
+  outside the starter.
 - Use `starter/project.json` to name an existing app. Set `name` to a lowercase
   package name with hyphens between words. Set `title` to the browser title.
   Base both names on the existing app. Keep sample IDs, component choices, and
@@ -51,6 +54,17 @@ JavaScript, TypeScript, or CSS. The `pnpm lint` command checks their formatting.
 | Onboarding with Anta installed | The agent sets up Anta or works with the existing starter. | Omit it to accept a working route. |
 | Required import route | The agent installs or uses Anta via the route in the task. | Set `bundle` or `granular`. |
 | Onboarding with installation | Anta is absent. The agent installs it from the benchmark registry. | Set a route only if the task requires one. |
+
+The onboarding cohort includes two installation tasks that start with an empty
+Vite React app. One asks for a production build. The other asks for a clean
+`npm ci` install. Both require a runtime dependency and an empty app.
+
+The five migration tasks start with existing apps that use native markup
+without Anta. Two migration tasks require a specific Anta import route.
+
+For an installation task without an interface, check the dependency separately
+from the app behavior. The runner checks the installed package against the
+benchmark checkout.
 
 Use `samples/failure-classes.json` for the optional setting. Keep the setup
 constant across variants of one sample. Leave the UI empty for greenfield tasks.

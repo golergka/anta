@@ -305,7 +305,9 @@ def isolated_codex(
                     )
             await asyncio.to_thread(configure_anta, worker, mode)
             from grading import capture_source
-            baseline = await asyncio.to_thread(capture_source, worker)
+            baseline = await asyncio.to_thread(
+                capture_source, worker, include_lockfile=state.sample_id == "onboarding-install-ci",
+            )
             state.metadata.update(manifest)
             state.metadata.update(json.loads(os.environ["ANTA_BENCHMARK_RUNNER"]))
             state.metadata.update(

@@ -17,6 +17,11 @@ await onboarding(
     const clear = page
       .getByRole('button', { name: /clear|reset|all orders/i })
       .filter({ visible: true })
+    const use = await uses(
+      ['a-button', 'a-checkbox', 'a-switch'],
+      'Expected the pending filter to use a registered Anta control.',
+      pending,
+    )
     const hasStatus = (item, status, otherOrder) =>
       item.evaluate(
         (node, { status, otherOrder }) => {
@@ -58,10 +63,7 @@ await onboarding(
       'cold visit transfers at most 140 KiB',
       () => diagnostics.coldVisitBytes <= 140 * 1024,
     )
-    return uses(
-      ['a-button', 'a-select', 'a-menu'],
-      'Expected at least one registered Anta control in the kiosk.',
-    )
+    return use
   },
   { production: 'vite' },
 )

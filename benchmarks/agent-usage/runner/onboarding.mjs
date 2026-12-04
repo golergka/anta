@@ -1,4 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process'
+import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:net'
 import {
   addSharedChecks,
@@ -8,12 +9,33 @@ import {
 import { validateUse } from './use-checks.mjs'
 import { createCheck } from './suite.mjs'
 
-class SubmissionBuildError extends Error {}
+export class SubmissionBuildError extends Error {}
 
-async function productionApp(mode, run) {
+export async function declaresRuntimeAnta(requireUse) {
+  return requireUse(
+    'Declare @antadesign/anta in package.json dependencies.',
+    async () => {
+      let manifest
+      try {
+        manifest = JSON.parse(await readFile('/workspace/package.json', 'utf8'))
+      } catch (error) {
+        if (error.code === 'ENOENT' || error instanceof SyntaxError)
+          return false
+        throw error
+      }
+      const version = manifest?.dependencies?.['@antadesign/anta']
+      return typeof version === 'string' && version.trim().length > 0
+    },
+  )
+}
+
+export async function productionApp(mode, run) {
   const command = mode === 'next' ? 'next' : 'vite'
+  const buildCommand =
+    mode === 'project-build' ? 'npm' : `./node_modules/.bin/${command}`
+  const buildArgs = mode === 'project-build' ? ['run', 'build'] : ['build']
   const env = { ...process.env, NEXT_TELEMETRY_DISABLED: '1' }
-  const build = spawnSync(`./node_modules/.bin/${command}`, ['build'], {
+  const build = spawnSync(buildCommand, buildArgs, {
     cwd: '/workspace',
     env,
     encoding: 'utf8',
@@ -126,7 +148,7 @@ export async function onboarding(test, { production } = {}) {
             0,
           )
         }
-        const uses = async (names, message) => {
+        const uses = async (names, message, locator) => {
           if (
             !Array.isArray(names) ||
             !names.length ||
@@ -136,6 +158,41 @@ export async function onboarding(test, { production } = {}) {
             throw new TypeError(
               'uses needs component names and a failure message',
             )
+          }
+          if (locator) {
+            const states = await locator.filter({ visible: true }).evaluateAll(
+              (elements, tags) =>
+                elements.map((element) => {
+                  for (let current = element; current;) {
+                    const tag = current.localName
+                    if (tags.includes(tag)) {
+                      const constructor = customElements.get(tag)
+                      return {
+                        tag,
+                        registered:
+                          !!constructor && current instanceof constructor,
+                      }
+                    }
+                    current =
+                      current.parentElement ?? current.getRootNode().host
+                  }
+                  return { tag: element.localName, registered: false }
+                }),
+              names,
+            )
+            if (states.length !== 1) {
+              useFailures.push(
+                `${message} Found ${states.length} visible controls.`,
+              )
+              return false
+            }
+            const [state] = states
+            if (state.registered) return true
+            const details = names.includes(state.tag)
+              ? `${state.tag} is not registered.`
+              : `Found ${state.tag}, expected ${names.join(' or ')}.`
+            useFailures.push(`${message} ${details}`)
+            return false
           }
           const states = await page.evaluate(
             (tags) =>

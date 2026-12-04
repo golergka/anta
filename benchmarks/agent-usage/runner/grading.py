@@ -23,7 +23,7 @@ for base, dirs, names in os.walk(root, followlinks=False):
     for name in sorted(names):
         path = Path(base) / name
         relative = path.relative_to(root).as_posix()
-        if path.suffix.lower() not in extensions or name in {'package-lock.json', 'pnpm-lock.yaml'}:
+        if path.suffix.lower() not in extensions or (name in {'package-lock.json', 'pnpm-lock.yaml'} and not os.getenv('ANTA_CAPTURE_LOCKFILE')):
             continue
         try:
             if path.is_symlink() or path.stat().st_size > 1048576:
@@ -50,15 +50,16 @@ def validate_outcome(outcome):
         raise ValueError("Grader must report separate Anta use and behavior checks")
 
 
-def capture_source(worker):
-    return json.loads(docker("exec", worker, "python", "-c", CAPTURE_SOURCE, timeout=30).stdout)
+def capture_source(worker, *, include_lockfile=False):
+    options = ("--env", "ANTA_CAPTURE_LOCKFILE=1") if include_lockfile else ()
+    return json.loads(docker("exec", *options, worker, "python", "-c", CAPTURE_SOURCE, timeout=30).stdout)
 
 
 def verify(worker, sample_id, sample_input=None, baseline=None, *, context_level=0, build_preview=True):
     artifact = HERE / ".build" / "artifacts" / worker
     artifact.mkdir(parents=True)
     # Include unchanged starter files as well as agent edits.
-    captured = capture_source(worker)
+    captured = capture_source(worker, include_lockfile=sample_id == "onboarding-install-ci")
     changed = None
     removed = []
     if baseline is not None:
@@ -94,8 +95,10 @@ def verify(worker, sample_id, sample_input=None, baseline=None, *, context_level
         details = getattr(error, "stderr", None) or str(error)
         raise RuntimeError(f"{sample_id} grader failed: {details}") from error
     if sample_id.startswith("onboarding-"):
+        package_path = ("/tmp/anta-install-ci-workspace/node_modules/@antadesign/anta"
+                        if sample_id == "onboarding-install-ci" else "/workspace/node_modules/@antadesign/anta")
         fingerprint = docker(
-            "exec", worker, "python", "-c", PACKAGE_FINGERPRINT, "/workspace/node_modules/@antadesign/anta",
+            "exec", worker, "python", "-c", PACKAGE_FINGERPRINT, package_path,
             check=False,
         )
         recorded_manifest = os.getenv("ANTA_BENCHMARK_MANIFEST")

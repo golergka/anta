@@ -3,6 +3,12 @@ import { onboarding } from '../../runner/onboarding.mjs'
 
 await onboarding(
   async ({ page, origin, check, uses }) => {
+    const save = page.getByRole('button', { name: /\bsave\b/i })
+    const migrated = await uses(
+      ['a-button'],
+      'Expected the Save action to use Anta.',
+      save,
+    )
     await check('styled settings before JavaScript', async () => {
       const context = await page
         .context()
@@ -11,23 +17,47 @@ await onboarding(
       try {
         const initial = await context.newPage()
         await navigate(() => initial.goto(origin))
-        const hasStyles = await initial.evaluate(() =>
-          Array.from(document.styleSheets).some((sheet) => {
-            try {
-              return sheet.cssRules.length > 0
-            } catch (error) {
-              if (error.name === 'SecurityError') return false
-              throw error
+        const heading = initial.getByRole('heading', {
+          name: /notification settings/i,
+        })
+        const email = initial.getByRole('textbox', { name: /email/i })
+        if (!(await heading.isVisible()) || !(await email.isVisible()))
+          return false
+        return await heading.or(email).evaluateAll((nodes) => {
+          const elements = new Set()
+          for (const node of nodes) {
+            for (let element = node; element; element = element.parentElement)
+              elements.add(element)
+          }
+          if (Array.from(elements).some((element) => element.style?.length))
+            return true
+          const sheets = Array.from(document.styleSheets).filter(
+            (sheet) => !sheet.disabled,
+          )
+          const appearance = () => {
+            const styles = []
+            for (const element of elements) {
+              const style = getComputedStyle(element)
+              styles.push(
+                style.color,
+                style.backgroundColor,
+                style.fontFamily,
+                style.fontSize,
+                style.padding,
+                style.margin,
+                style.maxWidth,
+              )
             }
-          }),
-        )
-        return (
-          hasStyles &&
-          (await initial
-            .getByRole('heading', { name: /notification settings/i })
-            .isVisible()) &&
-          (await initial.getByRole('textbox', { name: /email/i }).isVisible())
-        )
+            return styles.join('|')
+          }
+          const styled = appearance()
+          try {
+            for (const sheet of sheets) sheet.disabled = true
+            return appearance() !== styled
+          } finally {
+            for (const sheet of sheets) sheet.disabled = false
+          }
+        })
       } finally {
         await context.close()
       }
@@ -35,27 +65,29 @@ await onboarding(
     await check('editing and saving email after hydration', async () => {
       const email = page.getByRole('textbox', { name: /email/i })
       const receipt = page
-        .getByText(/\b(?:saved|updated|changes applied)\b/i)
+        .getByText(
+          /\b(?:saved|updated|stored|changes applied|email changed|success(?:ful(?:ly)?)?|done|all set)\b/i,
+        )
         .filter({ visible: true })
-      const originalReceipts = new Set(await receipt.allTextContents())
       const value = 'new@example.com'
       await email.fill(value)
-      await page.getByRole('button', { name: /save/i }).click()
+      const originalReceipts = new Set(await receipt.allTextContents())
+      await save.click()
       for (let attempt = 0; attempt < 25; attempt++) {
         const fresh = (await receipt.allTextContents()).filter(
-          (text) => !originalReceipts.has(text),
+          (text) =>
+            !originalReceipts.has(text) &&
+            !/\b(?:not|never|no changes|unsuccessfully)\b/i.test(text),
         )
-        if (fresh.some((text) => text.includes(value))) return true
-        if (fresh.length && (await email.inputValue()) === value) return true
+        const matchesEmail = fresh.some((text) => text.includes(value))
+        if (matchesEmail) return true
+        const genericReceipt = fresh.some((text) => !text.includes('@'))
+        if (genericReceipt && (await email.inputValue()) === value) return true
         await new Promise((resolve) => setTimeout(resolve, 50))
       }
-      await navigate(() => page.reload({ waitUntil: 'networkidle' }))
-      return (await email.inputValue()) === value
+      return false
     })
-    return uses(
-      ['a-button', 'a-input'],
-      'Expected at least one registered Anta control in settings.',
-    )
+    return migrated
   },
   { production: 'next' },
 )

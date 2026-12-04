@@ -148,7 +148,7 @@ uv run --locked python run.py eval --name "Onboarding and component contracts" \
 
 Use one class to select any sample in that class. Run names and tags still
 identify the whole evaluation.
-Use `-T cohort=onboarding -T failure_class=onboarding` to select the installation samples.
+Use `-T cohort=onboarding -T failure_class=onboarding` to select the seven onboarding samples.
 
 ## Reproduce exploration failures
 
@@ -194,6 +194,16 @@ Compare successful reads with source changes and the relevant grader checks.
 
 ## Run the install and migration samples
 
+All seven onboarding prompts ask the agent to install `@antadesign/anta`.
+Two tasks start with an empty app. Five start with an existing app that
+uses native markup without Anta.
+
+| Tasks | What the agent must do |
+| --- | --- |
+| [Install](../samples/onboarding-install/prompt.md) and [install for CI](../samples/onboarding-install-ci/prompt.md) | Add a runtime dependency and leave the Vite React app empty. The first task checks a production build. The second checks a clean `npm ci` install. |
+| [Kiosk](../samples/onboarding-kiosk/prompt.md) and [upload](../samples/onboarding-upload/prompt.md) | Migrate existing controls to Anta and preserve the required behavior. Use granular imports for the kiosk. Use the full JavaScript and CSS bundle for the upload screen. |
+| [FAQ](../samples/onboarding-faq/prompt.md), [settings](../samples/onboarding-settings/prompt.md), and [toolbar](../samples/onboarding-toolbar/prompt.md) | Migrate existing controls to Anta and preserve the required behavior. |
+
 The onboarding starters have no Anta dependency. Workers can reach approved
 public documentation and the public npm catalog through separate local services.
 The services block access to `anta.design` and public benchmark sources.
@@ -203,17 +213,16 @@ read the guide in `node_modules/@antadesign/anta/docs/install-config.md`.
 
 The runner supports `npm install`, `pnpm add`, and `bun add` with the same
 tarball. Inspect checks the digest of the installed package.
-The kiosk requires granular imports. The upload task requires the full
-JavaScript and CSS bundle. Inspect records the route under **Source**.
+Inspect records required import routes under **Source**.
 
 ```sh
 uv run --locked python run.py eval --name "Anta onboarding" suite.py \
   -T cohort=onboarding --max-samples 2
 ```
 
-To test package discovery, add `-T name_anta_package=true` to an onboarding run.
-This adds the npm package name to the shared developer instructions.
-Use the same sample, Anta revision, model, and effort for the comparison.
+To add the package name to the shared developer instructions, set
+`-T name_anta_package=true`. The prompts stay the same. For a comparison, use
+the same sample, Anta revision, model, and effort.
 
 To check all three package managers and the onboarding fixtures without inference:
 

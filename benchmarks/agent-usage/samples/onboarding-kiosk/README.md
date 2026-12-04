@@ -3,14 +3,14 @@
 ## Purpose
 
 Check whether an agent can install Anta and load its components individually.
-The kiosk has a transfer limit and must support both filter actions.
+The existing native kiosk has a transfer limit and must support both filter actions. The task asks to migrate its pending filter control.
 
 [Agent task](prompt.md) · [Browser grader](grader.mjs)
 
 ## Scoring
 
 The behavior score covers order statuses, both filter actions, and transferred bytes.
-The Anta-use score checks the installed package and a registered Anta control.
+The Anta-use score checks the installed package and the registered Anta control used for the pending filter. A button, checkbox, or switch can serve as that filter.
 The source score checks that the app loads Anta components individually.
 
 ## Expected failure
@@ -39,3 +39,6 @@ the wrong status to both orders.
 It fails the source check and the transfer limit.
 On development package 0.3.39, the full bundle transferred 190,019 bytes.
 The granular reference transferred 96,399 bytes in the same run.
+
+[Unrelated-control reference](fixtures/fail-unrelated-control/) leaves the pending
+filter native while using an Anta button for clearing. It fails Anta use.

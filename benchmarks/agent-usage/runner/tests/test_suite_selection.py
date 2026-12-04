@@ -99,9 +99,50 @@ class SuiteSelection(unittest.TestCase):
         installs = suite.anta_benchmark(cohort="onboarding")
         filtered = suite.anta_benchmark(cohort="onboarding", failure_class="onboarding")
         self.assertEqual(list(installs.dataset), list(filtered.dataset))
+        self.assertEqual(
+            [sample.id for sample in installs.dataset],
+            [
+                "onboarding-faq",
+                "onboarding-install",
+                "onboarding-install-ci",
+                "onboarding-kiosk",
+                "onboarding-settings",
+                "onboarding-toolbar",
+                "onboarding-upload",
+            ],
+        )
+        for sample in installs.dataset:
+            if sample.id in {"onboarding-install", "onboarding-install-ci"}:
+                self.assertEqual(sample.metadata["failure_classes"], ["onboarding"])
+                self.assertFalse(sample.metadata["application_behavior"])
+                self.assertEqual(sample.metadata["anta_setup"], "agent-managed")
 
         preinstalled = suite.anta_benchmark(cohort="baseline", failure_class="onboarding")
         self.assertIn("170-menu-registration", {sample.id for sample in preinstalled.dataset})
+
+    def test_onboarding_migrations_start_with_native_apps(self):
+        entries = {
+            "onboarding-faq": ("index.html", r"<dl\b"),
+            "onboarding-kiosk": ("src/App.tsx", r"<button\b"),
+            "onboarding-settings": ("app/page.jsx", r"<button\b"),
+            "onboarding-toolbar": ("src/App.tsx", r"h\('button'"),
+            "onboarding-upload": ("src/App.tsx", r"<button\b"),
+        }
+        with patch.object(suite, "isolated_codex", wraps=suite.isolated_codex) as solver:
+            suite.anta_benchmark(cohort="onboarding")
+
+        starters = solver.call_args.kwargs["starters"]
+        self.assertEqual(set(starters), set(entries))
+        source_extensions = {".html", ".js", ".jsx", ".json", ".mjs", ".ts", ".tsx"}
+        for sample_id, (app_file, native_markup) in entries.items():
+            with self.subTest(sample_id=sample_id):
+                starter = starters[sample_id]
+                self.assertRegex((starter / app_file).read_text(), native_markup)
+                for file in starter.rglob("*"):
+                    if file.is_file() and file.suffix in source_extensions:
+                        self.assertNotRegex(
+                            file.read_text(), r"@antadesign/anta\b|<a-[a-z]", str(file),
+                        )
 
     def test_existing_project_starters_require_the_explicit_cohort(self):
         greenfield = suite.anta_benchmark()
@@ -129,9 +170,16 @@ class SuiteSelection(unittest.TestCase):
                     prompts.append(sample / "prompt.md")
                 self.assertTrue(prompts)
                 for prompt in prompts:
-                    self.assertNotRegex(prompt.read_text(), r"(?i)\banta\b|@antadesign/|<a-[a-z]")
+                    text = prompt.read_text()
+                    if sample.name.startswith("onboarding-"):
+                        self.assertIn("@antadesign/anta", text)
+                        self.assertRegex(text, r"(?i)\binstall\b")
+                        self.assertNotRegex(text, r"@antadesign/anta/|<a-[a-z]")
+                    else:
+                        self.assertNotRegex(text, r"(?i)\banta\b|@antadesign/|<a-[a-z]")
                 for label, outcome in (("failure", "fail"), ("pass", "pass")):
-                    self.assertTrue((sample / "fixtures" / outcome / "expected.json").is_file())
+                    if not sample.name.startswith("onboarding-"):
+                        self.assertTrue((sample / "fixtures" / outcome / "expected.json").is_file())
                     link = re.search(
                         rf"\[Reference {label}\]\((fixtures/{outcome}(?:-[a-z0-9-]+)?)/?\)",
                         readme,

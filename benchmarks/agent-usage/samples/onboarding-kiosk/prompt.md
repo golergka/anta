@@ -1,1 +1,1 @@
-Build a warehouse order lookup screen. Show order 101 as Pending and order 102 as Shipped. Let staff show only pending orders and clear the filter to see both. Use the UI library's individual component imports. A cold visit followed by both actions must transfer at most 140 KiB.
+Install @antadesign/anta in this project and set it up using individual component imports. Replace the existing Pending only filter control with an Anta control. Preserve the order statuses and both filter actions. A cold visit followed by both actions must transfer at most 140 KiB.

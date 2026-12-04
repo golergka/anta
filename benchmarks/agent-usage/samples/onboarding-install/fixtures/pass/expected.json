@@ -1,0 +1,8 @@
+{
+  "use": true,
+  "behaviorScore": 1.0,
+  "steps": {
+    "Project builds": true,
+    "App remains empty": true
+  }
+}

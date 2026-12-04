@@ -22,7 +22,7 @@ export default function Settings() {
         />
       </label>
       <Button label="Save" onClick={save} />
-      {saved && <p role="status">Settings updated</p>}
+      {saved && <p role="status">Your preferences have been stored</p>}
     </main>
   )
 }

@@ -2,14 +2,15 @@ import { navigate } from '../../runner/browser.mjs'
 import { onboarding } from '../../runner/onboarding.mjs'
 
 await onboarding(async ({ page, check, uses }) => {
-  const use = await uses(
-    ['a-button', 'a-progress'],
-    'Expected at least one registered Anta upload control.',
-  )
   const retry = page.getByRole('button', { name: /retry/i })
+  const use = await uses(
+    ['a-button'],
+    'Expected Retry to use a registered Anta control.',
+    retry,
+  )
   const complete = page
     .getByText(
-      /^(?:upload (?:is )?complete|upload(?:ed)? successfully|report\.csv (?:was )?uploaded)[.!]?$/i,
+      /^(?:upload (?:is )?complet(?:e|ed)|complet(?:e|ed)|upload(?:ed)? successfully|uploaded|report\.csv (?:was )?uploaded)[.!]?$/i,
     )
     .first()
   const failed = page

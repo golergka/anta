@@ -17,16 +17,31 @@ await onboarding(
 
     async function answerShown(answer) {
       if (!(await answer.isVisible())) return false
-      return answer.evaluate(
-        (element) =>
-          new Promise((resolve) => {
-            const observer = new IntersectionObserver(([entry]) => {
-              observer.disconnect()
-              resolve(entry.intersectionRatio > 0)
-            })
-            observer.observe(element)
-          }),
-      )
+      return answer.evaluate((element) => {
+        if (!element.checkVisibility({ opacityProperty: true })) return false
+        const parent = (node) =>
+          node.assignedSlot ?? node.parentElement ?? node.getRootNode().host
+        let { top, right, bottom, left } = element.getBoundingClientRect()
+        for (
+          let ancestor = parent(element);
+          ancestor;
+          ancestor = parent(ancestor)
+        ) {
+          if (ancestor === document.scrollingElement) continue
+          const { display, overflowX, overflowY } = getComputedStyle(ancestor)
+          if (display === 'contents') continue
+          const bounds = ancestor.getBoundingClientRect()
+          if (overflowX === 'clip' || overflowX === 'hidden') {
+            left = Math.max(left, bounds.left)
+            right = Math.min(right, bounds.right)
+          }
+          if (overflowY === 'clip' || overflowY === 'hidden') {
+            top = Math.max(top, bounds.top)
+            bottom = Math.min(bottom, bounds.bottom)
+          }
+        }
+        return right > left && bottom > top
+      })
     }
 
     async function waitForAnswer(answer, shown) {
@@ -44,10 +59,15 @@ await onboarding(
       }
       return true
     })
+    async function reset() {
+      await navigate(() => page.reload({ waitUntil: 'domcontentloaded' }))
+    }
+
     for (const [index, { question, answer }] of items.entries()) {
       await check(
         `question ${index + 1} expands and collapses by pointer`,
         async () => {
+          await reset()
           await question.click()
           if (!(await waitForAnswer(answer, true))) return false
           await question.click()
@@ -55,11 +75,11 @@ await onboarding(
         },
       )
     }
-    await navigate(() => page.reload({ waitUntil: 'domcontentloaded' }))
     for (const [index, { question, answer }] of items.entries()) {
       await check(
         `question ${index + 1} expands and collapses by keyboard`,
         async () => {
+          await reset()
           await question.waitFor()
           const focused = () =>
             question.evaluate((node) => {
@@ -80,10 +100,16 @@ await onboarding(
         },
       )
     }
-    return uses(
-      ['a-expander'],
-      'Expected a registered Anta Expander for the FAQ.',
+    const migrated = await Promise.all(
+      items.map(({ question }, index) =>
+        uses(
+          ['a-expander'],
+          `Expected question ${index + 1} to use an Anta disclosure.`,
+          page.locator('a-expander').filter({ has: question }),
+        ),
+      ),
     )
+    return migrated.every(Boolean)
   },
   { production: 'vite' },
 )

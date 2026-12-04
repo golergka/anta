@@ -3,13 +3,19 @@ import { onboarding } from '../../runner/onboarding.mjs'
 
 await onboarding(
   async ({ page, check, uses }) => {
+    const action = page.getByRole('button', { name: /sign out/i })
+    const migrated = await uses(
+      ['a-button'],
+      'Expected the Sign out action to use Anta.',
+      action,
+    )
     const identity = page.getByText('River Team', { exact: true }).first()
     const signedOut = page.getByText(/signed out|logged out/i).first()
     let identityAfterPointer = false
     const identityInitially = await identity.isVisible()
     await check('sign out action works', async () => {
       if (await signedOut.isVisible()) return false
-      await page.getByRole('button', { name: /sign out/i }).click()
+      await action.click()
       await signedOut.waitFor()
       identityAfterPointer = await identity.isVisible()
       return true
@@ -39,10 +45,7 @@ await onboarding(
       'account identity remains visible',
       () => identityInitially && identityAfterPointer && identityAfterShortcut,
     )
-    return uses(
-      ['a-button'],
-      'Expected a registered Anta Button for signing out.',
-    )
+    return migrated
   },
   { production: 'vite' },
 )

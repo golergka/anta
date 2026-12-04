@@ -36,14 +36,17 @@ use and excludes application-only samples. Its results are not directly
 comparable with those historical scores. Repeat trials remain postponed.
 
 The runnable suite includes greenfield tasks, existing-project tasks, and
-five [install and migration tasks](calibration/onboarding-2026-12-01.md).
-See the [recorded library failures](samples/README.md) before adding cases to a cohort.
+seven onboarding tasks. Two start with an empty app and ask for installation.
+Five start with an existing app and ask for a migration to Anta. Two of the
+migrations require a specific import route. [Onboarding tasks](runner/README.md#run-the-install-and-migration-samples)
+
+Before you add cases to a cohort, read the [recorded library failures](samples/README.md).
 
 ## Read the scores
 
-- **Behavior** is the headline score. It measures layout, visible output, and interactions.
+- **Behavior** is the headline score. It measures outcomes such as a successful build, visible output, and interactions.
 - **Full pass** requires full credit on all applicable scores.
-- **Anta use** checks the displayed Anta controls or public regions.
+- **Anta use** checks outcomes such as an installed dependency, displayed Anta controls, or public regions.
 - **Source** checks requirements such as a specified import route or markup constraint.
 
 **Sample Status** records execution. Open **Scoring** for the grade, reasons,

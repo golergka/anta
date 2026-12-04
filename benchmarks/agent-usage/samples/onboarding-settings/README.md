@@ -2,29 +2,32 @@
 
 ## Purpose
 
-Check the first page with JavaScript disabled. In a normal browser, edit and save the email. Either import strategy can meet both checks.
-
-The reference failure preserves the required behavior with native controls.
-It receives behavior credit.
+The existing Next.js settings screen has a styled initial render and an
+editable email field. This task tests migration of the Save action while
+preserving server-rendered content and email editing.
 
 [Agent task](prompt.md) · [Browser grader](grader.mjs)
 
 ## Scoring
 
-The grader records these behavior checks:
-
-- Styled settings before JavaScript.
-- Editing and saving email after hydration.
-
-Anta use requires the evaluated package and a registered Anta Button or Anta Input on the settings page.
+- **Use.** The actual Save action must be a visible, registered control from
+  the installed Anta package.
+- **Behavior.** With JavaScript disabled, the heading and labeled email field
+  are visible, with styles affecting either element or their containers.
+  After hydration, edit the address and activate Save. A new confirmation can
+  show the address or use generic text while the field retains the new address.
 
 ## Expected failure
 
-The reference failure preserves the scored behavior but fails the Anta use check.
+Keeping the native Save button preserves editing and confirmation but fails
+Anta use. Loading an unrelated stylesheet does not satisfy the initial
+render check.
 
 ## Ideal implementation
 
-Use the evaluated package, render styled settings before JavaScript, and save the edited email after hydration.
+Install Anta and use it for Save. Keep a server-rendered, labeled email
+field and the existing edit and save behavior. A native email field is
+sufficient. Either bundle or granular imports can work.
 
 ## Origin
 
@@ -40,3 +43,9 @@ without displaying the email address in the receipt.
 
 [Missing page reference](fixtures/fail-root-not-found/) checks that a running
 app with a missing root route receives a grade.
+
+[Unrelated stylesheet reference](fixtures/fail-unrelated-styles/) preserves
+editing and confirmation but fails the initial style check.
+
+[Stale receipt reference](fixtures/fail-stale-receipt/) uses Anta for Save but
+confirms the old email instead of the edited email.
