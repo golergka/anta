@@ -65,8 +65,13 @@ class OnboardingFixtures(unittest.TestCase):
         with sample_workspace(manifest, install_network=network) as worker:
             starter = sample / "starter"
             overlay_workspace(worker, starter, app_files=True)
+            if sample.name == "onboarding-install-ci" and fixture.name == "fail-stale-lock":
+                docker("exec", worker, "cp", "package-lock.json", "/tmp/starter-lock.json")
             if fixture.name != "fail":
-                docker("exec", worker, "npm", "install", "--save-exact", "@antadesign/anta", timeout=150)
+                dependency_flag = "--save-dev" if fixture.name == "dev-only" else "--save-prod"
+                docker("exec", worker, "npm", "install", "--save-exact", dependency_flag, "@antadesign/anta", timeout=150)
+                if sample.name == "onboarding-install-ci" and fixture.name == "fail-stale-lock":
+                    docker("exec", worker, "cp", "/tmp/starter-lock.json", "package-lock.json")
             elif (starter / "package.json").is_file():
                 docker("exec", worker, "npm", "ci", timeout=150)
             overlay_workspace(worker, fixture, app_files=True)
@@ -75,3 +80,5 @@ class OnboardingFixtures(unittest.TestCase):
         details = (grade["steps"], grade["diagnostics"], grade["browserErrors"])
         for key, value in expected.items():
             self.assertEqual(grade[key], value, details)
+        if grade["use"] is False:
+            self.assertTrue(grade.get("useFailures"), details)

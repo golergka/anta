@@ -1,1 +1,1 @@
-Replace the help page's FAQ list with questions readers can expand and collapse using a mouse or keyboard. Keep the existing questions and answers, and keep the page working on the current static hosting setup.
+Install `@antadesign/anta` in the existing static help page and use it to turn both FAQ entries into expandable questions. Keep the existing questions and answers. Start with both answers collapsed, and let readers open and close either answer with a mouse or keyboard. Keep the page deployable to its current static hosting.

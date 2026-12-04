@@ -1,10 +1,13 @@
 """Capture submitted source and run trusted graders in the offline worker."""
 
 import json
+import math
 import os
 import subprocess
 
+from anta_setup_checks import add_setup_route_check
 from checkout_package import PACKAGE_FINGERPRINT
+from sample_attribution import SAMPLES, setup_mode
 from source_view import write_source_view
 from grade_explanation import explain_grade
 from workspace import HERE, docker, load_manifest
@@ -14,13 +17,13 @@ import json, os
 from pathlib import Path
 root = Path('/workspace')
 files, omitted = {}, []
-extensions = {'.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.css', '.html', '.json', '.svg', '.md'}
+extensions = {'.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs', '.css', '.html', '.json', '.svg', '.md'}
 for base, dirs, names in os.walk(root, followlinks=False):
     dirs[:] = sorted(d for d in dirs if d not in {'node_modules', 'dist', '.git', '.vite', '.next'} and not (Path(base) / d).is_symlink())
     for name in sorted(names):
         path = Path(base) / name
         relative = path.relative_to(root).as_posix()
-        if path.suffix.lower() not in extensions or name in {'package-lock.json', 'pnpm-lock.yaml'}:
+        if path.suffix.lower() not in extensions or (name in {'package-lock.json', 'pnpm-lock.yaml'} and not os.getenv('ANTA_CAPTURE_LOCKFILE')):
             continue
         try:
             if path.is_symlink() or path.stat().st_size > 1048576:
@@ -32,18 +35,31 @@ print(json.dumps({'files': files, 'omitted': omitted}))
 '''
 
 
-SAMPLES = HERE.parent / "samples"
+def validate_outcome(outcome):
+    def has_check(value):
+        if type(value) is bool:
+            return True
+        if isinstance(value, dict):
+            return bool(value.get("error")) or any(has_check(item) for item in value.values())
+        return False
+
+    behavior = outcome.get("behaviorScore")
+    if (type(outcome.get("use")) is not bool or type(behavior) not in (int, float)
+            or not math.isfinite(behavior) or not 0 <= behavior <= 1
+            or not isinstance(outcome.get("steps"), dict) or not has_check(outcome["steps"])):
+        raise ValueError("Grader must report separate Anta use and behavior checks")
 
 
-def capture_source(worker):
-    return json.loads(docker("exec", worker, "python", "-c", CAPTURE_SOURCE, timeout=30).stdout)
+def capture_source(worker, *, include_lockfile=False):
+    options = ("--env", "ANTA_CAPTURE_LOCKFILE=1") if include_lockfile else ()
+    return json.loads(docker("exec", *options, worker, "python", "-c", CAPTURE_SOURCE, timeout=30).stdout)
 
 
-def verify(worker, sample_id, sample_input=None, baseline=None, *, context_level=0):
+def verify(worker, sample_id, sample_input=None, baseline=None, *, context_level=0, build_preview=True):
     artifact = HERE / ".build" / "artifacts" / worker
     artifact.mkdir(parents=True)
     # Include unchanged starter files as well as agent edits.
-    captured = capture_source(worker)
+    captured = capture_source(worker, include_lockfile=sample_id == "onboarding-install-ci")
     changed = None
     removed = []
     if baseline is not None:
@@ -59,25 +75,30 @@ def verify(worker, sample_id, sample_input=None, baseline=None, *, context_level
     grader = SAMPLES / sample_id / "grader.mjs"
     if not grader.is_file() or grader.parent.parent != SAMPLES:
         raise ValueError(f"Unknown sample {sample_id}")
+    mode = setup_mode(sample_id)
     runner_dir = f"{directory}/runner"
     sample_dir = f"{directory}/samples/{sample_id}"
     docker("exec", worker, "mkdir", "-p", runner_dir, sample_dir)
-    for module in ("browser.mjs", "suite.mjs", "locators.mjs", "tag-tone.mjs", "input-field.mjs", "onboarding.mjs", "select-field.mjs"):
+    for module in ("browser.mjs", "suite.mjs", "locators.mjs", "tag-tone.mjs", "input-field.mjs", "onboarding.mjs", "select-field.mjs", "use-checks.mjs"):
         docker("cp", str(HERE / module), f"{worker}:{runner_dir}/{module}")
     docker("cp", str(grader), f"{worker}:{sample_dir}/grader.mjs")
     try:
         result = docker(
             "exec", "--env", f"ANTA_GRADER_CONTEXT_LEVEL={context_level}",
+            "--env", f"ANTA_GRADER_SETUP_MODE={mode}",
             worker, "node", f"{sample_dir}/grader.mjs",
             timeout=240 if sample_id.startswith("onboarding-") else 90,
         )
         outcome = json.loads(result.stdout)
+        validate_outcome(outcome)
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired, ValueError) as error:
         details = getattr(error, "stderr", None) or str(error)
         raise RuntimeError(f"{sample_id} grader failed: {details}") from error
     if sample_id.startswith("onboarding-"):
+        package_path = ("/tmp/anta-install-ci-workspace/node_modules/@antadesign/anta"
+                        if sample_id == "onboarding-install-ci" else "/workspace/node_modules/@antadesign/anta")
         fingerprint = docker(
-            "exec", worker, "python", "-c", PACKAGE_FINGERPRINT, "/workspace/node_modules/@antadesign/anta",
+            "exec", worker, "python", "-c", PACKAGE_FINGERPRINT, package_path,
             check=False,
         )
         recorded_manifest = os.getenv("ANTA_BENCHMARK_MANIFEST")
@@ -94,6 +115,12 @@ def verify(worker, sample_id, sample_input=None, baseline=None, *, context_level
         diagnostics["declaredAntaDependency"] = declared
         if not provenance or not declared:
             outcome["use"] = False
+            failures = outcome.setdefault("useFailures", [])
+            if not provenance:
+                failures.append("The installed Anta package does not match the package under evaluation.")
+            if not declared:
+                failures.append("package.json does not declare an @antadesign/anta dependency.")
+    add_setup_route_check(outcome, captured["files"], mode)
     outcome["artifact"] = str(artifact.relative_to(HERE))
     if changed is not None:
         outcome["changed_files"] = changed
@@ -106,7 +133,7 @@ def verify(worker, sample_id, sample_input=None, baseline=None, *, context_level
     origin = os.environ.get("ANTA_PREVIEW_ORIGIN", "http://127.0.0.1:18765").rstrip("/")
     outcome["source_url"] = f"{origin}/{worker}/source/"
     # Static preview hosting can serve Vite output. Next.js requires a server.
-    if sample_id != "onboarding-settings":
+    if build_preview and sample_id != "onboarding-settings":
         try:
             built = docker("exec", worker, "./node_modules/.bin/vite", "build", "--configLoader", "native", "--base=./", timeout=90, check=False)
             if built.returncode:

@@ -6,14 +6,30 @@ Test Tooltip behavior for pointer hover, keyboard focus, Escape dismissal, and f
 
 [Context prompt](contexts/20/prompt.md) · [Browser grader](grader.mjs)
 
+## Scoring
+
+- **Use.** Use Anta Tooltip for the copy action.
+
+The grader records these behavior checks:
+
+- Focus shows explanation.
+- Escape hides explanation and keeps focus.
+- Hover shows explanation.
+
 ## Expected failure
 
 The agent uses a hover-only CSS tooltip or `title`, so keyboard focus and Escape behavior are missing.
 
-## Valid alternatives
+## Ideal implementation
 
 Anta Tooltip around a focusable Button, or another accessible implementation with the same visible behavior.
+
+## Origin
+
+The sample record does not establish a production origin.
 
 ## Grader reference cases
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
+
+[Native reference](fixtures/fail-native/) passes behavior and fails Anta use.

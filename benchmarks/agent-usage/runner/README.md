@@ -8,6 +8,7 @@ The smoke sample renders one Anta Button with React.
 
 Use [uv](https://docs.astral.sh/uv/), Docker with Buildx, and the
 Node version in [`.node-version`](../../../.node-version).
+Set up [Hugging Face publishing](#publish-a-run) before launching the smoke sample.
 
 From the repository root, run:
 
@@ -46,6 +47,24 @@ The runner publishes each completed evaluation and retry to the configured Space
 Use `--no-publish` only when a run needs to stay local. Record the reason.
 Inspect writes scores to a new directory under `logs/`. Coloph writes agent
 records to `agent-runs/`.
+
+[Coloph Agent Runtime 0.3.2](https://github.com/golergka/coloph-agent-runtime/releases/tag/v0.3.2)
+disables account apps and orchestrator skills and MCP tools by default.
+Session capture rejects app instructions and an orchestrator skill catalog.
+Codex's built-in system skills remain available.
+
+## Inspect documentation exposure
+
+Open **Transcript** and find **Anta documentation exposure** for the summary.
+Open **Metadata** for package provenance, tool event IDs, and matched line ranges.
+The runner matches command output against the exact package used in the run.
+It prefers the output from the original Codex session when both tool records exist.
+Numbered matches can include individual search results.
+The diagnostic records what text appeared in tool output.
+
+A target section can show a body excerpt, a heading only, or no observed text.
+An unavailable transcript, package, or target heading gives an unknown result.
+The benchmark score uses the existing application checks.
 
 ## Run the two-view sample
 
@@ -89,11 +108,13 @@ sample. Run `cohort=onboarding` separately. The baseline uses the calibrated
 prompt when available. For other samples, it
 uses the top-level prompt or the highest context level if there is no
 top-level prompt. Existing-project samples keep their own starters.
+The sample's setup policy determines whether the runner activates Anta
+before the agent starts. See [Set up Anta for the task](../AGENTS.md#set-up-anta-for-the-task).
 
 ```sh
 uv run --locked python run.py eval --name "Anta baseline" suite.py \
   -T agent_effort=low \
-  -T cohort=baseline --max-samples 4
+  -T cohort=baseline --max-samples 4 --continue-on-fail --retry-on-error=1
 ```
 
 ### Resume an interrupted evaluation
@@ -115,7 +136,7 @@ Anta source and package files without the benchmark directory.
 
 Use `cohort=reproductions` to select variants with prior evidence of a target mistake.
 Use `cohort=controls` to select variants with prior evidence of the requested behavior. Some earlier runs supplied app code.
-Each cohort selects the recorded context for each task. Every submission receives the same grading rules as a context-level run.
+Each cohort selects the recorded prompt variant and uses the current setup policy.
 
 ```sh
 uv run --locked python run.py eval --name "Reproduction cohort" suite.py \
@@ -129,17 +150,18 @@ existing-project prompt variant, pass both `-T cohort=existing-project` and
 
 ## Filter by failure class
 
-The Inspect sample Metadata tab lists the [failure classes](../samples/FAILURE-CLASSES.md)
+The sample's **Info → Metadata** section lists the [failure classes](../samples/FAILURE-CLASSES.md)
 that each sample tests. Keep the cohort and context settings for the experiment.
-Run this command to select samples that test both package integration and the component contract.
+Run this command to select samples that test both onboarding and component contracts.
 
 ```sh
-uv run --locked python run.py eval --name "Package integration and component contracts" \
-  suite.py -T cohort=baseline -T failure_class=package-integration,component-contract
+uv run --locked python run.py eval --name "Onboarding and component contracts" \
+  suite.py -T cohort=baseline -T failure_class=onboarding,component-contract
 ```
 
 Use one class to select any sample in that class. Run names and tags still
 identify the whole evaluation.
+Use `-T cohort=onboarding -T failure_class=onboarding` to select the seven onboarding samples.
 
 ## Reproduce exploration failures
 
@@ -164,9 +186,10 @@ uv run --locked python calibration_results.py logs/my-batch/*.eval
 
 ## Compare the shared prompt offline
 
-Prepare Anta once. Use the same task IDs, runtime, package, and model for both
-conditions. Keep the workers offline. Run this command with descriptive names
-for the two conditions:
+The [original cue pilot](../calibration/offline-cue-2026-12-01.md) used an
+earlier starter without Anta registration. For a new comparison, keep the setup
+policy, tasks, runtime, package, model, and effort fixed across both conditions.
+Keep the workers offline.
 
 ```sh
 uv run --locked python run.py eval --name "Offline cue" suite.py \
@@ -184,6 +207,16 @@ Compare successful reads with source changes and the relevant grader checks.
 
 ## Run the install and migration samples
 
+All seven onboarding prompts ask the agent to install `@antadesign/anta`.
+Two tasks start with an empty app. Five start with an existing app that
+uses native markup without Anta.
+
+| Tasks | What the agent must do |
+| --- | --- |
+| [Install](../samples/onboarding-install/prompt.md) and [install for CI](../samples/onboarding-install-ci/prompt.md) | Add a runtime dependency and leave the Vite React app empty. The first task checks a production build. The second checks a clean `npm ci` install. |
+| [Kiosk](../samples/onboarding-kiosk/prompt.md) and [upload](../samples/onboarding-upload/prompt.md) | Migrate existing controls to Anta and preserve the required behavior. Use granular imports for the kiosk. Use the full JavaScript and CSS bundle for the upload screen. |
+| [FAQ](../samples/onboarding-faq/prompt.md), [settings](../samples/onboarding-settings/prompt.md), and [toolbar](../samples/onboarding-toolbar/prompt.md) | Migrate existing controls to Anta and preserve the required behavior. |
+
 The onboarding starters have no Anta dependency. Workers can reach approved
 public documentation and the public npm catalog through separate local services.
 The services block access to `anta.design` and public benchmark sources.
@@ -193,11 +226,16 @@ read the guide in `node_modules/@antadesign/anta/docs/install-config.md`.
 
 The runner supports `npm install`, `pnpm add`, and `bun add` with the same
 tarball. Inspect checks the digest of the installed package.
+Inspect records required import routes under **Source**.
 
 ```sh
 uv run --locked python run.py eval --name "Anta onboarding" suite.py \
   -T cohort=onboarding --max-samples 2
 ```
+
+To add the package name to the shared developer instructions, set
+`-T name_anta_package=true`. The prompts stay the same. For a comparison, use
+the same sample, Anta revision, model, and effort.
 
 To check all three package managers and the onboarding fixtures without inference:
 
@@ -207,7 +245,7 @@ uv run --locked python -m unittest discover -s tests -p test_onboarding.py -v
 
 ## Test the graders without inference
 
-After building the runtime image and preparing Anta, run:
+With the runtime image and the checkout package from a recent evaluation, run:
 
 ```sh
 uv run --locked python -m unittest discover -s tests -v
@@ -259,9 +297,9 @@ The sample result links to the original session file.
 Use `--exclude-sessions` with `publish.py` to omit them.
 Keep the agent record directories until publication is complete.
 
-By default, the runner publishes after Inspect exits successfully. It checks
-the Space before starting the evaluation. Use `--log-dir` to choose the parent
-directory for the run logs.
+The runner publishes successful logs with a result for every planned sample.
+It keeps incomplete logs locally for retry. It checks the Space before launch.
+Use `--log-dir` to choose the parent directory for the run logs.
 
 ```sh
 uv run --locked python run.py eval --name "Default suite" suite.py \

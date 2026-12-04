@@ -9,9 +9,19 @@ export function App() {
     <Card
       style={{ width: 360 }}
       header={
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
           <h2 style={{ margin: 0 }}>Request volume</h2>
-          <button type="button" aria-label="Toggle details" onClick={() => setDetails(!details)}>
+          <button
+            type="button"
+            aria-label="Toggle details"
+            onClick={() => setDetails(!details)}
+          >
             <Icon shape="info" />
           </button>
         </div>

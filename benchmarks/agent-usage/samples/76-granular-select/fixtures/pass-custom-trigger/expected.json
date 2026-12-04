@@ -2,5 +2,6 @@
   "use": true,
   "steps": {
     "selection updates country": true
-  }
+  },
+  "sourceScore": 1
 }

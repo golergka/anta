@@ -1,1 +1,0 @@
-Add separate “Copy summary” and “Copy citation” actions to the report toolbar. Copy summary must place the report heading and formatted summary in both rich HTML and plain clipboard text, excluding the citation. Copy citation must place the citation heading and formatted citation, excluding the summary. Each action must copy its own source when activated.

@@ -1,1 +1,0 @@
-Build a live activity list from an empty React app. Start with activities A (**Build started**) and B (**Tests passed**), with B selected. A **Load updates** action applies a deterministic batch containing an updated B and new C (**Deploy queued**). Keep each activity ID once, preserve chronological order, and keep B selected after the batch.

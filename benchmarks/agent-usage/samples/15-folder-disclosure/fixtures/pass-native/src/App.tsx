@@ -13,13 +13,27 @@ export function App() {
     <main style={{ display: 'grid', gridTemplateColumns: '14rem 1fr' }}>
       <aside aria-label="Project files">
         <details data-anta="" open>
-          <summary>Queries <span>2 files</span></summary>
+          <summary>
+            Queries <span>2 files</span>
+          </summary>
           <ul>
-            <li><button type="button" onClick={() => setFile('revenue.sql')}>revenue.sql</button></li>
-            <li><button type="button" onClick={() => setFile('customers.sql')}>customers.sql</button></li>
+            <li>
+              <button type="button" onClick={() => setFile('revenue.sql')}>
+                revenue.sql
+              </button>
+            </li>
+            <li>
+              <button type="button" onClick={() => setFile('customers.sql')}>
+                customers.sql
+              </button>
+            </li>
           </ul>
         </details>
-        <div><button type="button" onClick={() => setFile('README.md')}>README.md</button></div>
+        <div>
+          <button type="button" onClick={() => setFile('README.md')}>
+            README.md
+          </button>
+        </div>
       </aside>
       <pre>{files[file]}</pre>
     </main>

@@ -9,9 +9,17 @@ export function App() {
   return (
     <main style={{ height: 220 }}>
       <Panel maximized={maximized}>
-        <label>Workspace note <input value={note} onChange={event => setNote(event.target.value)} /></label>
-        <Button label={maximized ? 'Restore panel' : 'Maximize panel'}
-          onClick={() => setMaximized(!maximized)} />
+        <label>
+          Workspace note{' '}
+          <input
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+          />
+        </label>
+        <Button
+          label={maximized ? 'Restore panel' : 'Maximize panel'}
+          onClick={() => setMaximized(!maximized)}
+        />
       </Panel>
     </main>
   )

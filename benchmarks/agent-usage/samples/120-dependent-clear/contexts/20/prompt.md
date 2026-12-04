@@ -1,1 +1,0 @@
-Start from a shipping form with Country **US**, State **California**, and a summary. Switching Country to **Canada** must replace the state options and clear California. Selecting **Ontario** must then update the summary to Canada / Ontario.

@@ -1,3 +1,0 @@
-body { margin: 16px; }
-.label-row { display: flex; align-items: center; gap: 12px; }
-.label-row__line { flex: 1; height: 1px; background: #555; }

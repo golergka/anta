@@ -19,7 +19,9 @@ export function App() {
             {(['light', 'dark'] as Theme[]).map((option) => (
               <button
                 key={option}
-                className={theme === option ? 'theme-option selected' : 'theme-option'}
+                className={
+                  theme === option ? 'theme-option selected' : 'theme-option'
+                }
                 type="button"
                 aria-pressed={theme === option}
                 onClick={() => setTheme(option)}
@@ -38,7 +40,9 @@ export function App() {
           tone="warning"
           closable={false}
           message="Subscription expires soon"
-          actions={<Button label="Renew plan" priority="primary" tone="warning" />}
+          actions={
+            <Button label="Renew plan" priority="primary" tone="warning" />
+          }
         >
           Renew before Friday to keep access.
         </Banner>

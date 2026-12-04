@@ -10,16 +10,33 @@ from types import SimpleNamespace
 from inspect_ai.scorer import CORRECT, INCORRECT
 
 from grading import SAMPLES, verify
+from sample_attribution import setup_mode
 from suite import benchmark_result, sample_contexts
-from workspace import load_manifest, overlay_workspace, sample_workspace
+from workspace import configure_anta, load_manifest, overlay_workspace, sample_workspace
 
 def run_fixture(manifest, fixture, level):
     with sample_workspace(manifest) as worker:
         overlay_workspace(worker, fixture)
-        return verify(worker, fixture.parent.parent.name, context_level=level)
+        return verify(worker, fixture.parent.parent.name, context_level=level, build_preview=False)
 
 
 class GraderFixtures(unittest.TestCase):
+    def test_setup_policy_in_the_browser(self):
+        manifest = load_manifest()
+        cases = (
+            ("181-controlled-dialog-request", "fail-unregistered", 21, True),
+            ("170-menu-registration", "fail", 20, False),
+        )
+        for sample_id, fixture, level, passes in cases:
+            with self.subTest(sample=sample_id), sample_workspace(manifest) as worker:
+                overlay_workspace(worker, SAMPLES / sample_id / "fixtures" / fixture)
+                configure_anta(worker, setup_mode(sample_id))
+                grade = verify(worker, sample_id, context_level=level, build_preview=False)
+                self.assertEqual(grade["behavior"], passes, grade)
+                self.assertEqual(grade["use"], passes, grade)
+                if not passes:
+                    self.assertTrue(any(name.startswith("Anta elements registered:") for name in grade["steps"]))
+
     def assert_expected(self, grade, expected, path="grade"):
         for key, value in expected.items():
             field = f"{path}.{key}"
@@ -57,6 +74,20 @@ class GraderFixtures(unittest.TestCase):
                 with self.subTest(sample=fixture.parent.parent.name, case=fixture.name):
                     grade = result.result()
                     self.assert_expected(grade, expected)
+                    if grade["use"] is False:
+                        self.assertTrue(grade.get("useFailures"), f"Missing use failure: {fixture}")
+                    if fixture.parent.parent.name == "362-dialog-tooltip-escape" and fixture.name == "fail-missing-both":
+                        self.assertEqual(set(grade["useFailures"]), {
+                            "Expected one Anta settings dialog (a-dialog); found 0.",
+                            "Expected one Anta help tooltip (a-tooltip); found 0.",
+                        })
+                    if fixture.parent.parent.name == "362-dialog-tooltip-escape" and fixture.name == "fail":
+                        self.assertEqual(set(grade["useFailures"]), {
+                            "The Anta settings dialog (a-dialog) is not registered as a custom element.",
+                            "The Anta help tooltip (a-tooltip) is not registered as a custom element.",
+                        })
+                    if grade.get("sourceScore") == 0:
+                        self.assertTrue(grade.get("sourceFailures"), f"Missing source failure: {fixture}")
                     state = SimpleNamespace(metadata={"verification": grade})
                     verdict = asyncio.run(scorer(state, None)).value["result"]
                     self.assertEqual(verdict, INCORRECT if fixture.name.startswith("fail") else CORRECT)

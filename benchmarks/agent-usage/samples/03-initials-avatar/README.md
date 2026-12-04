@@ -9,6 +9,7 @@ Test whether the agent finds the initials fallback in Avatar.
 ## Scoring
 
 - **Use.** Match the visible picture to an Anta Avatar named **Jamie Doe**. Check that its generated SVG shows **JD**.
+
 - **Appearance.** Check that **JD** is visible. Check that the initials sit inside one circular frame no wider than 48 CSS pixels.
 
 ## Expected failure

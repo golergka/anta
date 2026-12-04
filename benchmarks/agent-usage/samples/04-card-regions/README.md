@@ -10,6 +10,7 @@ dashboard metric card.
 ## Scoring
 
 - **Use.** Find the visible **Request volume** and **Requests per second** in separate branches of the same Card title region. Check that this region belongs to the header of a Card that uses Anta’s stylesheet.
+
 - **Appearance.** Check that **Request volume**, **Requests per second**, and **3.56k** are visible. Check that their text appears in that order from top to bottom.
 
 ## Expected failure

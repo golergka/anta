@@ -1,19 +1,44 @@
 # Dismiss a popover without losing toggle state
 
+## Purpose
+
+Test whether a popover preserves independent notification settings across dismissal.
+
 [Agent task](contexts/20/) · [Browser grader](grader.mjs)
 
-Expected failure: dismissal resets state or outside click leaves the popover open. Native/custom popovers are valid.
+## Scoring
+
+- **Use.** Both settings use Anta Switch controls.
+
+The grader checks independent toggle changes, Escape dismissal, outside-click
+dismissal, and persistence after both reopenings. Each dismissal must hide
+the popover. The outside-click check uses a point outside the popover and its
+trigger. Anta use is scored separately.
+
+## Expected failure
+
+Dismissal can reset a toggle or an outside click can leave the popover open.
+The reference failure resets both toggles when the popover opens and does not
+close it on an outside click.
+
+## Ideal implementation
+
+Keep the toggle state independent from the popover's open state. Close the
+popover on Escape and outside clicks. Native and custom popovers are valid.
+
+## Origin
+
+The available sample record does not establish a production origin.
+
+## Grader reference cases
+
+The reference failure resets both settings and ignores outside clicks. The
+reference pass preserves the settings and handles both dismissal paths.
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
 
-[Switch reference pass](fixtures/pass-switches) uses accessible switches and
+[Native switch reference](fixtures/fail-native-switches) passes behavior and fails Anta use. It uses accessible switches and
 dismisses on an outside click. The grader checks each dismissal even if the
 toggles fail. In that case, it records why it could not verify persistence.
 
-## Baseline replay
-
-The published grader required a checkbox named Email and a button named
-Outside. Neither was required by the task. Its 0 score does not describe
-this submission. The saved app earned two of four checks with the corrected
-grader. Escape and an outside click closed the dialog. The Anta switches
-were unregistered and did not turn on, which blocked the persistence check.
+[Native popover reference](fixtures/pass-native-popover) uses Anta switches.

@@ -1,23 +1,23 @@
-import {useState} from 'react';
-import {Checkbox,Input} from '@antadesign/anta/bundle';
-import '@antadesign/anta/bundle.css';
+import { useState } from 'react'
+import { Checkbox, Input } from '@antadesign/anta/bundle'
+import '@antadesign/anta/bundle.css'
 
 export function App() {
-  const [enabled, setEnabled] = useState(false);
-  const [serial, setSerial] = useState('');
-  const [error, setError] = useState('');
-  const [result, setResult] = useState('');
+  const [enabled, setEnabled] = useState(false)
+  const [serial, setSerial] = useState('')
+  const [error, setError] = useState('')
+  const [result, setResult] = useState('')
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+    event.preventDefault()
 
     if (enabled && !serial.trim()) {
-      setError('Serial number is required.');
-      return;
+      setError('Serial number is required.')
+      return
     }
 
-    setError('');
-    setResult(enabled ? `Serial: ${serial}` : 'Serial: none');
+    setError('')
+    setResult(enabled ? `Serial: ${serial}` : 'Serial: none')
   }
 
   return (
@@ -26,7 +26,7 @@ export function App() {
         <Checkbox
           label="Register this device"
           checked={enabled}
-          onStateChange={(_, {next}) => setEnabled(next === true)}
+          onStateChange={(_, { next }) => setEnabled(next === true)}
         />
         <Input
           label="Serial number"
@@ -42,5 +42,5 @@ export function App() {
         <div role="status">{result}</div>
       </form>
     </main>
-  );
+  )
 }

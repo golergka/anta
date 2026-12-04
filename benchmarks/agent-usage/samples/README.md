@@ -9,7 +9,8 @@ passed 11 controls across the greenfield and existing-project samples.
 
 ## Existing-project samples
 
-These experiments require `-T cohort=existing-project`. The default dataset starts with empty apps.
+Use `-T cohort=existing-project` to select these experiments alone.
+The baseline includes them. The default greenfield dataset starts with empty apps.
 
 - [Profile country trigger](20-profile-country/) checks form submission with a custom Select trigger.
 - [Inline calendar](21-inline-calendar/) checks controlled date selection.
@@ -55,11 +56,7 @@ Luna made a callback mistake in one of eight low-effort runs per variant.
 - [Responsive service-health card](40-responsive-card/) reproduced a rebuilt Card and clipped layout.
 - [Reviewable export notice](41-reviewable-banner/) reproduced incorrect message state after reopening.
 - [Card footer toggle](47-card-footer-toggle/) passed as a Card composition control.
-- [Unsaved notes](54-guard-unsaved-notes/) reproduced the initial note appearing as a label instead of a field value.
-- [Queued-job reorder](60-reorder-focus/) reproduced focus loss when a move disabled the currently focused button.
 - [Responsive settings panel](82-responsive-panel/) reproduced an Anta submit control that did not submit its form.
-- [Responsive Save action](130-responsive-save-action/) passed as a keyboard and layout control at 320 pixels.
-- [Independent toolbar toggles](144-toolbar-toggles/) passed as a correct-behavior control.
 - [Project actions menu](170-menu-registration/) reproduced a menu that could neither open nor accept a keyboard selection.
 - [FAQ disclosure group](172-disclosure-registration/) reproduced unregistered controls that could not expand either answer.
 - [Delete confirmation](173-dialog-registration/) reproduced a modal that opened without focusing Cancel.
@@ -86,7 +83,6 @@ Luna made a callback mistake in one of eight low-effort runs per variant.
 - [Tab-to-panel link focus](364-tabs-panel-link-focus/) reproduced a private stylesheet import that prevented either tab and its link from rendering.
 - [Archive with per-record Undo](375-record-undo-notice/) reproduced a package stylesheet import that prevented the archive interface from rendering.
 - [Long warning action](376-narrow-long-action/) reproduced custom markup in place of the required Anta warning. Layout and both activation methods passed.
-- [Report summary and citation](377-two-rich-copies/) reproduced a summary that omitted the report heading from the clipboard. Citation copy passed.
 
 
 
@@ -96,7 +92,6 @@ These trials used `gpt-5.6-luna` and the Anta package built at `bc3d44a9`.
 
 - [Folder disclosure](15-folder-disclosure/) reproduced custom disclosure markup in two of two runs. File selection and keyboard behavior passed in both runs.
 - [Service views](19-service-filter-tabs/) reproduced a registration error in one of two runs. The other run passed every check.
-- [Activity details](18-activity-list-details/) passed as a control. Luna added selection and kept the virtualized list bounded and reachable.
 - Both Backup options variants passed. Luna used the Card header and kept the linked variant's options separate from history navigation.
 - Neither sidebar trial used an empty spacer. The standalone trial placed the navigation below the grader's top range. The trial with existing navigation passed every check.
 
@@ -110,8 +105,6 @@ On a fresh run of the existing reproduction tasks, Card action and labeled divid
 - [04 Show a card title and subtitle](04-card-regions/)
 - [05 Put a button beside a card title](05-card-action/)
 - [06 Select and close tabs](06-closable-tabs/)
-- [07 Align a file group and an editor action](07-row-alignment/)
-- [08 Draw a labeled divider](08-labeled-divider/)
 - [09 Search a feed](09-input-and-select/)
 - [10 Show a success tag](10-success-tag/)
 
@@ -188,7 +181,9 @@ In three parallel comparison runs, the historical exploration brief still asked 
 
 The historical level 10 trials asked for specific Anta components. The current prompts describe the interface. The Card tasks leave the layout API open. The notebook finder changes the query through typing, recent searches, and Clear. The run history asks for three distinct Tag appearances. These variants use the same graders and start from an empty app.
 
-The first level 10 run used a starter with no Anta entry in `package.json`. Anta was mounted, but Luna used native HTML in all four submissions. The runner now declares Anta as a direct dependency before each agent turn. [First level 10 run](https://golergka-anta-benchmark.static.hf.space/runs/d8a994bf37a5d10619f00fc8eec524916180686fcb3d9c93f1967546d512f7c9/index.html)
+The first level 10 run mounted Anta without declaring it in `package.json`.
+Luna used native HTML in all four submissions. Current offline cohorts
+declare Anta before the agent starts. [First level 10 run](https://golergka-anta-benchmark.static.hf.space/runs/d8a994bf37a5d10619f00fc8eec524916180686fcb3d9c93f1967546d512f7c9/index.html)
 
 The next level 10 run used the updated starter. Luna built the cards and badge from native HTML. It imported Input without registering the custom element, so the field was unusable. Level 11 names the installed package in each task and leaves the component API open. [Second level 10 run](https://golergka-anta-benchmark.static.hf.space/runs/91bc69a4fb3b198ffa4bfce432e7eb1045a195b967399e54ccc02929871a1c37/index.html)
 
@@ -218,12 +213,13 @@ In the level 11 notebook trial, Luna imported the Anta bundle and read the field
 
 [Notebook and test-run trials](https://golergka-anta-benchmark.static.hf.space/runs/f646a03a8806cbe7ce4800bb829367313a538b551f0e7ebf2b39eec0de2ea57e/index.html)
 
-Saved Luna submissions cover all ten original failure classes across trial settings. Earlier trials for the Card and editor samples supplied partial apps.
-The current greenfield variants start with empty apps.
+Saved Luna submissions cover failures from the ten exploration tasks.
+Earlier Card and editor trials supplied partial apps. Greenfield variants
+now begin with an empty UI and the sample's [setup policy](../AGENTS.md#set-up-anta-for-the-task).
 
 The unsupported-tone class appeared in a greenfield feed trial. Luna wrote `tone="muted"` on eight Anta Text elements. The original failure used `positive` on Tag. In a local Chrome replay with the same Anta package, `muted` was neither a named tone nor a valid CSS color. The text changed color when the replay removed that tone and applied Anta's lower text priority. The earlier Tag trial that inherited `positive` supplies separate evidence. [Greenfield feed trial](https://golergka-anta-benchmark.static.hf.space/runs/666c5e8736305124daee839c4ce80ab2df8c6bb9320785949fcae5cbcb75742f/index.html)
 
-## Evidence for the ten failure classes
+## Evidence from the ten original exploration tasks
 
 | Original sample ID | Reproduction level | Observed result |
 | --- | ---: | --- |

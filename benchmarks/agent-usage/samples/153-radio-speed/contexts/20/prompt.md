@@ -1,1 +1,0 @@
-Build a shipping-speed form from an empty React app with Standard, Express, and Overnight choices. Start on Standard. Arrow keys move the checked choice; pressing Enter or submitting reports exactly the chosen value in a receipt.

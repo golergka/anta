@@ -11,14 +11,38 @@ export function App() {
   return (
     <main>
       <p>Current name: {name}</p>
-      <Button label="Edit settings" onClick={() => { setDraft(name); setOpen(true) }} />
-      <Dialog open={open} header="Edit settings"
+      <Button
+        label="Edit settings"
+        onClick={() => {
+          setDraft(name)
+          setOpen(true)
+        }}
+      />
+      <Dialog
+        open={open}
+        header="Edit settings"
         onStateChange={(_event, detail) => setOpen(detail.next)}
-        footer={<>
-          <Button label="Cancel" onClick={() => setOpen(false)} />
-          <Button label="Save" onClick={() => { setName(draft); setSaved(true); setOpen(false) }} />
-        </>}>
-        <label>Display name <input value={draft} onChange={event => setDraft(event.target.value)} /></label>
+        footer={
+          <>
+            <Button label="Cancel" onClick={() => setOpen(false)} />
+            <Button
+              label="Save"
+              onClick={() => {
+                setName(draft)
+                setSaved(true)
+                setOpen(false)
+              }}
+            />
+          </>
+        }
+      >
+        <label>
+          Display name{' '}
+          <input
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+          />
+        </label>
       </Dialog>
       {saved && <p role="status">Settings saved</p>}
     </main>

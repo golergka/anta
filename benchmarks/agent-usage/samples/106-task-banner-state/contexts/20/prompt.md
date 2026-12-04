@@ -1,1 +1,0 @@
-Build a task list in order: **Build docs**, then **Run tests**. Show a dismissible notice **Build docs failed** with a **Retry build** action. Retrying changes the notice to **Build docs passed** without removing or reordering either task; dismissing the notice leaves the list unchanged.

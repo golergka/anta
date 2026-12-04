@@ -1,4 +1,3 @@
-
 const events = [
   ['Deploy preview', 'Alex Kim', '12 min ago', 'Done'],
   ['Review permissions', 'Drew Patel', '48 min ago', 'In review'],
@@ -13,7 +12,9 @@ export function App() {
         <article key={title}>
           <h2>{title}</h2>
           <span>{author}</span>
-          <span><time style={{ fontSize: 12, color: '#58655c' }}>{time}</time></span>
+          <span>
+            <time style={{ fontSize: 12, color: '#58655c' }}>{time}</time>
+          </span>
           <span>Workspace</span>
           <strong>{status}</strong>
         </article>

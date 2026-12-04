@@ -56,10 +56,10 @@ records above keep the scores from their original runs.
 
 | Saved submission | Archived behavior | Replayed behavior | Finding |
 | --- | ---: | ---: | --- |
-| [Checkbox FormData](../samples/71-checkbox-formdata/) | 0 | 2/3 | The form submitted the expected values and supported the keyboard path. Its initial state failed. |
-| [Search combobox](../samples/72-search-combobox/) | 0 | 1 | Filtering, Escape, and Enter worked. The grader had assumed specific summary text. |
+| [Checkbox FormData](https://github.com/golergka/anta/tree/8f0927dc3488c0613bfda89044bc2ea943ce382b/benchmarks/agent-usage/samples/71-checkbox-formdata) | 0 | 2/3 | The form submitted the expected values and supported the keyboard path. Its initial state failed. |
+| [Search combobox](https://github.com/golergka/anta/tree/8f0927dc3488c0613bfda89044bc2ea943ce382b/benchmarks/agent-usage/samples/72-search-combobox) | 0 | 1 | Filtering, Escape, and Enter worked. The grader had assumed specific summary text. |
 | [Dismiss on save](../samples/160-committed-dismiss/) | Execution error | 0 | The original app lacked the visible notice and its dismiss control. The repaired-run record shows a separate submission. |
-| [Repository URL](../samples/163-composite-url-field/) | Execution error | 1 | Chromium exposed the required accessible name and description, and the clear action worked. |
-| [Cancel and resume indexing](../samples/185-deterministic-progress-resume/) | 2/3 | 1 | A controlled clock let the grader observe the initial value before progress advanced. |
+| [Repository URL](https://github.com/golergka/anta/tree/8f0927dc3488c0613bfda89044bc2ea943ce382b/benchmarks/agent-usage/samples/163-composite-url-field) | Execution error | 1 | Chromium exposed the required accessible name and description, and the clear action worked. |
+| [Cancel and resume indexing](https://github.com/golergka/anta/tree/8f0927dc3488c0613bfda89044bc2ea943ce382b/benchmarks/agent-usage/samples/185-deterministic-progress-resume) | 2/3 | 1 | A controlled clock let the grader observe the initial value before progress advanced. |
 | [Reset a name field](../samples/190-input-reset/) | 0.5 | 1 | The form and preview reset correctly with different preview wording. |
 | [Onboarding upload](../samples/onboarding-upload/) | 0.75 | 1 | The upload showed progress as text and supported both retry paths. Its Anta-use score remained 0. |

@@ -1,30 +1,24 @@
 """Run the authored Anta benchmark samples in Inspect."""
 
-import json
-
 from inspect_ai import Task, task
 from inspect_ai.dataset import Sample
 from inspect_ai.scorer import CORRECT, INCORRECT, Score, Scorer, accuracy, mean, scorer
 from inspect_ai.viewer import TaskSamplesColumn, TaskSamplesView, ViewerConfig
 
+from app_server import PACKAGE_INSTRUCTIONS, SHARED_INSTRUCTIONS
 from grading import SAMPLES, agent_prompt, verify
+from sample_attribution import SAMPLE_ATTRIBUTION, setup_mode
 from workspace import isolated_codex
-
-SAMPLE_ATTRIBUTION = json.loads((SAMPLES / "failure-classes.json").read_text())
 
 COHORTS = {
     "reproductions": {
         "04-card-regions": 2,
         "05-card-action": 1,
         "06-closable-tabs": 2,
-        "07-row-alignment": 5,
-        "08-labeled-divider": 0,
         "15-folder-disclosure": 9,
         "19-service-filter-tabs": 9,
         "40-responsive-card": 20,
         "41-reviewable-banner": 20,
-        "54-guard-unsaved-notes": 20,
-        "60-reorder-focus": 20,
         "82-responsive-panel": 20,
         "170-menu-registration": 20,
         "172-disclosure-registration": 20,
@@ -49,17 +43,13 @@ COHORTS = {
         "364-tabs-panel-link-focus": 20,
         "375-record-undo-notice": 21,
         "376-narrow-long-action": 20,
-        "377-two-rich-copies": 20,
     },
     "controls": {
         "02-dismissible-notice": 1,
         "03-initials-avatar": 2,
         "09-input-and-select": 3,
         "10-success-tag": 3,
-        "18-activity-list-details": 9,
         "47-card-footer-toggle": 21,
-        "130-responsive-save-action": 20,
-        "144-toolbar-toggles": 20,
         "175-slider-registration": 20,
         "242-menu-disabled-skip": 20,
         "271-dialog-refocus-draft": 20,
@@ -67,14 +57,14 @@ COHORTS = {
 }
 
 
-@scorer(metrics={"result": [accuracy()], "behavior": [mean()], "use": [mean()], "source": [mean()]})
+@scorer(metrics={"behavior": [mean()], "result": [accuracy()], "use": [mean()], "source": [mean()]})
 def benchmark_result() -> Scorer:
     async def score(state, target) -> Score:
         grade = state.metadata["verification"]
         failures = []
         if grade["behaviorScore"] != 1:
             failures.append("behavior")
-        if grade["use"] is False:
+        if grade["use"] is not True:
             failures.append("Anta use")
         if grade.get("sourceScore", 1) != 1:
             failures.append("source")
@@ -88,9 +78,9 @@ def benchmark_result() -> Scorer:
             explanation += f"\n\n[Browse submitted source]({grade['source_url']})"
         return Score(
             value={
-                "result": INCORRECT if failures else CORRECT,
                 "behavior": grade["behaviorScore"],
-                "use": float("nan") if grade["use"] is None else int(grade["use"]),
+                "result": INCORRECT if failures else CORRECT,
+                "use": int(grade["use"] is True),
                 "source": grade.get("sourceScore", float("nan")),
             },
             answer=", ".join(failures) if failures else "All checks passed",
@@ -150,6 +140,7 @@ def anta_benchmark(
     cohort: str | None = None,
     agent_effort: str | None = None,
     failure_class: str | list[str] | None = None,
+    name_anta_package: bool = False,
 ):
     if isinstance(failure_class, str):
         failure_class = failure_class.split(",")
@@ -173,6 +164,7 @@ def anta_benchmark(
         if not requested.issubset(attribution["failure_classes"]):
             continue
         metadata = dict(attribution)
+        metadata["anta_setup"] = setup_mode(sample_id)
         if level:
             metadata["context_level"] = level
         dataset.append(Sample(id=sample_id, input=agent_prompt(directory), metadata=metadata))
@@ -195,19 +187,20 @@ def anta_benchmark(
         solver=isolated_codex(
             agent_model, verify, effort=agent_effort, starters=starters,
             onboarding=cohort == "onboarding", timeout=300 if cohort == "onboarding" else 180,
+            developer_instructions=PACKAGE_INSTRUCTIONS if name_anta_package else SHARED_INSTRUCTIONS,
         ),
         scorer=benchmark_result(),
-        headline_metric="benchmark_result.result",
+        headline_metric="benchmark_result.behavior",
         viewer=ViewerConfig(task_samples_view=TaskSamplesView(
             name="Anta benchmark",
             columns=[
                 TaskSamplesColumn(id="sampleId"),
-                TaskSamplesColumn.score("benchmark_result", "result"),
                 TaskSamplesColumn.score("benchmark_result", "behavior"),
+                TaskSamplesColumn.score("benchmark_result", "result"),
                 TaskSamplesColumn.score("benchmark_result", "use"),
                 TaskSamplesColumn.score("benchmark_result", "source"),
                 TaskSamplesColumn(id="sampleStatus"),
             ],
-            score_labels={"result": "Result", "behavior": "Behavior", "use": "Anta use", "source": "Source"},
+            score_labels={"behavior": "Behavior", "result": "Full pass", "use": "Anta use", "source": "Source"},
         )),
     )

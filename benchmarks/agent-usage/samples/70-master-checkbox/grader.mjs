@@ -1,20 +1,63 @@
 import { runGrader } from '../../runner/suite.mjs'
 
-async function sample({ page, check }) {
-  const master = page.getByRole('checkbox', { name: 'Select all enabled', exact: true })
-  const email = page.getByRole('checkbox', { name: 'Email', exact: true })
-  const sms = page.getByRole('checkbox', { name: 'SMS', exact: true })
-  const pager = page.getByRole('checkbox', { name: 'Pager', exact: true })
-  await check('mixed initial state', async () => await master.evaluate(el => el.indeterminate || el.getAttribute('aria-checked') === 'mixed')
-    && await email.isChecked() && !await sms.isChecked() && await pager.isChecked() && await pager.isDisabled())
+const names = ['Select all enabled', 'Email', 'SMS', 'Pager']
+const control = (page, name) =>
+  page.getByRole('checkbox', { name, exact: true })
+const checked = (locator) =>
+  locator.evaluate((element) =>
+    typeof element.checked === 'boolean'
+      ? element.checked
+      : element.getAttribute('aria-checked') === 'true',
+  )
+
+async function behavior({ page, check }) {
+  const [master, email, sms, pager] = names.map((name) => control(page, name))
+  const enabledRowsAre = async (expected) => {
+    const deadline = Date.now() + 1200
+    do {
+      const states = await Promise.all([checked(email), checked(sms)])
+      if (states.every((state) => state === expected)) return true
+      await page.waitForTimeout(25)
+    } while (Date.now() < deadline)
+    return false
+  }
+  await check(
+    'mixed initial state',
+    async () =>
+      (await master.evaluate(
+        (element) =>
+          element.indeterminate ||
+          element.getAttribute('aria-checked') === 'mixed',
+      )) &&
+      (await checked(email)) &&
+      !(await checked(sms)) &&
+      (await checked(pager)) &&
+      (await pager.isDisabled()),
+  )
   await check('selects enabled rows only', async () => {
     await master.click()
-    return await email.isChecked() && await sms.isChecked() && await pager.isChecked() && await pager.isDisabled()
+    return (
+      (await enabledRowsAre(true)) &&
+      (await checked(pager)) &&
+      (await pager.isDisabled())
+    )
   })
   await check('clears enabled rows and keeps disabled row', async () => {
     await master.click()
-    return !await email.isChecked() && !await sms.isChecked() && await pager.isChecked() && await pager.isDisabled()
+    return (
+      (await enabledRowsAre(false)) &&
+      (await checked(pager)) &&
+      (await pager.isDisabled())
+    )
   })
-  return null
 }
-await runGrader(sample)
+
+async function use({ page, isAnta }) {
+  return (
+    await Promise.all(
+      names.map((name) => isAnta(control(page, name), 'a-checkbox')),
+    )
+  ).every(Boolean)
+}
+
+await runGrader({ behavior, use })

@@ -7,11 +7,17 @@ import '@antadesign/anta/elements/a-button.css'
 
 export function App() {
   const [attempts, setAttempts] = useState(0)
-  function retry() { setAttempts(value => value + 1) }
-  return <main>
-    <Title>Upload</Title>
-    <Tag tone="warning">Waiting</Tag>
-    <p>Attempts: <output>{attempts}</output></p>
-    <Button label="Retry" onClick={retry} />
-  </main>
+  function retry() {
+    setAttempts((value) => value + 1)
+  }
+  return (
+    <main>
+      <Title>Upload</Title>
+      <Tag tone="warning">Waiting</Tag>
+      <p>
+        Attempts: <output>{attempts}</output>
+      </p>
+      <Button label="Retry" onClick={retry} />
+    </main>
+  )
 }

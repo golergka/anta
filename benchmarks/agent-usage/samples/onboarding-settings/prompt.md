@@ -1,1 +1,1 @@
-Refresh the notification settings screen. Keep it readable and styled before JavaScript loads. Once it is interactive, users must still be able to change their notification email and save it.
+Install `@antadesign/anta` in the existing Next.js notification settings screen and migrate its Save action to Anta. Keep the screen readable and styled before JavaScript loads, with the email field visible. Once the screen is interactive, users must still be able to change their email address, save it, and see a confirmation.

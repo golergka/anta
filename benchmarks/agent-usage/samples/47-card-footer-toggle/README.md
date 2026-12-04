@@ -9,11 +9,16 @@ Test ownership of Card footer content and independent action behavior while pres
 ## Scoring
 
 - **Use.** The heading and description remain in the Card’s title/body structure, and Show details is in `a-card-footer`.
+
 - **Behavior.** First activation reveals both option rows; second activation hides them.
 
 ## Expected failure
 
 The agent puts the action beside or inside the body, replaces the existing heading, or wires a one-way toggle.
+
+## Ideal implementation
+
+Place the action in the Card footer and toggle the option rows in both directions.
 
 ## Origin
 
