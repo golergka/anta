@@ -76,11 +76,21 @@ def write_source_view(destination: Path, files: dict[str, str], omitted: list[st
         markdown = MarkdownIt("commonmark", {"html": False})
         tokens = markdown.parse(sample_document)
         for token in tokens:
+            unlinked = 0
             for child in token.children or []:
                 if child.type == "link_open":
                     href = child.attrGet("href") or ""
-                    if document_base and not urlparse(href).scheme and not href.startswith("#"):
-                        child.attrSet("href", urljoin(document_base, href))
+                    if not urlparse(href).scheme and not href.startswith("#"):
+                        if document_base:
+                            child.attrSet("href", urljoin(document_base, href))
+                        else:
+                            child.type = "text"
+                            child.content = ""
+                            unlinked += 1
+                elif child.type == "link_close" and unlinked:
+                    child.type = "text"
+                    child.content = ""
+                    unlinked -= 1
         rendered = markdown.renderer.render(tokens, markdown.options, {})
         prompt = f'<h3>Prompt given to the agent</h3>{markdown.render(agent_prompt)}' if agent_prompt else ""
         context += f'<details><summary>Sample document</summary><div class="detail-content">{prompt}{rendered}</div></details>'
