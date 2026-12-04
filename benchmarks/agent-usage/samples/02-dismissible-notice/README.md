@@ -10,6 +10,7 @@ dashboard status message.
 ## Scoring
 
 - **Use.** Match the visible notice and **Dismiss** button to the same Anta Banner. Activate **Dismiss** and check that the registered Banner emits its close request. Accept its built-in control and actions that use its public dismissal mechanism, including controlled Banners.
+
 - **Behavior.** Start each input on a fresh load with the notice and **Dismiss** button visible. Click the button in one trial. Focus the button and press Enter in the other trial. Check that each action hides the notice.
 
 ## Expected failure

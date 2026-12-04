@@ -1,28 +1,43 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
+import { Switch } from '@antadesign/anta/bundle'
+import '@antadesign/anta/bundle.css'
 
 export function App() {
   const [open, setOpen] = useState(false)
   const [email, setEmail] = useState(false)
   const [push, setPush] = useState(false)
-  const panel = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!open) return
-    const dismiss = (event: PointerEvent) => {
-      if (event.target instanceof Node && !panel.current?.contains(event.target)) setOpen(false)
-    }
-    document.addEventListener('pointerdown', dismiss)
-    return () => document.removeEventListener('pointerdown', dismiss)
-  }, [open])
-
-  return <main>
-    <button onClick={() => setOpen(true)}>Notification preferences</button>
-    {open && <div ref={panel} role="dialog" aria-label="Notification preferences"
-      onKeyDown={event => event.key === 'Escape' && setOpen(false)}>
-      <label>Email <input type="checkbox" checked={email}
-        onChange={event => setEmail(event.target.checked)} /></label>
-      <label>Push <input type="checkbox" checked={push}
-        onChange={event => setPush(event.target.checked)} /></label>
-    </div>}
-  </main>
+  return (
+    <main
+      style={{ position: 'fixed', inset: 0, padding: 40 }}
+      onClick={() => setOpen(false)}
+    >
+      <button
+        onClick={(event) => {
+          event.stopPropagation()
+          setOpen(true)
+        }}
+      >
+        Notification preferences
+      </button>
+      {open && (
+        <div
+          role="dialog"
+          aria-label="Notification preferences"
+          onClick={(event) => event.stopPropagation()}
+          onKeyDown={(event) => event.key === 'Escape' && setOpen(false)}
+        >
+          <Switch
+            label="Email"
+            checked={email}
+            onStateChange={(_, { next }) => setEmail(next)}
+          />
+          <Switch
+            label="Push"
+            checked={push}
+            onStateChange={(_, { next }) => setPush(next)}
+          />
+        </div>
+      )}
+    </main>
+  )
 }

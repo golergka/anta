@@ -19,7 +19,7 @@ class GraderBoundary(unittest.TestCase):
                   await page.getByRole('button', { name: 'Missing test button' }).click({ timeout: 50 })
                   return true
                 })
-                return null
+                return false
                 """,
                 None,
             ),
@@ -28,7 +28,7 @@ class GraderBoundary(unittest.TestCase):
                 """
                 await check('Initial state', async () => true)
                 await page.getByRole('button', { name: 'Missing test button' }).click({ timeout: 50 })
-                return null
+                return false
                 """,
                 None,
             ),
@@ -43,7 +43,7 @@ class GraderBoundary(unittest.TestCase):
                   await page.getByRole('button', { name: 'Duplicate test button' }).click({ timeout: 50 })
                   return true
                 })
-                return null
+                return false
                 """,
                 None,
             ),
@@ -51,7 +51,7 @@ class GraderBoundary(unittest.TestCase):
                 "programming error inside a check",
                 """
                 await check('Broken check', async () => { throw new TypeError('grader defect') })
-                return null
+                return false
                 """,
                 "grader defect",
             ),
@@ -62,7 +62,7 @@ class GraderBoundary(unittest.TestCase):
                   await page.locator('css=[').click({ timeout: 50 })
                   return true
                 })
-                return null
+                return false
                 """,
                 "selector",
             ),
@@ -70,7 +70,7 @@ class GraderBoundary(unittest.TestCase):
                 "check without an explicit boolean",
                 """
                 await check('Broken check', async () => {})
-                return null
+                return false
                 """,
                 "boolean",
             ),
@@ -82,14 +82,14 @@ class GraderBoundary(unittest.TestCase):
                   await navigate(() => page.goto(new URL('/missing-response', page.url()).href, { timeout: 50 }))
                   return true
                 })
-                return null
+                return false
                 """,
                 "app navigation failed",
             ),
         )
         with sample_workspace(load_manifest()) as worker, TemporaryDirectory() as temp:
             grader_dir = docker("exec", worker, "mktemp", "-d").stdout.strip()
-            for module in ("browser.mjs", "suite.mjs"):
+            for module in ("browser.mjs", "suite.mjs", "use-checks.mjs"):
                 docker("cp", str(HERE / module), f"{worker}:{grader_dir}/{module}")
             script = Path(temp) / "grade.mjs"
             for name, body, error in cases:
@@ -115,7 +115,7 @@ class GraderBoundary(unittest.TestCase):
     def test_submitted_app_that_does_not_build_fails(self):
         with sample_workspace(load_manifest()) as worker, TemporaryDirectory() as temp:
             directory = docker("exec", worker, "mktemp", "-d").stdout.strip()
-            for module in ("browser.mjs", "suite.mjs", "onboarding.mjs"):
+            for module in ("browser.mjs", "suite.mjs", "onboarding.mjs", "use-checks.mjs"):
                 docker("cp", str(HERE / module), f"{worker}:{directory}/{module}")
             source = Path(temp) / "App.tsx"
             source.write_text("export function App() { return <")

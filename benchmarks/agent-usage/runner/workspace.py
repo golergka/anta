@@ -16,9 +16,12 @@ from uuid import uuid4
 
 from coloph_agent_inspect.codex import codex_solver
 from coloph_agent_runtime import CodexRunOptions
+from inspect_ai.log import transcript
 from inspect_ai.solver import solver
 
 from app_server import SHARED_INSTRUCTIONS, capture_session, start_app_server
+from documentation_exposure import documentation_exposure, exposure_summary, targets_for
+from sample_attribution import setup_mode
 
 HERE = Path(__file__).resolve().parent
 BUILD = HERE / ".build"
@@ -51,6 +54,21 @@ if not replacements:
     raise ValueError("The starter index.html has no title")
 index.write_text(page, encoding="utf-8")
 """
+
+PRECONFIGURE_ANTA = """
+from pathlib import Path
+
+entry = Path("src/main.tsx")
+source = entry.read_text(encoding="utf-8")
+entry.write_text(
+    "import '@antadesign/anta/bundle.css'\\nimport '@antadesign/anta/bundle'\\n\\n" + source,
+    encoding="utf-8",
+)
+"""
+
+def configure_anta(worker, mode):
+    if mode == "preconfigured":
+        docker("exec", worker, "python", "-c", PRECONFIGURE_ANTA)
 
 
 def docker(*args, timeout=40, capture=True, check=True):
@@ -263,7 +281,10 @@ def overlay_workspace(worker, directory, *, app_files=False):
 
 
 @solver
-def isolated_codex(agent_model, verify, timeout=180, *, effort=None, starters=None, onboarding=False):
+def isolated_codex(
+    agent_model, verify, timeout=180, *, effort=None, starters=None, onboarding=False,
+    developer_instructions=SHARED_INSTRUCTIONS,
+):
     async def solve(state, generate):
         global shared_server
         controller = os.getenv("ANTA_CONTROLLER")
@@ -276,6 +297,7 @@ def isolated_codex(agent_model, verify, timeout=180, *, effort=None, starters=No
         network = os.getenv("ANTA_INSTALL_NETWORK") if onboarding else None
         if onboarding and not network:
             raise RuntimeError("Start the onboarding cohort through run.py")
+        mode = setup_mode(state.sample_id)
         with sample_workspace(manifest, install_network=network) as worker:
             if starters is not None and (starter := starters.get(state.sample_id)) is not None:
                 await asyncio.to_thread(overlay_workspace, worker, starter, app_files=onboarding)
@@ -283,17 +305,21 @@ def isolated_codex(agent_model, verify, timeout=180, *, effort=None, starters=No
                     await asyncio.to_thread(
                         docker, "exec", worker, "npm", "ci", "--no-audit", "--no-fund", timeout=180,
                     )
+            await asyncio.to_thread(configure_anta, worker, mode)
             from grading import capture_source
-            baseline = await asyncio.to_thread(capture_source, worker)
+            baseline = await asyncio.to_thread(
+                capture_source, worker, include_lockfile=state.sample_id == "onboarding-install-ci",
+            )
             state.metadata.update(manifest)
             state.metadata.update(json.loads(os.environ["ANTA_BENCHMARK_RUNNER"]))
             state.metadata.update(
                 inference="chatgpt", worker=worker, controller=controller,
-                developer_instructions=SHARED_INSTRUCTIONS,
+                developer_instructions=developer_instructions,
                 package_setup="registry" if onboarding else "preinstalled",
+                anta_setup=mode,
             )
             async with executor_connection(controller, worker) as url:
-                client = shared_server.client(worker, url, developer_instructions=SHARED_INSTRUCTIONS)
+                client = shared_server.client(worker, url, developer_instructions=developer_instructions)
                 run = codex_solver(
                     cwd=WORKSPACE,
                     records=HERE / "agent-runs",
@@ -309,7 +335,19 @@ def isolated_codex(agent_model, verify, timeout=180, *, effort=None, starters=No
                     ),
                 )
                 state = await run(state, generate)
-            state.metadata["verification"] = await asyncio.to_thread(verify, worker, state.sample_id, state.input if isinstance(state.input, str) else None, baseline)
+            trace = transcript()
+            exposure = documentation_exposure(
+                BUILD / manifest["anta_artifact"] / "package",
+                manifest.get("anta_package_tree_sha256"),
+                trace.events,
+                targets_for(state.sample_id),
+            )
+            state.metadata["documentation_exposure"] = exposure
+            trace.info(exposure_summary(exposure), source="Anta documentation exposure")
+            state.metadata["verification"] = await asyncio.to_thread(
+                verify, worker, state.sample_id, state.input if isinstance(state.input, str) else None, baseline,
+                context_level=state.metadata.get("context_level", 0),
+            )
         return state
 
     return solve

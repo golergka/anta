@@ -7,6 +7,22 @@ from grade_explanation import explain_grade
 
 
 class SourceViewTest(unittest.TestCase):
+    def test_reports_blocked_check_with_its_failed_prerequisite(self):
+        grade = {
+            "use": True,
+            "behaviorScore": 0,
+            "steps": {"Focus item": False, "Activate item": False},
+            "diagnostics": {"blockedChecks": {"Activate item": "Focus item"}},
+        }
+        self.assertEqual(explain_grade(grade), [
+            "Behavior check failed: Focus item.",
+            "Behavior check blocked: Activate item. Prerequisite failed: Focus item.",
+        ])
+        with tempfile.TemporaryDirectory() as temp:
+            write_source_view(Path(temp), {}, [], grade=grade)
+            page = (Path(temp) / "index.html").read_text()
+            self.assertIn("Activate item — prerequisite: Focus item</td><td>Blocked", page)
+
     def test_highlights_source_without_executing_html(self):
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp)
@@ -38,6 +54,7 @@ class SourceViewTest(unittest.TestCase):
             page = (Path(temp) / "index.html").read_text()
             self.assertIn("<summary>Sample document</summary>", page)
             self.assertIn("<summary>Grader result · Failed</summary>", page)
+            self.assertIn("Behavior: 50% · Anta use: failed · Source: 0%", page)
             self.assertIn("Behavior check failed: initial: only One must be visible.", page)
             self.assertIn("<summary>Individual checks</summary>", page)
             self.assertIn("<td>Failed</td>", page)
@@ -59,6 +76,15 @@ class SourceViewTest(unittest.TestCase):
         }
         self.assertIn("timed out waiting for Save", explain_grade(interrupted)[0])
         self.assertEqual(explain_grade({"use": None, "behaviorScore": 1}), [])
+        reasons = explain_grade({"use": False, "behaviorScore": 0, "controlsError": "missing",
+                                 "steps": {"Controls are available": {"error": "missing"}}})
+        self.assertEqual(sum("missing" in reason for reason in reasons), 1)
+
+    def test_passing_use_score_is_visible(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp)
+            write_source_view(output, {}, [], grade={"use": True, "behaviorScore": 1, "steps": {"visible": True}})
+            self.assertIn("Behavior: 100% · Anta use: passed", (output / "index.html").read_text())
 
     def test_shared_failures_appear_with_rubric_failures(self):
         grade = {
@@ -80,6 +106,18 @@ class SourceViewTest(unittest.TestCase):
             page = (Path(temp) / 'index.html').read_text()
             for check in grade['steps']:
                 self.assertIn(f'Behavior check failed: {check}.', page)
+
+    def test_reports_all_authored_use_failures(self):
+        reasons = explain_grade({"use": False, "behaviorScore": 1, "useFailures": [
+            "The menu is missing.", "The button is not registered.",
+        ]})
+        self.assertEqual(reasons, ["The menu is missing.", "The button is not registered."])
+
+    def test_reports_use_and_source_failures_together(self):
+        reasons = explain_grade({"use": False, "behaviorScore": 1, "sourceScore": 0,
+                                 "useFailures": ["The menu is missing."],
+                                 "sourceFailures": ["The trigger was not replaced.", "The menu was remounted."]})
+        self.assertEqual(reasons, ["The menu is missing.", "The trigger was not replaced.", "The menu was remounted."])
 
     def test_changed_files_are_separate_from_unchanged_files(self):
         with tempfile.TemporaryDirectory() as temp:

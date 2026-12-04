@@ -1,1 +1,0 @@
-Build a file strip at the top of an editor. Start with **main.sql** and **schema.yml** open. Group the filenames on the left and give each one a close button. Place **Split editor** at the far right of the strip.

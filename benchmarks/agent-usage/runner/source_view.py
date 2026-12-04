@@ -15,7 +15,7 @@ from pygments.util import ClassNotFound
 from grade_explanation import describe_check, explain_grade
 
 
-def check_results(steps):
+def check_results(steps, blocked_checks):
     rows = []
     for stage, result in steps.items():
         checks = result.items() if isinstance(result, dict) else [(None, result)]
@@ -23,6 +23,9 @@ def check_results(steps):
             name = describe_check(stage, check) if check and check != "error" else stage
             status = "Passed" if value is True else "Failed" if value is False else "Could not check"
             detail = f" — {value}" if check == "error" else ""
+            if value is False and name in blocked_checks:
+                status = "Blocked"
+                detail = f" — prerequisite: {blocked_checks[name]}"
             rows.append(f'<tr><td>{escape(name + detail)}</td><td>{status}</td></tr>')
     if not rows:
         return ""
@@ -94,7 +97,7 @@ def write_source_view(destination: Path, files: dict[str, str], omitted: list[st
         if grade.get("sourceScore") is not None:
             scores.append(f'Source: {grade["sourceScore"]:.0%}')
         score_line = f'<p>{escape(" · ".join(scores))}</p>' if scores else ""
-        checks = check_results(grade.get("steps", {}))
+        checks = check_results(grade.get("steps", {}), grade.get("diagnostics", {}).get("blockedChecks", {}))
         observations = {key: grade[key] for key in ("diagnostics", "diagnostic", "browserErrors") if grade.get(key)}
         diagnostics = f'<details><summary>Grader observations</summary><div class="detail-content">{observation(observations)}</div></details>' if observations else ""
         context += f'<details><summary>Grader result · {summary}</summary><div class="detail-content">{score_line}{result}{checks}{diagnostics}</div></details>'

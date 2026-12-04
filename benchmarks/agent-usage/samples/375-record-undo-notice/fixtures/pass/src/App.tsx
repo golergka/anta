@@ -7,14 +7,14 @@ function Notice({ dismiss }) {
 
   return (
     <div>
-      {rows.map(name => (
+      {rows.map((name) => (
         <div key={name}>
           <strong>{name}</strong>
           <Button
             label={`Undo ${name.split(' ')[0]}`}
             onClick={() => {
               if (rows.length === 1) dismiss()
-              else setRows(rows.filter(row => row !== name))
+              else setRows(rows.filter((row) => row !== name))
             }}
           />
         </div>
@@ -28,10 +28,12 @@ export function App() {
     <main>
       <Button
         label="Archive selected"
-        onClick={() => Toaster.manager.add(
-          id => <Notice dismiss={() => Toaster.manager.dismiss(id)} />,
-          { id: 'records', duration: Infinity },
-        )}
+        onClick={() =>
+          Toaster.manager.add(
+            (id) => <Notice dismiss={() => Toaster.manager.dismiss(id)} />,
+            { id: 'records', duration: Infinity },
+          )
+        }
       />
       <Toaster />
     </main>

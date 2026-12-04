@@ -9,6 +9,7 @@ Test whether the agent keeps the Card regions when a dashboard card's title row 
 ## Scoring
 
 - **Use.** Find the visible **Request volume** and the **Toggle details** button. Check that both belong to the header of the same Anta Card. Check that **Requests per second** is a separate part of its title region. Accept a custom title row and any button implementation.
+
 - **Behavior.** Check that the icon-only button sits to the right of **Request volume** on the same row. Check that **Requests per second** sits below the title row. Check that **Peak: 4.18k** starts hidden. Click **Toggle details** and check that **Peak: 4.18k** appears. Click it again and check that **Peak: 4.18k** disappears.
 
 ## Expected failure

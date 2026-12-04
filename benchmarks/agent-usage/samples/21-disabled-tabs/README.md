@@ -1,10 +1,14 @@
 # Skip a disabled tab
 
+## Purpose
+
 Test disabled-tab semantics, keyboard traversal, and wrap behavior with two usable views.
 
 [Agent task](contexts/20/) · [Browser grader](grader.mjs)
 
 ## Scoring
+
+- **Use.** Use registered Anta Tabs for the settings views.
 
 The grader checks the disabled Notifications tab, pointer selection of Billing, and ArrowRight/ArrowLeft traversal that skips Notifications and wraps between Profile and Billing. It separately records Anta Tabs reuse when the registered component is used.
 
@@ -12,7 +16,7 @@ The grader checks the disabled Notifications tab, pointer selection of Billing, 
 
 The agent renders three ordinary buttons or treats the disabled tab as a selectable stop. Pointer behavior may work while keyboard traversal lands on Notifications or fails to wrap.
 
-## Valid alternatives
+## Ideal implementation
 
 Registered Anta Tabs or an accessible custom tablist are valid. The disabled item must expose disabled state and be skipped by keyboard navigation.
 
@@ -23,3 +27,5 @@ The task extends the exploration feed and service-filter tab findings with a dis
 ## Grader reference cases
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
+
+[Native reference](fixtures/fail-native/) passes behavior and fails Anta use.

@@ -1,5 +1,39 @@
 # Settings panel card
 
+## Purpose
+
+Check that the Settings panel matches the Summary card while the tab strip stays outside both panels.
+
+[Agent task](prompt.md) · [Browser grader](grader.mjs)
+
+## Scoring
+
+The grader records these behavior checks:
+
+- Tab strip stays outside the card.
+- Profile starts visible.
+- Profile has card treatment.
+- Security tab shows its content.
+- Security has card treatment.
+- Profile tab restores its content.
+
+Anta use requires an Anta Tabs strip.
+
+## Expected failure
+
+[Reference failure](fixtures/fail/) wraps the
+panels under a different parent from the strip.
+
+## Ideal implementation
+
+The reference pass places the card treatment inside each panel.
+
+## Origin
+
+The sample record does not establish a production origin.
+
+## Grader reference cases
+
 The task adds the existing card treatment to tab content. The grader checks the
 card surface and both tab panels. [Reference failure](fixtures/fail/) wraps the
 panels under a different parent from the strip. [Reference pass](fixtures/pass/)

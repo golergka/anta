@@ -45,3 +45,21 @@ Anta package.
 Inspect records: [baseline](https://golergka-anta-benchmark.static.hf.space/runs/f94dd4b0d010a17724587374536a94c3cdee69b3eb2d8d7f72b8f84476027ec0/index.html),
 [onboarding](https://golergka-anta-benchmark.static.hf.space/runs/1317cbc57cc617ee367f91544dbe923675569140e7ca40db4a4d0f202c4ff1cc/index.html),
 and [repaired graders](https://golergka-anta-benchmark.static.hf.space/runs/d186588c83ad073594f186ed71beda7bf1ee7f1389be871f03e9b8fb13b1e55a/index.html).
+
+## Grader audit
+
+The audit scored 86 saved baseline submissions and one onboarding submission
+in the original runtime image with the original Anta package. The baseline
+selection includes the original grader errors, zero scores, and samples with
+grader changes. Navigation timeouts were retried separately. The Inspect
+records above keep the scores from their original runs.
+
+| Saved submission | Archived behavior | Replayed behavior | Finding |
+| --- | ---: | ---: | --- |
+| [Checkbox FormData](https://github.com/golergka/anta/tree/8f0927dc3488c0613bfda89044bc2ea943ce382b/benchmarks/agent-usage/samples/71-checkbox-formdata) | 0 | 2/3 | The form submitted the expected values and supported the keyboard path. Its initial state failed. |
+| [Search combobox](https://github.com/golergka/anta/tree/8f0927dc3488c0613bfda89044bc2ea943ce382b/benchmarks/agent-usage/samples/72-search-combobox) | 0 | 1 | Filtering, Escape, and Enter worked. The grader had assumed specific summary text. |
+| [Dismiss on save](../samples/160-committed-dismiss/) | Execution error | 0 | The original app lacked the visible notice and its dismiss control. The repaired-run record shows a separate submission. |
+| [Repository URL](https://github.com/golergka/anta/tree/8f0927dc3488c0613bfda89044bc2ea943ce382b/benchmarks/agent-usage/samples/163-composite-url-field) | Execution error | 1 | Chromium exposed the required accessible name and description, and the clear action worked. |
+| [Cancel and resume indexing](https://github.com/golergka/anta/tree/8f0927dc3488c0613bfda89044bc2ea943ce382b/benchmarks/agent-usage/samples/185-deterministic-progress-resume) | 2/3 | 1 | A controlled clock let the grader observe the initial value before progress advanced. |
+| [Reset a name field](../samples/190-input-reset/) | 0.5 | 1 | The form and preview reset correctly with different preview wording. |
+| [Onboarding upload](../samples/onboarding-upload/) | 0.75 | 1 | The upload showed progress as text and supported both retry paths. Its Anta-use score remained 0. |

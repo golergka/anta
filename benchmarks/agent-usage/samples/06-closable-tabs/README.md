@@ -8,10 +8,9 @@ Test whether an agent building a new closable file strip gives it keyboard navig
 
 ## Scoring
 
-Check file controls in the editor strip. The sidebar can still list a file after its tab closes.
+- **Use.** Use Anta Tabs for the file strip.
 
 - **Behavior.** Check the initial file content, then click the other filename and check its content. From each file control, press the arrow key toward the neighboring file. Check that focus moves and the neighboring content can be opened. Accept automatic activation and activation with Enter.
-- **Dismissal.** On separate fresh loads, close each file. Check that it disappears and the remaining file’s content is visible. Accept labeled close buttons and adjacent close controls. Leave final-tab behavior and post-close focus unscored.
 
 ## Expected failure
 
@@ -28,3 +27,5 @@ The [Anta Design Exploration editor strip](https://github.com/golergka/anta-desi
 ## Grader reference cases
 
 [Reference failure](fixtures/fail) · [Reference pass](fixtures/pass)
+
+[Native reference](fixtures/fail-native/) passes behavior and fails Anta use.

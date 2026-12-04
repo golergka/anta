@@ -1,0 +1,8 @@
+{
+  "preact-compat-aliases": [
+    { "path": "docs/install-config.md", "heading": "Preact with compat" }
+  ],
+  "preact-explicit-renderer": [
+    { "path": "docs/install-config.md", "heading": "Preact without compat" }
+  ]
+}

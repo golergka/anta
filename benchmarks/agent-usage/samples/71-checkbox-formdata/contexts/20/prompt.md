@@ -1,1 +1,0 @@
-Start from a form headed **Digest settings** with a Submit button and an empty receipt area. Add Email, SMS, and Push checkboxes, all named `channel` with values `email`, `sms`, and `push`; Email starts checked. On submit, prevent navigation and show the checked channel values from FormData in the receipt. Keyboard toggling must be reflected.

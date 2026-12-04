@@ -1,1 +1,7 @@
-{"use":null,"behaviorScore":0.5}
+{
+  "use": false,
+  "behaviorScore": 0.3333333333333333,
+  "steps": {
+    "Anta elements registered: a-tab, a-tabs": false
+  }
+}

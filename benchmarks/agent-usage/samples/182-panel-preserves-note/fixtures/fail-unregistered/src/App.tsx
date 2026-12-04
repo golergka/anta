@@ -12,7 +12,9 @@ export function App() {
           <p className="eyebrow">Workspace</p>
           <h1>Project notes</h1>
         </div>
-        <span className="workspace-status"><span className="status-dot" /> Ready</span>
+        <span className="workspace-status">
+          <span className="status-dot" /> Ready
+        </span>
       </header>
 
       <section className="workspace-content" aria-label="Workspace canvas">
@@ -48,15 +50,27 @@ export function App() {
                 }
                 className="note-input"
               />
-              <p className="note-helper">Your note stays with the panel when you change views.</p>
+              <p className="note-helper">
+                Your note stays with the panel when you change views.
+              </p>
             </div>
 
             <div className="panel-footer">
-              <span className="save-state"><span className="status-dot" /> Saved locally</span>
+              <span className="save-state">
+                <span className="status-dot" /> Saved locally
+              </span>
               {maximized ? (
-                <Button label="Restore panel" priority="primary" onClick={() => setMaximized(false)} />
+                <Button
+                  label="Restore panel"
+                  priority="primary"
+                  onClick={() => setMaximized(false)}
+                />
               ) : (
-                <Button label="Maximize panel" priority="primary" onClick={() => setMaximized(true)} />
+                <Button
+                  label="Maximize panel"
+                  priority="primary"
+                  onClick={() => setMaximized(true)}
+                />
               )}
             </div>
           </div>

@@ -1,12 +1,8 @@
 {
-  "use": null,
-  "behavior": false,
+  "use": true,
+  "behaviorScore": 0.6666666666666666,
   "steps": {
-    "initial file content": true,
-    "pointer selects second file": true,
     "ArrowRight navigates to neighboring file": false,
-    "ArrowLeft navigates to neighboring file": false,
-    "close main.sql keeps the other file open": true,
-    "close schema.yml keeps the other file open": true
+    "ArrowLeft navigates to neighboring file": false
   }
 }

@@ -1,15 +1,47 @@
 import { navigate } from '../../runner/browser.mjs'
 import { runGrader } from '../../runner/suite.mjs'
-import { attachedAndPainted } from '../../runner/locators.mjs'
-await runGrader(async ({ page, check, isAnta }) => {
-  const expanders = page.locator('a-expander').first()
-  const details = page.locator('a-expander-summary').nth(1)
-  const detailsAnswer = page.getByText('Details answer', { exact: true })
-  const summaryAnswer = page.getByText('Summary answer', { exact: true })
-  const summary = page.locator('a-expander-summary').first()
-  const summaryHost = page.locator('a-expander').first()
-  const detailsHost = page.locator('a-expander').nth(1)
-  const first = await check('Details selection updates the section URL and panel', async () => { await details.click(); await page.waitForTimeout(50); return new URL(page.url()).searchParams.get('section') === 'details' && await detailsHost.getAttribute('state') === 'open' && await summaryHost.getAttribute('state') === 'closed' })
-  await check('A clean summary URL reload opens only Summary', async () => { await page.evaluate(() => history.replaceState({}, '', '?section=summary')); await navigate(() => page.reload({ waitUntil: 'domcontentloaded' })); await page.waitForTimeout(30); return await summaryHost.getAttribute('state') === 'open' && await detailsHost.getAttribute('state') === 'closed' })
-  return await isAnta(expanders, 'a-expander')
+
+await runGrader(async ({ page, check, requireAnta }) => {
+  const control = (name) =>
+    page
+      .getByRole('button', { name, exact: true })
+      .or(
+        page
+          .locator('summary')
+          .filter({ hasText: new RegExp(`^${name}$`, 'i') }),
+      )
+      .or(
+        page
+          .locator('a-expander-summary')
+          .filter({ hasText: new RegExp(`^${name}$`, 'i') }),
+      )
+      .first()
+  const open = async (name) =>
+    control(name).evaluate((element) => {
+      const host = element.closest('details, a-expander')
+      if (host?.tagName === 'DETAILS') return host.open
+      if (host?.tagName === 'A-EXPANDER')
+        return host.getAttribute('state') === 'open'
+      return element.getAttribute('aria-expanded') === 'true'
+    })
+  await check(
+    'Details selection updates the section URL and panel',
+    async () => {
+      await control('Details').click()
+      await page.waitForFunction(
+        () => new URL(location.href).searchParams.get('section') === 'details',
+      )
+      return (await open('Details')) && !(await open('Summary'))
+    },
+  )
+  await check('A clean summary URL reload opens only Summary', async () => {
+    await page.evaluate(() => history.replaceState({}, '', '?section=summary'))
+    await navigate(() => page.reload({ waitUntil: 'domcontentloaded' }))
+    return (await open('Summary')) && !(await open('Details'))
+  })
+  return requireAnta(
+    page.locator('a-expander').first(),
+    'a-expander',
+    'Anta report expander',
+  )
 })

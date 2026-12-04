@@ -1,1 +1,8 @@
-{"behaviorScore": 0.25}
+{
+  "behaviorScore": 0.16666666666666666,
+  "use": false,
+  "steps": {
+    "unfocused toast expires after five seconds": false,
+    "Undo blur resumes the remaining time": false
+  }
+}

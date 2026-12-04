@@ -1,1 +1,0 @@
-Build a contacts list from an empty React app with checkboxes for **Ada**, **Ben**, and **Cara**, plus a **Search contacts** field and a selected-count summary. Select Ada and Cara, filter to `Ada`, then clear the filter. Preserve both selections, including the contact that was temporarily hidden.

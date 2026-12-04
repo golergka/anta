@@ -1,1 +1,9 @@
-{"use":false,"behaviorScore":1}
+{
+  "use": false,
+  "behaviorScore": 1,
+  "diagnostics": {
+    "antaSetupFailures": [
+      "Anta elements registered: a-banner, a-button"
+    ]
+  }
+}

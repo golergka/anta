@@ -263,7 +263,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "coloph-agent-inspect", url = "https://github.com/golergka/coloph-agent-inspect/releases/download/v0.1.5/coloph_agent_inspect-0.1.5-py3-none-any.whl" },
-    { name = "coloph-agent-runtime", url = "https://github.com/golergka/coloph-agent-runtime/releases/download/v0.3.1/coloph_agent_runtime-0.3.1-py3-none-any.whl" },
+    { name = "coloph-agent-runtime", url = "https://github.com/golergka/coloph-agent-runtime/releases/download/v0.3.2/coloph_agent_runtime-0.3.2-py3-none-any.whl" },
     { name = "huggingface-hub", specifier = "==2.5.0" },
     { name = "markdown-it-py", specifier = "==4.3.0" },
     { name = "pygments", specifier = "==2.21.0" },
@@ -522,10 +522,10 @@ provides-extras = ["codex"]
 
 [[package]]
 name = "coloph-agent-runtime"
-version = "0.3.1"
-source = { url = "https://github.com/golergka/coloph-agent-runtime/releases/download/v0.3.1/coloph_agent_runtime-0.3.1-py3-none-any.whl" }
+version = "0.3.2"
+source = { url = "https://github.com/golergka/coloph-agent-runtime/releases/download/v0.3.2/coloph_agent_runtime-0.3.2-py3-none-any.whl" }
 wheels = [
-    { url = "https://github.com/golergka/coloph-agent-runtime/releases/download/v0.3.1/coloph_agent_runtime-0.3.1-py3-none-any.whl", hash = "sha256:70775f873e211ec6a6bdb5bcc62aad42f0b242c3506c03d86fd483b1f59dcb26" },
+    { url = "https://github.com/golergka/coloph-agent-runtime/releases/download/v0.3.2/coloph_agent_runtime-0.3.2-py3-none-any.whl", hash = "sha256:52a97d6a808276c9011ca57315be6f3ce491ab112f38652d3a38cc87b9f83ae9" },
 ]
 
 [package.metadata]

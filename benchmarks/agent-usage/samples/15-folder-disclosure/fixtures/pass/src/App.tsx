@@ -15,11 +15,23 @@ export function App() {
       <aside aria-label="Project files">
         <Expander title="Queries" priority="tertiary" defaultOpen>
           <ul>
-            <li><button type="button" onClick={() => setFile('revenue.sql')}>revenue.sql</button></li>
-            <li><button type="button" onClick={() => setFile('customers.sql')}>customers.sql</button></li>
+            <li>
+              <button type="button" onClick={() => setFile('revenue.sql')}>
+                revenue.sql
+              </button>
+            </li>
+            <li>
+              <button type="button" onClick={() => setFile('customers.sql')}>
+                customers.sql
+              </button>
+            </li>
           </ul>
         </Expander>
-        <div><button type="button" onClick={() => setFile('README.md')}>README.md</button></div>
+        <div>
+          <button type="button" onClick={() => setFile('README.md')}>
+            README.md
+          </button>
+        </div>
       </aside>
       <pre>{files[file]}</pre>
     </main>

@@ -1,0 +1,8 @@
+{
+  "use": true,
+  "behaviorScore": 0,
+  "steps": {
+    "styled settings before JavaScript": false,
+    "editing and saving email after hydration": false
+  }
+}

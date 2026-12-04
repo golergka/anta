@@ -1,1 +1,0 @@
-Build an invoice table from an empty React app. Show four invoices: Northwind ($420), Alpine ($180), Contoso ($760), and Fabrikam ($310). Each row is selectable and a **Sort by amount** action toggles ascending/descending order. Select Northwind, sort descending, and keep Northwind selected after the rows reorder.
