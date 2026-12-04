@@ -25,7 +25,8 @@ The agent nests the pin button in the tab activation target, so pinning also cha
 
 ## Ideal implementation
 
-Anta Tabs with a separately operable action region or an accessible custom tab/action composition.
+Use Anta Tabs with a separately operable action region. An accessible custom
+composition can earn behavior credit but does not earn Anta use credit.
 
 ## Origin
 

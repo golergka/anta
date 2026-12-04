@@ -10,7 +10,9 @@ Test whether a label action stays independent of its disclosure.
 
 - **Use.** Use Anta Expander for the shipping details.
 
-The grader checks both disclosure states and the label confirmation. Anta Expander, native disclosure, and custom accessible disclosure can all earn full credit.
+The grader checks both disclosure states and the label confirmation. Native
+and custom accessible disclosures can earn behavior credit. Anta use credit
+requires an Anta Expander.
 
 ## Expected failure
 
@@ -18,7 +20,7 @@ The reference failure does not pass these checks: Keyboard preparation shows the
 
 ## Ideal implementation
 
-Keep the label action independent of disclosure state. Anta, native, and accessible custom disclosures are valid.
+Use Anta Expander and keep the label action independent of disclosure state.
 
 ## Origin
 

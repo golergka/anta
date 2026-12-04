@@ -22,7 +22,9 @@ Closing removes the active file and shows the other one, but focus remains on th
 
 ## Ideal implementation
 
-Anta or custom tab implementations are valid when the close action is independently operable and the remaining tab receives focus.
+Use Anta Tabs with an independently operable close action. Return focus to the
+remaining tab. A custom implementation can earn behavior credit but does not
+earn Anta use credit.
 
 ## Origin
 

@@ -18,8 +18,12 @@ HEADINGS = [
 
 class SampleDescriptions(unittest.TestCase):
     def test_headings_and_links(self):
+        samples = sorted(path.parent for path in SAMPLES.glob("*/grader.mjs"))
+        self.assertTrue(samples)
+        for sample in samples:
+            with self.subTest(sample=sample.name):
+                self.assertTrue((sample / "README.md").is_file(), "Missing README.md")
         descriptions = sorted(SAMPLES.glob("*/README.md"))
-        self.assertTrue(descriptions)
         for description in descriptions:
             with self.subTest(sample=description.parent.name):
                 text = description.read_text()

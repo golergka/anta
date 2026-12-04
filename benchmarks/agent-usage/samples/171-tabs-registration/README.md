@@ -13,7 +13,7 @@ The pass and fail references differ only in the Anta entry point. The Jump actio
 The grader records these behavior checks:
 
 - Jump action selects Activity.
-- Home and End traverse to Overview and Settings.
+- Arrow, Home, and End keys change focus and selection.
 
 ## Expected failure
 
