@@ -91,13 +91,24 @@ class OnboardingFixtures(unittest.TestCase):
                     self.assertEqual(actual[key], value, details)
 
         assert_expected(grade, expected)
-        if expected.get("useFailures"):
+        prerender = grade["diagnostics"].get("rendererConfiguration", {}).get("prerender", {})
+        if sample.name == "onboarding-settings" and fixture.name == "pass":
+            self.assertTrue(
+                any(instance["factories"] for instance in prerender.get("instances", [])),
+                prerender,
+            )
+        explanations = [
+            *expected.get("useFailures", []),
+            *(issue["message"] for issue in prerender.get("issues", [])),
+        ]
+        if explanations:
             scorer = benchmark_result()
             state = SimpleNamespace(metadata={"verification": grade})
             score = asyncio.run(scorer(state, None))
             self.assertEqual(score.value["use"], 0)
             self.assertEqual(score.value["behavior"], expected["behaviorScore"])
-            for failure in expected["useFailures"]:
+            for failure in explanations:
+                self.assertIn(failure, grade["useFailures"])
                 self.assertIn(failure, score.explanation)
         if grade["use"] is False:
             self.assertTrue(grade.get("useFailures"), details)

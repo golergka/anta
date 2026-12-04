@@ -4,7 +4,7 @@ import {
 } from '/opt/benchmark/node_modules/playwright-core/index.mjs'
 import { readdir, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { startRendererSpy } from './renderer-spy.mts'
+import { mergeRendererReports, startRendererSpy } from './renderer-spy.mts'
 
 export const { TimeoutError } = errors
 
@@ -117,6 +117,25 @@ async function packageRules() {
   return { tags: [...tags], styles, tokens }
 }
 
+export function addRendererChecks(result, { browser, server, prerender }) {
+  const reports = [browser, server, prerender].filter(Boolean)
+  if (!reports.length) return result
+  const renderer = mergeRendererReports(reports)
+  result.diagnostics ??= {}
+  result.diagnostics.rendererConfiguration = {
+    ...renderer,
+    ...(server && { server }),
+    ...(prerender && { prerender }),
+  }
+  if (renderer.issues.length) {
+    result.use = false
+    ;(result.useFailures ??= []).push(
+      ...new Set(renderer.issues.map(({ message }) => message)),
+    )
+  }
+  return result
+}
+
 export function addSharedChecks(
   result,
   shared,
@@ -143,24 +162,11 @@ export function addSharedChecks(
     )
   result.diagnostics ??= {}
   result.browserErrors = errors
-  if (shared.rendererConfiguration) {
-    const renderer = shared.rendererConfiguration()
-    const server = shared.serverRenderer
-    const rendererIssues = [...renderer.issues, ...(server?.issues ?? [])]
-    const statuses = [renderer.status, server?.status]
-    const status = ['failed', 'passed', 'indeterminate', 'unobserved'].find(
-      (value) => statuses.includes(value),
-    )
-    result.diagnostics.rendererConfiguration = server
-      ? { ...renderer, status, server }
-      : renderer
-    if (rendererIssues.length) {
-      result.use = false
-      ;(result.useFailures ??= []).push(
-        ...new Set(rendererIssues.map(({ message }) => message)),
-      )
-    }
-  }
+  addRendererChecks(result, {
+    browser: shared.rendererConfiguration?.(),
+    server: shared.serverRenderer,
+    prerender: shared.prerenderRenderer,
+  })
   if (setupFailures.length && setupMode === 'preconfigured') {
     result.diagnostics.antaSetupFailures = setupFailures
     if (result.use !== false) {
@@ -292,11 +298,9 @@ export async function withBrowser(run, { appOrigin } = {}) {
     const session = await page.context().newCDPSession(page)
     const scripts = tracksCode(session)
     await session.send('Debugger.enable')
-    const rendererConfiguration = await startRendererSpy(
-      session,
-      'browser',
-      (content) => page.addInitScript({ content }),
-    )
+    const rendererConfiguration = await startRendererSpy(session, {
+      addInitScript: (content) => page.addInitScript({ content }),
+    })
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
 

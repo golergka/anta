@@ -268,12 +268,13 @@ ANTA_FIXTURE_SAMPLES='15-folder-disclosure 19-service-filter-tabs' \
 ### Renderer configuration
 
 The grader uses debugger breakpoints after submission to observe `configure()`
-calls and renderer state during JSX projection. It observes the Chromium page
-and rendering in the Next.js server process. Build-time prerendering runs
-outside this observation.
+calls and renderer state during JSX projection. It observes the Chromium page,
+the live Next.js server, and the Node workers that prerender pages during
+`next build`. The grader loads the spy from outside the submitted workspace.
 
 The grade includes the observations in `diagnostics.rendererConfiguration`.
 A confirmed failure also appears in the Anta-use score and its explanation.
+The build report appears under `prerender`, even if the app fails to build.
 A custom renderer can produce an indeterminate observation. Anta-use scoring
 continues with the sample checks.
 

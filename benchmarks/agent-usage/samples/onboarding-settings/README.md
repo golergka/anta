@@ -56,3 +56,7 @@ confirms the old email instead of the edited email.
 hydration-dependent email field and stale save result observed in a live
 submission. [Working shadow save](fixtures/fail-shadow-input-ssr/) confirms
 the changed address after hydration but still lacks the initial email field.
+
+[Prerender renderer failure reference](fixtures/fail-prerender-renderer/)
+uses an invalid factory on the server. The shared spy reports the Anta-use
+failure when the build stops during prerendering.

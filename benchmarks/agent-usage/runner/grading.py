@@ -16,6 +16,7 @@ GRADER_MODULES = (
     "browser.mjs", "suite.mjs", "locators.mjs", "tag-tone.mjs", "input-field.mjs",
     "onboarding.mjs", "select-field.mjs", "use-checks.mjs",
     "renderer-probes.mts", "renderer-spy.mts", "server-renderer-spy.mts",
+    "prerender-spy.mts", "prerender-spy-preload.mts",
 )
 
 

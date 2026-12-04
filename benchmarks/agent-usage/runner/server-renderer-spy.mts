@@ -110,7 +110,7 @@ export async function attachServerRendererSpy(child: ChildProcess) {
         { once: true },
       )
     })
-    const snapshot = await startRendererSpy(connection, 'server')
+    const snapshot = await startRendererSpy(connection, { realm: 'server' })
     await connection.send('Runtime.runIfWaitingForDebugger')
     return {
       async snapshot() {

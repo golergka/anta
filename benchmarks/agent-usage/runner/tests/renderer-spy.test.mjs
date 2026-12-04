@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { once } from 'node:events'
 import { setTimeout } from 'node:timers/promises'
 import { mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { pathToFileURL } from 'node:url'
+import { observePrerender } from '../prerender-spy.mts'
 import { startRendererSpy } from '../renderer-spy.mts'
 import { attachServerRendererSpy } from '../server-renderer-spy.mts'
 
@@ -194,9 +195,9 @@ async function browserCases(workspace, cases, alias) {
       try {
         const session = await page.context().newCDPSession(page)
         await session.send('Debugger.enable')
-        const snapshot = await startRendererSpy(session, 'browser', (content) =>
-          page.addInitScript({ content }),
-        )
+        const snapshot = await startRendererSpy(session, {
+          addInitScript: (content) => page.addInitScript({ content }),
+        })
         await page.goto(
           `http://127.0.0.1:${server.address().port}/${name}.html`,
         )
@@ -299,4 +300,75 @@ test('Node inspector observes server renderer configuration independently', () =
     )
     assert.equal(bad.grade.status, 'failed', JSON.stringify(bad.grade))
     assert.ok(bad.grade.issues.some(({ code }) => code === 'invalid-factory'))
+  }))
+
+test('prerender spy observes CommonJS chunks in forked processes and worker threads', () =>
+  fixture(async (workspace) => {
+    const parent = join(workspace, 'build.mjs')
+    await writeFile(
+      parent,
+      `
+      import { fork } from 'node:child_process'
+      import { once } from 'node:events'
+      import { Worker } from 'node:worker_threads'
+      const entry = new URL('./dist/worker.cjs', import.meta.url)
+      const child = fork(entry)
+      const thread = new Worker(entry)
+      await Promise.all([once(child, 'exit'), once(thread, 'exit')])
+    `,
+    )
+    await writeFile(
+      join(workspace, 'worker.mjs'),
+      `
+      ${bundle}
+      import * as React from 'react'
+      import { renderToString } from 'react-dom/server'
+      import { isMainThread } from 'node:worker_threads'
+      configure(isMainThread ? React.createElement : null, React.Fragment, React)
+      try {
+        console.log(renderToString(React.createElement(Button, { label: 'Save' })))
+      } catch (error) {
+        if (isMainThread) throw error
+      }
+    `,
+    )
+    await build({
+      root: workspace,
+      configFile: false,
+      logLevel: 'silent',
+      resolve: { preserveSymlinks: true },
+      build: {
+        lib: {
+          entry: join(workspace, 'worker.mjs'),
+          formats: ['cjs'],
+          fileName: () => 'worker.cjs',
+        },
+        rolldownOptions: {
+          external: ['react', 'react-dom/server', 'node:worker_threads'],
+        },
+      },
+    })
+    const { result, prerender } = observePrerender(process.env, (env) =>
+      spawnSync(process.execPath, [parent], {
+        env,
+        encoding: 'utf8',
+        timeout: 15000,
+      }),
+    )
+    assert.equal(result.status, 0, result.stderr)
+    assert.match(result.stdout, /<a-button/)
+    assert.equal(prerender.status, 'failed', JSON.stringify(prerender))
+    assert.deepEqual(
+      prerender.issues.map(({ code }) => code),
+      ['invalid-factory'],
+    )
+    assert.deepEqual(
+      prerender.instances
+        .map(({ realm, factories }) => [realm, factories[0]])
+        .sort(),
+      [
+        ['prerender', 'invalid'],
+        ['prerender', 'react'],
+      ],
+    )
   }))

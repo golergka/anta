@@ -1,0 +1,20 @@
+{
+  "use": false,
+  "behaviorScore": 0,
+  "diagnostics": {
+    "rendererConfiguration": {
+      "status": "failed",
+      "prerender": {
+        "status": "failed",
+        "issues": [
+          {
+            "code": "invalid-factory",
+            "instance": "bundled instance",
+            "realm": "prerender",
+            "message": "Anta invoked a renderer factory that is not a function."
+          }
+        ]
+      }
+    }
+  }
+}

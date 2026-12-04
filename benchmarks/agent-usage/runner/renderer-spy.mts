@@ -3,7 +3,7 @@ import { rendererProbes } from './renderer-probes.mts'
 
 type Family = 'react' | 'preact' | 'custom-dom' | 'unknown'
 type Factory = Exclude<Family, 'custom-dom'> | 'invalid'
-type Realm = 'browser' | 'server'
+type Realm = 'browser' | 'server' | 'prerender'
 type Fragment = 'react' | 'function' | 'other' | 'omitted'
 type Location = { scriptId: string; lineNumber: number; columnNumber: number }
 type Frame = { url: string; lineNumber: number; columnNumber: number }
@@ -43,6 +43,7 @@ type Observation = WireEvent & {
 
 export interface DebuggerConnection {
   send(method: string, params?: Record<string, unknown>): Promise<unknown>
+  sendSync?(method: string, params?: Record<string, unknown>): unknown
   on(method: string, listener: (event: never) => void): void
 }
 
@@ -223,8 +224,15 @@ function observationUrl(url: string) {
 
 export async function startRendererSpy(
   connection: DebuggerConnection,
-  realm: Realm = 'browser',
-  addInitScript?: (source: string) => Promise<unknown>,
+  {
+    realm = 'browser',
+    addInitScript,
+    onObservation,
+  }: {
+    realm?: Realm
+    addInitScript?: (source: string) => Promise<unknown>
+    onObservation?: () => void
+  } = {},
 ) {
   const id = randomUUID().replaceAll('-', '')
   const capture = `__antaRendererProbe_${id}`
@@ -269,66 +277,73 @@ export async function startRendererSpy(
   }
   const observations: Observation[] = []
   let unavailable = false
-  const inspect = async ({
-    reason,
-    callFrames,
-  }: {
-    reason: string
-    callFrames: { location: Location }[]
-  }) => {
+  function candidate(scriptId?: string) {
+    const script = scriptId && scripts.get(scriptId)
+    if (
+      script &&
+      /^(?:https?:|file:|\/)/.test(script.url) &&
+      (script.length ?? 0) <= 8_000_000 &&
+      (!/\/node_modules\//.test(script.url) ||
+        /\/@antadesign\/anta\/dist\/(?:bundle|jsx-runtime)\.js(?:[?#]|$)/.test(
+          script.url,
+        ))
+    )
+      return script
+  }
+  function breakpointLocations(script: Script, response: unknown) {
+    const { scriptId, url } = script
+    const { scriptSource } = response as { scriptSource: string }
+    const { probes, owners, sinks } = rendererProbes(
+      scriptSource,
+      capture,
+      scriptId,
+    )
+    if (owners.length || sinks.length)
+      sources.set(url, {
+        lines: [
+          0,
+          ...Array.from(scriptSource.matchAll(/\n/g), ({ index }) => index + 1),
+        ],
+        owners,
+        sinks,
+      })
+    return probes.map((probe) => ({
+      location: locationAt(scriptSource, probe.offset, scriptId),
+      condition: probe.expression,
+    }))
+  }
+  async function inspectRemote(script: Script | undefined) {
     try {
-      if (reason !== 'instrumentation') return
-      const scriptId = callFrames[0]?.location.scriptId
-      const script = scripts.get(scriptId)
-      if (
-        !script ||
-        !/^(?:https?:|file:|\/)/.test(script.url) ||
-        (script.length ?? 0) > 8_000_000 ||
-        (/\/node_modules\//.test(script.url) &&
-          !/\/@antadesign\/anta\/dist\/(?:bundle|jsx-runtime)\.js(?:[?#]|$)/.test(
-            script.url,
-          ))
-      )
-        return
-      const { scriptSource } = (await connection.send(
-        'Debugger.getScriptSource',
-        {
-          scriptId,
-        },
-      )) as { scriptSource: string }
-      const { probes, owners, sinks } = rendererProbes(
-        scriptSource,
-        capture,
-        scriptId,
-      )
-      if (owners.length || sinks.length)
-        sources.set(script.url, {
-          lines: [
-            0,
-            ...Array.from(
-              scriptSource.matchAll(/\n/g),
-              ({ index }) => index + 1,
-            ),
-          ],
-          owners,
-          sinks,
-        })
-      for (const probe of probes) {
-        await connection.send('Debugger.setBreakpoint', {
-          location: locationAt(scriptSource, probe.offset, scriptId),
-          condition: probe.expression,
-        })
-      }
+      if (!script) return
+      const response = await connection.send('Debugger.getScriptSource', {
+        scriptId: script.scriptId,
+      })
+      for (const probe of breakpointLocations(script, response))
+        await connection.send('Debugger.setBreakpoint', probe)
     } catch {
-      // Unsupported script formats or debugger transport errors reduce coverage.
       unavailable = true
     } finally {
       await connection.send('Debugger.resume').catch(() => {})
     }
   }
-  connection.on('Debugger.scriptParsed', (script: Script) =>
-    scripts.set(script.scriptId, script),
-  )
+  connection.on('Debugger.scriptParsed', (script: Script) => {
+    scripts.set(script.scriptId, script)
+    // Node can execute CommonJS through a compiled function without a
+    // beforeScriptExecution pause. In-process sessions can set probes as
+    // soon as V8 reports the script, before that function runs.
+    const send = connection.sendSync
+    const target = send && candidate(script.scriptId)
+    if (!send || !target) return
+    try {
+      const response = send('Debugger.getScriptSource', {
+        scriptId: target.scriptId,
+      })
+      for (const probe of breakpointLocations(target, response))
+        send('Debugger.setBreakpoint', probe)
+    } catch {
+      unavailable = true
+    }
+  })
   connection.on(
     'Runtime.bindingCalled',
     (event: { name: string; payload: string; executionContextId: number }) => {
@@ -341,7 +356,7 @@ export async function startRendererSpy(
       }
       if (!data || typeof data.instance !== 'string') return
       const script = scripts.get(data.instance.split(':', 1)[0])
-      if (script)
+      if (script) {
         observations.push({
           ...data,
           ...(data.kind !== 'configure' && {
@@ -351,6 +366,8 @@ export async function startRendererSpy(
           context: event.executionContextId,
           realm,
         })
+        onObservation?.()
+      }
     },
   )
   connection.on(
@@ -404,18 +421,33 @@ export async function startRendererSpy(
       }
     },
   )
-  connection.on('Debugger.paused', (event: Parameters<typeof inspect>[0]) => {
-    void inspect(event)
-  })
+  if (!connection.sendSync)
+    connection.on(
+      'Debugger.paused',
+      ({
+        reason,
+        callFrames,
+      }: {
+        reason: string
+        callFrames: { location: Location }[]
+      }) => {
+        const script =
+          reason === 'instrumentation'
+            ? candidate(callFrames[0]?.location.scriptId)
+            : undefined
+        void inspectRemote(script)
+      },
+    )
   try {
     await connection.send('Runtime.enable')
-    if (realm === 'server') await connection.send('Debugger.enable')
+    if (realm !== 'browser') await connection.send('Debugger.enable')
     await connection.send('Runtime.addBinding', { name: binding })
     if (addInitScript) await addInitScript(setup)
     await connection.send('Runtime.evaluate', { expression: setup })
-    await connection.send('Debugger.setInstrumentationBreakpoint', {
-      instrumentation: 'beforeScriptExecution',
-    })
+    if (!connection.sendSync)
+      await connection.send('Debugger.setInstrumentationBreakpoint', {
+        instrumentation: 'beforeScriptExecution',
+      })
   } catch {
     unavailable = true
   }
@@ -595,4 +627,29 @@ function summarizeRenderer(observations: Observation[], unavailable: boolean) {
 
 export function unavailableRenderer() {
   return summarizeRenderer([], true)
+}
+
+export type RendererReport = ReturnType<typeof summarizeRenderer>
+
+export function mergeRendererReports(
+  reports: readonly RendererReport[],
+): RendererReport {
+  const issues = reports.flatMap((report) => report.issues)
+  const status = issues.length
+    ? 'failed'
+    : reports.some((report) => report.status === 'passed')
+      ? 'passed'
+      : reports.some((report) => report.status === 'indeterminate')
+        ? 'indeterminate'
+        : 'unobserved'
+  return {
+    status,
+    instances: reports.flatMap((report) => report.instances),
+    issues: [
+      ...new Map(
+        issues.map((issue) => [JSON.stringify(issue), issue]),
+      ).values(),
+    ],
+    ...(reports.some((report) => report.incomplete) && { incomplete: true }),
+  }
 }
