@@ -3,6 +3,7 @@ import { dirname, relative } from 'node:path'
 import { getExportGroups, readPageCatalog } from '../site/lib/content/catalog.mjs'
 import { llmsGuidance } from '../site/lib/llms/index-content.mjs'
 import { renderCatalogPage } from '../site/lib/llms/render-page.mjs'
+import { components, renderComponentCatalog } from './package-component-catalog.mjs'
 
 const docs = new URL('../docs/', import.meta.url)
 const onlyIndex = process.argv.indexOf('--only')
@@ -63,7 +64,26 @@ ${groups.components.map(renderLinks).join('\n\n')}
 ${renderLinks(groups.packages)}
 `
 
+const componentPages = new Set(groups.components.flat().map(page => page.exportPath))
+const indexSource = await readFile(new URL('../src/index.ts', import.meta.url), 'utf8')
+const catalogNames = new Set(components.map(([name]) => name))
+for (const match of indexSource.matchAll(/export \{([^}]+)\} from '\.\/components\/(\w+)'/g)) {
+  const name = match[2]
+  if (match[1].split(',').map(value => value.trim()).includes(name) && !catalogNames.has(name)) {
+    throw new Error(`Component missing from catalog: ${name}`)
+  }
+}
+for (const [name, , doc] of components) {
+  if (!indexSource.includes(`export { ${name}`) && !indexSource.includes(`, ${name} }`)) {
+    throw new Error(`Missing public component export: ${name}`)
+  }
+  if (!componentPages.has(`components/${doc.split('#')[0]}.md`)) {
+    throw new Error(`Missing component documentation: ${doc}`)
+  }
+}
+
 const files = [
+  { path: 'component-catalog.md', content: renderComponentCatalog() },
   { path: 'index.md', content: index },
   ...(await Promise.all(exportedPages.map(async page => ({
     path: page.exportPath,

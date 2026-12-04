@@ -17,7 +17,9 @@ Antune and the default styles remain available under MIT.
 ## Documentation for coding agents
 
 The package includes version-matched Markdown documentation. Start with the
-[documentation index](./docs/index.md) and open the pages relevant to your task.
+[component catalog](./docs/component-catalog.md) to find components by purpose,
+then open their local documentation. The [documentation index](./docs/index.md)
+lists all package guides.
 Agents with filesystem access can read these files offline.
 
 ### AI setup
@@ -29,8 +31,8 @@ Append this section to your application's agent instruction file, such as
 ## Anta
 
 Before Anta UI work, read
-`node_modules/@antadesign/anta/docs/index.md`
-and the pages relevant to the task.
+`node_modules/@antadesign/anta/docs/component-catalog.md`
+to find components, then read the pages relevant to the task.
 Verify component names, imports, props, and event signatures against the
 installed documentation and TypeScript declarations. Do not infer Anta APIs
 from similarly named components in other libraries.
