@@ -6,8 +6,33 @@ const parseState = (v: string | null): CheckboxState =>
   v === "checked" || v === "indeterminate" ? v : "unchecked";
 
 /**
- * `<a-checkbox>` — interactive light-DOM checkbox. Visual state lives on
- * `ElementInternals` (CSS keys off `:state(checked)` / `:state(indeterminate)`),
+ * `<a-checkbox>` — interactive light-DOM checkbox.
+ *
+ * Import the tokens and register the element in your browser entry point.
+ *
+ * ```js
+ * import '@antadesign/anta/tokens.css'
+ * import '@antadesign/anta/elements/a-checkbox'
+ * ```
+ *
+ * Set `role="checkbox"` on the custom element.
+ * Set `tabindex="0"` in HTML or `tabIndex={0}` in JSX for keyboard focus.
+ * Use `<a-checkbox-label>` to give the checkbox an accessible name.
+ *
+ * ```html
+ * <a-checkbox role="checkbox" tabindex="0" default-state="checked">
+ *   <a-checkbox-label>Email updates</a-checkbox-label>
+ * </a-checkbox>
+ * ```
+ *
+ * Set `state` to control the checkbox from your app.
+ * To accept a change, set `state` to `event.detail.next` in a `statechange` listener on the element.
+ *
+ * For granular JSX, keep both imports and use `Checkbox` from
+ * `@antadesign/anta/components/Checkbox.js`. The wrapper sets the role and tab order.
+ *
+ * Visual state lives on `ElementInternals`
+ * (CSS keys off `:state(checked)` / `:state(indeterminate)`),
  * never on host attributes. The element **publishes `aria-checked` itself**, via
  * `ElementInternals` (off the DOM), so it stays live as the element self-toggles
  * uncontrolled — the wrapper does NOT set `aria-checked`. Other ARIA (`role`,

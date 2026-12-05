@@ -37,6 +37,26 @@ function installDocumentHandlers(doc: Document | undefined) {
 /**
  * `<a-button>` — button element (also styles `a[role="button"]`).
  *
+ * Import the tokens and register the element in your browser entry point.
+ *
+ * ```js
+ * import '@antadesign/anta/tokens.css'
+ * import '@antadesign/anta/elements/a-button'
+ * ```
+ *
+ * The custom element exposes a default role through `ElementInternals`.
+ * Set `role="button"` for role queries that read DOM attributes.
+ * Set `tabindex="0"` in HTML or `tabIndex={0}` in JSX for keyboard focus.
+ *
+ * ```html
+ * <a-button type="button" role="button" tabindex="0">
+ *   <a-button-label>Create project</a-button-label>
+ * </a-button>
+ * ```
+ *
+ * For granular JSX, keep both imports and use `Button` from
+ * `@antadesign/anta/components/Button.js`. The wrapper sets the role and tab order.
+ *
  * Styling notes (`a-button.css` ships comment-free):
  * - **Token architecture.** The base rule carries shared constants plus the
  *   neutral tone tokens (neutral is the implicit default; its chip uses a
