@@ -7,6 +7,7 @@ import { resolve } from 'node:path'
 import { build } from 'esbuild'
 
 const requireSite = createRequire(new URL('../site/package.json', import.meta.url))
+const requireRoot = createRequire(import.meta.url)
 const { chromium } = requireSite('playwright')
 let browser, server, origin
 
@@ -71,6 +72,21 @@ for (const mode of ['controlled', 'uncontrolled']) {
     const fixture = page.locator(`#${mode}-close`)
     const tab = name => fixture.getByRole('tab', { name, exact: true })
     const close = name => fixture.getByRole('button', { name: `Close ${name}`, exact: true })
+    const tablist = fixture.getByRole('tablist', { name: 'Reports' })
+    assert.equal(await tablist.getByRole('tab').count(), 5)
+    assert.equal(await tablist.getByRole('button').count(), 0)
+    await page.addScriptTag({ path: requireRoot.resolve('axe-core/axe.min.js') })
+    const { violations } = await page.evaluate(selector => window.axe.run(selector, {
+      runOnly: ['aria-required-children', 'aria-required-parent', 'nested-interactive'],
+    }), `#${mode}-close`)
+    assert.deepEqual(violations.map(({ id }) => id), [])
+    const [summaryBox, closeBox, settingsBox] = await Promise.all([
+      tab('Summary').boundingBox(), close('Summary').boundingBox(), tab('Settings').boundingBox(),
+    ])
+    assert.equal(closeBox.y, summaryBox.y)
+    assert.ok(closeBox.x >= summaryBox.x + summaryBox.width)
+    if (mode === 'controlled') assert.ok(settingsBox.y > closeBox.y)
+    else assert.ok(settingsBox.x >= closeBox.x + closeBox.width)
     await fixture.evaluate(form => {
       form.addEventListener('submit', event => {
         event.preventDefault()

@@ -1388,7 +1388,7 @@ export interface ATabsAttributes extends BaseAttributes {
   onfocusin?: (e: FocusEvent) => void
   onfocusout?: (e: FocusEvent) => void
   /** ARIA — set by the `Tabs` wrapper (the element never touches these). */
-  role?: 'tablist'
+  role?: 'tablist' | 'group'
   'aria-orientation'?: 'horizontal' | 'vertical'
   'aria-disabled'?: 'true' | 'false'
   'aria-label'?: string

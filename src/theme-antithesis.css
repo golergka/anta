@@ -614,7 +614,8 @@
   a-tabs:not([round], [data-steps], [priority="secondary"], [priority="tertiary"]) {
     border-radius: var(--tab-radius);
   }
-  a-tabs:not([data-steps]) > a-tab {
+  a-tabs:not([data-steps]) > a-tab,
+  a-tabs:not([data-steps]) > :where(a-tabs-list) > a-tab {
     --tab-padding-x: round(0.8em, 1px);
   }
 

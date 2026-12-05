@@ -196,6 +196,9 @@ export const Tabs = ({
   className,
   style,
   id,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
+  "aria-describedby": ariaDescribedBy,
   ...rest
 }: TabsProps) => {
   const controlled = value !== undefined
@@ -239,13 +242,70 @@ export const Tabs = ({
     currentValue != null && tabs.some((tab) => tab.value === currentValue)
       ? currentValue
       : tabs.find((tab) => !disabled && !tab.disabled)?.value
+  const closable = !!onClose
+  const listAttributes = {
+    "aria-label": (ariaLabel as string | undefined) ?? label,
+    "aria-labelledby": ariaLabelledBy,
+    "aria-describedby": ariaDescribedBy,
+    "aria-orientation": vertical ? "vertical" as const : undefined,
+    "aria-disabled": disabled ? "true" as const : undefined,
+  }
+  const columns: string[] = []
+  const items = tabs.map((p, index) => {
+    const tabDisabled = disabled || p.disabled
+    const closeLabel = onClose && p.closeLabel?.trim()
+    const column = closable && !vertical ? columns.push(fill ? "minmax(0, 1fr)" : "minmax(0, max-content)") : 0
+    if (column && closeLabel) columns.push("max-content")
+    const row = index + 1
+    const tabPosition = closable && (vertical
+      ? { gridRow: row, gridColumn: closeLabel ? 1 : "1 / -1" }
+      : { gridColumn: column })
+    const { className: optionClassName, style: optionStyle, ...optionAttrs } = optionPresentationAttrs(p)
+    const tab = (
+      <a-tab
+        key={p.value}
+        {...optionAttrs}
+        role="tab"
+        value={p.value}
+        tone={p.tone || undefined}
+        aria-disabled={tabDisabled ? "true" : undefined}
+        tabIndex={p.value === focusValue ? 0 : -1}
+        aria-keyshortcuts={closeLabel && !tabDisabled ? "Delete" : undefined}
+        disabled={tabDisabled ? "" : undefined}
+        round={roundAttr(round) ?? roundAttr(p.round)}
+        class={optionClassName}
+        style={toneStyle(p.tone, "--tabs-tone-source", tabPosition ? { ...tabPosition, ...optionStyle } : optionStyle)}
+      >
+        {p.icon && <a-icon shape={p.icon} aria-hidden="true" />}
+        {wrapLabel(p.label != null ? p.label : p.children, "a-tab-label")}
+        {p.iconTrailing && <a-icon shape={p.iconTrailing} aria-hidden="true" />}
+        {p.tooltip != null && p.tooltip !== "" ? <Tooltip truncatedOnly>{p.tooltip}</Tooltip> : null}
+      </a-tab>
+    )
+    const close = closeLabel ? (
+      <button
+        key={p.value}
+        type="button"
+        data-anta-tab-close={p.value}
+        aria-label={closeLabel}
+        disabled={tabDisabled}
+        style={vertical ? { gridColumn: 2, gridRow: row } : { gridColumn: column + 1 }}
+      >
+        <span aria-hidden="true">×</span>
+      </button>
+    ) : null
+    return { tab, close }
+  })
+  const layoutStyle = !closable || tabs.length === 0 ? style : {
+    ...style,
+    ["--_tabs-close-layout" as string]: "grid",
+    ...(vertical ? { gridTemplateRows: `repeat(${tabs.length}, auto)` } : { gridTemplateColumns: columns.join(" ") }),
+  } as React.CSSProperties
 
   const strip = (
     <a-tabs
       role="tablist"
-      aria-label={label}
-      aria-orientation={vertical ? "vertical" : undefined}
-      aria-disabled={disabled ? "true" : undefined}
+      {...(closable ? {} : listAttributes)}
       // Controlled → drive the element's `state`. Uncontrolled → seed `default-state`
       // and let the ELEMENT own selection (off-DOM via each tab's `selected` property)
       // — so the strip works even unhydrated or hand-assembled. Either way the panels
@@ -265,58 +325,19 @@ export const Tabs = ({
       // Focus lands on a tab, not the tablist — report via bubbling focusin/focusout.
       class={className}
       id={id}
-      style={roundStyle(round, "--tabs-round", toneStyle(tone, "--tabs-tone-source", style))}
+      style={roundStyle(round, "--tabs-round", toneStyle(tone, "--tabs-tone-source", layoutStyle))}
       {...rest}
+      {...(closable ? { role: "group" } : {})}
     >
-      {tabs.flatMap((p) => {
-        const tabDisabled = disabled || p.disabled
-        const closeLabel = onClose && p.closeLabel?.trim()
-        const { className: optionClassName, style: optionStyle, ...optionAttrs } = optionPresentationAttrs(p)
-        const tab = (
-          <a-tab
-            key={`tab:${p.value}`}
-            {...optionAttrs}
-            role="tab"
-            value={p.value}
-            // Per-tab tone override: named, neutral, and custom tones pass the
-            // attribute (CSS keys off it), and a custom literal color also sets
-            // --tabs-tone-source on the tab.
-            tone={p.tone || undefined}
-            aria-disabled={tabDisabled ? "true" : undefined}
-            // One tab participates in the page Tab sequence; arrows move and select
-            // within the strip. If no value is selected, keep the first enabled tab
-            // reachable so the user can enter the control.
-            tabIndex={p.value === focusValue ? 0 : -1}
-            aria-keyshortcuts={closeLabel && !tabDisabled ? "Delete" : undefined}
-            disabled={tabDisabled ? "" : undefined}
-            round={roundAttr(round) ?? roundAttr(p.round)}
-            class={optionClassName}
-            style={toneStyle(p.tone, "--tabs-tone-source", optionStyle)}
-          >
-            {p.icon && <a-icon shape={p.icon} aria-hidden="true" />}
-            {wrapLabel(p.label != null ? p.label : p.children, "a-tab-label")}
-            {p.iconTrailing && <a-icon shape={p.iconTrailing} aria-hidden="true" />}
-            {/* A truncatedOnly tooltip is part of each tab's own light DOM, after
-                its label/content. It follows every truncating label part,
-                including a Step's label and hint. */}
-            {p.tooltip != null && p.tooltip !== "" ? (
-              <Tooltip truncatedOnly>{p.tooltip}</Tooltip>
-            ) : null}
-          </a-tab>
-        )
-        return closeLabel ? [
-          tab,
-          <button
-            key={`close:${p.value}`}
-            type="button"
-            data-anta-tab-close=""
-            aria-label={closeLabel}
-            disabled={tabDisabled}
-          >
-            <span aria-hidden="true">×</span>
-          </button>,
-        ] : [tab]
-      })}
+      {closable ? (
+        <>
+          {/* Close buttons share the strip visually and sit outside the ARIA tablist. */}
+          {items.length > 0 && (
+            <a-tabs-list role="tablist" {...listAttributes}>{items.map(item => item.tab)}</a-tabs-list>
+          )}
+          {items.map(item => item.close)}
+        </>
+      ) : items.map(item => item.tab)}
     </a-tabs>
   )
 

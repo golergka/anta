@@ -229,6 +229,7 @@ export interface AntaIntrinsicElements {
   'a-menu-group': AMenuGroupAttributes
   'a-menu-group-label': BaseAttributes
   'a-tabs': ATabsAttributes
+  'a-tabs-list': BaseAttributes
   'a-tab': ATabAttributes
   'a-tab-label': BaseAttributes
   'a-tabpanel': ATabpanelAttributes

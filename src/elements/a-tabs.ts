@@ -322,13 +322,18 @@ export class ATabsElement extends HTMLElementBase {
     (selected ?? neighbor)?.focus();
   }
 
+  #closeButton(tab: ATabElement) {
+    const buttons = this.querySelectorAll<HTMLButtonElement>(":scope > button[data-anta-tab-close]:enabled");
+    return Array.from(buttons).find((button) => button.dataset.antaTabClose === tab.value);
+  }
+
   private onClick = (e: MouseEvent) => {
     const target = e.target as Element | null;
     if (this.#isDisabled || target?.closest?.("a-tabs") !== this) return;
     const close = target.closest<HTMLButtonElement>("button[data-anta-tab-close]");
     if (close?.parentElement === this) {
-      const tab = close.previousElementSibling;
-      if (!close.disabled && tab instanceof ATabElement) this.#requestClose(tab, close);
+      const tab = this.#tabs.find((item) => item.value === close.dataset.antaTabClose);
+      if (!close.disabled && tab) this.#requestClose(tab, close);
       return;
     }
     const tab = target.closest<ATabElement>("a-tab");
@@ -351,8 +356,7 @@ export class ATabsElement extends HTMLElementBase {
     const focused = target.closest<ATabElement>("a-tab");
 
     if (e.key === "Delete" && focused && enabled.includes(focused)) {
-      const close = focused.nextElementSibling;
-      if (close?.matches("button[data-anta-tab-close]:enabled")) {
+      if (this.#closeButton(focused)) {
         e.preventDefault();
         this.#requestClose(focused, focused);
       }

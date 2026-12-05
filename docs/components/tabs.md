@@ -141,7 +141,7 @@ const [views, setViews] = useState([
 </Tabs>
 ```
 
-Press Tab to reach a close button. Press Delete to close a tab that has focus.
+Press Tab to reach the close buttons. Press Delete to close a tab that has focus.
 If the focused tab closes, Tabs moves focus to the selected tab or the nearest
 enabled tab. Provide a focus target when all tabs can close.
 
@@ -430,11 +430,12 @@ Tab sequence.
 
 Add `fill` to make horizontal tabs share the available width equally.
 
-To add a close button, place a native button with `type="button"` and
-`data-anta-tab-close` directly after its `<a-tab>` inside the strip.
-Give it an accessible name. Listen for `tabclose` on `<a-tabs>` and remove the
-tab and its button to accept the request. The event detail contains `value`
-and `nextValue`.
+To add close buttons, put the tabs in `<a-tabs-list role="tablist">` inside
+`<a-tabs>`. Put the native buttons next to the list, inside `<a-tabs>`.
+Give each button `type="button"`, an accessible name, and a
+`data-anta-tab-close` attribute that matches the tab's `value`. Listen for
+`tabclose` on `<a-tabs>`. Remove the tab and button to accept the request.
+The event detail contains `value` and `nextValue`.
 
 ```html
 <div>
