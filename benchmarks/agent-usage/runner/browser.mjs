@@ -150,9 +150,8 @@ export function addSharedChecks(
         (name) => `Anta setup check failed: ${name}.`,
       )
     }
-  } else {
-    failures.push(...setupFailures)
   }
+  failures.push(...setupFailures)
   if (failures.length) {
     result.steps ??= {}
     const sampleChecks = Object.values(result.steps).reduce(
@@ -282,170 +281,299 @@ export async function withBrowser(run, { appOrigin } = {}) {
       missingStyles: new Set(),
       missingTokens: new Set(),
     }
+    const observed = new Map()
+    const externalCss = new Map()
     const inspectShared = async () => {
-      const state = await page.evaluate(({ tags, styles, tokens }) => {
-        function flatten(rules) {
-          return Array.from(rules).flatMap((rule) =>
-            rule.selectorText && rule.style
-              ? [rule]
-              : rule.cssRules
-                ? flatten(rule.cssRules)
-                : rule.styleSheet
-                  ? flatten(rule.styleSheet.cssRules)
-                  : [],
-          )
-        }
-        function parse(css) {
-          const sheet = new CSSStyleSheet()
-          sheet.replaceSync(css)
-          return flatten(sheet.cssRules)
-        }
-        function collect(root) {
-          const children = [...root.querySelectorAll('*')]
-          return children.flatMap((element) => [
-            element,
-            ...(element.shadowRoot ? collect(element.shadowRoot) : []),
-          ])
-        }
-        const elements = collect(document).filter(
-          (element) =>
-            element.localName.startsWith('a-') ||
-            element.hasAttribute('data-anta'),
-        )
-        const loadedByRoot = new Map()
-        function addSheets(root) {
-          const loaded = []
-          for (const sheet of [
-            ...(root.styleSheets || []),
-            ...(root.adoptedStyleSheets || []),
-          ]) {
-            try {
-              loaded.push(...flatten(sheet.cssRules))
-            } catch (error) {
-              if (error.name !== 'SecurityError') throw error
-            }
-          }
-          loadedByRoot.set(root, loaded)
-          for (const element of root.querySelectorAll('*'))
-            if (element.shadowRoot) addSheets(element.shadowRoot)
-        }
-        addSheets(document)
-        const tokenNames = new Set(
-          [...tokens.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1]),
-        )
-        const missingStyles = new Set(),
-          missingTokens = new Set(),
-          unregistered = new Set(),
-          checkedTokens = new Set()
-        const parsedStyles = new Map()
-        for (const element of elements) {
-          const tag = element.localName
-          const loaded = loadedByRoot.get(element.getRootNode())
-          // Text and Box need their class only for their optional browser behavior.
-          const needsClass =
-            tag === 'a-text'
-              ? element.hasAttribute('expandable')
-              : tag === 'a-box'
-                ? element.hasAttribute('observe') ||
-                  element.hasAttribute('fade')
-                : true
-          if (needsClass && tags.includes(tag) && !customElements.get(tag))
-            unregistered.add(tag)
-          const tagSelector = tag.startsWith('a-')
-            ? new RegExp(`(^|[^\\w-])${tag}(?![\\w-])`)
-            : null
-          const matchesElement = (rule) => {
-            const relevant = tagSelector
-              ? tagSelector.test(rule.selectorText)
-              : rule.selectorText.includes('data-anta')
-            try {
-              return relevant && element.matches(rule.selectorText)
-            } catch {
-              return false
-            }
-          }
-          const references = []
-          for (const [entry, sources] of Object.entries(styles)) {
-            if (
-              tag.startsWith('a-') &&
-              tag !== entry &&
-              !tag.startsWith(`${entry}-`)
-            )
-              continue
-            for (const source of sources) {
-              if (!parsedStyles.has(source))
-                parsedStyles.set(source, parse(source))
-              const reference = parsedStyles.get(source).filter(matchesElement)
-              if (reference.length) references.push(reference)
-            }
-          }
-          const relevantLoaded = loaded.filter(matchesElement)
-          const sameRule = (reference, actual) => {
-            // Production CSS can combine selectors and reorder declarations.
-            const properties = [...reference.style].filter((name) =>
-              reference.style.getPropertyValue(name).trim(),
-            )
-            if (!properties.length) return false
-            const matches = properties.filter((name) => {
-              const normalize = (value) => value.replace(/\s+/g, '')
-              return (
-                normalize(reference.style.getPropertyValue(name)) ===
-                  normalize(actual.style.getPropertyValue(name)) &&
-                reference.style.getPropertyPriority(name) ===
-                  actual.style.getPropertyPriority(name)
-              )
-            })
-            const custom = properties.filter((name) => name.startsWith('--'))
-            return custom.length
-              ? matches.some((name) => name.startsWith('--'))
-              : matches.length >= Math.min(2, properties.length)
-          }
-          if (
-            references.some(
-              (group) =>
-                !group.some((rule) =>
-                  relevantLoaded.some((actual) => sameRule(rule, actual)),
-                ),
-            )
-          )
-            missingStyles.add(tag)
-          const computed = getComputedStyle(element)
-          for (const rule of loaded) {
-            try {
-              if (!element.matches(rule.selectorText)) continue
-            } catch {
-              continue
-            }
-            for (const property of rule.style) {
-              const value = rule.style.getPropertyValue(property)
-              // A fallback can supply the value without the token.
-              if (/var\(\s*--[\w-]+\s*,/.test(value)) continue
-              for (const match of value.matchAll(/var\(\s*(--[\w-]+)\s*\)/g)) {
-                if (!tokenNames.has(match[1])) continue
-                checkedTokens.add(match[1])
-                if (!computed.getPropertyValue(match[1]).trim())
-                  missingTokens.add(match[1])
+      const inspect = async () => {
+        const links = await page.evaluate(() => {
+          const hrefs = new Set()
+          function collect(root) {
+            for (const sheet of root.styleSheets || []) {
+              try {
+                void sheet.cssRules
+              } catch (error) {
+                if (error.name !== 'SecurityError') throw error
+                if (sheet.href) hrefs.add(sheet.href)
               }
             }
+            for (const element of root.querySelectorAll('*'))
+              if (element.shadowRoot) collect(element.shadowRoot)
           }
-        }
-        return {
-          present: elements.map((element) => element.localName),
-          unregistered: [...unregistered],
-          missingStyles: [...missingStyles],
-          missingTokens: [...missingTokens],
-          checkedTokens: [...checkedTokens],
-        }
-      }, rules)
-      for (const tag of state.present) {
-        if (state.unregistered.includes(tag)) shared.unregistered.add(tag)
-        else shared.unregistered.delete(tag)
-        if (state.missingStyles.includes(tag)) shared.missingStyles.add(tag)
-        else shared.missingStyles.delete(tag)
+          collect(document)
+          return [...hrefs]
+        })
+        await Promise.all(
+          links
+            .filter((href) => !externalCss.has(href))
+            .map(async (href) => {
+              let css = null
+              try {
+                const response = await page.request.get(href, { timeout: 5000 })
+                if (response.ok()) css = await response.text()
+              } catch {
+                // An unreadable external sheet cannot establish a style failure.
+              }
+              externalCss.set(href, css)
+            }),
+        )
+        return page.evaluate(
+          ({ tags, styles, tokens, external }) => {
+            const identity = (globalThis.__antaSharedIdentity ??= {
+              prefix: `${Date.now()}-${Math.random()}`,
+              next: 0,
+              nodes: new WeakMap(),
+            })
+            function nodeId(element) {
+              if (!identity.nodes.has(element))
+                identity.nodes.set(
+                  element,
+                  `${identity.prefix}-${identity.next++}`,
+                )
+              return identity.nodes.get(element)
+            }
+            function needsRegistration(element) {
+              const tag = element.localName
+              if (tag === 'a-text') return element.hasAttribute('expandable')
+              if (tag === 'a-box')
+                return (
+                  element.hasAttribute('observe') ||
+                  element.hasAttribute('fade')
+                )
+              return true
+            }
+            const removed = (globalThis.__antaSharedRemoved ??= [])
+            const observedRoots = (globalThis.__antaSharedRoots ??=
+              new WeakSet())
+            function observe(root) {
+              if (observedRoots.has(root)) return
+              observedRoots.add(root)
+              new MutationObserver((records) => {
+                for (const record of records)
+                  for (const node of record.removedNodes) {
+                    if (!(node instanceof Element)) continue
+                    for (const element of [
+                      node,
+                      ...node.querySelectorAll('*'),
+                    ]) {
+                      const tag = element.localName
+                      if (!tags.includes(tag) || !needsRegistration(element))
+                        continue
+                      if (!customElements.get(tag))
+                        removed.push({
+                          id: nodeId(element),
+                          tag,
+                          unregistered: true,
+                          missingStyles: false,
+                          missingTokens: [],
+                        })
+                    }
+                  }
+              }).observe(root, { childList: true, subtree: true })
+            }
+            function flatten(rules, parent = '') {
+              return Array.from(rules).flatMap((rule) => {
+                if (
+                  rule instanceof CSSMediaRule &&
+                  !matchMedia(rule.conditionText).matches
+                )
+                  return []
+                if (
+                  rule instanceof CSSSupportsRule &&
+                  !CSS.supports(rule.conditionText)
+                )
+                  return []
+                if (rule.selectorText && rule.style) {
+                  const selectorText = parent
+                    ? rule.selectorText.includes('&')
+                      ? rule.selectorText.replaceAll('&', `:is(${parent})`)
+                      : `:is(${parent}) ${rule.selectorText}`
+                    : rule.selectorText
+                  return [
+                    ...(rule.style.length
+                      ? [{ selectorText, style: rule.style }]
+                      : []),
+                    ...(rule.cssRules
+                      ? flatten(rule.cssRules, selectorText)
+                      : []),
+                  ]
+                }
+                if (rule.cssRules) return flatten(rule.cssRules, parent)
+                if (rule.styleSheet)
+                  return flatten(rule.styleSheet.cssRules, parent)
+                return []
+              })
+            }
+            function parse(css) {
+              const sheet = new CSSStyleSheet()
+              sheet.replaceSync(css)
+              return flatten(sheet.cssRules)
+            }
+            function collect(root) {
+              const children = [...root.querySelectorAll('*')]
+              return children.flatMap((element) => [
+                element,
+                ...(element.shadowRoot ? collect(element.shadowRoot) : []),
+              ])
+            }
+            const elements = collect(document).filter(
+              (element) =>
+                element.localName.startsWith('a-') ||
+                element.hasAttribute('data-anta'),
+            )
+            const loadedByRoot = new Map()
+            function addSheets(root) {
+              observe(root)
+              const loaded = []
+              let inaccessible = false
+              for (const sheet of [
+                ...(root.styleSheets || []),
+                ...(root.adoptedStyleSheets || []),
+              ]) {
+                if (
+                  sheet.disabled ||
+                  (sheet.media?.mediaText &&
+                    !matchMedia(sheet.media.mediaText).matches)
+                )
+                  continue
+                try {
+                  loaded.push(...flatten(sheet.cssRules))
+                } catch (error) {
+                  if (error.name !== 'SecurityError') throw error
+                  const css = external[sheet.href]
+                  if (typeof css === 'string' && !/@import\b/i.test(css))
+                    loaded.push(...parse(css))
+                  else inaccessible = true
+                }
+              }
+              loadedByRoot.set(root, { rules: loaded, inaccessible })
+              for (const element of root.querySelectorAll('*'))
+                if (element.shadowRoot) addSheets(element.shadowRoot)
+            }
+            addSheets(document)
+            const tokenNames = new Set(
+              [...tokens.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1]),
+            )
+            const observations = []
+            const parsedStyles = new Map()
+            for (const element of elements) {
+              const tag = element.localName
+              const { rules: loaded, inaccessible } = loadedByRoot.get(
+                element.getRootNode(),
+              )
+              const missingTokens = new Set(),
+                checkedTokens = new Set()
+              const unregistered =
+                needsRegistration(element) &&
+                tags.includes(tag) &&
+                !customElements.get(tag)
+              const tagSelector = tag.startsWith('a-')
+                ? new RegExp(`(^|[^\\w-])${tag}(?![\\w-])`)
+                : null
+              const matchesElement = (rule) => {
+                const relevant = tagSelector
+                  ? tagSelector.test(rule.selectorText)
+                  : rule.selectorText.includes('data-anta')
+                try {
+                  return relevant && element.matches(rule.selectorText)
+                } catch {
+                  return false
+                }
+              }
+              const references = []
+              for (const [entry, sources] of Object.entries(styles)) {
+                if (
+                  tag.startsWith('a-') &&
+                  tag !== entry &&
+                  !tag.startsWith(`${entry}-`)
+                )
+                  continue
+                for (const source of sources) {
+                  if (!parsedStyles.has(source))
+                    parsedStyles.set(source, parse(source))
+                  const reference = parsedStyles
+                    .get(source)
+                    .filter(matchesElement)
+                  if (reference.length) references.push(reference)
+                }
+              }
+              const relevantLoaded = loaded.filter(matchesElement)
+              const sameRule = (reference) => {
+                // Production CSS can transform values, combine selectors, and reorder declarations.
+                const properties = [...reference.style].filter((name) =>
+                  reference.style.getPropertyValue(name).trim(),
+                )
+                if (!properties.length) return true
+                return properties.every((name) =>
+                  relevantLoaded.some((actual) =>
+                    actual.style.getPropertyValue(name).trim(),
+                  ),
+                )
+              }
+              const missingStyles =
+                !inaccessible &&
+                references.some((group) =>
+                  group.some((rule) => !sameRule(rule)),
+                )
+              const computed = getComputedStyle(element)
+              for (const rule of loaded) {
+                try {
+                  if (!element.matches(rule.selectorText)) continue
+                } catch {
+                  continue
+                }
+                for (const property of rule.style) {
+                  const value = rule.style.getPropertyValue(property)
+                  for (const match of value.matchAll(
+                    /var\(\s*(--[\w-]+)\s*\)/g,
+                  )) {
+                    if (!tokenNames.has(match[1])) continue
+                    checkedTokens.add(match[1])
+                    if (!computed.getPropertyValue(match[1]).trim())
+                      missingTokens.add(match[1])
+                  }
+                }
+              }
+              observations.push({
+                id: nodeId(element),
+                tag,
+                unregistered,
+                missingStyles,
+                missingTokens: [...missingTokens],
+                checkedTokens: [...checkedTokens],
+              })
+            }
+            return { removed: removed.splice(0), observations }
+          },
+          { ...rules, external: Object.fromEntries(externalCss) },
+        )
       }
-      for (const token of state.checkedTokens) {
-        if (state.missingTokens.includes(token)) shared.missingTokens.add(token)
-        else shared.missingTokens.delete(token)
+      let state
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          state = await inspect()
+          break
+        } catch (error) {
+          if (
+            !/Execution context was destroyed|Cannot find context with specified id/.test(
+              String(error),
+            )
+          )
+            throw error
+          if (attempt === 2) throw error
+          await page.waitForLoadState('domcontentloaded')
+        }
+      }
+      for (const element of state.removed) observed.set(element.id, element)
+      for (const element of state.observations)
+        observed.set(element.id, element)
+      shared.unregistered.clear()
+      shared.missingStyles.clear()
+      shared.missingTokens.clear()
+      for (const element of observed.values()) {
+        if (element.unregistered) shared.unregistered.add(element.tag)
+        if (element.missingStyles) shared.missingStyles.add(element.tag)
+        for (const token of element.missingTokens)
+          shared.missingTokens.add(token)
       }
     }
 

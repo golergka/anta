@@ -107,6 +107,20 @@ class SourceViewTest(unittest.TestCase):
             for check in grade['steps']:
                 self.assertIn(f'Behavior check failed: {check}.', page)
 
+    def test_preconfigured_setup_diagnostic_is_not_repeated(self):
+        check = "Anta elements registered: a-menu"
+        reasons = explain_grade({
+            "use": False,
+            "behaviorScore": 0.5,
+            "steps": {"Open menu": True, check: False},
+            "useFailures": [f"Anta setup check failed: {check}."],
+            "diagnostics": {"antaSetupFailures": [check]},
+        })
+        self.assertEqual(reasons, [
+            f"Anta setup check failed: {check}.",
+            f"Behavior check failed: {check}.",
+        ])
+
     def test_reports_all_authored_use_failures(self):
         reasons = explain_grade({"use": False, "behaviorScore": 1, "useFailures": [
             "The menu is missing.", "The button is not registered.",

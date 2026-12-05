@@ -30,6 +30,12 @@ await runGrader(async ({ page, check, requireAnta }) => {
     opened = true
     await page.keyboard.press('Escape')
     await tooltipText.waitFor({ state: 'hidden' })
+    await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        ),
+    )
     return await help.isVisible()
   })
   await check(
