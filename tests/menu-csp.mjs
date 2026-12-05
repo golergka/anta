@@ -49,6 +49,20 @@ before(async()=>{
       window.hydrateMenu=()=>{configure(React.createElement,React.Fragment,React,{hydratingEvents:true});${react?"root=hydrateRoot(document.querySelector('#mount'),app({open:false,...handlers('first')}),{onRecoverableError:e=>recoverableErrors.push(e.message)})":"hydrate(app({open:false,...handlers('first')}),document.querySelector('#mount'))"}};
       window.renderMenu=(props={},version='second')=>commit(app({...handlers(version),...props}));
       window.noHandlers=()=>commit(app({}));window.unmountMenu=()=>commit(null);
+      window.renderCloseActions=()=>{
+        configure(React.createElement,React.Fragment,React);
+        commit(h('div',{onClick:()=>reports.push(['ancestor'])},
+          h(Button,{id:'trigger',label:'Actions'}),
+          h(Menu,{
+            id:'menu',
+            onCloseAction:value=>reports.push(['action',value,document.querySelector('#menu').isOpen]),
+            onStateChange:(_event,detail)=>{if(!detail.next)reports.push(['close'])},
+          },h('div',{'data-menu-open':''},
+            h(Button,{label:'Apply','data-menu-close':'apply'}),
+            h(Button,{label:'Cancel','data-menu-close':''}),
+          )),
+        ));
+      };
       const EmptyTrigger=props=>h(Button,{...props,label:'Assign'});
       const SelectedTrigger=props=>h(Button,{...props,label:'Alice'});
       window.renderTriggerDemo=(kind,compact=true)=>{
@@ -360,6 +374,35 @@ for(const engine of engines)for(const mode of ['granular','bundle']){
     const page=await pageFor(t,engine,mode);await mount(page);await register(page,mode);await page.evaluate(()=>{window.listeners=new Set();const add=document.addEventListener.bind(document),remove=document.removeEventListener.bind(document);document.addEventListener=(type,fn,opts)=>{if(['pointerdown','pointermove','pointerleave','keydown','keyup','contextmenu'].includes(type))listeners.add(fn);return add(type,fn,opts)};document.removeEventListener=(type,fn,opts)=>{listeners.delete(fn);return remove(type,fn,opts)}});await page.locator('#trigger').click();await shown(page)
     await page.evaluate(()=>{window.saved=document.querySelector('#mount').firstElementChild;window.savedMenu=menu;menu.remove();saved.remove()});await settled(page);assert.equal(await page.evaluate(()=>framesPending.size),0);assert.equal(await page.evaluate(()=>listeners.size),0)
     await page.evaluate(()=>{document.querySelector('#mount').append(saved,savedMenu)});await page.waitForFunction(()=>savedMenu.listening);await page.locator('#trigger').click();await shown(page);await page.setViewportSize({width:810,height:610});await shown(page,false)
+  })
+  for (const framework of ['React', 'Preact']) test.fast(`${name}: ${framework} named close actions run before dismissal and contain clicks`, async t => {
+    const page = await pageFor(t, engine, mode)
+    await register(page, mode)
+    await page.evaluate(framework => import(`/${framework}.js`), framework)
+    await page.evaluate(() => renderCloseActions())
+    await page.waitForFunction(() => document.querySelector('#menu')?.listening)
+
+    const trigger = page.getByRole('button', { name: 'Actions', exact: true })
+    const apply = page.getByRole('button', { name: 'Apply', exact: true })
+    const cancel = page.getByRole('button', { name: 'Cancel', exact: true })
+    const openMenu = async () => {
+      await trigger.click()
+      await shown(page)
+      await page.evaluate(() => { reports.length = 0 })
+    }
+
+    for (const activation of ['click', 'Enter', 'Space']) {
+      await openMenu()
+      if (activation === 'click') await apply.click()
+      else await apply.press(activation)
+      await shown(page, false)
+      assert.deepEqual(await page.evaluate(() => reports), [['action', 'apply', true], ['close']])
+    }
+
+    await openMenu()
+    await cancel.click()
+    await shown(page, false)
+    assert.deepEqual(await page.evaluate(() => reports), [['close']])
   })
   for(const framework of ['React','Preact'])test(`${name}: ${framework} Menu compositions retain their popup contracts`,async t=>{
     const page=await pageFor(t,engine,mode);await register(page,mode);await page.evaluate(f=>import(`/${f}.js`),framework)

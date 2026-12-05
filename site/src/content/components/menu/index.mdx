@@ -444,6 +444,18 @@ click stops at the surface, so a `<Menu>` inside a clickable row or card is safe
 Other events still bubble; pass `stopPropagation` (`true` for clicks, or event
 names like `"click pointerdown"`) to contain those too.
 
+Give a close control a nonempty `data-menu-close` value to report its action.
+`onCloseAction` receives that value before the menu requests dismissal.
+An empty marker requests dismissal without reporting an action.
+
+```tsx
+<Button>Filters</Button>
+<Menu onCloseAction={action => { if (action === 'apply') applyFilters() }}>
+  <Button data-menu-close="apply">Apply</Button>
+  <Button data-menu-close="">Cancel</Button>
+</Menu>
+```
+
 For programmatic open/close from app state, drive the `open` prop (the `state`
 attribute, `"open"` / `"closed"`) and react via `onStateChange`, or keep a `ref`
 and call `.open()` / `.close()` / `.toggle()`.

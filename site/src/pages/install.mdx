@@ -13,6 +13,9 @@ npm install @antadesign/anta   # or pnpm / bun
 Pin an exact version in `package.json` (`"@antadesign/anta": "0.3.16"`) instead
 of a floating tag such as `"latest"`.
 
+For a Preact app that uses TSX without React aliases, set the app's JSX import
+source to `preact`. See [Preact without compat](#preact-without-compat).
+
 ### Full bundle
 
 Use the full bundle as the default setup. Import the JavaScript entry and its
@@ -372,6 +375,21 @@ The Vite Preact preset provides these runtime aliases. For server-rendered HTML,
 enable [browser hydration](#browser-hydration).
 
 ### Preact without compat
+
+If your application uses JSX, set its JSX import source to `preact` in
+`tsconfig.json`. Preact then receives its own nodes when it renders your app.
+
+```json
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact"
+  }
+}
+```
+
+If your application calls Preact's `h()` directly, use the same JSX factory
+when you configure Anta. `configure()` sets the renderer for Anta components.
 
 If `react` is not aliased to `preact/compat`, pass Preact's JSX factory and hooks
 to `configure()` before rendering Anta components. For full bundle usage:
