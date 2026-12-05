@@ -141,3 +141,15 @@ export const Tooltip = ({
     </a-tooltip>
   )
 }
+
+const tooltipComponent = Symbol('Anta Tooltip')
+
+/** @internal Identify the browser registration wrapper as Tooltip content. */
+export function markTooltipComponent(component: typeof Tooltip) {
+  Object.defineProperty(component, tooltipComponent, { value: true })
+}
+
+/** @internal Recognize Tooltip without evaluating the child. */
+export function isTooltipComponent(component: unknown) {
+  return component === Tooltip || (typeof component === 'function' && tooltipComponent in component)
+}

@@ -3,6 +3,13 @@
 This page tracks changes that ship in `@antadesign/anta`. Documentation-only
 changes are not listed.
 
+## Unreleased
+
+### Fixed
+
+- Browser JSX imports register the custom elements that each component renders. Load styles separately through `bundle.css` or granular stylesheet imports.
+- [Slider](/slider/) keeps committed drag values within the current bounds when they change mid-drag.
+
 ## 0.3.39 — November 22, 2026
 
 ### Added

@@ -9,7 +9,8 @@
  * import { Progress } from '@antadesign/anta'
  * ```
  *
- * Register custom elements (client-side only):
+ * Browser bundlers register the elements these components use when they render.
+ * For raw custom elements, import the browser entries directly:
  * ```ts
  * import '@antadesign/anta/elements'
  * ```

@@ -11,13 +11,14 @@ function bundleImports(paths) {
   return bundleSource(paths.map(path => `import '${path}'`).join('\n'))
 }
 
-function bundleSource(contents) {
+function bundleSource(contents, conditions) {
   return build({
     stdin: {
       contents,
       resolveDir: root,
     },
     bundle: true,
+    conditions,
     write: false,
     outfile: 'consumer.js',
     format: 'esm',
@@ -38,11 +39,52 @@ test('consumers can import every shipped element stylesheet through package expo
 })
 
 test('the complete JSX API can be bundled for a worker without CSS or browser elements', async () => {
-  const result = await bundleSource("export * from '@antadesign/anta'")
-  const inputs = Object.keys(result.metafile.inputs)
-  assert.deepEqual(inputs.filter(path => path.endsWith('.css')), [])
-  assert.deepEqual(inputs.filter(path => /dist\/elements\/a-[^.]+\.js$/.test(path)), [])
-  assert.ok(!result.outputFiles.some(file => file.path.endsWith('.css')))
+  const workerEntries = [
+    await bundleSource("export * from '@antadesign/anta'", ['worker']),
+    await bundleSource("export * from '@antadesign/anta/components'"),
+  ]
+  for (const result of workerEntries) {
+    const inputs = Object.keys(result.metafile.inputs)
+    assert.deepEqual(inputs.filter(path => path.endsWith('.css')), [])
+    assert.deepEqual(inputs.filter(path => /dist\/elements\/a-[^.]+(?:\.impl)?\.js$/.test(path)), [])
+    assert.ok(!result.outputFiles.some(file => file.path.endsWith('.css')))
+  }
+})
+
+test('browser JSX registers a component before rendering and preserves its API', async () => {
+  const result = await bundleSource(`
+    import { createElement } from 'react'
+    import { Button, Title, Toaster, Tooltip } from '@antadesign/anta'
+    import { Toaster as RendererToaster } from '@antadesign/anta/components'
+    globalThis.components = { Button, Title, Toaster, Tooltip, RendererToaster, createElement }
+  `)
+  const javascript = result.outputFiles.find(file => file.path.endsWith('.js')).text
+  assert.equal(result.outputFiles.length, 1)
+  const registrations = new Map()
+  const context = {
+    HTMLElement: class {},
+    customElements: {
+      get: tag => registrations.get(tag),
+      define(tag, element) {
+        assert.ok(!registrations.has(tag), tag)
+        registrations.set(tag, element)
+      },
+    },
+  }
+  runInNewContext(javascript, context)
+  const { Button, Title, Toaster, Tooltip, RendererToaster, createElement } = context.components
+
+  assert.equal(registrations.size, 0)
+  assert.equal(Toaster.manager, RendererToaster.manager)
+  Title({ children: 'Heading' })
+  assert.equal(registrations.size, 0)
+
+  const button = Button({ icon: 'star', children: createElement(Tooltip, null, 'Description') })
+  assert.deepEqual([...registrations.keys()], ['a-button'])
+  assert.equal(button.type(button.props).props['aria-label'], 'star')
+  assert.doesNotThrow(() => Button({ label: 'Again' }))
+  Title({ children: 'Heading', truncate: 1 })
+  assert.deepEqual([...registrations.keys()], ['a-button', 'a-tooltip'])
 })
 
 const composedStyles = {

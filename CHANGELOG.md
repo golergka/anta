@@ -7,6 +7,7 @@ changes are not listed.
 
 ### Fixed
 
+- Browser JSX imports register the custom elements that each component renders. Load styles separately through `bundle.css` or granular stylesheet imports.
 - [Slider](/slider/) keeps committed drag values within the current bounds when they change mid-drag.
 
 ## 0.3.39 — November 22, 2026

@@ -34,6 +34,10 @@ as the regular JSX entry.
 Use this pair together. Adding granular element imports also loads their CSS,
 duplicating rules already in `bundle.css`.
 
+In a browser build, JSX components imported from `@antadesign/anta` register
+their custom elements when they render. Include `@antadesign/anta/bundle.css`
+for the default styles, or use the granular styles.
+
 ### Granular usage (advanced)
 
 Use granular imports to choose which browser elements and styles your app loads,
@@ -89,9 +93,9 @@ import '@antadesign/anta/elements/a-icon'
 import '@antadesign/anta/elements/a-loader'
 ```
 
-Import `Steps` from `@antadesign/anta` where you render JSX, including in a worker
-or on the server. Select and SelectFaceted share one stylesheet, which bundlers
-include once when both style entries are imported.
+Import `Steps` from `@antadesign/anta` where you render JSX. For worker builds,
+use `@antadesign/anta/components` to get the renderer-only JSX API. Select and
+SelectFaceted share one stylesheet, which bundlers include once.
 
 To load all elements through the separate entries, replace the per-element imports
 with `import '@antadesign/anta/elements'`. Keep the tokens and optional reset.
@@ -127,7 +131,8 @@ separately; see [Fonts](#fonts).
 | `@antadesign/anta/reset.css` | Optional reset and typography defaults in `@layer anta.reset`. |
 | `@antadesign/anta/elements/a-*` | One element's behavior and CSS, or CSS alone for structural tags and composed layouts. |
 | `@antadesign/anta/elements` | All browser element definitions, element styles, and composed layout styles through separate modules. |
-| `@antadesign/anta` | Typed JSX wrappers for React, Preact, and configured runtimes, without CSS or element registration. |
+| `@antadesign/anta` | Typed JSX wrappers and browser registration when the wrappers render. Styles have separate imports. |
+| `@antadesign/anta/components` | Renderer-only JSX API for workers and manual registration. |
 | `@antadesign/anta/elements/*.css` | Individual stylesheets without element registration. |
 | `@antadesign/anta/theme-antune.css` | Optional Antune theme. |
 | `@antadesign/anta/theme-antithesis.css` | Optional Antithesis theme. |
@@ -255,11 +260,12 @@ Choose the entry point for your runtime:
 
 ### Server and worker rendering
 
-Import JSX wrappers in the code that renders your UI:
+On the server, import JSX wrappers from `@antadesign/anta`. In a worker, use
+`@antadesign/anta/components` to keep browser elements out of the worker build.
 
 ```tsx
-// Server or worker
-import { Button, Title } from '@antadesign/anta'
+// Worker
+import { Button, Title } from '@antadesign/anta/components'
 ```
 
 Load the matching browser definitions and styles in a separate UI entry:
