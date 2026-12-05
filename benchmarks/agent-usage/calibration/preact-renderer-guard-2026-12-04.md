@@ -49,3 +49,12 @@ Inspect scored all 35 attempts with zero runner errors. Peak measured Docker
 allocation growth was 571,968 KiB. The host reached the free-space threshold
 after scoring and interrupted publication. A separate upload published the saved
 run.
+
+## Registration follow-up
+
+The toolbar submission that failed with the new guard used the package root.
+It configured Preact correctly, but it left the Button element unregistered.
+The library follow-up tests registration in the shared JSX renderer. The saved
+submission reported the missing registration. Adding the element import
+restored click and Alt+S sign-out. The follow-up used a saved submission replay.
+[Library experiment commit](https://github.com/golergka/anta/commit/0b7ba543)
