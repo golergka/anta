@@ -260,6 +260,27 @@ or pressed state.
 <Button tone="brand" selected label="Toggled on" />
 ```
 
+## Focus from another control
+
+Pass `elementRef` to access the Button's underlying element after mount.
+Call `focus()` to move keyboard focus. Button also accepts standard handlers
+such as `onFocus` and `onKeyDown`.
+
+```tsx
+import { useRef } from 'react'
+import { Button } from '@antadesign/anta'
+
+function ReportActions() {
+  const refresh = useRef<HTMLElement | null>(null)
+  return (
+    <>
+      <Button label="Go to Refresh" onClick={() => refresh.current?.focus()} />
+      <Button label="Refresh" elementRef={refresh} />
+    </>
+  )
+}
+```
+
 <Disclosure title="ButtonCopy">
 
 `ButtonCopy` is a `Button` preset for copy-to-clipboard. Its copy glyph changes

@@ -8,6 +8,7 @@ changes are not listed.
 ### Added
 
 - [ButtonCopy](/button/#copy-a-dom-node) and MenuItemCopy accept `copyFrom` to copy a rendered region by HTML ID.
+- [Button](/button/#focus-from-another-control) accepts `elementRef` and types the standard DOM handlers it forwards.
 - [Avatar](/avatar/#initials) accepts `initials` to display a name's initials when there is no photo.
 - [Tag](/tag/#interactive-tags) accepts `onRemove` and `removeLabel` for a keyboard-focusable removal action.
 - [Tabs](/tabs/#close-tabs) supports named close controls and restores keyboard focus after the application removes a tab.
