@@ -79,8 +79,6 @@ class OnboardingFixtures(unittest.TestCase):
                 docker("exec", worker, "npm", "ci", timeout=150)
             overlay_workspace(worker, fixture, app_files=True)
             grade = verify(worker, sample.name)
-            if sample.name == "onboarding-toolbar" and fixture.name == "pass":
-                self.check_renderer_matrix(worker)
         expected = json.loads((fixture / "expected.json").read_text())
         details = (grade["steps"], grade["diagnostics"], grade["browserErrors"])
         def assert_expected(actual, expected):
@@ -112,6 +110,15 @@ class OnboardingFixtures(unittest.TestCase):
                 self.assertIn(failure, score.explanation)
         if grade["use"] is False:
             self.assertTrue(grade.get("useFailures"), details)
+
+    def test_renderer_matrix(self):
+        manifest = load_manifest()
+        toolbar = SAMPLES / "onboarding-toolbar" / "starter" / "package.json"
+        preact = json.loads(toolbar.read_text())["dependencies"]["preact"]
+        with install_network(manifest) as network, sample_workspace(manifest, install_network=network) as worker:
+            docker("exec", worker, "npm", "install", "--no-save", "--no-audit", "--no-fund",
+                   "@antadesign/anta", f"preact@{preact}", timeout=150)
+            self.check_renderer_matrix(worker)
 
     def check_renderer_matrix(self, worker):
         directory = docker("exec", worker, "mktemp", "-d").stdout.strip()

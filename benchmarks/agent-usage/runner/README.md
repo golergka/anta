@@ -286,7 +286,7 @@ inference, use the current benchmark runtime image.
 
 ```sh
 ANTA_ONBOARDING_SAMPLES=onboarding-toolbar \
-  uv run --locked python -m unittest discover -s tests -p test_onboarding.py -k test_reference_submissions -v
+  uv run --locked python -m unittest -v tests.test_onboarding.OnboardingFixtures
 ```
 
 ## Publish a run
