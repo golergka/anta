@@ -1,5 +1,6 @@
 /** @jsxImportSource @antadesign/anta */
 import { render } from 'preact'
+import { useState } from 'preact/hooks'
 import { Tabs } from '../src/components/Tabs'
 import { TabPanel } from '../src/components/TabPanel'
 import { Steps } from '../src/components/Steps'
@@ -7,6 +8,40 @@ import '../src/elements/a-steps'
 import '../src/elements/a-tabs'
 import '../src/elements/a-tab'
 import '../src/elements/a-tabpanel'
+
+function ClosableTabs({ controlled = false }: { controlled?: boolean }) {
+  const [options, setOptions] = useState([
+    { value: 'summary', label: 'Summary', closeLabel: 'Close Summary' },
+    { value: 'history', label: 'History', closeLabel: 'Close History', disabled: true },
+    { value: 'settings', label: 'Settings', closeLabel: 'Close Settings' },
+    { value: 'archive', label: 'Archive', closeLabel: 'Close Archive' },
+    { value: 'overview', label: 'Overview' },
+  ])
+  const [value, setValue] = useState('summary')
+  return (
+    <form id={controlled ? 'controlled-close' : 'uncontrolled-close'}>
+      <Tabs
+        orientation={controlled ? 'vertical' : 'horizontal'}
+        label="Reports"
+        defaultValue="summary"
+        value={controlled ? value : undefined}
+        options={options}
+        onStateChange={(_event, { next }) => {
+          if (next !== null && controlled) setValue(next)
+        }}
+        onClose={(closed, next) => {
+          if (closed === 'archive') return
+          setOptions(current => current.filter(option => option.value !== closed))
+          if (next !== null && controlled) setValue(next)
+        }}
+      >
+        {options.map(option => (
+          <TabPanel key={option.value} value={option.value}>{option.label} report</TabPanel>
+        ))}
+      </Tabs>
+    </form>
+  )
+}
 
 render(
   <>
@@ -25,6 +60,8 @@ render(
         <TabPanel value="billing">Billing settings</TabPanel>
       </Tabs>
     </section>
+    <ClosableTabs />
+    <ClosableTabs controlled />
     <section id="sibling-tabs">
       <Tabs defaultValue="first" options={[{ value: 'first', label: 'First' }, { value: 'next', label: 'Next' }]}>
         <TabPanel value="first">First panel</TabPanel>

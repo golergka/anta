@@ -17,7 +17,8 @@
  *
  * Choose components by the interaction:
  * - Tabs and TabPanel switch views. Pass `options` with unique `value` fields.
- *   For controlled selection, update `value` in `onStateChange`.
+ *   For controlled selection, update `value` in `onStateChange`. To let users
+ *   close a view, set its `closeLabel` and remove it in `onClose`.
  * - Toaster shows temporary notifications. Mount `<Toaster />` once, then call
  *   `Toaster.manager.add(() => 'Saved')`. Use Banner for an inline status or alert.
  * - Card groups content with `header`, `subtitle`, and `footer`. Use Panel for
@@ -211,7 +212,7 @@ export type {
   SelectFacetedChangeAttrs,
   SelectFacetedTriggerState,
 } from './components/SelectFaceted'
-export { Tabs } from './components/Tabs' /** Tab strip from an `options` array. Use `onStateChange` to accept controlled selection. */
+export { Tabs } from './components/Tabs' /** Tab strip with `options`. Use `closeLabel` and `onClose` for closable views. */
 export type { TabsProps, TabOption, TabsChangeAttrs } from './components/Tabs'
 export { Steps } from './components/Steps'
 export type {

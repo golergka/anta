@@ -5,6 +5,10 @@ changes are not listed.
 
 ## Unreleased
 
+### Added
+
+- [Tabs](/tabs/#close-tabs) supports named close controls and restores keyboard focus after the application removes a tab.
+
 ### Fixed
 
 - Server and worker JSX imports use native ESM paths. Node can load the package root without a bundler-specific resolver.
