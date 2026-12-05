@@ -1,0 +1,25 @@
+/* Style native anchors that opt into Anta's inline link presentation. */
+@layer base, anta, components, utilities;
+@layer anta.reset, anta.components, anta.theme;
+
+@layer anta.components {
+  :where(a[data-anta="link"][href]) {
+    color: var(--link-color);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklch, currentColor 75%, transparent);
+    text-decoration-thickness: 0.5px;
+    text-underline-offset: 3px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :where(a[data-anta="link"][href]):hover {
+      color: var(--link-color-hover);
+      text-decoration-thickness: 1px;
+    }
+  }
+
+  :where(a[data-anta="link"][href]):focus-visible {
+    outline: 1px solid var(--focus-ring, currentColor);
+    outline-offset: 2px;
+  }
+}

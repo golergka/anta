@@ -53,6 +53,8 @@ export function hydratingEventsEnabled() {
 /**
  * Configure the JSX factory, fragment, and hooks before rendering Anta components.
  * Client-rendered React and Preact with React compatibility aliases need no setup.
+ * In Preact apps without aliases, set the application's JSX import source to
+ * `preact` or call `h()` directly. This function configures Anta's JSX only.
  *
  * Pass your runtime's hooks object as a whole. It replaces the previous object;
  * omitted hooks never fall back to another renderer. A missing hook reports an

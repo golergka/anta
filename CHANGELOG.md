@@ -7,6 +7,8 @@ changes are not listed.
 
 ### Added
 
+- [Link](/button/#link-mode) renders a themed inline anchor with native navigation and keyboard interaction.
+- [Menu](/menu/#custom-content-and-the-close-behavior) reports named close actions before it requests dismissal.
 - [Tabs](/tabs/#events) reports pointer and keyboard activation through `onActivate`, including reselecting the active tab.
 - [Button](/button/#focus-from-another-control) accepts `elementRef` and types the standard DOM handlers it forwards.
 - [Avatar](/avatar/#initials) accepts `initials` to display a name's initials when there is no photo.

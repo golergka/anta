@@ -394,6 +394,18 @@ clipboard format explicit.
 
 ## Link mode
 
+Use Anta `Link` for inline navigation. It renders a native anchor and accepts
+the anchor's standard properties, such as `target` and `download`.
+
+```tsx
+import { Link } from '@antadesign/anta'
+
+<Link href="/docs">Read the documentation</Link>
+```
+
+For granular styles, load `@antadesign/anta/tokens.css` and
+`@antadesign/anta/elements/a-link.css`.
+
 Set `href` to render a link with button styling. An absent or `undefined` URL
 keeps the regular button, which makes conditional links straightforward.
 

@@ -27,6 +27,19 @@ const parseState = (v: string | null): CheckboxState =>
  * Controlled callers re-assert `state` from their store; uncontrolled callers
  * can veto a transition synchronously with `event.preventDefault()`. No
  * optimistic self-paint.
+ *
+ * @example Raw controlled checkbox
+ * ```html
+ * <a-checkbox role="checkbox" tabindex="0" aria-label="Pending only"
+ *   state="unchecked"></a-checkbox>
+ * ```
+ * ```js
+ * const checkbox = document.querySelector('a-checkbox')
+ * checkbox.addEventListener('statechange', event => {
+ *   checkbox.setAttribute('state', event.detail.next)
+ * })
+ * ```
+ * The `.checked` property reports the last applied state.
  */
 export class ACheckboxElement extends HTMLElementBase {
   static formAssociated = true;

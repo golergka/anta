@@ -50,6 +50,7 @@ export { AToastElement, register_a_toast } from './a-toast'
 
 import './a-title.css'
 import './a-tag.css'
+import './a-link.css'
 import '../components/Breadcrumbs.css'
 import '../components/InputDate.css'
 import '../components/Select.css'

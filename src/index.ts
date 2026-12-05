@@ -16,9 +16,12 @@
  * ```
  *
  * Choose components by the interaction:
+ * - Link renders a native anchor for inline navigation. Pass `href`.
  * - Tabs and TabPanel switch views. Pass `options` with unique `value` fields.
- *   For controlled selection, update `value` in `onStateChange`. To let users
- *   close a view, set its `closeLabel` and remove it in `onClose`.
+ *   Pass `value` and `onActivate` to accept each user choice. Use `onStateChange`
+ *   for cancelable requests. To close a view, set its `closeLabel` and use `onClose`.
+ * - Menu contains choices and custom content. Use a named `data-menu-close`
+ *   action and `onCloseAction` to commit changes before dismissal.
  * - Render a conditional `<Toast onDismiss={hide}>…</Toast>` inside `Toaster`.
  *   Remove the toast in `onDismiss`. To use the store, call
  *   `Toaster.manager.add(() => 'Saved')`. Use Banner for an inline status or alert.
@@ -99,6 +102,8 @@ export { Tag } from './components/Tag' /** Status badge, count, or filter chip. 
 export type { TagProps } from './components/Tag'
 export { Icon } from './components/Icon'
 export type { IconProps } from './components/Icon'
+export { Link } from './components/Link' /** Inline navigation with a native anchor. Pass `href`. */
+export type { LinkProps } from './components/Link'
 export { Button } from './components/Button' /** Action button or link with `href`. Use `tone="critical"` for destructive actions. */
 export type {
   ButtonProps,

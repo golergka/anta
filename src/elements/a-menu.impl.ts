@@ -1516,9 +1516,9 @@ export class AMenuElement extends HTMLElementBase {
 
     // Contain the click so activating an item doesn't also register as a click on
     // whatever the menu is nested in (a clickable row / card). Scoped to genuine
-    // `<a-menu-item>` / `[data-menu-close]` activations: their `onSelect` rides the
-    // `menuselect` event, not this click, so stopping it loses nothing. Link items
-    // and plain content keep bubbling (a link's `onSelect` IS its delegated click);
+    // `<a-menu-item>` / `[data-menu-close]` activations. They report selection
+    // and named close actions separately from the click. Link items and plain
+    // content keep bubbling (a link's `onSelect` uses its delegated click);
     // the `stop-propagation` attribute contains those too when asked. A declarative
     // trigger in the path is exempt — its own click must reach the document / host
     // listener that acts on it, even when it rides on a menu item.
@@ -1595,8 +1595,16 @@ export class AMenuElement extends HTMLElementBase {
       // never lands on them to reach here.
       if (node.matches('a[data-anta-menu-item]')) return this.closeSystem(e)
 
-      // Custom content opts into closing with `data-menu-close`.
-      if (node.hasAttribute('data-menu-close')) return this.closeSystem(e, true)
+      const closeAction = node.getAttribute('data-menu-close')
+      if (closeAction !== null) {
+        // Named actions notify the menu before it requests closure. The click stays contained.
+        if (closeAction) {
+          this.dispatchEvent(new this.view.CustomEvent('menucloseaction', {
+            detail: { value: closeAction },
+          }))
+        }
+        return this.closeSystem(e, true)
+      }
     }
     // No marker in the path → plain content, stay open.
   }

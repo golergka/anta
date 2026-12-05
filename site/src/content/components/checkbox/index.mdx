@@ -23,6 +23,25 @@ Use `defaultChecked` for an initial choice, or pair `checked` with
 `onStateChange` to control it. Pass `'indeterminate'` for a mixed selection,
 such as a parent checkbox whose children have different states.
 
+For a controlled Boolean filter, read the requested value in
+`onStateChange`. The JSX wrapper sets the role and keyboard focus.
+
+```tsx
+import '@antadesign/anta/elements/a-checkbox'
+import { Checkbox } from '@antadesign/anta'
+
+<Checkbox
+  label="Pending only"
+  checked={pendingOnly}
+  onStateChange={(_event, { next }) => setPendingOnly(next === true)}
+/>
+```
+
+When you write a raw `<a-checkbox>`, supply `role="checkbox"`, an accessible
+name, and `tabindex` for keyboard focus. If you control its `state`, apply
+`event.detail.next` on `statechange`. The `checked` property reports the applied
+value.
+
 <Disclosure title="Playground" anchor={false} brand>
 
 <Playground

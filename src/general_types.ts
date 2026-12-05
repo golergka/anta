@@ -491,6 +491,8 @@ export interface AExpanderAttributes extends BaseAttributes {
   onstatechange?: (
     e: CustomEvent<{ next: 'open' | 'closed'; prev: 'open' | 'closed' }>,
   ) => void
+  /** Reports the nonempty `data-menu-close` value before dismissal. */
+  onmenucloseaction?: (e: CustomEvent<{ value: string }>) => void
 }
 
 /** Decorative Expander artwork. Place before the title or after the actions. */
