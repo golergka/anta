@@ -66,7 +66,11 @@ export interface SwitchProps extends BaseProps {
 /**
  * Switch — a binary control for a setting that takes effect immediately. It is
  * form-associated and can be controlled with `checked` or left uncontrolled with
- * `defaultChecked`. Requires `@antadesign/anta/elements` on the client.
+ * `defaultChecked`.
+ *
+ * Browser imports from `@antadesign/anta` register the associated custom elements
+ * on render. See [Install and configure](../../docs/install-config.md) for styles
+ * and explicit client registration.
  */
 export const Switch = ({
   checked,

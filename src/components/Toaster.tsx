@@ -74,8 +74,9 @@ const ToastItem = ({ entry, store }: { entry: ToastEntry; store: ToasterStore })
  * Announcement is opt-in **per toast** (`add(render, { politeness })`), not a
  * blanket live region on the whole toaster.
  *
- * Requires `@antadesign/anta/elements` to be imported (client-side only) to
- * register the underlying custom elements.
+ * Browser imports from `@antadesign/anta` register the associated custom elements
+ * on render. See [Install and configure](../../docs/install-config.md) for styles
+ * and explicit client registration.
  *
  * @example
  * ```tsx
@@ -117,9 +118,16 @@ let defaultStore: ToasterStore | undefined
 const getDefaultStore = () => (defaultStore ??= createToaster())
 
 /**
- * The `<Toaster>` component, carrying the default toast store as a static:
- * `Toaster.manager.add(render, opts)`. A function-with-a-static (like
- * `Component.displayName`) — no class component, which would couple to a renderer.
+ * Mount one `<Toaster />` and add notifications through `Toaster.manager`.
+ * Each toast pauses its own dismissal timer while hovered or focused and
+ * resumes with the remaining time. Use `{ duration: Infinity }` to keep a
+ * toast open until dismissal.
+ *
+ * @example Notify after a save
+ * ```tsx
+ * <Toaster />
+ * Toaster.manager.add(() => 'Saved')
+ * ```
  */
 export const Toaster = ToasterImpl as typeof ToasterImpl & {
   /** The default toast store, bound to a `<Toaster>` mounted with no `toaster`. */

@@ -285,7 +285,9 @@ const matcherFor = (filter: FacetFilter | undefined, query: string, preparedMatc
  * Controlled (`value` + `onValueChange`) or uncontrolled (`defaultValue`).
  * There is no `a-select-faceted` element — this wrapper is the coordinator.
  *
- * Requires `@antadesign/anta/elements` (client-side only).
+ * Browser imports from `@antadesign/anta` register the associated custom elements
+ * on render. See [Install and configure](../../docs/install-config.md) for styles
+ * and explicit client registration.
  *
  * @example
  * ```tsx

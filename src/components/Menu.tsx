@@ -101,7 +101,9 @@ type StateChangeEvent =
  * container to keep it open, or `data-menu-close` to a custom element to let it
  * close.
  *
- * Requires `@antadesign/anta/elements` to be imported (client-side only).
+ * Browser imports from `@antadesign/anta` register the associated custom elements
+ * on render. See [Install and configure](../../docs/install-config.md) for styles
+ * and explicit client registration.
  *
  * @example Dropdown from a button
  * ```tsx

@@ -81,7 +81,9 @@ export interface InputAutocompleteProps extends Omit<BaseProps, 'children'>, Omi
  * one of the options.
  *
  * Controlled (`value` + `onValueChange`) or uncontrolled (`defaultValue`).
- * Requires `@antadesign/anta/elements` (client-side only).
+ * Browser imports from `@antadesign/anta` register the associated custom elements
+ * on render. See [Install and configure](../../docs/install-config.md) for styles
+ * and explicit client registration.
  *
  * @example
  * ```tsx

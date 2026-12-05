@@ -234,10 +234,10 @@ imports with `import '@antadesign/anta/elements'`. Keep the shared tokens and
 optional reset. Registration is idempotent and guarded when `customElements`
 is unavailable. CSS imports need a bundler that handles stylesheets.
 
-In a browser build, root JSX imports define only the elements the rendered
-component uses. They leave existing custom element definitions and their
-behavior in place. When the DOM is unavailable, a root JSX component still
-returns its projection through the configured renderer.
+In a browser build, root JSX components register their associated custom
+elements on render, including dependencies for optional controls. They
+respect existing custom element definitions. When the DOM is unavailable,
+root JSX components render through the configured renderer.
 
 CSS-only components such as Title, Tag, Progress, Icon, and Loader render
 without custom element registration. Their entries load styles. Icon and Loader

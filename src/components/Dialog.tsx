@@ -86,8 +86,9 @@ type StateChangeEvent =
  * truth, and every user dismiss only *requests* a change (a consumer can reject
  * it). See STATEFUL-COMPONENTS.md.
  *
- * Requires `@antadesign/anta/elements` to be imported (client-side only) to
- * register the underlying custom element.
+ * Browser imports from `@antadesign/anta` register the associated custom elements
+ * on render. See [Install and configure](../../docs/install-config.md) for styles
+ * and explicit client registration.
  * Inside another shadow root, load `@antadesign/anta/elements/a-dialog.css` there with a stylesheet `<link>` because document CSS cannot reach it.
  *
  * @example Controlled

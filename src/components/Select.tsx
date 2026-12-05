@@ -494,7 +494,9 @@ export function optionsWithSelection<V extends OptionValue = string>(
  * `defaultValue` for uncontrolled use. There is no `a-select` element. See the
  * docs for the equivalent markup without React or Preact.
  *
- * Requires `@antadesign/anta/elements` (client-side only).
+ * Browser imports from `@antadesign/anta` register the associated custom elements
+ * on render. See [Install and configure](../../docs/install-config.md) for styles
+ * and explicit client registration.
  *
  * @example
  * ```tsx

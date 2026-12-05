@@ -105,7 +105,11 @@ export interface CheckboxProps extends BaseProps {
  * Checkbox. Renders an `<a-checkbox>` web component that provides visual
  * state; use `checked` with `onStateChange` for controlled use, or
  * `defaultChecked`. Label is `label` (or `children`); `hint` adds secondary
- * text under the label. Requires `@antadesign/anta/elements`.
+ * text under the label.
+ *
+ * Browser imports from `@antadesign/anta` register the associated custom elements
+ * on render. See [Install and configure](../../docs/install-config.md) for styles
+ * and explicit client registration.
  *
  * ```tsx
  * <Checkbox checked={agreed} onStateChange={(e, { next }) => setAgreed(next)}>

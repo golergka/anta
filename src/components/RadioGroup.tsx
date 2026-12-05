@@ -126,7 +126,9 @@ export interface RadioGroupProps extends Omit<BaseProps, "children" | "onChange"
  * Controlled (`value` + `onStateChange`) or uncontrolled (`defaultValue`); either
  * way the wrapper holds the value so it can compute the roving `tabindex`.
  *
- * Requires `@antadesign/anta/elements` (client-side only).
+ * Browser imports from `@antadesign/anta` register the associated custom elements
+ * on render. See [Install and configure](../../docs/install-config.md) for styles
+ * and explicit client registration.
  */
 export const RadioGroup = ({
   options,

@@ -1,6 +1,20 @@
 import type { BaseProps, DOMEventHandlers } from "../general_types"
 import { roundStyle, roundAttr } from "../anta_helpers"
 
+/**
+ * Leave Tooltip mounted inside its focusable trigger. Tooltip manages hover,
+ * focus, and dismissal. When Help is focused inside a dismissible Dialog,
+ * the first Escape dismisses the open Tooltip and the next closes the Dialog.
+ *
+ * @example Help inside a dialog
+ * ```tsx
+ * <Dialog header="Settings" name="settings">
+ *   <Button label="Help">
+ *     <Tooltip>More information</Tooltip>
+ *   </Button>
+ * </Dialog>
+ * ```
+ */
 export interface TooltipProps extends BaseProps, DOMEventHandlers {
   /** Supplementary text or markup. Content stays in light DOM for application CSS. */
   children?: React.ReactNode
@@ -67,13 +81,14 @@ function stopPropagation(event: { stopPropagation(): void }) {
  * release. Pinned under the anchor by default — pass `follow` to make it track
  * the cursor instead.
  *
- * Requires `@antadesign/anta/elements` to be imported (client-side only)
- * to register the underlying custom element.
+ * Browser imports from `@antadesign/anta` register the associated custom elements
+ * on render. See [Install and configure](../../docs/install-config.md) for styles
+ * and explicit client registration.
  *
  * @example Basic usage
  * ```tsx
  * import { Tooltip, Button } from '@antadesign/anta'
- * import '@antadesign/anta/elements'
+ * import '@antadesign/anta/bundle.css'
  *
  * <Button label="Save">
  *   <Tooltip>Saves your work</Tooltip>

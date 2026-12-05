@@ -51,7 +51,7 @@ export interface AvatarProps extends Omit<BaseProps, 'children'> {
  * @example Generated userpic
  * ```tsx
  * import { Avatar } from '@antadesign/anta'
- * import '@antadesign/anta/elements'
+ * import '@antadesign/anta/bundle.css'
  *
  * <Avatar seed="user-42" name="Vlad Korobov" />
  * ```

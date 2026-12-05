@@ -138,7 +138,9 @@ const attrsOf = <T extends SliderValue>(event: any): SliderChangeAttrs<T> | unde
 /**
  * Slider selects one numeric value or a pair of range endpoints. Pressing anywhere on its rail
  * starts a relative drag by default, so the thumb never jumps to the press point.
- * Requires `@antadesign/anta/elements` on the client.
+ * Browser imports from `@antadesign/anta` register the associated custom elements
+ * on render. See [Install and configure](../../docs/install-config.md) for styles
+ * and explicit client registration.
  */
 export const Slider = <T extends SliderValue = number>({
   label,

@@ -114,7 +114,9 @@ export interface InputDateProps extends Omit<BaseProps, 'children'> {
  * the grid. The value is an ISO `YYYY-MM-DD` string, or `YYYY-MM-DDTHH:mm` with `time`.
  *
  * Controlled (`value` + `onValueChange`) or uncontrolled (`defaultValue`).
- * Requires `@antadesign/anta/elements` (client-side only).
+ * Browser imports from `@antadesign/anta` register the associated custom elements
+ * on render. See [Install and configure](../../docs/install-config.md) for styles
+ * and explicit client registration.
  *
  * @remarks Not SSR-safe (it embeds `Calendar`): it reads the current date
  * (`Temporal.Now`) and locale (`navigator.language`) at render, so server and

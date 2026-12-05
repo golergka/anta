@@ -85,7 +85,9 @@ export interface CalendarProps extends Omit<BaseProps, "children" | "onChange"> 
  * pickers) independently.
  *
  * Controlled (`value` + `onStateChange`) or uncontrolled (`defaultValue`).
- * Requires `@antadesign/anta/elements` (client-side only).
+ * Browser imports from `@antadesign/anta` register the associated custom elements
+ * on render. See [Install and configure](../../docs/install-config.md) for styles
+ * and explicit client registration.
  *
  * @remarks Not SSR-safe. It reads the current date (`Temporal.Now`) and locale
  * (`navigator.language`) at render, so a server render and the client render
