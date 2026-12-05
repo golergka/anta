@@ -1155,6 +1155,9 @@ export interface ACopyAttributes extends BaseAttributes {
    *  control is stripped from the serialized output. Presence-based for the
    *  boolean form. */
   'copy-node'?: boolean | string
+  /** Copy rich HTML and plain text from the element with this ID in the same
+   *  document or shadow root. Copy looks up the element on activation. */
+  'copy-from'?: string
   /** Copy the current page URL (`location.href`) instead of a `copy` string; no
    *  `copy` needed. Presence-based. */
   'copy-url'?: boolean | ''

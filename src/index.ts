@@ -106,7 +106,7 @@ export type {
   PriorityMode,
   UnderlineMode,
 } from './components/Button'
-export { ButtonCopy } from './components/ButtonCopy' /** Clipboard button. `copy` takes plain text. `copyNode` copies an ancestor region with its formatting. */
+export { ButtonCopy } from './components/ButtonCopy' /** Clipboard button. `copyFrom` copies a region by HTML ID. `copyNode` copies an ancestor. Both keep HTML formatting. */
 export type { ButtonCopyProps } from './components/ButtonCopy'
 export type { CopyTarget } from './components/copy-props'
 export { Breadcrumbs } from './components/Breadcrumbs'
@@ -135,7 +135,7 @@ export type {
   MenuItemLinkMode,
   MenuItemActionMode,
 } from './components/MenuItem'
-export { MenuItemCopy } from './components/MenuItemCopy'
+export { MenuItemCopy } from './components/MenuItemCopy' /** Clipboard menu item. `copyFrom` copies a region by HTML ID. */
 export type { MenuItemCopyProps } from './components/MenuItemCopy'
 export { MenuSeparator } from './components/MenuSeparator'
 export type { MenuSeparatorProps } from './components/MenuSeparator'

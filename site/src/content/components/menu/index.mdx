@@ -691,10 +691,9 @@ chevron stay centered on the row, so it composes with a trailing counter.
 <Columns reverse>
 <Col>
 
-`MenuItemCopy` is a row that copies to the clipboard when chosen: `copy` for a
-string, `copyNode` for a DOM region, or `copyUrl` for the current URL. It composes
-a `<MenuItem>` with a slotted `<a-copy>` element that performs the write, and
-keeps the menu open on select so the check / retone feedback shows. `onCopied(ok)`
+`MenuItemCopy` copies to the clipboard when selected. Use `copy` for a string,
+`copyFrom` for a region by HTML ID, `copyNode` for an ancestor, or `copyUrl` for
+the current URL. The menu stays open to show the result. `onCopied(ok)`
 fires after each attempt. `iconPlacement="trailing"` moves the feedback glyph to
 the end of the row; `"none"` shows a cursor-near confirmation instead.
 
@@ -713,6 +712,7 @@ navigating links.
 <Menu>
   <MenuItemCopy copy={pageUrl} label="Copy link" kbd="⌘C" />
   <MenuItemCopy copy={embedHtml} icon="braces" label="Copy embed" />
+  <MenuItemCopy copyFrom="report-summary" label="Copy report" />
   <MenuSeparator />
   <MenuItem icon="external-link" label="Open in new tab" href="/menu" target="_blank" />
 </Menu>

@@ -46,6 +46,7 @@ export type BreadcrumbLinkItem = BreadcrumbItemBase & {
   target?: string
   copy?: never
   copyNode?: never
+  copyFrom?: never
   copyUrl?: never
 }
 
@@ -55,11 +56,12 @@ export type BreadcrumbActionItem = BreadcrumbItemBase & {
   target?: never
   copy?: never
   copyNode?: never
+  copyFrom?: never
   copyUrl?: never
 }
 
-/** A breadcrumb that copies a literal value, a marked DOM region, or the page
- *  URL. It uses `ButtonCopy` when visible and `MenuItemCopy` when folded. */
+/** A breadcrumb that copies a literal value, a DOM region, or the page URL.
+ *  It uses `ButtonCopy` when visible and `MenuItemCopy` when folded. */
 export type BreadcrumbCopyItem = Omit<BreadcrumbItemBase, 'iconTrailing'> & CopyTarget & {
   href?: never
   target?: never
@@ -135,7 +137,7 @@ type BreadcrumbEntry =
 const TEXT_SEPARATORS = new Set<BreadcrumbTextSeparator>(['→', '/', '•', '▸'])
 
 function isCopyItem(item: BreadcrumbItem): item is BreadcrumbCopyItem {
-  return 'copy' in item || 'copyNode' in item || 'copyUrl' in item
+  return 'copy' in item || 'copyNode' in item || 'copyUrl' in item || typeof item.copyFrom === 'string'
 }
 
 function buildEntries(

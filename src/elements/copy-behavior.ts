@@ -4,8 +4,7 @@
  * button or menu row) calls these on the host's activation: it performs the
  * clipboard write itself (rather than a UI-thread callback) and reports the
  * outcome with a `copydone` event. JSX presets can render visual feedback from
- * that event. Nothing here touches the DOM — no light-DOM mutation, no host
- * attributes, no ElementInternals.
+ * that event. Copy reads live content without mutating it.
  *
  * Events are dispatched non-bubbling (`bubbles: false`): the wrapper binds on the
  * host itself, so it catches them in the target phase, and not bubbling keeps a
@@ -21,6 +20,8 @@
  *   marked `[data-copy-source]`; a value is a selector resolved with `closest()`
  *   (an ancestor region). The copy control is stripped from the serialized
  *   output (`[data-copy-node-button]`).
+ * - `copy-from="<id>"` — copy the element with that ID in the same DOM root
+ *   as rich text and plain text. Resolve the ID on each activation.
  *
  * ## Dynamic string targets
  *
@@ -35,8 +36,8 @@
  * the clipboard, preserving the browser's user-activation requirement.
  *
  * Precedence when several are set (the discriminated-union prop types make this
- * unreachable from the wrappers, but hand-authored markup can): node → url →
- * literal `copy` (with the optional URL prefix).
+ * unreachable from the wrappers, but hand-authored markup can):
+ * `copy-from` → `copy-node` → `copy-url` → `copy` (with the optional URL prefix).
  */
 
 /** Write plain text to the clipboard. Resolves `true` on success. */
@@ -75,13 +76,19 @@ async function writeNode(node: Element, view: Window & typeof globalThis): Promi
   }
 }
 
-/** Resolve the node a `copy-node` control targets, or `null`. */
+/** Resolve an explicit DOM ID or the existing ancestor target. */
 function resolveNodeTarget(el: Element): Element | null {
-  const sel = el.getAttribute('copy-node')
-  if (sel == null) return null
-  // Bare `copy-node` → nearest ancestor region; a value → that selector, both via
-  // closest() (ancestor-or-self).
-  return el.closest(sel === '' ? '[data-copy-source]' : sel)
+  const id = el.getAttribute('copy-from')
+  if (id != null) {
+    const root = el.getRootNode()
+    // Document and ShadowRoot both provide exact, root-scoped ID lookup.
+    if (!id || (root.nodeType !== root.DOCUMENT_NODE && root.nodeType !== root.DOCUMENT_FRAGMENT_NODE)) return null
+    return (root as Document | DocumentFragment).getElementById(id)
+  }
+
+  const selector = el.getAttribute('copy-node')
+  if (selector == null) return null
+  return el.closest(selector === '' ? '[data-copy-source]' : selector)
 }
 
 /** Run a copy `work` promise and announce the outcome (non-bubbling `copydone`,
@@ -116,7 +123,7 @@ function isTextCopy(el: Element): boolean {
  * controls need it; node and URL targets resolve on activation.
  */
 export function emitCopyRequest(el: HTMLElement): void {
-  if (!el.hasAttribute('copy')) return
+  if (el.hasAttribute('copy-from') || !el.hasAttribute('copy')) return
   const view = (el.ownerDocument.defaultView ?? globalThis) as Window & typeof globalThis
   el.dispatchEvent(new view.CustomEvent('copyrequest', { bubbles: false }))
 }
@@ -128,7 +135,7 @@ export function emitCopyRequest(el: HTMLElement): void {
  */
 export function runCopy(el: HTMLElement, complete: (ok: boolean) => void): boolean {
   const view = (el.ownerDocument.defaultView ?? globalThis) as Window & typeof globalThis
-  if (el.hasAttribute('copy-node')) {
+  if (el.hasAttribute('copy-from') || el.hasAttribute('copy-node')) {
     const target = resolveNodeTarget(el)
     run(target ? writeNode(target, view) : Promise.resolve(false), complete)
     return true

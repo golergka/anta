@@ -31,9 +31,8 @@ import { emitCopyRequest, runCopy } from "./copy-behavior";
  * - `menuselect` on an `<a-menu-item>` host → `runCopy` (menu rows activate via
  *   the menu's pre-filtered `menuselect`, not a click).
  *
- * The copy attributes (`copy` / `copy-node` / `copy-url` / `copy-with-url`) live
- * on this element, and `copydone` / `copyrequest` fire on it, so a wrapper binds
- * its feedback handlers directly on `<a-copy>`.
+ * The copy attributes live on this element. Bind feedback handlers directly
+ * on `<a-copy>` to receive `copydone` and `copyrequest`.
  *
  * ## The confirmation label
  *
