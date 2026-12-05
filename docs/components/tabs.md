@@ -282,16 +282,15 @@ the active tab after interaction:
 />
 ```
 
-**Controlled.** Pass `value` (an option's `value`) and `onStateChange`.
-`onStateChange` fires before the change applies. Set `value` to the new tab to
-accept it, or leave it unchanged to reject it.
+**Controlled.** Pass `value` with `onActivate` to accept each user choice.
+Use `onStateChange` for a cancelable request before selection applies.
 
 ```tsx
 const [tab, setTab] = useState('overview')
 
 <Tabs
   value={tab}
-  onStateChange={(_event, { next }) => { if (next !== null) setTab(next) }}
+  onActivate={setTab}
   options={[
     { value: 'overview', label: 'Overview' },
     { value: 'activity', label: 'Activity' },
@@ -338,17 +337,21 @@ veto it in `onStateChange` with `event.preventDefault()`.
 
 ## Events
 
-Three callbacks, in firing order:
+Tabs reports activation, selection requests, and applied changes.
 
 | Callback | When | Cancelable | Payload |
 |---|---|---|---|
 | `onStateChange(e, { next, prev })` | **before** a pick applies | ✅ | next / prev value |
 | `onChange(e)` | **after** selection applies | — | native `change` event |
 | `onValueChange(e, { value })` | **after** selection applies | — | `{ value }` |
+| `onActivate(value, { reselected })` | After user activation | — | Chosen value and prior selection state |
 
 Use `onStateChange` to accept or cancel a requested selection. Use `onChange` or
-`onValueChange` to respond after selection changes. `onFocus` and `onBlur`
-report focus entering and leaving the strip.
+`onValueChange` to respond after selection changes. Use `onActivate` to observe
+the user's choice even when the app keeps its current selection.
+Clicking the active tab or pressing Enter or Space on it sets
+`reselected` to `true`. Arrow keys, Home, and End report activation when they
+choose a different value. `onFocus` and `onBlur` report focus entering and leaving the strip.
 
 ```tsx
 <Tabs
@@ -372,6 +375,7 @@ report focus entering and leaving the strip.
 | `fill?` | boolean | false | Makes horizontal tabs share the available inline space equally. |
 | `label?` | string | — | Accessible name for the tablist (`aria-label`). |
 | `noslide?` | boolean | — | Disable the sliding indicator. By default the selected-tab indicator animates between tabs (a single rectangle, via CSS anchor positioning); `noslide` paints it per tab so it snaps with no movement. (Browsers without anchor positioning get that per-tab paint automatically — `noslide` is the explicit opt-out.) |
+| `onActivate?` | (value, detail) => void | — | Reports the tab chosen by pointer or keyboard, even when selection has not changed yet. Use `onActivate={setValue}` to accept every choice in a controlled strip. Clicking or pressing Enter or Space on the active tab reports `reselected: true`. Keyboard navigation to another tab reports `reselected: false`. |
 | `onBlur?` | (event) => void | — | Focus left the strip entirely — wired to `focusout`. |
 | `onChange?` | (event) => void | — | Fired *after* the active tab changes — a native `change` event. |
 | `onClose?` | (value, nextValue) => void | — | Handle a close request. Remove `value` from `options` to accept it. In controlled mode, set the active value to `nextValue` if it exists. In uncontrolled mode, Tabs updates selection after removal. |
