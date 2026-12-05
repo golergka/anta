@@ -31,7 +31,7 @@ function checkPage(tags, interactiveTags) {
 }
 
 function browserCheck() {
-  const files = readdirSync(new URL('../dist/elements/', import.meta.url))
+  const files = readdirSync(new URL('./elements/', import.meta.url))
   const tags = files.filter(file => /^a-[a-z-]+\.js$/.test(file)).map(file => file.slice(0, -3))
   const interactive = files.filter(file => file.endsWith('.impl.js')).map(file => file.slice(0, -8))
   console.log(`(${checkPage})(${JSON.stringify(tags)}, ${JSON.stringify(interactive)})`)

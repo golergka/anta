@@ -4,7 +4,7 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { runInNewContext } from 'node:vm'
 
-const command = fileURLToPath(new URL('../scripts/anta-doctor.mjs', import.meta.url))
+const command = fileURLToPath(new URL('../dist/anta-doctor.mjs', import.meta.url))
 const run = (...args) => spawnSync(process.execPath, [command, ...args], { encoding: 'utf8' })
 
 test('doctor resolves real export targets, including browser styles', () => {
