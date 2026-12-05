@@ -12,7 +12,7 @@ import Disclosure from '../../../components/Disclosure.astro'
 import Columns from '../../../components/Columns.astro'
 import Col from '../../../components/Col.astro'
 import tabsDemoCode from './tabs.demo.ts'
-import { Basic, Priorities, TonesColumn, PerTabTone, Sizes, VerticalStrip, IconsContent, Overflow, ScrollTabs, WrapTabs, EqualWidth, RoomyTabs, SquareTabs, TertiaryGlow, PillTabs, NoSlide } from '../../../components/TabsDemo'
+import { Basic, Priorities, TonesColumn, PerTabTone, Sizes, VerticalStrip, IconsContent, ClosableTabs, Overflow, ScrollTabs, WrapTabs, EqualWidth, RoomyTabs, SquareTabs, TertiaryGlow, PillTabs, NoSlide } from '../../../components/TabsDemo'
 
 # Tabs
 
@@ -23,6 +23,7 @@ content yourself.
 
 Options also accept icons, custom content, `className`, `style`, and `data-*`
 attributes. See [Panels](#panels) for content layout.
+Use [closable tabs](#close-tabs) for views the reader can remove.
 
 <Disclosure title="Playground" anchor={false} brand>
 
@@ -244,6 +245,42 @@ instead of `label`, like a [Tag](/tag/) counter.
 
 </Col>
 </Columns>
+
+## Close tabs
+
+Set `closeLabel` on each option that needs a named close button. In `onClose`,
+remove the matching option from the array. Keep the option to decline the request.
+
+<Preview background="var(--bg-base)">
+  <ClosableTabs client:visible={{ rootMargin: '200px' }} />
+</Preview>
+
+```tsx folded
+const [views, setViews] = useState([
+  { value: 'overview', label: 'Overview' },
+  { value: 'sales', label: 'Sales', closeLabel: 'Close Sales' },
+  { value: 'costs', label: 'Costs', closeLabel: 'Close Costs' },
+])
+
+<Tabs
+  label="Open reports"
+  defaultValue="sales"
+  options={views}
+  onClose={value => setViews(current => current.filter(view => view.value !== value))}
+>
+  {views.map(view => (
+    <TabPanel key={view.value} value={view.value}>{view.label} report</TabPanel>
+  ))}
+</Tabs>
+```
+
+Press Tab to reach a close button. Press Delete to close a tab that has focus.
+If the focused tab closes, Tabs moves focus to the selected tab or the nearest
+enabled tab. Provide a focus target when all tabs can close.
+
+If you control selection, `onClose(value, nextValue)` supplies the suggested
+active value. It keeps the current selection or picks the next enabled tab.
+If the last enabled tab closes, the suggested value can be `null`.
 
 ## Overflow
 
@@ -534,6 +571,12 @@ your change handler updates those attributes for the next visit to the strip. Ad
 Tab sequence.
 
 Add `fill` to make horizontal tabs share the available width equally.
+
+To add a close button, place a native button with `type="button"` and
+`data-anta-tab-close` directly after its `<a-tab>` inside the strip.
+Give it an accessible name. Listen for `tabclose` on `<a-tabs>` and remove the
+tab and its button to accept the request. The event detail contains `value`
+and `nextValue`.
 
 <Preview align="stretch">
   <div style={{ display: 'grid', gap: '12px', width: '320px' }}>

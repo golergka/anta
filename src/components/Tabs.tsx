@@ -6,8 +6,8 @@
 // (no `Children`/Fragment scan or component-identity matching), which keeps it compatible
 // across React / Preact / custom runtimes and static SSR.
 import { useNativeEventProps } from "../native-event-props"
-import { nativeStateChange, neutralToneAttr, optionPresentationAttrs, toneStyle, roundStyle, roundAttr, wrapLabel, useSelectionMirror } from "../anta_helpers"
-import type { BaseProps, OptionPresentationProps } from "../general_types"
+import { customEventHandler, nativeStateChange, neutralToneAttr, optionPresentationAttrs, toneStyle, roundStyle, roundAttr, wrapLabel, useSelectionMirror } from "../anta_helpers"
+import type { BaseProps, OptionPresentationProps, TabCloseDetail } from "../general_types"
 import type { IconShape } from "../elements/a-icon.shapes"
 import { Tooltip } from "./Tooltip"
 
@@ -33,6 +33,9 @@ export interface TabOption extends OptionPresentationProps {
   label?: React.ReactNode
   /** Tab content when you need more than a string — used if `label` is omitted. */
   children?: React.ReactNode
+  /** Accessible name for this tab's close button, such as "Close Sales".
+   *  The button appears when Tabs has an `onClose` handler. */
+  closeLabel?: string
   /** Leading icon shape, rendered before the label. */
   icon?: IconShape
   /** Trailing icon shape, rendered after the label. */
@@ -71,7 +74,7 @@ export interface TabsProps extends Omit<BaseProps, "onChange"> {
   children?: React.ReactNode
   /** The tabs, as a data array (the strip's single source). Each entry is a
    *  `TabOption` (`value`, `label` or `children`, `icon`, `iconTrailing`, `tone`,
-   *  `disabled`, `round`, `className`, `style`). `className` and `style` land on
+   *  `disabled`, `closeLabel`, `round`, `className`, `style`). `className` and `style` land on
    *  that option's individual `<a-tab>`, not on the strip. */
   options?: TabOption[]
   /** Controlled active value — the tab `value` to mark selected (and, when a
@@ -91,6 +94,10 @@ export interface TabsProps extends Omit<BaseProps, "onChange"> {
   onChange?: (event: Event) => void
   /** Like `onChange`, but with a `{ value }` snapshot as the 2nd argument. */
   onValueChange?: (event: Event, attrs: TabsChangeAttrs) => void
+  /** Handle a close request. Remove `value` from `options` to accept it.
+   *  In controlled mode, set the active value to `nextValue` if it exists.
+   *  In uncontrolled mode, Tabs updates selection after removal. */
+  onClose?: (value: string, nextValue: string | null) => void
   /** Focus entered the strip (any tab) — wired to `focusin` (focus lands on a tab,
    *  not the tablist). */
   onFocus?: (event: FocusEvent) => void
@@ -146,6 +153,9 @@ export interface TabsProps extends Omit<BaseProps, "onChange"> {
  * for an initial uncontrolled selection. Panels are optional when the
  * application renders the selected content itself.
  *
+ * For closable tabs, set a `closeLabel` on each dismissible option and remove
+ * that option in `onClose`. Tabs restores keyboard focus after removal.
+ *
  * See [Install and configure](https://anta.design/install/) for runtime setup.
  *
  * @example
@@ -171,6 +181,7 @@ export const Tabs = ({
   onStateChange,
   onChange,
   onValueChange,
+  onClose,
   onFocus,
   onBlur,
   label,
@@ -218,7 +229,10 @@ export const Tabs = ({
         }
       : undefined
 
-  const events = useNativeEventProps({ onstatechange, onchange, onfocusin: onFocus, onfocusout: onBlur })
+  const ontabclose = customEventHandler<TabCloseDetail>(
+    onClose && ((_event, { value, nextValue }) => onClose(value, nextValue)),
+  )
+  const events = useNativeEventProps({ onstatechange, onchange, ontabclose, onfocusin: onFocus, onfocusout: onBlur })
 
   const vertical = orientation === "vertical"
   const focusValue =
@@ -254,13 +268,13 @@ export const Tabs = ({
       style={roundStyle(round, "--tabs-round", toneStyle(tone, "--tabs-tone-source", style))}
       {...rest}
     >
-      {tabs.map((p) => {
+      {tabs.flatMap((p) => {
         const tabDisabled = disabled || p.disabled
-        const isSelected = p.value === currentValue
+        const closeLabel = onClose && p.closeLabel?.trim()
         const { className: optionClassName, style: optionStyle, ...optionAttrs } = optionPresentationAttrs(p)
         const tab = (
           <a-tab
-            key={p.value}
+            key={`tab:${p.value}`}
             {...optionAttrs}
             role="tab"
             value={p.value}
@@ -273,6 +287,7 @@ export const Tabs = ({
             // within the strip. If no value is selected, keep the first enabled tab
             // reachable so the user can enter the control.
             tabIndex={p.value === focusValue ? 0 : -1}
+            aria-keyshortcuts={closeLabel && !tabDisabled ? "Delete" : undefined}
             disabled={tabDisabled ? "" : undefined}
             round={roundAttr(round) ?? roundAttr(p.round)}
             class={optionClassName}
@@ -289,7 +304,18 @@ export const Tabs = ({
             ) : null}
           </a-tab>
         )
-        return tab
+        return closeLabel ? [
+          tab,
+          <button
+            key={`close:${p.value}`}
+            type="button"
+            data-anta-tab-close=""
+            aria-label={closeLabel}
+            disabled={tabDisabled}
+          >
+            <span aria-hidden="true">×</span>
+          </button>,
+        ] : [tab]
       })}
     </a-tabs>
   )

@@ -7,6 +7,7 @@ content yourself.
 
 Options also accept icons, custom content, `className`, `style`, and `data-*`
 attributes. See [Panels](#panels) for content layout.
+Use [closable tabs](#close-tabs) for views the reader can remove.
 
 ## Priority
 
@@ -115,6 +116,38 @@ instead of `label`, like a [Tag](./tag.md) counter.
   ]}
 />
 ```
+
+## Close tabs
+
+Set `closeLabel` on each option that needs a named close button. In `onClose`,
+remove the matching option from the array. Keep the option to decline the request.
+
+```tsx
+const [views, setViews] = useState([
+  { value: 'overview', label: 'Overview' },
+  { value: 'sales', label: 'Sales', closeLabel: 'Close Sales' },
+  { value: 'costs', label: 'Costs', closeLabel: 'Close Costs' },
+])
+
+<Tabs
+  label="Open reports"
+  defaultValue="sales"
+  options={views}
+  onClose={value => setViews(current => current.filter(view => view.value !== value))}
+>
+  {views.map(view => (
+    <TabPanel key={view.value} value={view.value}>{view.label} report</TabPanel>
+  ))}
+</Tabs>
+```
+
+Press Tab to reach a close button. Press Delete to close a tab that has focus.
+If the focused tab closes, Tabs moves focus to the selected tab or the nearest
+enabled tab. Provide a focus target when all tabs can close.
+
+If you control selection, `onClose(value, nextValue)` supplies the suggested
+active value. It keeps the current selection or picks the next enabled tab.
+If the last enabled tab closes, the suggested value can be `null`.
 
 ## Overflow
 
@@ -341,10 +374,11 @@ report focus entering and leaving the strip.
 | `noslide?` | boolean | — | Disable the sliding indicator. By default the selected-tab indicator animates between tabs (a single rectangle, via CSS anchor positioning); `noslide` paints it per tab so it snaps with no movement. (Browsers without anchor positioning get that per-tab paint automatically — `noslide` is the explicit opt-out.) |
 | `onBlur?` | (event) => void | — | Focus left the strip entirely — wired to `focusout`. |
 | `onChange?` | (event) => void | — | Fired *after* the active tab changes — a native `change` event. |
+| `onClose?` | (value, nextValue) => void | — | Handle a close request. Remove `value` from `options` to accept it. In controlled mode, set the active value to `nextValue` if it exists. In uncontrolled mode, Tabs updates selection after removal. |
 | `onFocus?` | (event) => void | — | Focus entered the strip (any tab) — wired to `focusin` (focus lands on a tab, not the tablist). |
 | `onStateChange?` | (event, detail) => void | — | Fired whenever the active tab changes — event-first. `detail` is `{ next, prev }` (values; `null` = none). Cancelable: `event.preventDefault()` vetoes it (uncontrolled), or in controlled mode answer by updating `value`. |
 | `onValueChange?` | (event, attrs) => void | — | Like `onChange`, but with a `{ value }` snapshot as the 2nd argument. |
-| `options?` | TabOption[] | — | The tabs, as a data array (the strip's single source). Each entry is a `TabOption` (`value`, `label` or `children`, `icon`, `iconTrailing`, `tone`, `disabled`, `round`, `className`, `style`). `className` and `style` land on that option's individual `<a-tab>`, not on the strip. |
+| `options?` | TabOption[] | — | The tabs, as a data array (the strip's single source). Each entry is a `TabOption` (`value`, `label` or `children`, `icon`, `iconTrailing`, `tone`, `disabled`, `closeLabel`, `round`, `className`, `style`). `className` and `style` land on that option's individual `<a-tab>`, not on the strip. |
 | `orientation?` | 'horizontal' \| 'vertical' | 'horizontal' | Layout + arrow-key axis. Horizontal ellipsizes labels when tabs overflow (scroll is opt-in via CSS); vertical stacks them. |
 | `priority?` | 'primary' \| 'secondary' \| 'tertiary' | 'primary' | Visual priority. `primary` is the raised pill on a recessed track (the segmented-control look); `secondary` keeps that sizing but drops the track, marking the selected tab with a subtle active background fill; `tertiary` is a bottom-underline indicator under the selected tab (no track, no rest line). `tone` colors `secondary` + `tertiary`; `primary` stays neutral. |
 | `round?` | boolean \| number \| string | — | Fully-round the tabs, the sliding indicator, and the primary track. Applies strip-wide; a single tab's `round` rounds just that tab. A `number` (px) or CSS length string sets that radius on all three. |
@@ -359,6 +393,7 @@ report focus entering and leaving the strip.
 | `value` | string | — | This tab's identity — pairs it with the `<TabPanel value="…">` of the same value, and the value reported by `onStateChange` / `onChange`. Unique per strip. |
 | `children?` | ReactNode | — | Tab content when you need more than a string — used if `label` is omitted. |
 | `className?` | string | — | CSS class on the option's rendered row. |
+| `closeLabel?` | string | — | Accessible name for this tab's close button, such as "Close Sales". The button appears when Tabs has an `onClose` handler. |
 | `disabled?` | boolean | — | Prevent user activation of this tab. A disabled tab can still indicate the current selection. |
 | `icon?` | IconShape | — | Leading icon shape, rendered before the label. |
 | `iconTrailing?` | IconShape | — | Trailing icon shape, rendered after the label. |
@@ -394,6 +429,12 @@ your change handler updates those attributes for the next visit to the strip. Ad
 Tab sequence.
 
 Add `fill` to make horizontal tabs share the available width equally.
+
+To add a close button, place a native button with `type="button"` and
+`data-anta-tab-close` directly after its `<a-tab>` inside the strip.
+Give it an accessible name. Listen for `tabclose` on `<a-tabs>` and remove the
+tab and its button to accept the request. The event detail contains `value`
+and `nextValue`.
 
 ```html
 <div>

@@ -3,6 +3,12 @@
 This page tracks changes that ship in `@antadesign/anta`. Documentation-only
 changes are not listed.
 
+## Unreleased
+
+### Added
+
+- [Tabs](/tabs/#close-tabs) supports named close buttons, Delete, and focus restoration after removal.
+
 ## 0.3.39 — November 22, 2026
 
 ### Added

@@ -1330,6 +1330,12 @@ export interface ATabAttributes extends BaseAttributes {
  * `tabindex` (the JSX path) is rendered by the `Tabs` wrapper, not the element. For the
  * typed JSX wrapper use `Tabs` from `@antadesign/anta`.
  */
+/** A tab close request and the suggested active value after removal. */
+export interface TabCloseDetail {
+  value: string
+  nextValue: string | null
+}
+
 export interface ATabsAttributes extends BaseAttributes {
   /** Controlled selected value (the active tab's `value`). Present → controlled: the
    *  element reflects changes to this attribute and a pick only dispatches
@@ -1372,6 +1378,8 @@ export interface ATabsAttributes extends BaseAttributes {
   onstatechange?: (
     e: CustomEvent<{ next: string | null; prev: string | null }>,
   ) => void
+  /** Requests removal of a tab. Remove it to accept the request. */
+  ontabclose?: (e: CustomEvent<TabCloseDetail>) => void
   /** Native `change`, fired *after* a selection applies (post-apply counterpart to
    *  `onstatechange`). Lowercase so both renderers bind the native event. */
   onchange?: (e: Event) => void

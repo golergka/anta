@@ -242,6 +242,35 @@
     flex: 1 1 0;
     max-width: none;
   }
+
+  a-tabs > button[data-anta-tab-close] {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: var(--tab-height);
+    block-size: var(--tab-height);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--tab-radius);
+    background: transparent;
+    color: var(--tab-fg-rest);
+    font: inherit;
+    font-variation-settings: inherit;
+    cursor: pointer;
+  }
+  a-tabs > button[data-anta-tab-close]:enabled:hover {
+    background: var(--tab-secondary-bg);
+    color: var(--tab-selected-text);
+  }
+  a-tabs > button[data-anta-tab-close]:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
+  }
+  a-tabs > button[data-anta-tab-close]:disabled {
+    color: var(--text-4);
+    cursor: default;
+  }
   @media (hover: hover) and (pointer: fine) {
     /* Instant recolor (no `color` transition; see a-tab.css) to the selected-label strength
        (--text-1 neutral, the tone otherwise). Secondary / tertiary override this below. */
@@ -375,6 +404,13 @@
     /* Vertical main axis is the block axis — don't let tabs compress their height; a tall
        strip scrolls (overflow-y:auto above) instead. */
     flex-shrink: 0;
+  }
+  a-tabs[orientation="vertical"]:has(> button[data-anta-tab-close]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  a-tabs[orientation="vertical"]:has(> button[data-anta-tab-close]) > a-tab:not(:has(+ button[data-anta-tab-close])) {
+    grid-column: 1 / -1;
   }
   /* (Vertical tertiary swaps the ::after border to the inline-end edge — see the
      tertiary block above, beside the horizontal default.) */

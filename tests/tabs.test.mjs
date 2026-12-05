@@ -62,6 +62,46 @@ test('Tabs uses one tab stop and TabPanel forwards common props', async t => {
   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('value')), 'security')
 })
 
+for (const mode of ['controlled', 'uncontrolled']) {
+  test(`Closing a focused ${mode} tab keeps selection and focus inside the strip`, async t => {
+    const context = await browser.newContext()
+    t.after(() => context.close())
+    const page = await context.newPage()
+    await page.goto(origin)
+    const fixture = page.locator(`#${mode}-close`)
+    const tab = name => fixture.getByRole('tab', { name, exact: true })
+    const close = name => fixture.getByRole('button', { name: `Close ${name}`, exact: true })
+    await fixture.evaluate(form => {
+      form.addEventListener('submit', event => {
+        event.preventDefault()
+        form.dataset.submitted = 'true'
+      })
+    })
+    assert.equal(await close('History').isDisabled(), true)
+    await close('Archive').press('Enter')
+    assert.equal(await tab('Archive').count(), 1)
+    assert.equal(await close('Archive').evaluate(button => button === document.activeElement), true)
+
+    await tab('Summary').focus()
+    await page.keyboard.press('Tab')
+    assert.equal(await close('Summary').evaluate(button => button === document.activeElement), true)
+    await page.keyboard.press('Enter')
+    await fixture.getByRole('tabpanel').filter({ hasText: 'Settings report' }).waitFor()
+    assert.equal(await tab('Summary').count(), 0)
+    assert.equal(await tab('Settings').evaluate(element => element === document.activeElement), true)
+    assert.equal(await fixture.getAttribute('data-submitted'), null)
+
+    await page.keyboard.press('Delete')
+    await fixture.getByRole('tabpanel').filter({ hasText: 'Archive report' }).waitFor()
+    assert.equal(await tab('Settings').count(), 0)
+    assert.equal(await tab('Archive').evaluate(element => element === document.activeElement), true)
+
+    await page.keyboard.press(mode === 'controlled' ? 'ArrowDown' : 'ArrowRight')
+    await fixture.getByRole('tabpanel').filter({ hasText: 'Overview report' }).waitFor()
+    assert.equal(await tab('Overview').evaluate(element => element === document.activeElement), true)
+  })
+}
+
 test('TabPanel follows its own strip across sibling and nested Tabs and Steps', async t => {
   const context = await browser.newContext()
   t.after(() => context.close())

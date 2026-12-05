@@ -1,4 +1,5 @@
 import { HTMLElementBase, isModifiedNavigationKey } from "../anta_helpers";
+import type { TabCloseDetail } from "../general_types";
 import { ATabElement } from "./a-tab";
 import "./a-tabs.css";
 
@@ -56,6 +57,7 @@ export class ATabsElement extends HTMLElementBase {
   // `t.selected` as own properties that shadow the accessors after upgrade.
   // Microtasks run after the adopting task's upgrades, so deferring is enough.
   private childrenReady = false;
+  #pendingClose?: { tab: ATabElement; index: number; focus: boolean };
 
   /** Applied tab value, or `null` when empty. Read-only; supply selection through `state`. */
   get value(): string | null {
@@ -77,6 +79,7 @@ export class ATabsElement extends HTMLElementBase {
     }
     this.addEventListener("click", this.onClick);
     this.addEventListener("keydown", this.onKeyDown);
+    this.addEventListener("focusout", this.#onFocusOut);
 
     // Reconcile selection when tabs are added OR removed. The element owns this (a JSX
     // wrapper has no live DOM handle in a worker-rendered tree). Scoped to <a-tab>
@@ -90,7 +93,10 @@ export class ATabsElement extends HTMLElementBase {
             (n as Element).querySelector?.("a-tab") != null,
         ),
       );
-      if (touchedTabs) this.sync();
+      if (touchedTabs) {
+        this.sync();
+        this.#finishClose();
+      }
     });
     this.observer.observe(this, { childList: true, subtree: true });
     this.#syncResizeObserver();
@@ -109,6 +115,7 @@ export class ATabsElement extends HTMLElementBase {
     this.observer?.disconnect();
     this.resizeObserver?.disconnect();
     this.#clearResizeTransitionPause();
+    this.#pendingClose = undefined;
   }
 
   attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null) {
@@ -145,7 +152,9 @@ export class ATabsElement extends HTMLElementBase {
   }
 
   get #tabs() {
-    return Array.from(this.querySelectorAll("a-tab")) as ATabElement[];
+    return Array.from(this.querySelectorAll<ATabElement>("a-tab")).filter(
+      (tab) => tab.closest("a-tabs") === this,
+    );
   }
 
   #syncResizeObserver() {
@@ -235,7 +244,7 @@ export class ATabsElement extends HTMLElementBase {
 
   // The shared state algorithm: fire the cancelable `statechange` *before* applying.
   // Controlled never self-applies; uncontrolled applies unless vetoed.
-  private requestSelect(next: string) {
+  private requestSelect(next: string | null) {
     const prev = this.#currentValue;
     if (next === prev) return;
     const ok = this.emitStateChange(next, prev);
@@ -266,9 +275,63 @@ export class ATabsElement extends HTMLElementBase {
     );
   }
 
-  private onClick = (e: MouseEvent) => {
+  get #activeElement() {
+    return (this.getRootNode() as Document | ShadowRoot).activeElement;
+  }
+
+  #onFocusOut = (event: FocusEvent) => {
+    if (event.relatedTarget && this.#pendingClose) this.#pendingClose.focus = false;
+  };
+
+  #closeNeighbor(tabs: ATabElement[], index: number) {
+    const enabled = (tab: ATabElement) => !tab.hasAttribute("disabled");
+    return tabs.slice(index).find(enabled) ?? tabs.slice(0, index).reverse().find(enabled);
+  }
+
+  #requestClose(tab: ATabElement, source: HTMLElement) {
+    if (tab.hasAttribute("disabled")) return;
+    const tabs = this.#tabs;
+    const index = tabs.indexOf(tab);
+    if (index < 0) return;
+    const current = this.#currentValue;
+    const nextValue = current === tab.value
+      ? this.#closeNeighbor(tabs.filter((item) => item !== tab), index)?.value ?? null
+      : current;
+    const active = this.#activeElement;
+    this.#pendingClose = { tab, index, focus: active === source || active === tab };
+    this.dispatchEvent(new CustomEvent<TabCloseDetail>("tabclose", {
+      detail: { value: tab.value, nextValue },
+    }));
+  }
+
+  #finishClose() {
+    const pending = this.#pendingClose;
+    if (!pending || this.contains(pending.tab)) return;
+    this.#pendingClose = undefined;
     if (this.#isDisabled) return;
-    const tab = (e.target as HTMLElement | null)?.closest("a-tab") as ATabElement | null;
+
+    const tabs = this.#tabs;
+    const neighbor = this.#closeNeighbor(tabs, pending.index);
+    if (this.#currentValue === pending.tab.value && !this.hasAttribute("state")) {
+      this.requestSelect(neighbor?.value ?? null);
+    }
+
+    const active = this.ownerDocument.activeElement;
+    if (!pending.focus || (active && active !== this.ownerDocument.body)) return;
+    const selected = tabs.find((tab) => tab.value === this.#currentValue && !tab.hasAttribute("disabled"));
+    (selected ?? neighbor)?.focus();
+  }
+
+  private onClick = (e: MouseEvent) => {
+    const target = e.target as Element | null;
+    if (this.#isDisabled || target?.closest?.("a-tabs") !== this) return;
+    const close = target.closest<HTMLButtonElement>("button[data-anta-tab-close]");
+    if (close?.parentElement === this) {
+      const tab = close.previousElementSibling;
+      if (!close.disabled && tab instanceof ATabElement) this.#requestClose(tab, close);
+      return;
+    }
+    const tab = target.closest<ATabElement>("a-tab");
     if (!tab || tab.hasAttribute("disabled")) return;
     // Move real focus to the clicked tab. A no-op in raw/aria-activedescendant mode
     // (the tab has no tabindex); a real move in the wrapper's focusable-tabs mode.
@@ -280,10 +343,21 @@ export class ATabsElement extends HTMLElementBase {
   };
 
   private onKeyDown = (e: KeyboardEvent) => {
-    if (this.#isDisabled || isModifiedNavigationKey(e)) return;
+    const target = e.target as Element | null;
+    if (this.#isDisabled || isModifiedNavigationKey(e) || e.defaultPrevented ||
+        target?.closest?.("a-tabs, button[data-anta-tab-close]") !== this) return;
     const enabled = this.#tabs.filter((t) => !t.hasAttribute("disabled"));
     if (enabled.length === 0) return;
-    const focused = (e.target as HTMLElement | null)?.closest("a-tab") as ATabElement | null;
+    const focused = target.closest<ATabElement>("a-tab");
+
+    if (e.key === "Delete" && focused && enabled.includes(focused)) {
+      const close = focused.nextElementSibling;
+      if (close?.matches("button[data-anta-tab-close]:enabled")) {
+        e.preventDefault();
+        this.#requestClose(focused, focused);
+      }
+      return;
+    }
 
     if (e.key === " " || e.key === "Enter") {
       if (focused && enabled.includes(focused)) {

@@ -1,4 +1,4 @@
-import { useEffect } from 'preact/hooks'
+import { useEffect, useState } from 'preact/hooks'
 import { Tabs, TabPanel, Tag } from '@antadesign/anta'
 
 /**
@@ -54,6 +54,29 @@ const triad = [
   { value: 'b', label: 'Activity' },
   { value: 'c', label: 'Settings' },
 ]
+
+export function ClosableTabs() {
+  useElements()
+  const [views, setViews] = useState([
+    { value: 'overview', label: 'Overview' },
+    { value: 'sales', label: 'Sales', closeLabel: 'Close Sales' },
+    { value: 'costs', label: 'Costs', closeLabel: 'Close Costs' },
+  ])
+  return (
+    <div style={col}>
+      <Tabs
+        label="Open reports"
+        defaultValue="sales"
+        options={views}
+        onClose={value => setViews(current => current.filter(view => view.value !== value))}
+      >
+        {views.map(view => (
+          <TabPanel key={view.value} value={view.value} style={panel}>{view.label} report</TabPanel>
+        ))}
+      </Tabs>
+    </div>
+  )
+}
 
 export function Priorities() {
   useElements()
