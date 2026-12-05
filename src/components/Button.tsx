@@ -3,6 +3,18 @@ import type { BaseProps } from "../general_types"
 import type { IconShape } from '../elements/a-icon.shapes'
 import { neutralToneAttr, toneStyle, roundStyle, roundAttr, wrapLabel } from "../anta_helpers"
 
+/**
+ * Button runs an action. Pass `href` to render a link with Button styling.
+ *
+ * Pass Button to `Card.footer` for a card action. Use `Expander.actions` for
+ * header controls that work independently of the disclosure. Inside Panel,
+ * pass `data-custom-event="paneltoggle"` to toggle viewport maximization.
+ *
+ * @see [Card anatomy](../../docs/components/card.md#anatomy)
+ * @see [Panel usage](../../docs/components/panel.md#usage)
+ */
+export type ButtonProps = BaseButtonProps & PriorityMode & ContentMode & SubmitMode & BaseProps
+
 /** Always-allowed props, independent of content/submit/priority mode. */
 export type BaseButtonProps = {
   /** Semantic tone, or any literal CSS color (`'#ff1493'`, `'rebeccapurple'`)
@@ -143,8 +155,6 @@ export type PriorityMode =
       paddingless?: boolean
     }
 
-export type ButtonProps = BaseButtonProps & PriorityMode & ContentMode & SubmitMode & BaseProps
-
 /**
  * Action button.
  *
@@ -152,8 +162,9 @@ export type ButtonProps = BaseButtonProps & PriorityMode & ContentMode & SubmitM
  * `href` is set) with the design system's tone × priority matrix applied
  * via CSS attributes.
  *
- * Requires `@antadesign/anta/elements` to be imported (client-side only)
- * to register the underlying custom element.
+ * Browser imports from the package root register the custom element on
+ * render. With `@antadesign/anta/components`, register it on the client
+ * through `@antadesign/anta/elements/a-button`.
  *
  * @example Basic usage
  * ```tsx
