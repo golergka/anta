@@ -7,7 +7,7 @@
 // across React / Preact / custom runtimes and static SSR.
 import { useNativeEventProps } from "../native-event-props"
 import { customEventHandler, nativeStateChange, neutralToneAttr, optionPresentationAttrs, toneStyle, roundStyle, roundAttr, wrapLabel, useSelectionMirror } from "../anta_helpers"
-import type { BaseProps, OptionPresentationProps, TabCloseDetail } from "../general_types"
+import type { BaseProps, OptionPresentationProps, TabActivateDetail, TabCloseDetail } from "../general_types"
 import type { IconShape } from "../elements/a-icon.shapes"
 import { Tooltip } from "./Tooltip"
 
@@ -94,6 +94,12 @@ export interface TabsProps extends Omit<BaseProps, "onChange"> {
   onChange?: (event: Event) => void
   /** Like `onChange`, but with a `{ value }` snapshot as the 2nd argument. */
   onValueChange?: (event: Event, attrs: TabsChangeAttrs) => void
+  /** Reports the tab chosen by pointer or keyboard, even when selection has
+   *  not changed yet. Use `onActivate={setValue}` to accept every choice in a
+   *  controlled strip. Clicking or pressing Enter or Space on the active tab
+   *  reports `reselected: true`. Keyboard navigation to another tab reports
+   *  `reselected: false`. */
+  onActivate?: (value: string, detail: TabActivateDetail) => void
   /** Handle a close request. Remove `value` from `options` to accept it.
    *  In controlled mode, set the active value to `nextValue` if it exists.
    *  In uncontrolled mode, Tabs updates selection after removal.
@@ -150,9 +156,10 @@ export interface TabsProps extends Omit<BaseProps, "onChange"> {
  * Horizontal tabs stack in normal flow. Use a flex container to place a
  * vertical strip beside its panels. Other children also render as siblings.
  *
- * Pass `value` with `onStateChange` for controlled selection, or `defaultValue`
- * for an initial uncontrolled selection. Panels are optional when the
- * application renders the selected content itself.
+ * Pass `value` with `onActivate={setValue}` to accept every user choice.
+ * Use `onStateChange` to handle cancelable selection requests. Use
+ * `defaultValue` for an initial uncontrolled selection.
+ * Panels are optional when the app renders the selected content itself.
  *
  * For closable tabs, set a `closeLabel` on each dismissible option and remove
  * that option in `onClose`. Tabs restores keyboard focus after removal.
@@ -182,6 +189,7 @@ export const Tabs = ({
   onStateChange,
   onChange,
   onValueChange,
+  onActivate,
   onClose,
   onFocus,
   onBlur,
@@ -236,7 +244,17 @@ export const Tabs = ({
   const ontabclose = customEventHandler<TabCloseDetail>(
     onClose && ((_event, { value, nextValue }) => onClose(value, nextValue)),
   )
-  const events = useNativeEventProps({ onstatechange, onchange, ontabclose, onfocusin: onFocus, onfocusout: onBlur })
+  const ontabactivate = customEventHandler<TabActivateDetail>(
+    onActivate && ((_event, detail) => onActivate(detail.value, detail)),
+  )
+  const events = useNativeEventProps({
+    onstatechange,
+    onchange,
+    ontabactivate,
+    ontabclose,
+    onfocusin: onFocus,
+    onfocusout: onBlur,
+  })
 
   const vertical = orientation === "vertical"
   const focusValue =

@@ -1340,6 +1340,12 @@ export interface TabCloseDetail {
   nextValue: string | null
 }
 
+/** The chosen tab and whether it was already selected before activation. */
+export interface TabActivateDetail {
+  value: string
+  reselected: boolean
+}
+
 export interface ATabsAttributes extends BaseAttributes {
   /** Controlled selected value (the active tab's `value`). Present → controlled: the
    *  element reflects changes to this attribute and a pick only dispatches
@@ -1382,6 +1388,8 @@ export interface ATabsAttributes extends BaseAttributes {
   onstatechange?: (
     e: CustomEvent<{ next: string | null; prev: string | null }>,
   ) => void
+  /** Reports pointer or keyboard activation after any selection request. */
+  ontabactivate?: (e: CustomEvent<TabActivateDetail>) => void
   /** Requests removal of a tab. Remove it to accept the request. */
   ontabclose?: (e: CustomEvent<TabCloseDetail>) => void
   /** Native `change`, fired *after* a selection applies (post-apply counterpart to

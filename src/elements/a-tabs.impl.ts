@@ -1,5 +1,5 @@
 import { HTMLElementBase, isModifiedNavigationKey } from "../anta_helpers";
-import type { TabCloseDetail } from "../general_types";
+import type { TabActivateDetail, TabCloseDetail } from "../general_types";
 import type { ATabElement } from "./a-tab.impl";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -255,6 +255,16 @@ export class ATabsElement extends HTMLElementBase {
     }
   }
 
+  #activateTab(tab: ATabElement, explicit: boolean) {
+    const value = tab.value;
+    const reselected = value === this.#currentValue;
+    this.requestSelect(value);
+    if (value === null || (reselected && !explicit)) return;
+    this.dispatchEvent(new CustomEvent<TabActivateDetail>("tabactivate", {
+      detail: { value, reselected },
+    }));
+  }
+
   // Native `change`, fired *after* a selection applies (user pick or a controlled
   // `value` update) — the post-apply counterpart to the cancelable `statechange`.
   private emitChange() {
@@ -343,7 +353,7 @@ export class ATabsElement extends HTMLElementBase {
     // (#revealTab). Without it, focus scrolls the document a px or two, which a sticky
     // header + scroll-behavior:smooth turns into a visible glide on every switch.
     tab.focus({ preventScroll: true });
-    this.requestSelect(tab.value);
+    this.#activateTab(tab, true);
   };
 
   private onKeyDown = (e: KeyboardEvent) => {
@@ -365,7 +375,8 @@ export class ATabsElement extends HTMLElementBase {
     if (e.key === " " || e.key === "Enter") {
       if (focused && enabled.includes(focused)) {
         e.preventDefault();
-        this.requestSelect(focused.value);
+        if (e.repeat) this.requestSelect(focused.value);
+        else this.#activateTab(focused, true);
       }
       return;
     }
@@ -375,7 +386,7 @@ export class ATabsElement extends HTMLElementBase {
       e.preventDefault();
       const target = e.key === "Home" ? enabled[0] : enabled[enabled.length - 1];
       target.focus({ preventScroll: true });
-      this.requestSelect(target.value);
+      this.#activateTab(target, false);
       return;
     }
 
@@ -396,7 +407,7 @@ export class ATabsElement extends HTMLElementBase {
     // sync()'d aria-activedescendant is what advances for AT. preventScroll for the same
     // reason as the click path — the strip self-reveals the tab via #revealTab.
     next.focus({ preventScroll: true });
-    this.requestSelect(next.value);
+    this.#activateTab(next, false);
   };
 }
 

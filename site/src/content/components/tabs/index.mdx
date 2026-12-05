@@ -449,16 +449,15 @@ the active tab after interaction:
 </Col>
 <Col>
 
-**Controlled.** Pass `value` (an option's `value`) and `onStateChange`.
-`onStateChange` fires before the change applies. Set `value` to the new tab to
-accept it, or leave it unchanged to reject it.
+**Controlled.** Pass `value` with `onActivate` to accept each user choice.
+Use `onStateChange` for a cancelable request before selection applies.
 
 ```tsx folded
 const [tab, setTab] = useState('overview')
 
 <Tabs
   value={tab}
-  onStateChange={(_event, { next }) => { if (next !== null) setTab(next) }}
+  onActivate={setTab}
   options={[
     { value: 'overview', label: 'Overview' },
     { value: 'activity', label: 'Activity' },
@@ -510,17 +509,21 @@ veto it in `onStateChange` with `event.preventDefault()`.
 
 ## Events
 
-Three callbacks, in firing order:
+Tabs reports activation, selection requests, and applied changes.
 
 | Callback | When | Cancelable | Payload |
 |---|---|---|---|
 | `onStateChange(e, { next, prev })` | **before** a pick applies | ✅ | next / prev value |
 | `onChange(e)` | **after** selection applies | — | native `change` event |
 | `onValueChange(e, { value })` | **after** selection applies | — | `{ value }` |
+| `onActivate(value, { reselected })` | After user activation | — | Chosen value and prior selection state |
 
 Use `onStateChange` to accept or cancel a requested selection. Use `onChange` or
-`onValueChange` to respond after selection changes. `onFocus` and `onBlur`
-report focus entering and leaving the strip.
+`onValueChange` to respond after selection changes. Use `onActivate` to observe
+the user's choice even when the app keeps its current selection.
+Clicking the active tab or pressing Enter or Space on it sets
+`reselected` to `true`. Arrow keys, Home, and End report activation when they
+choose a different value. `onFocus` and `onBlur` report focus entering and leaving the strip.
 
 ```tsx folded
 <Tabs

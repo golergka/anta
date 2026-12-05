@@ -63,6 +63,33 @@ test('Tabs uses one tab stop and TabPanel forwards common props', async t => {
   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('value')), 'security')
 })
 
+test('Tabs reports activation and reselect separately from applied selection', async t => {
+  const context = await browser.newContext()
+  t.after(() => context.close())
+  const page = await context.newPage()
+  await page.goto(origin)
+  const fixture = page.locator('#activated-tabs')
+  const details = fixture.getByRole('tab', { name: 'Details' })
+  const choices = fixture.locator('output')
+  await fixture.getByRole('tabpanel').filter({ hasText: 'Summary panel' }).waitFor()
+
+  await details.click()
+  await fixture.getByRole('tabpanel').filter({ hasText: 'Details panel' }).waitFor()
+  await details.click()
+  await details.press('Enter')
+  await details.press('Space')
+  await details.press('End')
+  await fixture.getByRole('tab', { name: 'History' }).click({ force: true })
+  assert.equal(await choices.textContent(), 'details, details again, details again, details again')
+
+  await fixture.getByRole('button', { name: 'Reset report' }).click()
+  await fixture.getByRole('tabpanel').filter({ hasText: 'Summary panel' }).waitFor()
+  assert.equal(await choices.textContent(), 'details, details again, details again, details again')
+  await fixture.getByRole('tab', { name: 'Summary' }).press('ArrowRight')
+  await fixture.getByRole('tabpanel').filter({ hasText: 'Details panel' }).waitFor()
+  assert.equal(await choices.textContent(), 'details, details again, details again, details again, details')
+})
+
 for (const mode of ['controlled', 'uncontrolled']) {
   test(`Closing a focused ${mode} tab keeps selection and focus inside the strip`, async t => {
     const context = await browser.newContext()

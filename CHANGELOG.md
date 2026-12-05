@@ -7,6 +7,7 @@ changes are not listed.
 
 ### Added
 
+- [Tabs](/tabs/#events) reports pointer and keyboard activation through `onActivate`, including reselecting the active tab.
 - [Button](/button/#focus-from-another-control) accepts `elementRef` and types the standard DOM handlers it forwards.
 - [Avatar](/avatar/#initials) accepts `initials` to display a name's initials when there is no photo.
 - [Tag](/tag/#interactive-tags) accepts `onRemove` and `removeLabel` for a keyboard-focusable removal action.

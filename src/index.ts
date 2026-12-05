@@ -215,8 +215,9 @@ export type {
   SelectFacetedChangeAttrs,
   SelectFacetedTriggerState,
 } from './components/SelectFaceted'
-export { Tabs } from './components/Tabs' /** Tab strip with `options`. Use `closeLabel` and `onClose` for closable views. */
+export { Tabs } from './components/Tabs' /** Tab strip with `options`. Use `onActivate` for controlled selection or reselect. */
 export type { TabsProps, TabOption, TabsChangeAttrs } from './components/Tabs'
+export type { TabActivateDetail } from './general_types'
 export { Steps } from './components/Steps'
 export type {
   StepsProps,

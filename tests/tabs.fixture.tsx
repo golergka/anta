@@ -43,6 +43,32 @@ function ClosableTabs({ controlled = false }: { controlled?: boolean }) {
   )
 }
 
+function ActivatedTabs() {
+  const [value, setValue] = useState('summary')
+  const [choices, setChoices] = useState<string[]>([])
+  return (
+    <section id="activated-tabs">
+      <Tabs
+        value={value}
+        options={[
+          { value: 'summary', label: 'Summary' },
+          { value: 'details', label: 'Details' },
+          { value: 'history', label: 'History', disabled: true },
+        ]}
+        onActivate={(next, { reselected }) => {
+          setChoices(current => [...current, reselected ? `${next} again` : next])
+          setValue(next)
+        }}
+      >
+        <TabPanel value="summary">Summary panel</TabPanel>
+        <TabPanel value="details">Details panel</TabPanel>
+      </Tabs>
+      <button type="button" onClick={() => setValue('summary')}>Reset report</button>
+      <output>{choices.join(', ')}</output>
+    </section>
+  )
+}
+
 render(
   <>
     <section id="basic-tabs">
@@ -62,6 +88,7 @@ render(
     </section>
     <ClosableTabs />
     <ClosableTabs controlled />
+    <ActivatedTabs />
     <section id="sibling-tabs">
       <Tabs defaultValue="first" options={[{ value: 'first', label: 'First' }, { value: 'next', label: 'Next' }]}>
         <TabPanel value="first">First panel</TabPanel>
