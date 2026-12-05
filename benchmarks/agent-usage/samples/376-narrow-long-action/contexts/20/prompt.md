@@ -1,1 +1,0 @@
-At a 320px viewport, add a warning notice with the action label “Review and export the quarterly compliance report”. The complete label must remain readable without clipped glyphs or horizontal overflow, and the action must work by pointer and keyboard, showing “Export started” after activation.

@@ -1,1 +1,0 @@
-Build an **Edit settings** flow with a controlled dialog. Opening shows a **Display name** field, a built-in close affordance, **Cancel**, and **Save**. Close and Cancel must dismiss without committing; Save commits the entered name, closes the dialog, and shows **Settings saved**. The dialog must be reopenable after either path.

@@ -1,1 +1,0 @@
-Build a profile photo editor for **Jamie Doe**. Start without a photo. In the picture spot, show a circle no wider than 48 pixels with the person’s initials. Let the user choose a local image and preview it in that spot. Provide **Remove photo** to return to the initials.

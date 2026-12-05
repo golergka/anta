@@ -1,1 +1,0 @@
-In an empty React app, build a dialog to edit a workspace name. Every time it opens, the Name field starts focused and shows the saved value “Workspace”. Change it to “Changed”, cancel, and reopen it. The draft must be discarded: the reopened field shows “Workspace” and has focus again.

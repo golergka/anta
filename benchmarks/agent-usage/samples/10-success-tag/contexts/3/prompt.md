@@ -1,1 +1,0 @@
-Build an output panel with **Problems** and **Query results** views. Start on **Query results** and show a table with the columns **Month**, **Segment**, **Customers**, and **Revenue**. Put a **Passed** badge with a check mark next to the summary above the table. Use the standard badge styling for a query that returned rows without errors. Show **3 issues** in **Problems**.

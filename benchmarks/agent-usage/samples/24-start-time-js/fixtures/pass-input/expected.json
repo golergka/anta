@@ -1,8 +1,0 @@
-{
-  "use": true,
-  "behavior": true,
-  "steps": {
-    "initial time": true,
-    "save edited time": true
-  }
-}

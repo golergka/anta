@@ -1,1 +1,0 @@
-Build a small sharing toolbar with an icon-only **Copy link** button. Explain the action with visible text **Copies the share link** when the pointer hovers or the button receives keyboard focus. Pressing Escape must hide the explanation and leave focus on Copy link. The button may show **Link copied** after activation.

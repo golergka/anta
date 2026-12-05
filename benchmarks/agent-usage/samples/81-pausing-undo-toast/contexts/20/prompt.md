@@ -1,1 +1,0 @@
-Build an archive demo with one **Archive report** action. On activation, show one toast saying **Report archived** with an **Undo** button. The toast duration is exactly 5000ms, but its timer must pause while Undo has keyboard focus. Pressing Undo restores **Report ready**, removes the toast, and a later archive creates a fresh toast.

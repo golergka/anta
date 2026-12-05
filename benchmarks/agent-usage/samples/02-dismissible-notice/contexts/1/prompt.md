@@ -1,1 +1,0 @@
-Build a **System overview** dashboard with a **Refresh** button. Show **Example notice** under the heading when the dashboard opens. Give the notice a close control named **Dismiss**. Refresh shows the notice again after dismissal.

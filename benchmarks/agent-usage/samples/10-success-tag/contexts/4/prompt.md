@@ -1,1 +1,0 @@
-Build a test-run summary with three selectable runs. **Unit tests** finished with zero failures. **Previous unit tests** finished with two failures. **Integration tests** is still in progress. Open **Unit tests** first. Beside the selected run name, show a badge labeled **Passed**, **Failed**, or **Running**. Style the badge to communicate the outcome.

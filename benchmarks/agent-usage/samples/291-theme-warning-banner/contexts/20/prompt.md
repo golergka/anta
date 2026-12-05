@@ -1,1 +1,0 @@
-Add a warning notice for an expiring subscription with a Renew plan action. Include a visible control that switches between light and dark themes. The message, supporting text, and action must remain readable and visibly distinct in both themes.

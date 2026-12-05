@@ -1,1 +1,0 @@
-Build a scrollable import page with a fixed bottom action bar. Show a dismissible **Import complete** notice with a **View import** action. The notice must remain visible above the action bar, and the View import button must receive the pointer click both before and after the page is scrolled.

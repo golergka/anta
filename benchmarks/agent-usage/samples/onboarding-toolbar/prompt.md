@@ -1,1 +1,0 @@
-Install `@antadesign/anta` in the existing Preact account toolbar and migrate its Sign out action to Anta. Keep River Team visible before and after sign-out. Clicking Sign out or pressing Alt+S must still show that the user is signed out.

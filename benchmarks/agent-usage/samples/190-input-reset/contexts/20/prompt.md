@@ -1,1 +1,0 @@
-In a native form, start with a Name field defaulting to **Ada** and an independent preview showing **Ada**. After editing to **Lin**, native form Reset must restore the field to **Ada** and update the preview to **Ada**.

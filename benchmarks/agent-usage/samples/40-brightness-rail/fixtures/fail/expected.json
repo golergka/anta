@@ -1,9 +1,0 @@
-{
-  "use": true,
-  "behavior": false,
-  "steps": {
-    "starts at 20": true,
-    "keyboard adjusts brightness": true,
-    "clicking the bar jumps": false
-  }
-}

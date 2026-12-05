@@ -1,7 +1,0 @@
-{
-  "use": true,
-  "behaviorScore": 0.4,
-  "steps": {
-    "No uncaught browser errors: TypeError: email.includes is not a function": false
-  }
-}

@@ -1,9 +1,0 @@
-{
-  "use": false,
-  "behaviorScore": 0,
-  "steps": {
-    "app loads": {
-      "error": "The submitted page returned HTTP 404."
-    }
-  }
-}

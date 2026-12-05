@@ -1,7 +1,0 @@
-{
-  "use": true,
-  "behaviorScore": 0.75,
-  "steps": {
-    "both toggle states survive both reopenings": false
-  }
-}

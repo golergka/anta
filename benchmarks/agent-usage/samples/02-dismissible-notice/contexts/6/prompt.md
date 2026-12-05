@@ -1,1 +1,0 @@
-Build a compact card titled **Delivery schedule**. Inside the card, put **Example notice** on a tinted strip above the delivery list, with an icon-only control named **Dismiss** at the end of the strip. Start with the notice visible. Dismissing it must leave the card title and the **Monday delivery** item in place.

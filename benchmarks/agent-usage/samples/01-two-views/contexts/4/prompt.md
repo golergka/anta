@@ -1,1 +1,0 @@
-Build a compact report toolbar. Put two choices, **A** and **B**, side by side at the start of the toolbar and put **Export** at the far right. Start on **A** and underline the selected choice. Below the toolbar, show one line, **One** for **A** and **Two** for **B**. **Export** should download a text file with the currently displayed line.

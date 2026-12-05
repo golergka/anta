@@ -1,1 +1,0 @@
-Put two labeled controls, **A** and **B**, side by side above one line of text. Start with **A** selected and show **One**. When the user selects **B**, show **Two** instead. Underline the selected control.

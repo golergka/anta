@@ -1,1 +1,0 @@
-Build a request-volume chart card with the heading **Request volume** and subtitle **Requests per second**. Put an icon button named **Toggle details** to the right of the heading. It shows or hides **Peak: 4.18k**, initially hidden.

@@ -1,1 +1,0 @@
-Build an activity toolbar with **Filter** on the left and **Refresh** plus **Export** on the right. Keep the groups distinct on wide screens. Let actions wrap without clipping on narrow screens. Refresh shows **Updated just now**. Export shows **Export started**.

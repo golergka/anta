@@ -1,1 +1,0 @@
-Build a small file editor with closable tabs for **main.sql** and **schema.yml**. Open **main.sql** first. Show the selected file’s content below the strip: `SELECT 1;` for **main.sql** and `version: 1` for **schema.yml**.

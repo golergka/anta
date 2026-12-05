@@ -1,1 +1,0 @@
-In an empty React app, build tabs for Inbox, Mentions, and Saved, initially Inbox. With a tab focused, Home must select Inbox and End must select Saved. Each move must update the visible panel and the selected tab semantics.

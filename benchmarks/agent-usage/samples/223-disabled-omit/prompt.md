@@ -1,1 +1,0 @@
-The existing profile form shows a **Country** selector (`ca`, enabled) and a **Region** selector (`west`, disabled) with visible label **West**. Submit and show the receipt: it must contain `country=ca` and omit the `region` key. Keep the disabled Region value visible.

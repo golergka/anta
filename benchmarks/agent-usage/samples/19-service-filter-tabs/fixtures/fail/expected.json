@@ -1,9 +1,0 @@
-{
-  "use": false,
-  "behaviorScore": 0.6666666666666666,
-  "steps": {
-    "The choice exposes which view is selected": false,
-    "Right arrow moves focus and switches to Needs attention": false,
-    "Left arrow moves focus and switches to All services": false
-  }
-}

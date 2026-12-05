@@ -1,9 +1,0 @@
-{
-  "use": true,
-  "behavior": false,
-  "steps": {
-    "existing copy format control remains": true,
-    "copies release text": false,
-    "preserves formatting": false
-  }
-}

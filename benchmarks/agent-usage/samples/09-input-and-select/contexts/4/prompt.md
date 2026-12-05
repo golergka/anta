@@ -1,1 +1,0 @@
-Build a notebook finder with a search field named **Search**. Show the current query above the results while the user types. Begin with an empty query and show all three notebooks: **Design notes**, **Meeting notes**, and **Hello world**. Filter the list by title as the user types and restore all results when they clear the field.

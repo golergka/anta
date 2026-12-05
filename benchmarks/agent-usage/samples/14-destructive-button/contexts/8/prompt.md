@@ -1,1 +1,0 @@
-Build an access settings panel with **Save changes** as the primary action. It shows **Changes saved** when clicked. Style **Remove access** as a destructive action. Clicking it opens a confirmation titled **Confirm removal**.

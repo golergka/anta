@@ -1,8 +1,0 @@
-{
-  "use": true,
-  "behaviorScore": 1,
-  "steps": {
-    "Passed is visible": true,
-    "badge shows success styling": true
-  }
-}

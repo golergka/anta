@@ -1,1 +1,0 @@
-Build a channel header with **Huddle** and **More channel options** actions. Under it, show **Example notice** at first. Give the notice a close control named **Dismiss**. The actions show **Huddles are a preview** and **Channel options are a preview**, respectively, even after dismissal.

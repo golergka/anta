@@ -1,8 +1,0 @@
-{
-  "use": false,
-  "steps": {
-    "pointer retries": true,
-    "keyboard retries": false
-  },
-  "sourceScore": 1
-}

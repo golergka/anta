@@ -1,1 +1,0 @@
-Add a switch labeled “Security alerts” to the notification settings. It should start off and work independently. When on, its track should match the brand-colored Email digest switch. When off, its track border and thumb should match the neutral Product updates switch.

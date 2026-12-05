@@ -1,1 +1,0 @@
-Build a two-file editor strip from an empty React app. Start with **README.md** active and **query.sql** also open. Each file is selectable and has its own close button. Show the active filename as the editor heading. When the active file is closed with its close button from the keyboard, remove it, show the remaining file, and move focus to that remaining file tab.

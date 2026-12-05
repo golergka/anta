@@ -1,9 +1,0 @@
-{
-  "use": true,
-  "behavior": true,
-  "steps": {
-    "initial draft": true,
-    "picking a date updates the draft": true,
-    "picked date stays selected": true
-  }
-}

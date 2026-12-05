@@ -1,1 +1,0 @@
-Use the existing invoice form with its customer field and receipt area. Add an **Invoice terms** selector with **Net 30** (`net30`) and **Net 60** (`net60`), starting on Net 30, plus **Submit invoice**. Submitting without changing the selection must show the serialized `net30` value. After changing to Net 60, submitting again must show `net60`.

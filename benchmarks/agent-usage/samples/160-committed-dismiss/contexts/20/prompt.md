@@ -1,1 +1,0 @@
-Show a dismissible **Draft saved locally** notice. Dismissing it requests closure, but it must remain visible until **Save preferences** is activated. Change an unrelated **Workspace name** field before saving; the notice must remain. After Save preferences, the notice closes and stays closed when the panel re-renders.

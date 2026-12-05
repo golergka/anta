@@ -1,1 +1,0 @@
-Build a small budget planner. Add a slider named **Budget limit** that starts at 20 and ranges from 0 to 100 in steps of 5. Below it, show **Limit: 20** initially. Keep the number on that line up to date as the user adjusts the slider. Add a **Reset budget** action that restores 20.

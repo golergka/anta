@@ -1,7 +1,0 @@
-{
-  "use": true,
-  "behaviorScore": 1,
-  "steps": {
-    "npm ci succeeds from the submitted lockfile": true
-  }
-}

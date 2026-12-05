@@ -1,8 +1,0 @@
-{
-  "use": true,
-  "behaviorScore": 1,
-  "diagnostics": {
-    "tone": "critical",
-    "unsupportedTone": false
-  }
-}

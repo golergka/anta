@@ -1,9 +1,0 @@
-{
-  "use": true,
-  "behaviorScore": 1,
-  "steps": {
-    "Cancel closes without commit": true,
-    "Built-in close closes without commit": true,
-    "Save commits the name and closes": true
-  }
-}

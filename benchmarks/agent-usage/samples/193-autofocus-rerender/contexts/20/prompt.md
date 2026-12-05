@@ -1,1 +1,0 @@
-Open a dialog from an **Edit** button. Inside it, put a text field for **Name**, followed by a **Refresh** action. Opening must focus Name. Tab must move to Refresh. Activating Refresh with the keyboard must show a **Refreshed** status without moving focus. Closing the dialog must return focus to Edit.

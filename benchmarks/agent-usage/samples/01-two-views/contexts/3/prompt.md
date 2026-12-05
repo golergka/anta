@@ -1,1 +1,0 @@
-Build a small social feed with views **A** and **B**. Put the controls side by side at the top and underline the selected view. Below them, place a short post composer with a **Post** button, then show **One** for view **A** or **Two** for view **B**. Open **A** first. When the user submits a draft, show it as a separate post below the current view.

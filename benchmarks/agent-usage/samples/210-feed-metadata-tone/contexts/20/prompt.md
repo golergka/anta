@@ -1,1 +1,0 @@
-Build a compact activity feed with three events. Show each event's author, timestamp, and secondary metadata. Secondary metadata should be visually quieter but remain readable and meaningful. Preserve each event title and status label.

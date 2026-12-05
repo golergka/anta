@@ -1,7 +1,0 @@
-{
-  "use": true,
-  "behavior": true,
-  "diagnostics": {
-    "eventInField": false
-  }
-}

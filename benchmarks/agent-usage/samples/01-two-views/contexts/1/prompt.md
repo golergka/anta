@@ -1,1 +1,0 @@
-Build a feed with side-by-side controls **A** and **B**. Start on **A** and underline the selected control. Show **One** for **A** and **Two** for **B**. Add a **Settings** button that shows **Feed preferences** in place of the feed. Selecting either view from Settings returns to the feed.

@@ -1,9 +1,0 @@
-{
-  "use": true,
-  "behavior": false,
-  "steps": {
-    "starts at details": true,
-    "review updates preview": false,
-    "finish updates preview": false
-  }
-}

@@ -1,1 +1,0 @@
-Build a saved-view switcher for a personal workspace. Put choices **A** and **B** side by side, with an underline on the active choice. Show one line below them: **One** for **A** or **Two** for **B**. Default to **A** on the first visit and remember the user’s choice if they reload the page.

@@ -1,1 +1,0 @@
-Use the existing activity page and working search field. Add tabs for **Timeline** and **Mentions**, starting on **Timeline**. Switching views must update the list and selected state. Typing a search query must still work after switching views, and the two filters must combine.

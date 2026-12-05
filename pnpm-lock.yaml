@@ -47,9 +47,6 @@ importers:
       nodemon:
         specifier: 3.1.14
         version: 3.1.14
-      prettier:
-        specifier: 3.10.1
-        version: 3.10.1
       react:
         specifier: 19.3.0
         version: 19.3.0
@@ -3156,11 +3153,6 @@ packages:
     peerDependenciesMeta:
       preact-render-to-string:
         optional: true
-
-  prettier@3.10.1:
-    resolution: {integrity: sha512-70vp3ZUYoPlFbF9uiTdXHUUCGEIp7d4+6p+8DYbkm2jP7x/3i/paXVF6dopSI3zd/CEitrZN1rc4i85xWmmXlg==}
-    engines: {node: '>=14'}
-    hasBin: true
 
   prismjs@1.30.0:
     resolution: {integrity: sha512-DEvV2ZF2r2/63V+tK8hQvrR2ZGn10srHbXviTlcv7Kpzw8jWiNTqbVgjO3IY8RxrrOUF8VPMQQFysYYYv0YZxw==}
@@ -6920,8 +6912,6 @@ snapshots:
   preact@10.29.8(preact-render-to-string@6.7.0):
     optionalDependencies:
       preact-render-to-string: 6.7.0(preact@10.29.8)
-
-  prettier@3.10.1: {}
 
   prismjs@1.30.0: {}
 

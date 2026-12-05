@@ -1,8 +1,0 @@
-{
-  "use": true,
-  "behaviorScore": 0.6666666666666666,
-  "steps": {
-    "Pinning inactive Open leaves Shared selected": false,
-    "Unpinning inactive Open leaves Shared selected": false
-  }
-}

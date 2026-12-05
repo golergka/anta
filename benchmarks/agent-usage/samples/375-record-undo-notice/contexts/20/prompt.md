@@ -1,1 +1,0 @@
-Add an Archive selected action to the records page. It should show one durable notification containing two records, “Alpha report” and “Beta report”, each with its own Undo action. Undoing Alpha must remove only Alpha from the notification while Beta remains visible and independently undoable; then Undo Beta removes the remaining record.

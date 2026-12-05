@@ -1,1 +1,0 @@
-Build two chart cards side by side. In the left card, show **Request volume**, **Requests per second**, and **3.56k** in that order. The right card shows **Latency** and **284 ms**. Give both cards a small trend chart with a legend.

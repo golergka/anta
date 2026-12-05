@@ -1,9 +1,0 @@
-{
-  "use": true,
-  "behavior": false,
-  "steps": {
-    "profile picker displays the initial country": true,
-    "selection is visible": true,
-    "save submits the selected country code": false
-  }
-}

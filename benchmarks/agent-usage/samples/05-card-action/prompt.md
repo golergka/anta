@@ -1,1 +1,0 @@
-Make a compact metric card headed **Request volume**, with **Requests per second** underneath. Put an icon button named **Toggle details** to the right of the heading. It shows or hides **Peak: 4.18k**, initially hidden.

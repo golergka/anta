@@ -1,1 +1,0 @@
-Build the top of a service dashboard. Under the title, show a single notice strip with **Example notice**, a **View details** link, and a separate close control named **Dismiss**. Start with the notice visible. **View details** should scroll to a section titled **Service details** and leave the notice visible. Dismissing the notice should hide the whole strip.

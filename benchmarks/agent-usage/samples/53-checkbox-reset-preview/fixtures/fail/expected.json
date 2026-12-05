@@ -1,9 +1,0 @@
-{
-  "use": true,
-  "behavior": false,
-  "steps": {
-    "starts enabled": true,
-    "toggle updates preview": false,
-    "reset restores the enabled state": false
-  }
-}
