@@ -52,11 +52,16 @@ async function writeText(text: string, view: Window & typeof globalThis): Promis
 
 /** Serialize a node to `text/html` + `text/plain` and write it. Falls back to
  *  plain text where `ClipboardItem` is unavailable. */
-async function writeNode(node: Element, view: Window & typeof globalThis): Promise<boolean> {
+async function writeNode(node: Element, view: Window & typeof globalThis, portableHeadings: boolean): Promise<boolean> {
   // Clone so we can strip the copy control(s) without touching the live tree
   // (the app DOM may be owned by a worker — never mutate light DOM here).
-  const clone = node.cloneNode(true) as Element
+  let clone = node.cloneNode(true) as Element
   clone.querySelectorAll('[data-copy-node-button]').forEach((n) => n.remove())
+  if (portableHeadings) {
+    const selector = 'a-title[role="heading"][aria-level]'
+    for (const title of clone.querySelectorAll(selector)) title.replaceWith(nativeHeading(title))
+    if (clone.matches(selector)) clone = nativeHeading(clone)
+  }
   const html = clone.outerHTML
   const text = clone.textContent ?? ''
   try {
@@ -74,6 +79,18 @@ async function writeNode(node: Element, view: Window & typeof globalThis): Promi
   } catch {
     return false
   }
+}
+
+/** Give receiving editors a native heading when Anta styles are absent. */
+function nativeHeading(title: Element): Element {
+  const level = title.getAttribute('aria-level') ?? ''
+  if (!/^[1-6]$/.test(level)) return title
+  const heading = title.ownerDocument.createElement(`h${level}`)
+  for (const { name, value } of title.attributes) {
+    if (name !== 'role' && name !== 'aria-level' && name !== 'level') heading.setAttribute(name, value)
+  }
+  heading.append(...title.childNodes)
+  return heading
 }
 
 /** Resolve an explicit DOM ID or the existing ancestor target. */
@@ -135,9 +152,10 @@ export function emitCopyRequest(el: HTMLElement): void {
  */
 export function runCopy(el: HTMLElement, complete: (ok: boolean) => void): boolean {
   const view = (el.ownerDocument.defaultView ?? globalThis) as Window & typeof globalThis
-  if (el.hasAttribute('copy-from') || el.hasAttribute('copy-node')) {
+  const copyFrom = el.hasAttribute('copy-from')
+  if (copyFrom || el.hasAttribute('copy-node')) {
     const target = resolveNodeTarget(el)
-    run(target ? writeNode(target, view) : Promise.resolve(false), complete)
+    run(target ? writeNode(target, view, copyFrom) : Promise.resolve(false), complete)
     return true
   }
   if (!isTextCopy(el)) return false

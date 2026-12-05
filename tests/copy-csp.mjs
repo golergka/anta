@@ -299,15 +299,16 @@ for(const engine of engines)for(const mode of ['granular','bundle']){
     await register(page, mode)
     await mount(page, `
       <button id="control">Copy<a-copy copy-from="result:summary"></a-copy></button>
-      <section id="result:summary"><p>Report <strong>ready</strong>.</p><button data-copy-node-button>Omit me</button></section>`)
+      <section id="result:summary"><a-title class="report" level="3" role="heading" aria-level="3">Summary</a-title><p>Report <strong>ready</strong>.</p><button data-copy-node-button>Omit me</button></section>`)
     const control = page.locator('#control')
     const source = page.locator('[id="result:summary"]')
     await control.click()
     await page.waitForFunction(() => window.outcomes.length === 1)
     assert.deepEqual(await page.evaluate(() => window.rich), [{
-      'text/plain': 'Report ready.',
-      'text/html': '<section id="result:summary"><p>Report <strong>ready</strong>.</p></section>',
+      'text/plain': 'SummaryReport ready.',
+      'text/html': '<section id="result:summary"><h3 class="report">Summary</h3><p>Report <strong>ready</strong>.</p></section>',
     }])
+    assert.equal(await source.locator('a-title').textContent(), 'Summary')
     assert.equal(await source.getByRole('button', { name: 'Omit me' }).count(), 1)
 
     await control.hover()
@@ -320,8 +321,8 @@ for(const engine of engines)for(const mode of ['granular','bundle']){
     await page.mouse.up()
     await page.waitForFunction(() => window.outcomes.length === 2)
     assert.deepEqual(await page.evaluate(() => window.rich), [{
-      'text/plain': 'Report updated.',
-      'text/html': '<section id="result:summary"><p>Report <strong>updated</strong>.</p></section>',
+      'text/plain': 'SummaryReport updated.',
+      'text/html': '<section id="result:summary"><h3 class="report">Summary</h3><p>Report <strong>updated</strong>.</p></section>',
     }])
 
     await source.evaluate(element => {

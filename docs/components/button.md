@@ -169,7 +169,8 @@ pointer; keyboard activation shows it at the button's inline start. Use
 
 Use `copyFrom` to copy a separate region by its HTML ID. The control reads the
 current content on activation and copies HTML and plain text. The ID must be
-in the same DOM tree as the control.
+in the same DOM tree as the control. Copied Anta Title headings become native
+headings so editors can format them without Anta styles.
 
 ```tsx
 <section id="report-summary">
