@@ -5,6 +5,10 @@ changes are not listed.
 
 ## Unreleased
 
+### Added
+
+- [Tabs](/tabs/#close-tabs) supports named close controls and restores keyboard focus after the application removes a tab.
+
 ### Fixed
 
 - Browser JSX imports register the custom elements that each component renders. Load styles separately through `bundle.css` or granular stylesheet imports.

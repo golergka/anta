@@ -6,8 +6,8 @@
 // (no `Children`/Fragment scan or component-identity matching), which keeps it compatible
 // across React / Preact / custom runtimes and static SSR.
 import { useNativeEventProps } from "../native-event-props"
-import { nativeStateChange, neutralToneAttr, optionPresentationAttrs, toneStyle, roundStyle, roundAttr, wrapLabel, useSelectionMirror } from "../anta_helpers"
-import type { BaseProps, OptionPresentationProps } from "../general_types"
+import { customEventHandler, nativeStateChange, neutralToneAttr, optionPresentationAttrs, toneStyle, roundStyle, roundAttr, wrapLabel, useSelectionMirror } from "../anta_helpers"
+import type { BaseProps, OptionPresentationProps, TabCloseDetail } from "../general_types"
 import type { IconShape } from "../elements/a-icon.shapes"
 import { Tooltip } from "./Tooltip"
 
@@ -33,6 +33,9 @@ export interface TabOption extends OptionPresentationProps {
   label?: React.ReactNode
   /** Tab content when you need more than a string — used if `label` is omitted. */
   children?: React.ReactNode
+  /** Accessible name for this tab's close button, such as "Close Sales".
+   *  The button appears when Tabs has an `onClose` handler. */
+  closeLabel?: string
   /** Leading icon shape, rendered before the label. */
   icon?: IconShape
   /** Trailing icon shape, rendered after the label. */
@@ -71,7 +74,7 @@ export interface TabsProps extends Omit<BaseProps, "onChange"> {
   children?: React.ReactNode
   /** The tabs, as a data array (the strip's single source). Each entry is a
    *  `TabOption` (`value`, `label` or `children`, `icon`, `iconTrailing`, `tone`,
-   *  `disabled`, `round`, `className`, `style`). `className` and `style` land on
+   *  `disabled`, `closeLabel`, `round`, `className`, `style`). `className` and `style` land on
    *  that option's individual `<a-tab>`, not on the strip. */
   options?: TabOption[]
   /** Controlled active value — the tab `value` to mark selected (and, when a
@@ -91,6 +94,11 @@ export interface TabsProps extends Omit<BaseProps, "onChange"> {
   onChange?: (event: Event) => void
   /** Like `onChange`, but with a `{ value }` snapshot as the 2nd argument. */
   onValueChange?: (event: Event, attrs: TabsChangeAttrs) => void
+  /** Handle a close request. Remove `value` from `options` to accept it.
+   *  In controlled mode, set the active value to `nextValue` if it exists.
+   *  In uncontrolled mode, Tabs updates selection after removal.
+   *  @example `onClose={(value) => setViews(views => views.filter(view => view.value !== value))}` */
+  onClose?: (value: string, nextValue: string | null) => void
   /** Focus entered the strip (any tab) — wired to `focusin` (focus lands on a tab,
    *  not the tablist). */
   onFocus?: (event: FocusEvent) => void
@@ -146,6 +154,9 @@ export interface TabsProps extends Omit<BaseProps, "onChange"> {
  * for an initial uncontrolled selection. Panels are optional when the
  * application renders the selected content itself.
  *
+ * For closable tabs, set a `closeLabel` on each dismissible option and remove
+ * that option in `onClose`. Tabs restores keyboard focus after removal.
+ *
  * See [Install and configure](https://anta.design/install/) for runtime setup.
  *
  * @example
@@ -171,6 +182,7 @@ export const Tabs = ({
   onStateChange,
   onChange,
   onValueChange,
+  onClose,
   onFocus,
   onBlur,
   label,
@@ -185,6 +197,9 @@ export const Tabs = ({
   className,
   style,
   id,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
+  "aria-describedby": ariaDescribedBy,
   ...rest
 }: TabsProps) => {
   const controlled = value !== undefined
@@ -218,20 +233,80 @@ export const Tabs = ({
         }
       : undefined
 
-  const events = useNativeEventProps({ onstatechange, onchange, onfocusin: onFocus, onfocusout: onBlur })
+  const ontabclose = customEventHandler<TabCloseDetail>(
+    onClose && ((_event, { value, nextValue }) => onClose(value, nextValue)),
+  )
+  const events = useNativeEventProps({ onstatechange, onchange, ontabclose, onfocusin: onFocus, onfocusout: onBlur })
 
   const vertical = orientation === "vertical"
   const focusValue =
     currentValue != null && tabs.some((tab) => tab.value === currentValue)
       ? currentValue
       : tabs.find((tab) => !disabled && !tab.disabled)?.value
+  const closable = !!onClose
+  const listAttributes = {
+    "aria-label": (ariaLabel as string | undefined) ?? label,
+    "aria-labelledby": ariaLabelledBy,
+    "aria-describedby": ariaDescribedBy,
+    "aria-orientation": vertical ? "vertical" as const : undefined,
+    "aria-disabled": disabled ? "true" as const : undefined,
+  }
+  const columns: string[] = []
+  const items = tabs.map((p, index) => {
+    const tabDisabled = disabled || p.disabled
+    const closeLabel = onClose && p.closeLabel?.trim()
+    const column = closable && !vertical ? columns.push(fill ? "minmax(0, 1fr)" : "minmax(0, max-content)") : 0
+    if (column && closeLabel) columns.push("max-content")
+    const row = index + 1
+    const tabPosition = closable && (vertical
+      ? { gridRow: row, gridColumn: closeLabel ? 1 : "1 / -1" }
+      : { gridColumn: column })
+    const { className: optionClassName, style: optionStyle, ...optionAttrs } = optionPresentationAttrs(p)
+    const tab = (
+      <a-tab
+        key={p.value}
+        {...optionAttrs}
+        role="tab"
+        value={p.value}
+        tone={p.tone || undefined}
+        aria-disabled={tabDisabled ? "true" : undefined}
+        tabIndex={p.value === focusValue ? 0 : -1}
+        aria-keyshortcuts={closeLabel && !tabDisabled ? "Delete" : undefined}
+        disabled={tabDisabled ? "" : undefined}
+        round={roundAttr(round) ?? roundAttr(p.round)}
+        class={optionClassName}
+        style={toneStyle(p.tone, "--tabs-tone-source", tabPosition ? { ...tabPosition, ...optionStyle } : optionStyle)}
+      >
+        {p.icon && <a-icon shape={p.icon} aria-hidden="true" />}
+        {wrapLabel(p.label != null ? p.label : p.children, "a-tab-label")}
+        {p.iconTrailing && <a-icon shape={p.iconTrailing} aria-hidden="true" />}
+        {p.tooltip != null && p.tooltip !== "" ? <Tooltip truncatedOnly>{p.tooltip}</Tooltip> : null}
+      </a-tab>
+    )
+    const close = closeLabel ? (
+      <button
+        key={p.value}
+        type="button"
+        data-anta-tab-close={p.value}
+        aria-label={closeLabel}
+        disabled={tabDisabled}
+        style={vertical ? { gridColumn: 2, gridRow: row } : { gridColumn: column + 1 }}
+      >
+        <span aria-hidden="true">×</span>
+      </button>
+    ) : null
+    return { tab, close }
+  })
+  const layoutStyle = !closable || tabs.length === 0 ? style : {
+    ...style,
+    ["--_tabs-close-layout" as string]: "grid",
+    ...(vertical ? { gridTemplateRows: `repeat(${tabs.length}, auto)` } : { gridTemplateColumns: columns.join(" ") }),
+  } as React.CSSProperties
 
   const strip = (
     <a-tabs
       role="tablist"
-      aria-label={label}
-      aria-orientation={vertical ? "vertical" : undefined}
-      aria-disabled={disabled ? "true" : undefined}
+      {...(closable ? {} : listAttributes)}
       // Controlled → drive the element's `state`. Uncontrolled → seed `default-state`
       // and let the ELEMENT own selection (off-DOM via each tab's `selected` property)
       // — so the strip works even unhydrated or hand-assembled. Either way the panels
@@ -251,46 +326,19 @@ export const Tabs = ({
       // Focus lands on a tab, not the tablist — report via bubbling focusin/focusout.
       class={className}
       id={id}
-      style={roundStyle(round, "--tabs-round", toneStyle(tone, "--tabs-tone-source", style))}
+      style={roundStyle(round, "--tabs-round", toneStyle(tone, "--tabs-tone-source", layoutStyle))}
       {...rest}
+      {...(closable ? { role: "group" } : {})}
     >
-      {tabs.map((p) => {
-        const tabDisabled = disabled || p.disabled
-        const isSelected = p.value === currentValue
-        const { className: optionClassName, style: optionStyle, ...optionAttrs } = optionPresentationAttrs(p)
-        const tab = (
-          <a-tab
-            key={p.value}
-            {...optionAttrs}
-            role="tab"
-            value={p.value}
-            // Per-tab tone override: named, neutral, and custom tones pass the
-            // attribute (CSS keys off it), and a custom literal color also sets
-            // --tabs-tone-source on the tab.
-            tone={p.tone || undefined}
-            aria-disabled={tabDisabled ? "true" : undefined}
-            // One tab participates in the page Tab sequence; arrows move and select
-            // within the strip. If no value is selected, keep the first enabled tab
-            // reachable so the user can enter the control.
-            tabIndex={p.value === focusValue ? 0 : -1}
-            disabled={tabDisabled ? "" : undefined}
-            round={roundAttr(round) ?? roundAttr(p.round)}
-            class={optionClassName}
-            style={toneStyle(p.tone, "--tabs-tone-source", optionStyle)}
-          >
-            {p.icon && <a-icon shape={p.icon} aria-hidden="true" />}
-            {wrapLabel(p.label != null ? p.label : p.children, "a-tab-label")}
-            {p.iconTrailing && <a-icon shape={p.iconTrailing} aria-hidden="true" />}
-            {/* A truncatedOnly tooltip is part of each tab's own light DOM, after
-                its label/content. It follows every truncating label part,
-                including a Step's label and hint. */}
-            {p.tooltip != null && p.tooltip !== "" ? (
-              <Tooltip truncatedOnly>{p.tooltip}</Tooltip>
-            ) : null}
-          </a-tab>
-        )
-        return tab
-      })}
+      {closable ? (
+        <>
+          {/* Close buttons share the strip visually and sit outside the ARIA tablist. */}
+          {items.length > 0 && (
+            <a-tabs-list role="tablist" {...listAttributes}>{items.map(item => item.tab)}</a-tabs-list>
+          )}
+          {items.map(item => item.close)}
+        </>
+      ) : items.map(item => item.tab)}
     </a-tabs>
   )
 
