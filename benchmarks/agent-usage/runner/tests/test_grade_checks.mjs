@@ -47,6 +47,45 @@ test('requires both checks and reports use errors independently', async () => {
   assert.equal(grade.useError, 'missing control')
 })
 
+test('rejects a false Anta-use result without an authored failure', async () => {
+  await assert.rejects(
+    gradeChecks(
+      {
+        async behavior({ check }) {
+          await check('Control is visible', () => true)
+        },
+        async use() {
+          return false
+        },
+      },
+      { reload: async () => {} },
+    ),
+    /must provide messages/,
+  )
+})
+
+test('retains earlier failures when a later use check cannot complete', async () => {
+  const grade = await gradeChecks(
+    {
+      async behavior({ check }) {
+        await check('Control is visible', () => true)
+      },
+      async use({ requireUse }) {
+        await requireUse('The menu is missing.', () => false)
+        throw new Error('detached control')
+      },
+    },
+    {
+      reload: async () => {},
+      isInteractionFailure: (error) => error.message === 'detached control',
+    },
+  )
+  assert.deepEqual(grade.useFailures, [
+    'The menu is missing.',
+    'The Anta-use check could not complete: detached control',
+  ])
+})
+
 test('checks use when behavior setup fails', async () => {
   const grade = await gradeChecks(
     {

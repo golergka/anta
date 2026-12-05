@@ -52,10 +52,12 @@ async function behavior({ page, check }) {
   })
 }
 
-async function use({ page, isAnta }) {
+async function use({ page, requireAnta }) {
   return (
     await Promise.all(
-      names.map((name) => isAnta(control(page, name), 'a-checkbox')),
+      names.map((name) =>
+        requireAnta(control(page, name), 'a-checkbox', `Anta ${name} checkbox`),
+      ),
     )
   ).every(Boolean)
 }

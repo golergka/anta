@@ -85,6 +85,13 @@ class GraderFixtures(unittest.TestCase):
                         self.assertEqual(set(grade["useFailures"]), {
                             "The Anta settings dialog (a-dialog) is not registered as a custom element.",
                             "The Anta help tooltip (a-tooltip) is not registered as a custom element.",
+                            "The Anta element a-button is not registered.",
+                        })
+                    if fixture.parent.parent.name == "82-responsive-panel" and fixture.name == "fail":
+                        self.assertEqual(set(grade["useFailures"]), {
+                            "Expected one Anta project settings panel (a-panel); found 0.",
+                            "The Project name field is missing from the Anta project settings panel.",
+                            "The Region field is missing from the Anta project settings panel.",
                         })
                     if grade.get("sourceScore") == 0:
                         self.assertTrue(grade.get("sourceFailures"), f"Missing source failure: {fixture}")

@@ -77,23 +77,30 @@ async function behavior({ page, check, reload }) {
 }
 await runGrader({
   behavior,
-  use: async ({ page, isAnta }) => {
+  use: async ({ page, requireAnta, requireUse }) => {
     const hosts = await page.locator('a-slider').all()
-    if (
-      hosts.length < 1 ||
-      hosts.length > 2 ||
-      (await page.getByRole('slider').count()) !== 2
-    )
-      return false
-    return (
-      await Promise.all(
-        hosts.map(
-          async (host) =>
-            ((await host.and(page.getByRole('slider')).count()) > 0 ||
-              (await host.getByRole('slider').count()) > 0) &&
-            (await isAnta(host, 'a-slider')),
-        ),
-      )
-    ).every(Boolean)
+    const checks = await Promise.all([
+      requireUse(
+        `Expected one or two Anta range slider hosts; found ${hosts.length}.`,
+        () => hosts.length >= 1 && hosts.length <= 2,
+      ),
+      requireUse(
+        'Expected two visible range slider controls.',
+        async () => (await page.getByRole('slider').count()) === 2,
+      ),
+      ...hosts.map(async (host, index) => {
+        const controls = await Promise.all([
+          requireAnta(host, 'a-slider', `Anta range slider ${index + 1}`),
+          requireUse(
+            `Anta range slider ${index + 1} does not contain a slider control.`,
+            async () =>
+              (await host.and(page.getByRole('slider')).count()) > 0 ||
+              (await host.getByRole('slider').count()) > 0,
+          ),
+        ])
+        return controls.every(Boolean)
+      }),
+    ])
+    return checks.every(Boolean)
   },
 })

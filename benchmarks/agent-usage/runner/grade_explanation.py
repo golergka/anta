@@ -68,7 +68,8 @@ def explain_grade(grade, document=""):
         elif not blocked:
             failures.append("Behavior checks did not all pass; the grader did not identify a specific failed check.")
         failures.extend(blocked)
-    for check in grade.get("diagnostics", {}).get("antaSetupFailures", []):
+    setup_checks = [] if grade.get("useFailures") else grade.get("diagnostics", {}).get("antaSetupFailures", [])
+    for check in setup_checks:
         message = f"Anta setup check failed: {check}."
         if message not in failures and not any(f"Behavior check failed: {check}." == failure for failure in failures):
             failures.append(message)

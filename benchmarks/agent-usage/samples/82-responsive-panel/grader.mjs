@@ -106,9 +106,8 @@ async function behavior({ page, check, reload }) {
 }
 await runGrader({
   behavior,
-  use: async ({ page, isAnta }) => {
+  use: async ({ page, requireAnta, requireUse }) => {
     const panel = page.locator('a-panel')
-    if (!(await isAnta(panel, 'a-panel'))) return false
     const field = (name) =>
       page
         .getByRole('textbox', { name, exact: true })
@@ -116,31 +115,31 @@ await runGrader({
         .or(page.getByLabel(name, { exact: true }))
         .or(labeledInput(page, new RegExp(`^${name}$`, 'i')))
         .first()
-    if (
-      !(await field('Project name').count()) ||
-      !(await field('Region').count())
-    )
-      return false
-    const fields = await Promise.all(
-      ['Project name', 'Region'].map((name) => field(name).elementHandle()),
-    )
-    try {
-      return await panel.evaluate(
-        (element, controls) =>
-          controls.every((control) => {
-            for (
-              let node = control;
-              node;
-              node = node.parentElement ?? node.getRootNode().host
-            ) {
-              if (node === element) return true
-            }
-            return false
-          }),
-        fields,
-      )
-    } finally {
-      await Promise.all(fields.map((handle) => handle.dispose()))
-    }
+    const checks = await Promise.all([
+      requireAnta(panel, 'a-panel', 'Anta project settings panel'),
+      ...['Project name', 'Region'].map((name) =>
+        requireUse(
+          `The ${name} field is missing from the Anta project settings panel.`,
+          async () => {
+            if (
+              (await panel.count()) !== 1 ||
+              (await field(name).count()) !== 1
+            )
+              return false
+            return field(name).evaluate((element) => {
+              for (
+                let node = element;
+                node;
+                node = node.parentElement ?? node.getRootNode().host
+              ) {
+                if (node.localName === 'a-panel') return true
+              }
+              return false
+            })
+          },
+        ),
+      ),
+    ])
+    return checks.every(Boolean)
   },
 })

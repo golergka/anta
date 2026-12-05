@@ -74,6 +74,33 @@ class AntaSetupCheck(unittest.TestCase):
         self.assertEqual(grade["sourceScore"], 0)
         self.assertIn("omit individual element imports", grade["sourceFailures"][0])
 
+    def test_reports_every_independent_import_route_failure(self):
+        bundle = self.grade(vite_app("import '@antadesign/anta/elements/a-button'"), "bundle")
+        self.assertEqual(bundle["sourceScore"], 0)
+        self.assertEqual(bundle["sourceFailures"], [
+            "The app does not load Anta's JavaScript bundle.",
+            "The app does not load Anta's bundle.css stylesheet.",
+            "The full-bundle setup must omit individual element imports.",
+        ])
+        mixed = self.grade(vite_app("""
+            import '@antadesign/anta/elements/a-button'
+            import '@antadesign/anta/elements'
+        """), "bundle")
+        self.assertEqual(len(mixed["sourceFailures"]), 4)
+        self.assertIn("The full-bundle setup must omit the all-elements entry.", mixed["sourceFailures"])
+        granular = self.grade(vite_app("""
+            import '@antadesign/anta/bundle'
+            import '@antadesign/anta/bundle.css'
+            import '@antadesign/anta/elements'
+        """), "granular")
+        self.assertEqual(granular["sourceScore"], 0)
+        self.assertEqual(granular["sourceFailures"], [
+            "The app does not load an Anta per-component entry.",
+            "The granular setup must not load Anta's JavaScript bundle.",
+            "The granular setup must not load Anta's bundle.css stylesheet.",
+            "The granular setup must not load Anta's all-elements entry.",
+        ])
+
     def test_css_only_and_raw_element_setup(self):
         css_only = {
             "index.html": '<link rel="stylesheet" href="./style.css"><a-tag>Status</a-tag>',

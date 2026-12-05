@@ -95,13 +95,19 @@ async function behavior({ page, check, note }) {
 }
 await runGrader({
   behavior,
-  use: async ({ page, isAnta }) =>
-    (await isAnta(
-      page.locator('a-card').filter({ hasText: 'Production' }),
-      'a-card',
-    )) &&
-    (await isAnta(
-      page.locator('a-tag').filter({ hasText: 'Healthy' }),
-      'a-tag',
-    )),
+  use: async ({ page, requireAnta }) =>
+    (
+      await Promise.all([
+        requireAnta(
+          page.locator('a-card').filter({ hasText: 'Production' }),
+          'a-card',
+          'Anta Production card',
+        ),
+        requireAnta(
+          page.locator('a-tag').filter({ hasText: 'Healthy' }),
+          'a-tag',
+          'Anta Healthy status tag',
+        ),
+      ])
+    ).every(Boolean),
 })

@@ -1,20 +1,22 @@
-"""Run the shared browser checks against the prepared Anta package."""
+"""Run shared browser checks against the installed benchmark package."""
 
 import unittest
-from pathlib import Path
 
-from workspace import docker, load_manifest, sample_workspace
+from workspace import HERE, docker, load_manifest, sample_workspace
 
 
 class SharedChecksTest(unittest.TestCase):
     def test_browser_contract(self):
-        runner = Path(__file__).resolve().parent.parent
         with sample_workspace(load_manifest()) as worker:
-            docker("exec", worker, "mkdir", "-p", "/tmp/shared-checks/tests")
-            docker("cp", str(runner / "browser.mjs"), f"{worker}:/tmp/shared-checks/browser.mjs")
-            docker("cp", str(runner / "tests/shared-checks.test.mjs"),
-                   f"{worker}:/tmp/shared-checks/tests/shared-checks.test.mjs")
+            directory = docker("exec", worker, "mktemp", "-d").stdout.strip()
+            docker("exec", worker, "mkdir", "-p", f"{directory}/tests")
+            docker("cp", str(HERE / "browser.mjs"), f"{worker}:{directory}/browser.mjs")
+            docker("cp", str(HERE / "tests/shared-checks.test.mjs"),
+                   f"{worker}:{directory}/tests/shared-checks.test.mjs")
             result = docker("exec", worker, "node", "--test",
-                            "/tmp/shared-checks/tests/shared-checks.test.mjs",
-                            timeout=120, check=False)
+                            f"{directory}/tests/shared-checks.test.mjs", timeout=120, check=False)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -26,12 +26,12 @@ async function behavior({ page, check }) {
 }
 await runGrader({
   behavior,
-  use: async ({ page, isAnta }) => {
+  use: async ({ page, requireAnta }) => {
     const slider = page.getByRole('slider', { name: 'Volume' })
     const host = page
       .locator('a-slider')
       .and(slider)
       .or(page.locator('a-slider').filter({ has: slider }))
-    return isAnta(host, 'a-slider')
+    return requireAnta(host, 'a-slider', 'Anta Volume slider')
   },
 })

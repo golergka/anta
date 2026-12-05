@@ -139,6 +139,14 @@ class SourceViewTest(unittest.TestCase):
             "Required Anta usage was not detected. Expected: Both question titles must be in visible, registered disclosures from the installed Anta package."
         ])
 
+    def test_shared_setup_does_not_repeat_an_authored_failure(self):
+        reasons = explain_grade({
+            "use": False, "behaviorScore": 1,
+            "useFailures": ["The Anta element a-button is not registered."],
+            "diagnostics": {"antaSetupFailures": ["Anta elements registered: a-button"]},
+        })
+        self.assertEqual(reasons, ["The Anta element a-button is not registered."])
+
     def test_reports_use_and_source_failures_together(self):
         reasons = explain_grade({"use": False, "behaviorScore": 1, "sourceScore": 0,
                                  "useFailures": ["The menu is missing."],

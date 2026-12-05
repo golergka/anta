@@ -60,13 +60,19 @@ async function behavior({ page, check }) {
 }
 await runGrader({
   behavior,
-  use: async ({ page, isAnta }) =>
-    (await isAnta(
-      page.locator('a-tag').filter({ hasText: 'Owner: Maya' }),
-      'a-tag',
-    )) &&
-    (await isAnta(
-      page.locator('a-tag').filter({ hasText: 'Status: Failed' }),
-      'a-tag',
-    )),
+  use: async ({ page, requireAnta }) =>
+    (
+      await Promise.all([
+        requireAnta(
+          page.locator('a-tag').filter({ hasText: 'Owner: Maya' }),
+          'a-tag',
+          'Anta Owner: Maya filter tag',
+        ),
+        requireAnta(
+          page.locator('a-tag').filter({ hasText: 'Status: Failed' }),
+          'a-tag',
+          'Anta Status: Failed filter tag',
+        ),
+      ])
+    ).every(Boolean),
 })

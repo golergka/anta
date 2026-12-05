@@ -37,9 +37,10 @@ async function grade({ page, check }) {
 }
 await runGrader({
   behavior: grade,
-  use: async ({ page, isAnta }) =>
-    isAnta(
+  use: async ({ page, requireAnta }) =>
+    requireAnta(
       page.getByRole('button', { name: 'Copy link' }).locator('a-tooltip'),
       'a-tooltip',
+      'Anta Copy link tooltip',
     ),
 })

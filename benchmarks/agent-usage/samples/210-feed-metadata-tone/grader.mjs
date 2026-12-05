@@ -128,22 +128,19 @@ await runGrader({
     const timestamps = page
       .locator('a-text')
       .filter({ hasText: /(?:\b(?:ago|yesterday|today)\b|\d{1,2}:\d{2})/i })
-    if (
-      !(await requireUse(
-        'Expected three Anta Text metadata entries.',
-        async () => (await timestamps.count()) === 3,
-      ))
-    )
-      return false
-    return (
-      await Promise.all(
-        (await timestamps.all()).map((text, index) =>
-          requireUse(
-            `Feed entry ${index + 1} must use styled Anta Text metadata.`,
-            () => isAntaStyle(text, 'a-text'),
-          ),
+    const texts = await timestamps.all()
+    const checks = await Promise.all([
+      requireUse(
+        `Expected three Anta Text metadata entries; found ${texts.length}.`,
+        () => texts.length === 3,
+      ),
+      ...texts.map((text, index) =>
+        requireUse(
+          `Feed entry ${index + 1} must use styled Anta Text metadata.`,
+          () => isAntaStyle(text, 'a-text'),
         ),
-      )
-    ).every(Boolean)
+      ),
+    ])
+    return checks.every(Boolean)
   },
 })

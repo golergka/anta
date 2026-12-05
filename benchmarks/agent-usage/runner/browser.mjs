@@ -124,31 +124,62 @@ export function addSharedChecks(
 ) {
   const failures = []
   const setupFailures = []
+  const setupUseFailures = []
   if (errors.length)
     failures.push(
       `No uncaught browser errors: ${[...new Set(errors)].join('; ')}`,
     )
-  if (shared.unregistered.size)
+  if (shared.unregistered.size) {
     setupFailures.push(
       `Anta elements registered: ${[...shared.unregistered].sort().join(', ')}`,
     )
-  if (shared.missingStyles.size)
+    for (const tag of [...shared.unregistered].sort())
+      setupUseFailures.push({
+        tag,
+        category: 'registration',
+        message: `The Anta element ${tag} is not registered.`,
+      })
+  }
+  if (shared.missingStyles.size) {
     setupFailures.push(
       `Anta component styles loaded: ${[...shared.missingStyles].sort().join(', ')}`,
     )
-  if (shared.missingTokens.size)
+    for (const tag of [...shared.missingStyles].sort())
+      setupUseFailures.push({
+        tag,
+        category: 'styles',
+        message: `The installed Anta styles are not loaded for ${tag}.`,
+      })
+  }
+  if (shared.missingTokens.size) {
     setupFailures.push(
       `Anta tokens available: ${[...shared.missingTokens].sort().join(', ')}`,
     )
+    for (const token of [...shared.missingTokens].sort())
+      setupUseFailures.push({
+        tag: token,
+        category: 'tokens',
+        message: `The Anta token ${token} is not available.`,
+      })
+  }
   result.diagnostics ??= {}
   result.browserErrors = errors
   if (setupFailures.length && setupMode === 'preconfigured') {
     result.diagnostics.antaSetupFailures = setupFailures
-    if (result.use !== false) {
-      result.use = false
-      result.useFailures = setupFailures.map(
-        (name) => `Anta setup check failed: ${name}.`,
+    result.use = false
+    result.useFailures ??= []
+    for (const { tag, category, message } of setupUseFailures) {
+      const tagPattern = new RegExp(`(?:^|[^\\w-])${tag}(?![\\w-])`)
+      const alreadyReported = result.useFailures.some(
+        (failure) =>
+          tagPattern.test(failure) &&
+          (category === 'registration'
+            ? failure.includes('not registered')
+            : category === 'styles'
+              ? failure.includes('styles')
+              : failure.includes('token')),
       )
+      if (!alreadyReported) result.useFailures.push(message)
     }
   }
   failures.push(...setupFailures)

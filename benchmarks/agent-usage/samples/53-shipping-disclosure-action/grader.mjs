@@ -77,15 +77,20 @@ async function behavior({ page, check, reload }) {
 }
 await runGrader({
   behavior,
-  use: async ({ page, isAnta }) => {
+  use: async ({ page, requireAnta, requireUse }) => {
     const expander = page
       .locator('a-expander')
       .filter({ hasText: 'Shipping details' })
-    return (
-      (await isAnta(expander, 'a-expander')) &&
-      (await expander
-        .getByRole('button', { name: 'Shipping details', exact: true })
-        .isVisible())
-    )
+    const checks = await Promise.all([
+      requireAnta(expander, 'a-expander', 'Anta Shipping details expander'),
+      requireUse(
+        'The Shipping details expander has no visible heading button.',
+        () =>
+          expander
+            .getByRole('button', { name: 'Shipping details', exact: true })
+            .isVisible(),
+      ),
+    ])
+    return checks.every(Boolean)
   },
 })

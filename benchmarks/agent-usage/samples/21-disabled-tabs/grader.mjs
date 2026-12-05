@@ -107,11 +107,12 @@ async function sample({ page, session, check }) {
 }
 await runGrader({
   behavior: sample,
-  use: async ({ page, isAnta }) =>
-    await isAnta(
+  use: async ({ page, requireAnta }) =>
+    requireAnta(
       page
         .locator('a-tabs')
         .filter({ has: page.getByRole('tab', { name: 'Profile' }) }),
       'a-tabs',
+      'Anta Profile tabs',
     ),
 })

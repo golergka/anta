@@ -91,6 +91,77 @@ test('preconfigured setup failures fail behavior and use', () => {
   ])
 })
 
+test('preconfigured setup failures add to existing use failures', () => {
+  const grade = addSharedChecks(
+    {
+      use: false,
+      useFailures: ['Expected one actions menu (a-menu); found 0.'],
+      behavior: true,
+      behaviorScore: 1,
+      steps: { task: true },
+    },
+    {
+      unregistered: new Set(['a-button']),
+      missingStyles: new Set(['a-tag']),
+      missingTokens: new Set(),
+    },
+    [],
+    'preconfigured',
+  )
+  assert.deepEqual(grade.useFailures, [
+    'Expected one actions menu (a-menu); found 0.',
+    'The Anta element a-button is not registered.',
+    'The installed Anta styles are not loaded for a-tag.',
+  ])
+})
+
+test('shared setup does not repeat a sample registration failure', () => {
+  const grade = addSharedChecks(
+    {
+      use: false,
+      useFailures: [
+        'The settings dialog (a-dialog) is not registered as a custom element.',
+      ],
+      behavior: true,
+      behaviorScore: 1,
+      steps: { task: true },
+    },
+    {
+      unregistered: new Set(['a-dialog']),
+      missingStyles: new Set(),
+      missingTokens: new Set(),
+    },
+    [],
+    'preconfigured',
+  )
+  assert.deepEqual(grade.useFailures, [
+    'The settings dialog (a-dialog) is not registered as a custom element.',
+  ])
+})
+
+test('shared setup distinguishes related element names', () => {
+  const grade = addSharedChecks(
+    {
+      use: false,
+      useFailures: ['The menu item (a-menu-item) is not registered.'],
+      behavior: true,
+      behaviorScore: 1,
+      steps: { task: true },
+    },
+    {
+      unregistered: new Set(['a-menu']),
+      missingStyles: new Set(),
+      missingTokens: new Set(),
+    },
+    [],
+    'preconfigured',
+  )
+  assert.deepEqual(grade.useFailures, [
+    'The menu item (a-menu-item) is not registered.',
+    'The Anta element a-menu is not registered.',
+  ])
+})
+
 test('component CSS and tokens are checked separately from other styles', async () => {
   const tokens = await css('tokens.css')
   const tag = await css('elements/a-tag.css')

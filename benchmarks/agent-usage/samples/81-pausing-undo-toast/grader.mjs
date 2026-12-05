@@ -75,6 +75,6 @@ async function grade({ page, check }) {
 }
 await runGrader({
   behavior: grade,
-  use: async ({ page, isAnta }) =>
-    await isAnta(page.locator('a-toaster'), 'a-toaster'),
+  use: async ({ page, requireAnta }) =>
+    requireAnta(page.locator('a-toaster'), 'a-toaster', 'Anta toast host'),
 })
