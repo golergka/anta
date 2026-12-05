@@ -7,6 +7,7 @@ changes are not listed.
 
 ### Added
 
+- [Button](/button/#focus-from-another-control) accepts `elementRef` and types the standard DOM handlers it forwards.
 - [Avatar](/avatar/#initials) accepts `initials` to display a name's initials when there is no photo.
 - [Tag](/tag/#interactive-tags) accepts `onRemove` and `removeLabel` for a keyboard-focusable removal action.
 - [Tabs](/tabs/#close-tabs) supports named close controls and restores keyboard focus after the application removes a tab.
@@ -15,6 +16,7 @@ changes are not listed.
 
 ### Fixed
 
+- Bundlers resolve `@antadesign/anta/dist/reset.css` and `@antadesign/anta/dist/bundle.css` to the same files as the top-level stylesheet imports.
 - Server and worker JSX imports use native ESM paths. Node can load the package root without a bundler-specific resolver.
 - Browser JSX imports register the custom elements that each component renders. Load styles separately through `bundle.css` or granular stylesheet imports.
 - Browser JSX imports preserve worker projections and leave application-defined custom elements in place. A Button with `href` renders a link and skips button registration.

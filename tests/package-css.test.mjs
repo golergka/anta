@@ -149,6 +149,25 @@ test('native select styles remain available through Select, Input CSS, and the f
   }
 })
 
+test('reset and bundle aliases resolve to their canonical stylesheets without duplication', async () => {
+  const [canonical, combined] = await Promise.all([
+    bundleImports(['@antadesign/anta/reset.css', '@antadesign/anta/bundle.css']),
+    bundleImports([
+      '@antadesign/anta/reset.css',
+      '@antadesign/anta/dist/reset.css',
+      '@antadesign/anta/bundle.css',
+      '@antadesign/anta/dist/bundle.css',
+    ]),
+  ])
+  assert.deepEqual(combined.metafile.inputs['<stdin>'].imports.map(entry => entry.path), [
+    'dist/reset.css', 'dist/reset.css', 'dist/bundle.css', 'dist/bundle.css',
+  ])
+  assert.equal(
+    combined.outputFiles.find(file => file.path.endsWith('.css')).text,
+    canonical.outputFiles.find(file => file.path.endsWith('.css')).text,
+  )
+})
+
 test('the previous Select stylesheet import resolves to the canonical stylesheet without duplication', async () => {
   const result = await bundleImports([
     '@antadesign/anta/components/Select.css',

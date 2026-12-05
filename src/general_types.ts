@@ -1103,6 +1103,8 @@ export interface AMenuGroupAttributes extends BaseAttributes {
  * wrapper use `Button` from `@antadesign/anta`.
  */
 export interface AButtonAttributes extends BaseAttributes {
+  /** Ref to the custom element in a browser renderer. */
+  ref?: React.Ref<HTMLElement>
   /** Visual emphasis. */
   priority?: 'primary' | 'secondary' | 'tertiary' | 'quaternary'
   /** Semantic tone, or any literal CSS color for a one-off custom tone. */

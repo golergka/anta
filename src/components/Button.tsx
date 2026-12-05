@@ -1,5 +1,5 @@
 import { hasButtonContent } from "../button-content"
-import type { BaseProps } from "../general_types"
+import type { BaseProps, DOMEventHandlers } from "../general_types"
 import type { IconShape } from '../elements/a-icon.shapes'
 import { neutralToneAttr, toneStyle, roundStyle, roundAttr, wrapLabel } from "../anta_helpers"
 
@@ -16,7 +16,7 @@ import { neutralToneAttr, toneStyle, roundStyle, roundAttr, wrapLabel } from "..
 export type ButtonProps = BaseButtonProps & PriorityMode & ContentMode & SubmitMode & BaseProps
 
 /** Always-allowed props, independent of content/submit/priority mode. */
-export type BaseButtonProps = {
+export type BaseButtonProps = DOMEventHandlers & {
   /** Semantic tone, or any literal CSS color (`'#ff1493'`, `'rebeccapurple'`)
    *  for a one-off custom tone. Primary uses the color as-is; secondary,
    *  tertiary, and quaternary take its hue and pin lightness/chroma to the
@@ -46,8 +46,10 @@ export type BaseButtonProps = {
    *  (`border-radius: 999px`, clamped to the element's height). Pass a `number`
    *  (px) or a CSS length string (`'1rem'`) for a custom radius instead. */
   round?: boolean | number | string
-  /** Click handler. */
-  onClick?: (e: any) => void
+  /** Handles activation while the Button is enabled. */
+  onClick?: DOMEventHandlers['onClick']
+  /** Ref to the rendered `<a-button>` or anchor in a browser renderer. */
+  elementRef?: React.Ref<HTMLElement>
   /** Tab order. The button is keyboard-focusable by default (`0`) and
    *  becomes `-1` automatically while `disabled` or `loading` — `<a-button>`
    *  and `<a role="button">` aren't focusable without an explicit tabindex,
@@ -191,6 +193,7 @@ export const Button = ({
   selected,
   round,
   onClick,
+  elementRef,
   href,
   target,
   rel,
@@ -249,6 +252,7 @@ export const Button = ({
     class: className,
     style: computedStyle,
     onClick: unavailable ? undefined : onClick,
+    ...(elementRef === undefined ? {} : { ref: elementRef }),
   } as const
 
   const inner = (

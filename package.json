@@ -60,6 +60,8 @@
     "./tokens.css": "./dist/tokens.css",
     "./reset.css": "./dist/reset.css",
     "./bundle.css": "./dist/bundle.css",
+    "./dist/reset.css": "./dist/reset.css",
+    "./dist/bundle.css": "./dist/bundle.css",
     "./components/Select.css": "./dist/components/Select.css",
     "./components/select.css": "./dist/components/Select.css",
     "./components/select-parts.css": "./dist/components/Select.css",

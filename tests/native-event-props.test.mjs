@@ -70,6 +70,25 @@ test('Button projections retain explicit roles for DOM-based queries and authore
   assert.equal(runtime.Button({label: 'Read docs', href: '/docs', role: 'link'}).props.role, 'link')
 })
 
+test('Button forwards DOM access props to the action and link hosts without renderer hooks', () => {
+  runtime.configure(h, Symbol.for('fragment'), {})
+  const objectRef = { current: null }
+  const callbackRef = () => {}
+  const onFocus = () => {}
+  const onKeyDown = () => {}
+  for (const { href, type } of [{ href: undefined, type: 'a-button' }, { href: '/docs', type: 'a' }]) {
+    assert.equal(Object.hasOwn(runtime.Button({ href }).props, 'ref'), false)
+    for (const elementRef of [objectRef, callbackRef]) {
+      const host = runtime.Button({ href, elementRef, onFocus, onKeyDown })
+      assert.equal(host.type, type)
+      assert.equal(host.props.ref, elementRef)
+      assert.equal(Object.hasOwn(host.props, 'elementRef'), false)
+      assert.equal(host.props.onFocus, onFocus)
+      assert.equal(host.props.onKeyDown, onKeyDown)
+    }
+  }
+})
+
 test('worker Input projection forwards edits and clear callbacks without lifecycle hooks', () => {
   runtime.configure(h, Symbol.for('fragment'), {})
   let value, canceled = false
