@@ -10,7 +10,9 @@ Test whether a budget range remains a draft until the user commits it.
 
 - **Use.** Use Anta Slider for the budget range.
 
-The grader holds the pointer down while it reads both values. It checks release and keyboard changes separately. A two-thumb range or two labeled sliders can earn full credit.
+The grader holds the pointer down while it reads both values. It checks release
+and keyboard changes separately. One two-thumb Anta Slider or two labeled Anta
+Sliders can earn full credit. Native sliders can earn behavior credit.
 
 ## Expected failure
 

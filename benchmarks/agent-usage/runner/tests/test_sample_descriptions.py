@@ -33,8 +33,17 @@ class SampleDescriptions(unittest.TestCase):
                     self.assertTrue(section.strip(), f"Empty section: {heading}")
                 self.assertRegex(text, r"\]\((?:prompt\.md|contexts/[^)]*)\)")
                 self.assertIn("](grader.mjs)", text)
-                self.assertRegex(text, r"\[Reference failure\]\(fixtures/fail[^/)]*/?\)")
-                self.assertRegex(text, r"\[Reference pass\]\(fixtures/pass[^/)]*/?\)")
+                references = text.split("## Grader reference cases\n", 1)[1]
+                for label, prefix in (("failure", "fail"), ("pass", "pass")):
+                    match = re.search(
+                        rf"\[Reference {label}\]\((fixtures/{prefix}[^/)]*/?)\)",
+                        references,
+                    )
+                    self.assertIsNotNone(match, f"Missing reference {label}")
+                    self.assertTrue(
+                        (description.parent / match.group(1) / "expected.json").is_file(),
+                        f"Reference {label} has no expected.json",
+                    )
                 for target in re.findall(r"\]\(([^)]+)\)", text):
                     if target.startswith(("https:", "http:", "#", "mailto:")):
                         continue

@@ -5,8 +5,13 @@ import re
 
 def scoring_requirement(document, label):
     scoring = document.split("## Scoring", 1)[-1].split("\n## ", 1)[0]
-    match = re.search(rf"^- \*\*{label}\.\*\*\s*(.+)$", scoring, re.MULTILINE | re.IGNORECASE)
-    return re.sub(r"\*\*|`", "", match.group(1)) if match else ""
+    match = re.search(
+        rf"^- \*\*{re.escape(label)}\.\*\*[ \t]*(.+(?:\n[ \t]{{2,}}[^\n]+)*)",
+        scoring, re.MULTILINE | re.IGNORECASE,
+    )
+    if not match:
+        return ""
+    return re.sub(r"\*\*|`", "", " ".join(line.strip() for line in match.group(1).splitlines()))
 
 
 def describe_check(stage, check):

@@ -56,11 +56,14 @@ def capture_source(worker, *, include_lockfile=False):
     return json.loads(docker("exec", *options, worker, "python", "-c", CAPTURE_SOURCE, timeout=30).stdout)
 
 
-def sample_document_base(commit, sample_id):
+def sample_document_base(sample_id):
     """Link sample notes only when this commit is available from the configured remote."""
-    if not commit:
-        return ""
     root = HERE.parents[2]
+    revision = os.environ.get("ANTA_BENCHMARK_REVISION")
+    if not revision:
+        revision = json.loads(os.environ.get("ANTA_BENCHMARK_RUNNER", "{}")).get("runner_commit")
+    if not revision:
+        revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     remote = subprocess.run(["git", "remote", "get-url", "origin"], cwd=root,
                             capture_output=True, text=True, check=False)
     if remote.returncode:
@@ -76,11 +79,11 @@ def sample_document_base(commit, sample_id):
     path = path.removesuffix(".git").strip("/")
     if len(path.split("/")) != 2:
         return ""
-    published = subprocess.run(["git", "branch", "-r", "--contains", commit], cwd=root,
+    published = subprocess.run(["git", "branch", "-r", "--contains", revision], cwd=root,
                                capture_output=True, text=True, check=False)
     if published.returncode or not any(line.strip().startswith("origin/") for line in published.stdout.splitlines()):
         return ""
-    return f"https://github.com/{path}/tree/{commit}/benchmarks/agent-usage/samples/{sample_id}/"
+    return f"https://github.com/{path}/tree/{revision}/benchmarks/agent-usage/samples/{sample_id}/"
 
 
 def verify(worker, sample_id, sample_input=None, baseline=None, *, context_level=0, build_preview=True):
@@ -155,8 +158,7 @@ def verify(worker, sample_id, sample_input=None, baseline=None, *, context_level
         outcome["removed_files"] = removed
     document_path = SAMPLES / sample_id / "README.md"
     sample_document = document_path.read_text() if document_path.is_file() else ""
-    commit = (os.environ.get("ANTA_BENCHMARK_REVISION") or load_manifest()["anta_commit"]) if sample_document else ""
-    document_base = sample_document_base(commit, sample_id)
+    document_base = sample_document_base(sample_id) if sample_document else ""
     outcome["failure_explanations"] = explain_grade(outcome, sample_document)
     origin = os.environ.get("ANTA_PREVIEW_ORIGIN", "http://127.0.0.1:18765").rstrip("/")
     outcome["source_url"] = f"{origin}/{worker}/source/"
