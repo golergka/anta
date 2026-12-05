@@ -26,11 +26,12 @@ Use the [calibrated cohorts](runner/README.md#run-the-calibrated-cohorts) to run
 
 ## Reference runs and current coverage
 
-The [library experiment journal](calibration/library-experiment-journal.md)
-links the reference runs for the current sample set. The regular reference
-covers 100 samples. The install and migration reference covers seven samples.
-Each run records its package, grader revision, and shared instruction in Inspect.
-Use the same sample set, grader revision, and shared instruction to compare runs.
+The [December 4 reference runs](calibration/baseline-preflight.md#december-4-reference-runs)
+cover 100 regular samples and seven install and migration samples. Inspect
+records the package, grader revision, and shared instruction for each run.
+Use the same sample set, grader revision, and shared instruction to compare
+runs. The [library experiment journal](calibration/library-experiment-journal.md)
+links earlier reference runs and their candidate experiments.
 
 The [historical baseline](calibration/baseline-preflight.md#completed-baseline)
 covers 148 regular samples and five install and migration samples. It predates

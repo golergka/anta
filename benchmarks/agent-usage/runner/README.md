@@ -355,7 +355,8 @@ The controller, proxy, and workers use one image. It contains the locked depende
 Workers use Chromium Headless Shell for browser grading.
 Workers share those image layers. The runner mounts the prepared Anta package and source snapshot read-only.
 During preparation, npm records the local Anta tarball as a direct dependency in
-`package.json` and `package-lock.json`. npm updates both files offline.
+`package.json` and `package-lock.json`. The host can fetch registry metadata
+when the npm cache is empty.
 The runner copies both files into each worker and mounts the package in `node_modules`.
 The worker has no host checkout mount. The onboarding cohort uses the install setup above.
 Default tasks start with the empty app. Pass `-T cohort=existing-project` to run tasks that supply an app in `starter/src/`. The runner overlays that source before the agent starts. The runner copies grading scripts after the agent turn ends.
