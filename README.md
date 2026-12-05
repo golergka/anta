@@ -5,6 +5,10 @@ design tokens, declarative web components, and typed JSX wrappers. Use the same
 components in React, Preact via compat, plain HTML, and custom JSX runtimes via
 `configure()`.
 
+If an Anta import fails or a control does not respond, run
+`npm exec --offline -- anta-doctor --help` in your app.
+See the [setup checks](./docs/install-config.md#check-your-setup).
+
 ## License
 
 Anta is [MIT licensed](./LICENSE.md), with one exception: the Antithesis theme

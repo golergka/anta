@@ -5,6 +5,10 @@ changes are not listed.
 
 ## Unreleased
 
+### Added
+
+- Run [`anta-doctor`](/install/#check-your-setup) to check installed import paths and browser element registration.
+
 ### Fixed
 
 - Browser JSX imports register the custom elements that each component renders. Load styles separately through `bundle.css` or granular stylesheet imports.

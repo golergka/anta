@@ -34,6 +34,28 @@ In a browser build, JSX components imported from `@antadesign/anta` register
 their custom elements when they render. Include `@antadesign/anta/bundle.css`
 for the default styles, or use the granular styles.
 
+### Check your setup
+
+Pass Anta import paths from the same browser entry to the installed command.
+It checks whether the files exist and reports common conflicts between import
+routes.
+
+```sh
+npm exec --offline -- anta-doctor @antadesign/anta/bundle @antadesign/anta/bundle.css
+```
+
+If an Anta control does not respond, open the affected view in the browser. Run
+the following command and paste its output into DevTools Console.
+
+```sh
+npm exec --offline -- anta-doctor --browser
+```
+
+The browser check reports unregistered Anta elements in the current document.
+It also checks for a shared style token on the first Anta element.
+For renderer errors, see [React](#react), [Preact with compat](#preact-with-compat),
+or [Preact without compat](#preact-without-compat).
+
 ### Granular usage (advanced)
 
 Use granular imports to choose which browser elements and styles your app loads,
