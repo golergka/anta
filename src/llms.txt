@@ -1,0 +1,39 @@
+# Anta
+
+> Anta provides UI components, styles, and design tokens for React, Preact, and HTML.
+
+This guide links to the documentation for the installed version of Anta.
+The links work offline from this directory.
+
+## Import components
+
+For a browser app with the full bundle, load the stylesheet once and import
+components from the bundle.
+
+```tsx
+import '@antadesign/anta/bundle.css'
+import { Button, Card } from '@antadesign/anta/bundle'
+
+<Card header="Deployment" subtitle="All checks passed">
+  <Button href="/history" label="View history" />
+</Card>
+```
+
+- [Install and configure](../docs/install-config.md): Setup for server rendering, Preact, and individual imports.
+- [Component index](../docs/index.md): Every component and its usage guide.
+
+## Choose a component
+
+- [Card](../docs/components/card.md): Group a heading, subtitle, body, and actions. A footer action can sit outside a scrolling body.
+- [Panel](../docs/components/panel.md): Scroll content within its parent or maximize to the viewport while preserving child state.
+- [Tabs](../docs/components/tabs.md): Switch views with keyboard navigation. Pass options with values and render each view in its panel.
+- [Expander](../docs/components/expander.md): Reveal content on demand. Put independent header controls in `actions`.
+- [Slider](../docs/components/slider.md): Edit a value or range. Use `onValueChange` for live edits and `onValueCommit` when the user finishes an edit.
+- [Input](../docs/components/input.md): Label a field and show validation feedback. Read live text from `onValueChange={(_, { value }) => …}`.
+- [InputTime](../docs/components/input-time.md): Show an accessible segmented time field. Incomplete edits report an empty value.
+- [Banner](../docs/components/banner.md): Show an inline notice with optional actions and dismissal.
+- [Toaster](../docs/components/toaster.md): Mount one viewport notification region and call `Toaster.manager.add(() => 'Saved')` to add a notice.
+- [Tag](../docs/components/tag.md): Show a status badge, count, or chip. Use `tone="success"` for a successful result.
+- [Avatar](../docs/components/avatar.md): Show a profile image or generate initials from a name.
+- [Button](../docs/components/button.md): Run an action or pass `href` for navigation.
+- [Tooltip](../docs/components/tooltip.md): Describe a focusable control on hover and keyboard focus.

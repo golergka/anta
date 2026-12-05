@@ -5,8 +5,8 @@ design tokens, declarative web components, and typed JSX wrappers. Use the same
 components in React, Preact via compat, plain HTML, and custom JSX runtimes via
 `configure()`.
 
-Start with the [installed component guide](./llms.txt) to find a component and
-its version-matched documentation offline.
+Open `dist/llms.txt` in the installed package for a quick component guide.
+See the [documentation index](./docs/index.md) for the full list of guides.
 
 ## License
 
@@ -31,7 +31,7 @@ Append this section to your application's agent instruction file, such as
 ```md
 ## Anta
 
-Before Anta UI work, read `node_modules/@antadesign/anta/llms.txt` and the
+Before Anta UI work, read `node_modules/@antadesign/anta/dist/llms.txt` and the
 pages relevant to the task.
 Verify component names, imports, props, and event signatures against the
 installed documentation and TypeScript declarations. Do not infer Anta APIs

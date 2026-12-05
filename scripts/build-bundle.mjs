@@ -1,3 +1,6 @@
+/** Build the full browser bundle and copy its offline component guide. */
+
+import { copyFile } from 'node:fs/promises'
 import { build } from 'esbuild'
 
 await build({
@@ -11,3 +14,5 @@ await build({
   jsxImportSource: '@antadesign/anta',
   external: ['react'],
 })
+
+await copyFile(new URL('../src/llms.txt', import.meta.url), new URL('../dist/llms.txt', import.meta.url))

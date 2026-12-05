@@ -1,7 +1,7 @@
 {
   "name": "@antadesign/anta",
   "version": "0.3.39",
-  "description": "UI components and design tokens for React, Preact, and HTML. The installed llms.txt links to the component guides.",
+  "description": "UI components and design tokens for React, Preact, and HTML. Find the installed component guides in dist/llms.txt.",
   "license": "SEE LICENSE IN LICENSE.md",
   "type": "module",
   "main": "dist/index.js",
@@ -9,7 +9,6 @@
   "files": [
     "dist",
     "docs",
-    "llms.txt",
     "NOTICES.md",
     "theme-antithesis-license.md"
   ],
