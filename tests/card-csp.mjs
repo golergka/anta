@@ -20,7 +20,7 @@ const nodeFactory = `const node = props => React.createElement(Card, {
   header: 'Heading', footer: props.href != null ? 'Footer' : [React.createElement('button', {key: 1}, 'First'), React.createElement('button', {key: 2}, 'Second')],
   ...props,
 }, 'children' in props ? props.children : React.createElement('div', null, 'Body'))`
-const regionFixture = `function RequestCard() {
+const regionFixture = `function RequestCard({ wrapActions = false }) {
   const [refreshed, setRefreshed] = React.useState(false)
   const [saved, setSaved] = React.useState(false)
   const h = React.createElement
@@ -28,6 +28,7 @@ const regionFixture = `function RequestCard() {
     h(CardHeader, {
       subtitle: 'Requests per second',
       actions: h('button', { type: 'button', onClick: () => setRefreshed(true) }, 'Refresh'),
+      wrapActions,
     }, h('h2', null, 'Service health')),
     h(CardBody, { scroll: true, className: 'request-history', role: 'region', 'aria-label': 'Request history', tabIndex: 0 },
       Array.from({ length: 16 }, (_, index) => h('p', { key: index }, 'Request ' + (index + 1)))),
@@ -80,7 +81,7 @@ before(async () => {
             ${react ? "root ??= createRoot(document.querySelector('#mount')); root.render(element)" : "render(element, document.querySelector('#mount'))"}
           }
           window.renderCard = props => mount(node(props))
-          window.renderRequestCard = () => mount(React.createElement(RequestCard))
+          window.renderRequestCard = (wrapActions = false) => mount(React.createElement(RequestCard, { wrapActions }))
           window.hydrateCard = props => {
             ${react ? "root = hydrateRoot(document.querySelector('#mount'), node(props))" : "hydrate(node(props), document.querySelector('#mount'))"}
           }
@@ -295,6 +296,33 @@ for (const engine of engines) {
       await card.getByText('History refreshed', { exact: true }).waitFor()
       await save.click()
       await card.getByText('Report saved', { exact: true }).waitFor()
+    })
+    test.fast(`${engine.name()}: ${framework} CardHeader wraps actions below the subtitle in a narrow card`, async t => {
+      const page = await pageFor(t, engine)
+      await page.evaluate(framework => import(`/${framework}.js`), framework)
+      await page.evaluate(() => window.renderRequestCard(true))
+      const card = page.locator('a-card')
+      const heading = card.locator('a-card-title')
+      const subtitle = heading.getByText('Requests per second', { exact: true })
+      const refresh = card.getByRole('button', { name: 'Refresh' })
+      await refresh.waitFor()
+      assert.equal(await heading.getByRole('heading', { name: 'Service health' }).count(), 1)
+      const [wideHeading, wideAction] = await Promise.all([heading.boundingBox(), refresh.boundingBox()])
+      assert.ok(wideHeading && wideAction)
+      assert.ok(wideAction.x >= wideHeading.x + wideHeading.width - 1)
+      assert.ok(wideAction.y < wideHeading.y + wideHeading.height)
+
+      await refresh.focus()
+      await card.evaluate(card => card.classList.add('narrow'))
+      const [narrowSubtitle, narrowAction, narrowCard] = await Promise.all(
+        [subtitle, refresh, card].map(locator => locator.boundingBox()),
+      )
+      assert.ok(narrowSubtitle && narrowAction && narrowCard)
+      assert.ok(narrowAction.y >= narrowSubtitle.y + narrowSubtitle.height)
+      assert.ok(narrowAction.x + narrowAction.width <= narrowCard.x + narrowCard.width)
+      assert.equal(await refresh.evaluate(button => button === document.activeElement), true)
+      await page.keyboard.press('Enter')
+      await card.getByText('History refreshed', { exact: true }).waitFor()
     })
     test.fast(`${engine.name()}: ${framework} hydrates Card without layout or ownership changes`, async t => {
       const page = await pageFor(t, engine, 'granular', true)

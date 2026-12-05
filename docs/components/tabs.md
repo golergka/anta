@@ -257,9 +257,8 @@ Panels are optional. To render the selected content yourself, listen to
 ### Panel layout
 
 `Tabs` renders the strip followed by its panels as siblings, without a wrapper.
-`className`, `id`, `style`, and extra props apply to the strip. Keep the strip
-and its panels under the same parent so they can coordinate selection and
-accessible labels.
+`className`, `id`, `style`, and extra props apply to the strip. Panels use the
+nearest preceding strip under the same parent by default.
 
 The resulting structure is:
 
@@ -273,8 +272,33 @@ The resulting structure is:
 ```
 
 A horizontal strip and its panels stack in normal flow. For a vertical strip
-beside its panels, wrap `Tabs` in a flex row. To place content in a separate
-layout region, control `value` and render that content yourself.
+beside its panels, wrap `Tabs` in a flex row.
+
+To put the strip and panels in separate layout regions, set `id` on `Tabs`.
+Pass the same ID as `tabsId` on each panel. The strip and panels must share
+a document or shadow root. Each panel still uses its tab's `value`.
+
+```tsx
+<div className="settings-layout">
+  <nav>
+    <Tabs
+      id="settings"
+      defaultValue="account"
+      label="Settings"
+      options={[
+        { value: 'account', label: 'Account' },
+        { value: 'security', label: 'Security' },
+      ]}
+    />
+  </nav>
+  <section>
+    <TabPanel tabsId="settings" value="account"><AccountForm /></TabPanel>
+    <TabPanel tabsId="settings" value="security"><SecurityForm /></TabPanel>
+  </section>
+</div>
+```
+
+For raw markup, use the `tabs-id` attribute on `<a-tabpanel>`.
 
 ### Hiding an inactive panel
 
@@ -311,9 +335,6 @@ const [tab, setTab] = useState('summary')
 
 For expensive panels, track which values have been opened and mount each panel
 on its first visit. Keep it mounted afterward to preserve its state.
-
-The same controlled pattern lets you place the strip and selected content in
-separate layout regions. Render the content according to the current `value`.
 
 ## Controlled vs. uncontrolled
 
@@ -421,7 +442,7 @@ choose a different value. `onFocus` and `onBlur` report focus entering and leavi
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `children?` | ReactNode | — | Optional `<TabPanel value="…">` panels, one per tab value. Each is a self-managing `<a-tabpanel>` that shows itself when its `value` is the active tab. Omit them to use `Tabs` as a bare selectable strip. To place panels in a different layout region, or to unmount an inactive panel, drive selection with a controlled `value` and render the content yourself (see the docs). |
+| `children?` | ReactNode | — | Optional `<TabPanel value="…">` panels, one per tab value. Each is a self-managing `<a-tabpanel>` that shows itself when its `value` is the active tab. Omit them to use `Tabs` as a bare selectable strip. To place panels in a different layout region, pass its `tabsId` and this strip's matching `id`. To unmount an inactive panel, use a controlled `value` and render it conditionally. |
 | `defaultValue?` | string | — | Initial active value for the uncontrolled case. After first render `Tabs` owns selection itself. |
 | `disabled?` | boolean | — | Disable the whole strip. |
 | `fill?` | boolean | false | Makes horizontal tabs share the available inline space equally. |
@@ -465,6 +486,7 @@ choose a different value. `onFocus` and `onBlur` report focus entering and leavi
 |------|------|---------|-------------|
 | `value` | string | — | Pairs this panel with the tab (`options` entry) of the same `value`. |
 | `hideMode?` | 'display' \| 'visibility' | display | How this panel hides while inactive: `display` (default — removed from layout and the a11y tree) or `visibility` (keeps its layout box, to measure it or avoid reflow). Both stay mounted; to *not render* an inactive panel, render it conditionally off a controlled `value` (see the Tabs docs). |
+| `tabsId?` | string | — | ID of the Tabs strip in the same document or shadow root. An unresolved ID keeps the panel hidden. |
 
 ## Web Component
 

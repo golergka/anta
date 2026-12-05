@@ -242,6 +242,137 @@ test('TabPanel follows its own strip across sibling and nested Tabs and Steps', 
   assert.deepEqual(await active('#nested-tabs a-tabpanel'), ['Inner panel', 'Other panel'])
 })
 
+test('A separate TabPanel follows its named strip and exposes only the selected panel link', async t => {
+  const context = await browser.newContext()
+  t.after(() => context.close())
+  const page = await context.newPage()
+  await page.goto(origin)
+
+  const fixture = page.locator('#split-tabs')
+  const inbox = fixture.getByRole('tab', { name: 'Inbox', exact: true })
+  const saved = fixture.getByRole('tab', { name: 'Saved', exact: true })
+  const session = await context.newCDPSession(page)
+  const panelNames = async () => {
+    const { nodes } = await session.send('Accessibility.getFullAXTree')
+    return nodes.filter(node => !node.ignored && node.role.value === 'tabpanel').map(node => node.name.value)
+  }
+  const expectActive = async (label, tab) => {
+    const link = fixture.getByRole('link', { name: `${label} link`, exact: true })
+    await link.waitFor()
+    assert.equal(await fixture.getByRole('link').count(), 1)
+    assert.ok((await panelNames()).includes(label))
+    await tab.focus()
+    await page.keyboard.press('Tab')
+    assert.equal(await link.evaluate(element => element === document.activeElement), true)
+  }
+
+  await expectActive('Inbox', inbox)
+  await inbox.press('End')
+  await expectActive('Saved', saved)
+  await saved.press('Home')
+  await expectActive('Inbox', inbox)
+
+  const strip = fixture.locator('#split-strip')
+  await strip.evaluate(element => {
+    const list = document.createElement('a-tabs-list')
+    list.append(element.querySelector('a-tab[value="inbox"]'))
+    const nested = document.createElement('a-tabs')
+    nested.innerHTML = '<a-tab value="inbox">Unrelated inbox</a-tab>'
+    element.prepend(nested, list)
+  })
+  assert.ok((await panelNames()).includes('Inbox'))
+  assert.ok(!(await panelNames()).includes('Unrelated inbox'))
+
+  const list = strip.locator('a-tabs-list')
+  await list.evaluate(element => { element.innerHTML = '<a-tab value="inbox">Current inbox</a-tab>' })
+  assert.ok((await panelNames()).includes('Current inbox'))
+  await list.evaluate(element => {
+    element.firstElementChild.setAttribute('value', 'other')
+    element.insertAdjacentHTML('beforeend', '<a-tab value="temporary">Renamed inbox</a-tab>')
+  })
+  assert.ok(!(await panelNames()).includes('Current inbox'))
+  await list.evaluate(element => element.lastElementChild.setAttribute('value', 'inbox'))
+  assert.ok((await panelNames()).includes('Renamed inbox'))
+})
+
+test('Explicit TabPanel associations observe late targets in their own root and release shared observation', async t => {
+  const context = await browser.newContext()
+  t.after(() => context.close())
+  const page = await context.newPage()
+  await page.addInitScript(() => {
+    const Observer = window.MutationObserver
+    window.tabPanelObservers = { observing: 0, disconnected: 0 }
+    window.MutationObserver = class extends Observer {
+      observe(target, options) {
+        if (target instanceof ShadowRoot && options.attributeFilter?.includes('id')) {
+          this.tracksIds = true
+          tabPanelObservers.observing++
+        }
+        return super.observe(target, options)
+      }
+      disconnect() {
+        if (this.tracksIds) {
+          this.tracksIds = false
+          tabPanelObservers.disconnected++
+        }
+        return super.disconnect()
+      }
+    }
+  })
+  await page.goto(origin)
+  await page.locator('#split-strip').waitFor()
+
+  await page.evaluate(() => {
+    const host = document.createElement('div')
+    host.id = 'named-panels-host'
+    document.body.append(host)
+    const root = host.attachShadow({ mode: 'open' })
+    root.innerHTML = `
+      <section id="strips"></section>
+      <a-tabs default-state="inbox"><a-tab value="inbox">Neighbor</a-tab></a-tabs>
+      <a-tabpanel value="inbox" tabs-id="split-strip">First</a-tabpanel>
+      <a-tabpanel value="saved" tabs-id="split-strip">Second</a-tabpanel>`
+  })
+  const expectActive = async texts => {
+    await page.waitForFunction(expected => {
+      const root = document.querySelector('#named-panels-host').shadowRoot
+      const active = Array.from(root.querySelectorAll('a-tabpanel:state(active)'), panel => panel.textContent)
+      return JSON.stringify(active) === JSON.stringify(expected)
+    }, texts)
+  }
+  await expectActive([])
+  assert.deepEqual(await page.evaluate(() => tabPanelObservers), { observing: 1, disconnected: 0 })
+
+  const mountStrip = (id, value) => page.evaluate(({ id, value }) => {
+    const root = document.querySelector('#named-panels-host').shadowRoot
+    const strip = document.createElement('a-tabs')
+    strip.id = id
+    strip.setAttribute('state', value)
+    strip.innerHTML = '<a-tab value="inbox">Inbox</a-tab><a-tab value="saved">Saved</a-tab>'
+    root.querySelector('#strips').replaceChildren(strip)
+  }, { id, value })
+
+  await mountStrip('split-strip', 'inbox')
+  await expectActive(['First'])
+  await mountStrip('split-strip', 'saved')
+  await expectActive(['Second'])
+
+  await page.locator('#named-panels-host #split-strip').evaluate(strip => { strip.id = 'renamed-strip' })
+  await expectActive([])
+  await page.locator('#named-panels-host a-tabpanel').nth(1).evaluate(panel => panel.setAttribute('tabs-id', 'renamed-strip'))
+  await expectActive(['Second'])
+
+  const panels = page.locator('#named-panels-host a-tabpanel')
+  await panels.first().evaluate(panel => panel.setAttribute('tabs-id', ''))
+  await expectActive(['Second'])
+  await panels.first().evaluate(panel => panel.removeAttribute('tabs-id'))
+  await expectActive(['First', 'Second'])
+  await panels.first().evaluate(panel => panel.remove())
+  assert.deepEqual(await page.evaluate(() => tabPanelObservers), { observing: 1, disconnected: 0 })
+  await panels.first().evaluate(panel => panel.remove())
+  assert.deepEqual(await page.evaluate(() => tabPanelObservers), { observing: 1, disconnected: 1 })
+})
+
 test('Antune preserves strip fills and selected per-tab fills', async t => {
   const context = await browser.newContext()
   t.after(() => context.close())

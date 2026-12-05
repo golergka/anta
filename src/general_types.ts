@@ -1412,6 +1412,8 @@ export interface ATabpanelAttributes extends BaseAttributes {
   /** Pairs the panel with the tab of the same value. The element reads its
    *  `<a-tabs>` and shows itself when this is the active value. */
   value?: string
+  /** ID of an explicit `<a-tabs>` in the same document or shadow root. */
+  'tabs-id'?: string
   /** How the panel hides while inactive: omit for `display:none` (removed from
    *  layout + the a11y tree), or `'visibility'` to keep its layout box. The
    *  element toggles its own `:state(active)`; this only picks the hide style. */

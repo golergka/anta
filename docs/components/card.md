@@ -135,6 +135,9 @@ heading. The layout node sets the position of both items.
 `CardLayout` takes the same surface, media, and link props as `Card`.
 `CardHeader` places `actions` beside the heading. The subtitle appears below the heading.
 
+Set `wrapActions` on `CardHeader` to move the actions below the title region
+when the card is too narrow for both. The title and subtitle stay together.
+
 Set `scroll` on `CardBody` to scroll its content independently of the header and footer.
 Set a height limit on the body. Set `tabIndex={0}` to let keyboard users focus the body.
 Give the body an accessible name.
@@ -151,6 +154,7 @@ function BuildHistory({ builds, onRefresh }: BuildHistoryProps) {
   return (
     <CardLayout>
       <CardHeader
+        wrapActions
         subtitle={<Text size="small">Production deployments</Text>}
         actions={<Button label="Refresh" size="small" onClick={onRefresh} />}
       >

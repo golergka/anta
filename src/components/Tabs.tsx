@@ -87,8 +87,8 @@ export interface TabsProps extends Omit<BaseProps, "onChange"> {
   /** Optional `<TabPanel value="…">` panels, one per tab value. Each is a
    *  self-managing `<a-tabpanel>` that shows itself when its `value` is the active
    *  tab. Omit them to use `Tabs` as a bare selectable strip. To place panels in a
-   *  different layout region, or to unmount an inactive panel, drive selection with
-   *  a controlled `value` and render the content yourself (see the docs). */
+   *  different layout region, pass its `tabsId` and this strip's matching `id`.
+   *  To unmount an inactive panel, use a controlled `value` and render it conditionally. */
   children?: React.ReactNode
   /** The tabs, as a data array (the strip's single source). Each entry is a
    *  `TabOption` (`value`, `label` or `children`, `icon`, `iconTrailing`, `tone`,
@@ -170,7 +170,8 @@ export interface TabsProps extends Omit<BaseProps, "onChange"> {
  * it to a `TabPanel` to display content for the selected tab.
  *
  * The strip and panels render as siblings. `className`, `id`, `style`, and extra
- * props apply to the strip. Keep the strip and panels under the same parent.
+ * props apply to the strip. Panels use the preceding strip under the same parent
+ * by default. Set `tabsId` on a panel to pair it with this strip by `id`.
  * Horizontal tabs stack in normal flow. Use a flex container to place a
  * vertical strip beside its panels. Other children also render as siblings.
  *
@@ -428,9 +429,8 @@ export function useTabsStrip<Item extends TabListItem>({
   // so the `class` / `id` / `style` / `rest` above land on the strip, the one consistent
   // root. Arranging the strip relative to its panels is the consumer's job: a horizontal
   // strip stacks above the panels in normal flow; for a vertical strip beside them, wrap
-  // `<Tabs>` in your own flex container (see the docs). Panels find the strip as a sibling
-  // (`a-tabpanel` → preceding sibling), so keep them under one parent — or drive a
-  // controlled `value` when you split them into separate regions.
+  // `<Tabs>` in your own flex container (see the docs). Panels use the preceding
+  // sibling strip by default. A panel in another region can use the strip's id.
   // The inert end marker lets a panel skip a nested Tabs group when searching
   // backward for its own strip.
   return (
