@@ -8,8 +8,11 @@ changes are not listed.
 ### Added
 
 - [Avatar](/avatar/#initials) accepts `initials` to display a name's initials when there is no photo.
+- [Avatar](/avatar/#initials) accepts `initialsTone` to set the palette for initials.
+- [Panel](/panel/#surface) accepts `variant="surface"` for a padded region that grows with its content.
 - [Tag](/tag/#interactive-tags) accepts `onRemove` and `removeLabel` for a keyboard-focusable removal action.
 - [Tabs](/tabs/#close-tabs) supports named close controls and restores keyboard focus after the application removes a tab.
+- [Text](/text/#timestamps) accepts `dateTime` to render a native timestamp inside styled text.
 
 ### Fixed
 

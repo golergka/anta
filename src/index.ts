@@ -21,15 +21,17 @@
  *   close a view, set its `closeLabel` and remove it in `onClose`.
  * - Toaster shows temporary notifications. Mount `<Toaster />` once, then call
  *   `Toaster.manager.add(() => 'Saved')`. Use Banner for an inline status or alert.
- * - Card groups content with `header`, `subtitle`, and `footer`. Use Panel for
- *   a scroll container that can maximize while its children stay mounted.
+ * - Card groups content with `header`, `subtitle`, and `footer`. Panel can
+ *   maximize in place. Use `variant="surface"` for a padded settings region.
  * - Tag displays a status badge or filter chip. Pass `onRemove` for a remove button.
- * - Avatar displays a profile photo. Pass `initials` and `name` for an initials fallback.
+ * - Avatar displays a profile photo. Pass `initials` and `name` for an initials
+ *   fallback and `initialsTone` to tint it.
+ * - Text styles body text and metadata. Use `dateTime` for a native timestamp.
  * - Expander reveals a collapsible section. Use its `actions` for separate controls.
  *
  * @packageDocumentation
  */
-export { Avatar } from './components/Avatar' /** Profile image or generated figure. Pass `initials` to show letters from `name` when there is no photo. */
+export { Avatar } from './components/Avatar' /** Profile image or initials. Pass `initialsTone` to tint the initials and their background. */
 export type { AvatarProps } from './components/Avatar'
 export {
   resolveAvatar,
@@ -59,13 +61,13 @@ export { Progress } from './components/Progress'
 export type { ProgressProps } from './components/Progress'
 export { Loader } from './components/Loader'
 export type { LoaderProps } from './components/Loader'
-export { Text } from './components/Text' /** Typography for body text and metadata. Pair `truncate` with `expandable` to reveal clipped text. */
+export { Text } from './components/Text' /** Typography for body text and metadata. Pass `dateTime` for a native timestamp. */
 export type { TextProps, ExpandMode } from './components/Text'
 export { Box } from './components/Box'
 export type { BoxProps } from './components/Box'
 export { Capture } from './components/Capture'
 export type { CaptureProps } from './components/Capture'
-export { Panel } from './components/Panel' /** Scroll container that can maximize without remounting its children. Give its parent a defined height. */
+export { Panel } from './components/Panel' /** Scroll container that can maximize. Use `variant="surface"` for a content-sized settings region. */
 export type { PanelProps } from './components/Panel'
 export type { PanelState } from './general_types'
 export type {

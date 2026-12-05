@@ -89,6 +89,7 @@ export class AAvatarElement extends HTMLElementBase {
     const svg = tpl.content.firstElementChild
     if (svg) {
       svg.setAttribute('part', 'frame')
+      if (!resolved.figure) svg.querySelector('rect')?.setAttribute('part', 'initials-background')
       this.#setPicture(svg)
     }
   }

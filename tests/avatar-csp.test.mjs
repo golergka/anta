@@ -123,7 +123,7 @@ test('Avatar round changes and image/generated swaps retain their styling under 
 test('Avatar initials follow the name when the photo is removed', async t => {
   const page = await pageFor(t)
   const avatar = page.locator('a-avatar')
-  await renderAvatar(page, { name: 'Jamie Doe', initials: true, src: '/portrait.svg' })
+  await renderAvatar(page, { name: 'Jamie Doe', initials: true, initialsTone: 'brand', src: '/portrait.svg' })
   assert.equal(await avatar.locator('img').count(), 1)
   assert.equal(await avatar.locator('svg text').count(), 0)
   await renderAvatar(page, { name: 'Jamie Doe', initials: true })
@@ -133,6 +133,65 @@ test('Avatar initials follow the name when the photo is removed', async t => {
   assert.equal(await avatar.locator('svg text').textContent(), 'RL')
   await renderAvatar(page, { name: 'Robin Lee', initials: false })
   assert.equal(await avatar.locator('svg text').count(), 0)
+})
+
+test('Avatar initials tones follow the theme and keep the badge color under CSP', async t => {
+  const page = await pageFor(t)
+  const avatar = page.locator('a-avatar')
+  const options = { name: 'Jamie Doe', initials: true, badge: 'success', round: true, size: 30 }
+  const readColors = () => avatar.evaluate(host => {
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 1
+    const context = canvas.getContext('2d')
+    const sample = selector => {
+      context.clearRect(0, 0, 1, 1)
+      context.fillStyle = getComputedStyle(host.shadowRoot.querySelector(selector)).fill
+      context.fillRect(0, 0, 1, 1)
+      return Array.from(context.getImageData(0, 0, 1, 1).data).slice(0, 3)
+    }
+    return {
+      background: sample('svg rect'),
+      ink: sample('svg text'),
+      badge: getComputedStyle(host.shadowRoot.querySelector('[part="badge"]')).backgroundColor,
+    }
+  })
+  const luminance = rgb => rgb.map(value => {
+    const channel = value / 255
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+  }).reduce((value, channel, index) => value + channel * [0.2126, 0.7152, 0.0722][index], 0)
+
+  for (const dark of [false, true]) {
+    await page.evaluate(dark => document.documentElement.classList.toggle('dark', dark), dark)
+    await renderAvatar(page, options)
+    const generated = await readColors()
+    const themed = []
+    for (const initialsTone of ['brand', '#7c3aed']) {
+      await renderAvatar(page, { ...options, initialsTone })
+      assert.equal(await avatar.getAttribute('initials-tone'), initialsTone)
+      assert.equal(await avatar.getAttribute('role'), 'img')
+      assert.equal(await avatar.getAttribute('aria-label'), 'Jamie Doe')
+      assert.equal(await avatar.locator('svg text').textContent(), 'JD')
+      const colors = await readColors()
+      themed.push(colors)
+      assert.notDeepEqual(colors.background, generated.background)
+      assert.equal(colors.badge, generated.badge)
+      const background = luminance(colors.background)
+      const ink = luminance(colors.ink)
+      assert.equal(ink > background, dark)
+      assert.ok((Math.max(ink, background) + 0.05) / (Math.min(ink, background) + 0.05) >= 4.5)
+    }
+    assert.notDeepEqual(themed[0].background, themed[1].background)
+    for (const [red, green, blue] of [themed[1].background, themed[1].ink]) {
+      assert.ok(blue > red && red > green, 'the custom colors must retain the violet hue')
+    }
+    await renderAvatar(page, options)
+    assert.deepEqual(await readColors(), generated)
+  }
+
+  await renderAvatar(page, { name: 'Jamie Doe', seed: 'octocat' })
+  const figure = await avatar.locator('svg').evaluate(svg => svg.outerHTML)
+  await renderAvatar(page, { name: 'Jamie Doe', seed: 'octocat', initialsTone: 'brand' })
+  assert.equal(await avatar.locator('svg').evaluate(svg => svg.outerHTML), figure)
 })
 
 test('Avatar badge visibility, placement, and cutout follow the badge attribute under CSP', async t => {

@@ -6,6 +6,7 @@
     --avatar-size: 44px;
     --avatar-radius: 22%;
     --avatar-placeholder-bg: var(--bg-3);
+    --avatar-initials-tone-source: var(--anta-seed-neutral);
 
     /* The dot is sized as a fraction of the frame, resolved to a length so the
        cutout radius below is a single unit — calc() may not mix % with px in a
@@ -48,6 +49,35 @@
 
   a-avatar::part(image) {
     object-fit: cover;
+  }
+
+  a-avatar[initials-tone]:not([initials-tone=""]) {
+    --avatar-initials-background: light-dark(
+      oklch(from var(--avatar-initials-tone-source) 0.93 calc(c * 0.35) h),
+      oklch(from var(--avatar-initials-tone-source) 0.26 calc(c * 0.35) h)
+    );
+    --avatar-initials-color: light-dark(
+      oklch(from var(--avatar-initials-tone-source) 0.38 calc(c * 0.65) h),
+      oklch(from var(--avatar-initials-tone-source) 0.88 calc(c * 0.38) h)
+    );
+  }
+
+  a-avatar[initials-tone]:not([initials-tone=""])::part(initials-background) {
+    fill: var(--avatar-initials-background);
+  }
+
+  a-avatar[initials-tone="brand"] { --avatar-initials-tone-source: var(--anta-seed-brand); }
+  a-avatar[initials-tone="info"] { --avatar-initials-tone-source: var(--anta-seed-info); }
+  a-avatar[initials-tone="success"] { --avatar-initials-tone-source: var(--anta-seed-success); }
+  a-avatar[initials-tone="warning"] { --avatar-initials-tone-source: var(--anta-seed-warning); }
+  a-avatar[initials-tone="critical"] { --avatar-initials-tone-source: var(--anta-seed-critical); }
+
+  @supports (color: attr(initials-tone type(<color>), transparent)) {
+    a-avatar[initials-tone]:not(
+        [initials-tone=""], [initials-tone="neutral"], [initials-tone="brand"], [initials-tone="info"],
+        [initials-tone="success"], [initials-tone="warning"], [initials-tone="critical"]) {
+      --avatar-initials-tone-source: attr(initials-tone type(<color>), var(--anta-seed-neutral));
+    }
   }
 
   a-avatar::part(badge) {

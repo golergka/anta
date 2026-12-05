@@ -1,6 +1,5 @@
 ---
 title: Text
-author: "Vehbi Karaagac"
 nav:
   icon: text-initial
   group: content
@@ -58,6 +57,23 @@ export default function Demo() {
     </>
   )
 }
+```
+
+## Timestamps
+
+Use `dateTime` to give a visible timestamp a machine-readable value.
+Use `inline` to keep the timestamp on the same line as surrounding text.
+
+<Preview>
+  <Text inline priority="tertiary" dateTime="2026-06-12T09:30:00Z">09:30 UTC</Text>
+</Preview>
+
+```tsx folded
+import { Text } from '@antadesign/anta'
+
+<Text inline priority="tertiary" dateTime="2026-06-12T09:30:00Z">
+  09:30 UTC
+</Text>
 ```
 
 ## Truncation and expansion

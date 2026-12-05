@@ -35,6 +35,9 @@ export type TextProps = BaseProps & {
   size?: 'small' | 'medium' | 'large'
   /** Lets Text sit within a line as an inline block. */
   inline?: boolean
+  /** Renders the children in a native `<time>` element with this `datetime` value.
+   * Pass the visible timestamp as children. */
+  dateTime?: string
   /** Adds an ellipsis at the line limit. `true` limits text to one line,
    *  a positive integer sets the line count, and `false` or numbers below `1`
    *  disable truncation. Clipped text shows a tooltip when expansion is off.
@@ -84,7 +87,7 @@ function ExpandableText({ attributes, children, expandableInert }: { attributes:
  * <Text truncate={3} expandable>A long description that the reader can expand.</Text>
  * ```
  */
-export const Text = ({ priority, tone, size, inline, truncate, expandable, collapsible, expandableInert, className, style, children, ...rest }: TextProps) => {
+export const Text = ({ priority, tone, size, inline, dateTime, truncate, expandable, collapsible, expandableInert, className, style, children, ...rest }: TextProps) => {
   const lineCount = lineClamp(truncate)
   const toneAttr = neutralToneAttr(tone)
   // A custom (non-named) tone writes --text-tone-source inline for the element's
@@ -103,10 +106,11 @@ export const Text = ({ priority, tone, size, inline, truncate, expandable, colla
     collapsible: canExpand && collapsible ? '' : undefined,
     class: className, style: computedStyle as React.CSSProperties, ...rest,
   }
-  if (canExpand) return <ExpandableText attributes={attributes} expandableInert={expandableInert}>{children}</ExpandableText>
+  const content = dateTime == null ? children : <time dateTime={dateTime}>{children}</time>
+  if (canExpand) return <ExpandableText attributes={attributes} expandableInert={expandableInert}>{content}</ExpandableText>
   return (
     <a-text {...attributes}>
-      {children}
+      {content}
       {lineCount != null && !canExpand && (
         <Tooltip truncatedOnly data-anta-text-tooltip="" />
       )}
