@@ -53,6 +53,10 @@ export { Box } from './components/Box'
 export type { BoxProps } from './components/Box'
 export { Capture } from './components/Capture'
 export type { CaptureProps } from './components/Capture'
+/**
+ * Panel is a scroll container that can maximize to the viewport and restore without remounting its content.
+ * @see [Panel guide](../docs/components/panel.md)
+ */
 export { Panel } from './components/Panel'
 export type { PanelProps } from './components/Panel'
 export type { PanelState } from './general_types'
@@ -81,6 +85,11 @@ export type {
 } from './box-types'
 export { Title } from './components/Title'
 export type { TitleProps } from './components/Title'
+/**
+ * Tag displays status badges, counts, and filter chips.
+ * For a removable chip, give the Button inside the Tag an accessible name and handle removal in your app.
+ * @see [Tag guide](../docs/components/tag.md#interactive-tags)
+ */
 export { Tag } from './components/Tag'
 export type { TagProps } from './components/Tag'
 export { Icon } from './components/Icon'
@@ -201,6 +210,10 @@ export type {
   SelectFacetedChangeAttrs,
   SelectFacetedTriggerState,
 } from './components/SelectFaceted'
+/**
+ * Tabs switches between related views. For tabbed content, pair each option with a TabPanel that has the same `value`.
+ * @see [Tabs guide](../docs/components/tabs.md#panels)
+ */
 export { Tabs } from './components/Tabs'
 export type { TabsProps, TabOption, TabsChangeAttrs } from './components/Tabs'
 export { Steps } from './components/Steps'
@@ -213,14 +226,35 @@ export type {
   StepState,
   StepTone,
 } from './components/Steps'
+/**
+ * TabPanel displays content for the matching active tab in Tabs.
+ * @see [Tabs guide](../docs/components/tabs.md#panels)
+ */
 export { TabPanel } from './components/TabPanel'
 export type { TabPanelProps } from './components/TabPanel'
 export { Dialog } from './components/Dialog'
 export type { DialogProps } from './components/Dialog'
+/**
+ * Card groups related content. It can display a header, subtitle, body, and footer.
+ * Pass a custom `header` node to put a control beside the title.
+ * @see [Card guide](../docs/components/card.md#header-controls)
+ */
 export { Card } from './components/Card'
 export type { CardProps } from './components/Card'
+/**
+ * Alert and status notices use Banner, which can display actions and a dismiss control.
+ * Use `role="alert"` for urgent messages.
+ * With `dismissed` set, `onDismiss` reports a request. Update `dismissed` to hide the Banner.
+ * @see [Banner guide](../docs/components/banner.md#controlled-vs-uncontrolled)
+ */
 export { Banner } from './components/Banner'
 export type { BannerProps } from './components/Banner'
+/**
+ * Toaster displays temporary toast notifications. Use `Toaster.manager.add` to show a toast.
+ * The timer pauses while the pointer is over the toast or focus is inside it.
+ * Use `createToaster` for a separate notification store.
+ * @see [Toaster guide](../docs/components/toaster.md#timing-and-dismissal)
+ */
 export { Toaster, createToaster } from './components/Toaster'
 export type {
   ToasterProps,
