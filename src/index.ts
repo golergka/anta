@@ -15,6 +15,16 @@
  * import '@antadesign/anta/elements'
  * ```
  *
+ * Choose components by the interaction:
+ * - Tabs and TabPanel switch views. Pass `options` with unique `value` fields.
+ *   For controlled selection, update `value` in `onStateChange`.
+ * - Toaster shows temporary notifications. Mount `<Toaster />` once, then call
+ *   `Toaster.manager.add(() => 'Saved')`. Use Banner for an inline status or alert.
+ * - Card groups content with `header`, `subtitle`, and `footer`. Use Panel for
+ *   a scroll container that can maximize while its children stay mounted.
+ * - Tag displays a status badge or filter chip. Expander reveals a collapsible
+ *   section. For an action inside its header, see the Expander actions guide.
+ *
  * @packageDocumentation
  */
 export { Avatar } from './components/Avatar' /** Profile image or generated figure. For initials from `name`, see `../docs/components/avatar.md#initials`. */
@@ -53,7 +63,7 @@ export { Box } from './components/Box'
 export type { BoxProps } from './components/Box'
 export { Capture } from './components/Capture'
 export type { CaptureProps } from './components/Capture'
-export { Panel } from './components/Panel'
+export { Panel } from './components/Panel' /** Scroll container that can maximize without remounting its children. Give its parent a defined height. */
 export type { PanelProps } from './components/Panel'
 export type { PanelState } from './general_types'
 export type {
@@ -81,11 +91,11 @@ export type {
 } from './box-types'
 export { Title } from './components/Title'
 export type { TitleProps } from './components/Title'
-export { Tag } from './components/Tag'
+export { Tag } from './components/Tag' /** Status badge, count, or filter chip. Use `label` for a status and a labeled Button to remove a chip. */
 export type { TagProps } from './components/Tag'
 export { Icon } from './components/Icon'
 export type { IconProps } from './components/Icon'
-export { Button } from './components/Button'
+export { Button } from './components/Button' /** Action button or link with `href`. Use `tone="critical"` for destructive actions. */
 export type {
   ButtonProps,
   BaseButtonProps,
@@ -131,9 +141,9 @@ export { MenuGroup } from './components/MenuGroup'
 export type { MenuGroupProps } from './components/MenuGroup'
 export { Expander } from './components/Expander' /** Collapse and expand content with this disclosure. Pair `open` with `onStateChange` for controlled state. */
 export type { ExpanderProps } from './components/Expander'
-export { Input } from './components/Input'
+export { Input } from './components/Input' /** Text field with a `label`. Pass `multiline` for a textarea or `rows` for a fixed row count. */
 export type { InputProps, InputChangeAttrs, InputFormValue } from './components/Input'
-export { Slider } from './components/Slider'
+export { Slider } from './components/Slider' /** Slider for a numeric value or range. Use `onValueChange` for updates and `onValueCommit` for committed edits. */
 export type { SliderProps, SliderMarker, SliderChangeAttrs, SliderRangeValue, SliderValue } from './components/Slider'
 export { Calendar } from './components/Calendar'
 export type { CalendarProps, CalendarChangeAttrs } from './components/Calendar'
@@ -201,7 +211,7 @@ export type {
   SelectFacetedChangeAttrs,
   SelectFacetedTriggerState,
 } from './components/SelectFaceted'
-export { Tabs } from './components/Tabs'
+export { Tabs } from './components/Tabs' /** Tab strip from an `options` array. Use `onStateChange` to accept controlled selection. */
 export type { TabsProps, TabOption, TabsChangeAttrs } from './components/Tabs'
 export { Steps } from './components/Steps'
 export type {
@@ -213,15 +223,15 @@ export type {
   StepState,
   StepTone,
 } from './components/Steps'
-export { TabPanel } from './components/TabPanel'
+export { TabPanel } from './components/TabPanel' /** Content for the tab with the same `value`. */
 export type { TabPanelProps } from './components/TabPanel'
 export { Dialog } from './components/Dialog'
 export type { DialogProps } from './components/Dialog'
-export { Card } from './components/Card'
+export { Card } from './components/Card' /** Content surface with `header`, `subtitle`, and `footer`. See the Card guide for header controls. */
 export type { CardProps } from './components/Card'
-export { Banner } from './components/Banner' /** Alert or status notice. Use `role="alert"` for urgent announcements. */
+export { Banner } from './components/Banner' /** Inline Alert or status notice. Use `role="alert"` for urgent announcements and `dismissed` to control visibility. */
 export type { BannerProps } from './components/Banner'
-export { Toaster, createToaster } from './components/Toaster'
+export { Toaster, createToaster } from './components/Toaster' /** Toast notification region. Mount `<Toaster />` once and add messages with `Toaster.manager.add(() => 'Saved')`. */
 export type {
   ToasterProps,
   ToasterManager,
