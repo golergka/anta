@@ -217,6 +217,16 @@
     align-items: center;
     gap: 1ch;
   }
+  a-card-header[data-anta-wrap-actions] {
+    flex-wrap: wrap;
+  }
+  a-card-header[data-anta-wrap-actions] > a-card-title {
+    flex: 1 1 min(12rem, 100%);
+  }
+  a-card-header[data-anta-wrap-actions] > a-card-heading-actions {
+    flex-wrap: wrap;
+    max-inline-size: 100%;
+  }
   a-card-subtitle {
     display: block;
     font-size: var(--font-size-small);

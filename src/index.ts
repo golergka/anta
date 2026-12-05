@@ -17,13 +17,15 @@
  *
  * Choose components by the interaction:
  * - Tabs and TabPanel switch views. Pass `options` with unique `value` fields.
- *   For controlled selection, update `value` in `onStateChange`. To let users
- *   close a view, set its `closeLabel` and remove it in `onClose`.
+ *   Pass `value` and `onActivate` for controlled selection. Pass `tabsId`
+ *   to a panel in a separate layout region. Use `closeLabel` and `onClose`
+ *   for closable views.
  * - Render a conditional `<Toast onDismiss={hide}>…</Toast>` inside `Toaster`.
  *   Remove the toast in `onDismiss`. To use the store, call
  *   `Toaster.manager.add(() => 'Saved')`. Use Banner for an inline status or alert.
  * - Pass `header` and `subtitle` to Card. Use CardLayout with CardHeader for
- *   heading actions. Set `scroll` and `style.maxBlockSize` on CardBody.
+ *   heading actions. Set `wrapActions` on CardHeader for narrow cards.
+ *   Set `scroll` and `style.maxBlockSize` on CardBody.
  *   Use Panel to maximize a scroll container while its children stay mounted.
  * - Tag displays a status badge or filter chip. Pass `onRemove` for a remove button.
  * - Avatar displays a profile photo. Pass `initials` and `name` for an initials fallback.

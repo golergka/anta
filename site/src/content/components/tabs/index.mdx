@@ -362,9 +362,8 @@ Panels are optional. To render the selected content yourself, listen to
 <Disclosure title="Panel layout" id="jsx-vs-dom" level={3}>
 
 `Tabs` renders the strip followed by its panels as siblings, without a wrapper.
-`className`, `id`, `style`, and extra props apply to the strip. Keep the strip
-and its panels under the same parent so they can coordinate selection and
-accessible labels.
+`className`, `id`, `style`, and extra props apply to the strip. Panels use the
+nearest preceding strip under the same parent by default.
 
 The resulting structure is:
 
@@ -378,8 +377,33 @@ The resulting structure is:
 ```
 
 A horizontal strip and its panels stack in normal flow. For a vertical strip
-beside its panels, wrap `Tabs` in a flex row. To place content in a separate
-layout region, control `value` and render that content yourself.
+beside its panels, wrap `Tabs` in a flex row.
+
+To put the strip and panels in separate layout regions, set `id` on `Tabs`.
+Pass the same ID as `tabsId` on each panel. The strip and panels must share
+a document or shadow root. Each panel still uses its tab's `value`.
+
+```tsx folded
+<div className="settings-layout">
+  <nav>
+    <Tabs
+      id="settings"
+      defaultValue="account"
+      label="Settings"
+      options={[
+        { value: 'account', label: 'Account' },
+        { value: 'security', label: 'Security' },
+      ]}
+    />
+  </nav>
+  <section>
+    <TabPanel tabsId="settings" value="account"><AccountForm /></TabPanel>
+    <TabPanel tabsId="settings" value="security"><SecurityForm /></TabPanel>
+  </section>
+</div>
+```
+
+For raw markup, use the `tabs-id` attribute on `<a-tabpanel>`.
 
 </Disclosure>
 
@@ -418,9 +442,6 @@ const [tab, setTab] = useState('summary')
 
 For expensive panels, track which values have been opened and mount each panel
 on its first visit. Keep it mounted afterward to preserve its state.
-
-The same controlled pattern lets you place the strip and selected content in
-separate layout regions. Render the content according to the current `value`.
 
 </Disclosure>
 

@@ -160,11 +160,13 @@ export const Card = ({
  * Compose a card from explicit `CardHeader`, `CardBody`, and `CardFooter` regions.
  * Use this when you need custom heading markup, adjacent header actions, or a
  * scrolling body. Load the same styles as for Card.
+ * Set `wrapActions` on CardHeader to move actions below the subtitle when
+ * the card is narrow.
  *
  * @example
  * ```tsx
  * <CardLayout>
- *   <CardHeader subtitle={<Text>Revenue by week</Text>}>
+ *   <CardHeader subtitle={<Text>Revenue by week</Text>} actions={<Button label="Refresh" />} wrapActions>
  *     <Title level={2}>Sales</Title>
  *   </CardHeader>
  *   <CardBody scroll style={{ maxBlockSize: "16rem" }}><Chart /></CardBody>
@@ -180,26 +182,31 @@ export interface CardHeaderProps extends BaseProps {
   subtitle?: React.ReactNode
   /** Controls aligned beside the heading. */
   actions?: React.ReactNode
+  /** Let actions move below the heading and subtitle when they need more room. */
+  wrapActions?: boolean
 }
 
 /** Put a heading, subtitle, and optional actions at the top of a CardLayout. */
-export const CardHeader = ({ children, subtitle, actions, className, ...rest }: CardHeaderProps) => {
+export const CardHeader = ({ children, subtitle, actions, wrapActions, className, ...rest }: CardHeaderProps) => {
   const heading = typeof children === "string" || typeof children === "number"
     ? <Title level={4} font="sans-serif">{children}</Title> : children
   const supporting = typeof subtitle === "string" || typeof subtitle === "number"
     ? <a-card-subtitle>{subtitle}</a-card-subtitle> : subtitle
+  const actionGroup = present(actions) ? <a-card-heading-actions>{actions}</a-card-heading-actions> : null
+  const canWrap = wrapActions && actionGroup !== null
 
   return (
-    <a-card-header class={className} {...rest}>
+    <a-card-header class={className} {...rest} data-anta-wrap-actions={canWrap ? "" : undefined}>
       <a-card-title>
-        {present(actions) ? (
+        {actionGroup && !canWrap ? (
           <a-card-heading>
             {heading}
-            <a-card-heading-actions>{actions}</a-card-heading-actions>
+            {actionGroup}
           </a-card-heading>
         ) : heading}
         {supporting}
       </a-card-title>
+      {canWrap ? actionGroup : null}
     </a-card-header>
   )
 }

@@ -89,6 +89,16 @@ render(
     <ClosableTabs />
     <ClosableTabs controlled />
     <ActivatedTabs />
+    <section id="split-tabs">
+      <Tabs id="split-strip" defaultValue="inbox" options={[
+        { value: 'inbox', label: 'Inbox' },
+        { value: 'saved', label: 'Saved' },
+      ]} />
+      <div className="split-layout-region">
+        <TabPanel tabsId="split-strip" value="inbox"><a href="#inbox">Inbox link</a></TabPanel>
+        <TabPanel tabsId="split-strip" value="saved"><a href="#saved">Saved link</a></TabPanel>
+      </div>
+    </section>
     <section id="sibling-tabs">
       <Tabs defaultValue="first" options={[{ value: 'first', label: 'First' }, { value: 'next', label: 'Next' }]}>
         <TabPanel value="first">First panel</TabPanel>

@@ -7,6 +7,8 @@ changes are not listed.
 
 ### Added
 
+- [TabPanel](/tabs/#jsx-vs-dom) accepts `tabsId` to follow a tab strip in another layout region.
+- [CardHeader](/card/#compose-a-card-from-regions) accepts `wrapActions` to keep actions usable in narrow cards.
 - [Tabs](/tabs/#events) reports pointer and keyboard activation through `onActivate`, including reselecting the active tab.
 - [Button](/button/#focus-from-another-control) accepts `elementRef` and types the standard DOM handlers it forwards.
 - [Avatar](/avatar/#initials) accepts `initials` to display a name's initials when there is no photo.
