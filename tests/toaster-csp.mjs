@@ -22,7 +22,7 @@ const jsxAlias = consumerRoot ? {} : { '@antadesign/anta/jsx-runtime': resolve(s
 const preactCompat = consumerRoot ? 'preact/compat' : requireSite.resolve('preact/compat')
 const policy = "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'none'; img-src 'self' data:; object-src 'none'"
 const browsers = new Map(), assets = new Map(), renderers = new Map()
-const imports = `import {Toaster, createToaster, Banner, Card, Button, Input, configure} from '${consumerRoot ? base : source+'/index'}'`
+const imports = `import {Toaster, createToaster, toast, Banner, Card, Button, Input, configure} from '${consumerRoot ? base : source+'/index'}'`
 const factory = `
   let store = createToaster(); const e = React.createElement;
   const app = (useDefault=false) => e(React.Fragment, {},
@@ -69,7 +69,7 @@ before(async () => {
     const compiled=new Module(resolve(`tests/toaster-${framework}-server.cjs`));compiled._compile(result.outputFiles[0].text,compiled.id);renderers.set(framework,compiled.exports.render)
     save(framework,await compile({stdin:{contents:`import React from 'react';${imports};${factory};
       ${react?"import {createRoot,hydrateRoot} from 'react-dom/client'":"import {render,hydrate} from 'preact'"};
-      let root;window.recoverableErrors=[];window.store=store;window.manager=Toaster.manager;window.clicks=0;window.subscriptionCount=0;
+      let root;window.recoverableErrors=[];window.store=store;window.manager=Toaster.manager;window.notify=toast;window.clicks=0;window.subscriptionCount=0;
       for(const manager of [store,Toaster.manager]){const subscribe=manager.subscribe;manager.subscribe=callback=>{window.subscriptionCount++;const unsubscribe=subscribe(callback);return()=>{window.subscriptionCount--;unsubscribe()}}};
       window.mount=(hydration=false,useDefault=false)=>{
         configure(React.createElement,React.Fragment,React,{hydratingEvents:hydration});
@@ -305,7 +305,7 @@ for(const engine of engines) for(const mode of ['granular','bundle']){
     await page.evaluate(() => import('/React.js'))
     await page.evaluate(() => {
       mount(false, true)
-      window.directToastId = manager.add('Saved', { duration: Infinity })
+      window.directToastId = notify('Saved', { duration: Infinity })
     })
     const toast = page.locator('#toaster a-toast')
     await toast.getByText('Saved', { exact: true }).waitFor()

@@ -12,9 +12,10 @@ before(async () => {
   const bundled = await build({
     stdin: {
       contents: `
-        import { Button, configure } from '@antadesign/anta'
+        import { Alert, Button, configure } from '@antadesign/anta'
         configure((type, props) => ({ type, props }), undefined, {})
         globalThis.projectButton = props => Button({ label: 'Save', ...props })
+        globalThis.projectAlert = () => Alert({ message: 'Connection lost' })
       `,
       resolveDir: process.cwd(),
     },
@@ -69,4 +70,7 @@ test('automatic registration leaves application-defined buttons in charge', asyn
   })
   await cleanPage.locator('a-button').press('Enter')
   assert.equal(await cleanPage.evaluate(() => window.clicks), 1)
+  assert.equal(await cleanPage.evaluate(() => customElements.get('a-banner') === undefined), true)
+  await cleanPage.evaluate(() => { window.projectAlert() })
+  assert.equal(await cleanPage.evaluate(() => Boolean(customElements.get('a-banner'))), true)
 })

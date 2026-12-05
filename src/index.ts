@@ -19,7 +19,7 @@
  * - Tabs and TabPanel switch views. Pass `options` with unique `value` fields.
  *   For controlled selection, update `value` in `onStateChange`.
  * - Toaster shows temporary notifications. Mount `<Toaster />` once, then call
- *   `Toaster.manager.add('Saved')`. Use Banner for an inline status or alert.
+ *   `toast('Saved')`. Use Banner for inline status and Alert for urgent messages.
  * - Card groups content with `header`, `subtitle`, and `footer`. Use Panel for
  *   a scroll container that can maximize while its children stay mounted.
  * - Tag displays a status badge or filter chip. Expander reveals a collapsible
@@ -231,7 +231,10 @@ export { Card } from './components/Card' /** Content surface with `header`, `sub
 export type { CardProps } from './components/Card'
 export { Banner } from './components/Banner' /** Inline Alert or status notice. Use `role="alert"` for urgent announcements and `dismissed` to control visibility. */
 export type { BannerProps } from './components/Banner'
+export { Alert } from './components/Alert' /** Urgent inline notification with an alert role. */
+export type { AlertProps } from './components/Alert'
 export { Toaster, createToaster } from './components/Toaster' /** Toast notification region. Mount `<Toaster />` once and add messages with `Toaster.manager.add('Saved')`. */
+export { toast } from './components/Toaster' /** Show a temporary toast notification in the default Toaster region. */
 export type {
   ToasterProps,
   ToasterManager,

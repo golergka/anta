@@ -4,6 +4,13 @@ Use Banner for announcements, status changes, and notices that need an action.
 Its full-width surface keeps the message visible without opening a dialog.
 Add supporting content and actions, or let the reader dismiss the notice.
 
+For an urgent notice, import `Alert` from `@antadesign/anta`. It uses Banner's
+props and announces the message with `role="alert"`.
+
+```tsx
+<Alert tone="critical" message="Connection lost" />
+```
+
 ## Message and content
 
 Pass `message` for the notice and `children` for supporting information such as a

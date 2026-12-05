@@ -1,6 +1,13 @@
 import type { BaseProps } from "../general_types"
 import { useMemo, useSyncExternalStore } from "../jsx-runtime"
-import { createToaster, type Toaster as ToasterStore, type ToastEntry } from "../toaster"
+import {
+  createToaster,
+  type Toaster as ToasterStore,
+  type ToastContent,
+  type ToastEntry,
+  type ToastOptions,
+  type ToastRender,
+} from "../toaster"
 import { Banner } from "./Banner"
 import { useNativeEventProps } from "../native-event-props"
 import { nativeStateChange, isDOMNode } from "../anta_helpers"
@@ -126,6 +133,12 @@ export const Toaster = ToasterImpl as typeof ToasterImpl & {
   readonly manager: ToasterStore
 }
 Object.defineProperty(Toaster, "manager", { get: getDefaultStore, enumerable: true })
+
+/** Show a temporary notification in the default region. Mount a bare `<Toaster />`
+ *  once. Pass a render function if the content needs the generated toast id. */
+export function toast(content: ToastContent | ToastRender, options?: ToastOptions): string {
+  return getDefaultStore().add(content, options)
+}
 
 export { createToaster } from "../toaster"
 export type {

@@ -8,6 +8,7 @@ changes are not listed.
 ### Added
 
 - [Toaster](/toaster/) accepts content directly in `add` and `update`.
+- Use `toast` with the default [Toaster](/toaster/) region and `Alert` for urgent [inline feedback](/banner/).
 
 ### Fixed
 

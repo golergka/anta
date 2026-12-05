@@ -15,6 +15,7 @@ before(async () => {
         export { InputTime } from './src/components/InputTime';
         export { InputDate } from './src/components/InputDate';
         export { Banner } from './src/components/Banner';
+        export { Alert } from './src/components/Alert';
         export { Expander } from './src/components/Expander';
         export { Text } from './src/components/Text';
         export { Button } from './src/components/Button';
@@ -38,6 +39,18 @@ const h = (type, props, ...children) => {
   return typeof type === 'function' ? type(attributes) : { type, props: attributes }
 }
 const event = detail => ({ target: 'field', currentTarget: 'field', detail })
+
+test('Alert keeps Banner dismissal behavior and sets an assertive role', () => {
+  runtime.configure(h, Symbol.for('fragment'), {})
+  let dismissed = false
+  const alert = runtime.Alert({ message: 'Connection lost', dismissed: false, onDismiss: () => { dismissed = true } })
+  assert.equal(alert.type, 'a-banner')
+  assert.equal(alert.props.role, 'alert')
+  assert.equal(alert.props.state, 'open')
+  const target = {}
+  alert.props.onstatechange({ target, currentTarget: target, detail: { next: 'closed' } })
+  assert.equal(dismissed, true)
+})
 
 for (const browserShim of [false, true]) test(`Copy presets support state/memo-only runtimes (window shim: ${browserShim})`, () => {
   if (browserShim) globalThis.window = {}

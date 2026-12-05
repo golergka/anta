@@ -5,8 +5,9 @@ Show temporary notices in one of six viewport placements. Toast a `Banner`,
 and dismissal timing.
 
 Mount `Toaster` once in your application. To show feedback after an action,
-call `Toaster.manager.add('Saved')`. When an action inside a toast needs its
-generated id, pass a render function to `add`.
+call `toast('Saved')`. Import both from `@antadesign/anta`. When an action
+inside a toast needs its generated id, pass a render function to `toast`.
+Use the store directly if you mount a separate region with `createToaster()`.
 
 ```tsx title="ToasterDemo.tsx"
 import { useState } from 'preact/hooks'

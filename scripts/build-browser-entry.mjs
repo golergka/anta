@@ -5,6 +5,7 @@ import { access, mkdir, writeFile } from 'node:fs/promises'
 const menuItem = 'menu-item checkbox radio switch'
 const select = `input button ${menuItem} menu menu-group menu-separator tooltip`
 const registrations = {
+  Alert: 'banner button',
   Avatar: 'avatar',
   Banner: 'banner button',
   Box: 'box',
