@@ -229,8 +229,9 @@ export { TabPanel } from './components/TabPanel' /** Content for the tab with th
 export type { TabPanelProps } from './components/TabPanel'
 export { Dialog } from './components/Dialog'
 export type { DialogProps } from './components/Dialog'
-export { Card } from './components/Card' /** Content surface with `header`, `subtitle`, and `footer`. See the Card guide for header controls. */
-export type { CardProps } from './components/Card'
+export { Card } from './components/Card' /** Content surface with `header`, `subtitle`, and `footer`. */
+export { CardLayout, CardHeader, CardBody, CardFooter } from './components/Card' /** Explicit card regions for custom headings, actions, and a scrolling body. */
+export type { CardProps, CardLayoutProps, CardHeaderProps, CardBodyProps } from './components/Card'
 export { Banner } from './components/Banner' /** Inline Alert or status notice. Use `role="alert"` for urgent announcements and `dismissed` to control visibility. */
 export type { BannerProps } from './components/Banner'
 export { Toast } from './components/Toast' /** App-owned notification JSX. Render a conditional Toast inside Toaster and remove it in onDismiss. */

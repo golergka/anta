@@ -20,6 +20,22 @@ const nodeFactory = `const node = props => React.createElement(Card, {
   header: 'Heading', footer: props.href != null ? 'Footer' : [React.createElement('button', {key: 1}, 'First'), React.createElement('button', {key: 2}, 'Second')],
   ...props,
 }, 'children' in props ? props.children : React.createElement('div', null, 'Body'))`
+const regionFixture = `function RequestCard() {
+  const [refreshed, setRefreshed] = React.useState(false)
+  const [saved, setSaved] = React.useState(false)
+  const h = React.createElement
+  return h(CardLayout, { priority: 'secondary' },
+    h(CardHeader, {
+      subtitle: 'Requests per second',
+      actions: h('button', { type: 'button', onClick: () => setRefreshed(true) }, 'Refresh'),
+    }, h('h2', null, 'Service health')),
+    h(CardBody, { scroll: true, className: 'request-history', role: 'region', 'aria-label': 'Request history', tabIndex: 0 },
+      Array.from({ length: 16 }, (_, index) => h('p', { key: index }, 'Request ' + (index + 1)))),
+    h(CardFooter, null,
+      h('button', { type: 'button', onClick: () => setSaved(true) }, 'Save report'),
+      refreshed && h('output', null, 'History refreshed'),
+      saved && h('output', null, 'Report saved')))
+}`
 const serverProps = { href: '#server', role: 'article', 'data-owner': 'app' }
 
 before(async () => {
@@ -54,13 +70,17 @@ before(async () => {
         contents: `
           import React from 'react'
           import { Card } from '${source}/components/Card'
+          import { CardLayout, CardHeader, CardBody, CardFooter } from '${source}/index'
           import '${source}/elements/a-title.css'
           ${react ? "import { createRoot, hydrateRoot } from 'react-dom/client'" : "import { render, hydrate } from 'preact'"}
           ${nodeFactory}
+          ${regionFixture}
           ${react ? 'let root' : ''}
-          window.renderCard = props => {
-            ${react ? "root ??= createRoot(document.querySelector('#mount')); root.render(node(props))" : "render(node(props), document.querySelector('#mount'))"}
+          const mount = element => {
+            ${react ? "root ??= createRoot(document.querySelector('#mount')); root.render(element)" : "render(element, document.querySelector('#mount'))"}
           }
+          window.renderCard = props => mount(node(props))
+          window.renderRequestCard = () => mount(React.createElement(RequestCard))
           window.hydrateCard = props => {
             ${react ? "root = hydrateRoot(document.querySelector('#mount'), node(props))" : "hydrate(node(props), document.querySelector('#mount'))"}
           }
@@ -226,6 +246,56 @@ for (const engine of engines) {
     })
   }
   for (const framework of ['React', 'Preact']) {
+    test.fast(`${engine.name()}: ${framework} Card layout keeps header actions and footer outside the scrolling body`, async t => {
+      const page = await pageFor(t, engine)
+      await page.evaluate(framework => import(`/${framework}.js`), framework)
+      await page.evaluate(() => window.renderRequestCard())
+      const card = page.locator('a-card')
+      const header = card.locator('a-card-content > a-card-header')
+      const title = header.getByRole('heading', { name: 'Service health' })
+      const subtitle = header.getByText('Requests per second', { exact: true })
+      const refresh = header.getByRole('button', { name: 'Refresh' })
+      const body = card.getByRole('region', { name: 'Request history' })
+      const save = card.locator('a-card-content > a-card-footer').getByRole('button', { name: 'Save report' })
+      await title.waitFor()
+
+      const titleBranches = header.locator('a-card-title > *')
+      assert.equal(await titleBranches.count(), 2)
+      assert.equal(await titleBranches.first().getByRole('heading', { name: 'Service health' }).count(), 1)
+      assert.equal(await titleBranches.last().textContent(), 'Requests per second')
+      assert.equal(await body.evaluate(region => region.tabIndex), 0)
+      assert.equal(await body.getByRole('button').count(), 0)
+      const [titleBox, subtitleBox, refreshBox, saveBox] = await Promise.all(
+        [title, subtitle, refresh, save].map(locator => locator.boundingBox()),
+      )
+      assert.ok(titleBox && subtitleBox && refreshBox && saveBox, 'All card regions must be visible')
+      assert.ok(refreshBox.x > titleBox.x)
+      assert.ok(refreshBox.y < titleBox.y + titleBox.height && refreshBox.y + refreshBox.height > titleBox.y)
+      assert.ok(subtitleBox.y >= titleBox.y + titleBox.height - 1)
+
+      const lastRequest = body.getByText('Request 16', { exact: true })
+      assert.ok(await lastRequest.evaluate(row => {
+        const scroller = row.closest('a-card-body')
+        return row.getBoundingClientRect().top >= scroller.getBoundingClientRect().bottom
+      }))
+      const scroll = await body.evaluate(region => {
+        region.scrollTop = region.scrollHeight
+        return { offset: region.scrollTop, overflow: getComputedStyle(region).overflowY }
+      })
+      assert.equal(scroll.overflow, 'auto')
+      assert.ok(scroll.offset > 0)
+      assert.ok(await lastRequest.evaluate(row => {
+        const scroller = row.closest('a-card-body')
+        return row.getBoundingClientRect().bottom <= scroller.getBoundingClientRect().bottom + 1
+      }))
+      assert.deepEqual(await refresh.boundingBox(), refreshBox)
+      assert.deepEqual(await save.boundingBox(), saveBox)
+
+      await refresh.click()
+      await card.getByText('History refreshed', { exact: true }).waitFor()
+      await save.click()
+      await card.getByText('Report saved', { exact: true }).waitFor()
+    })
     test.fast(`${engine.name()}: ${framework} hydrates Card without layout or ownership changes`, async t => {
       const page = await pageFor(t, engine, 'granular', true)
       assert.equal(await page.locator('a-card > a[data-anta-card-link] > a-card-layout').count(),1)

@@ -14,3 +14,4 @@ h2,
 p { margin: 0; }
 a-card.override > a-card-content > a-card-header { padding-bottom: 8px; border-bottom: 1px solid red; }
 a-card.override > a-card-content > a-card-body { overflow: auto; }
+.request-history { max-block-size: 6rem; }

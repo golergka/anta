@@ -11,6 +11,7 @@ changes are not listed.
 - [Tag](/tag/#interactive-tags) accepts `onRemove` and `removeLabel` for a keyboard-focusable removal action.
 - [Tabs](/tabs/#close-tabs) supports named close controls and restores keyboard focus after the application removes a tab.
 - [Toaster](/toaster/) renders app-owned `Toast` children alongside its store entries.
+- [Card](/card/) has named layout regions for custom headings, header actions, and a scrolling body.
 
 ### Fixed
 
