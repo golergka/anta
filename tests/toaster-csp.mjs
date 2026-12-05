@@ -119,7 +119,15 @@ before(async () => {
       window.update=(id,kind)=>store.update(id,()=>kind==='node'?window.contentNode:e('strong',{},kind));
       window.projectEvents=()=>{
         configure(React.createElement,React.Fragment,{useMemo:f=>f(),useSyncExternalStore:(_s,get)=>get(),useState:()=>{throw Error('Unexpected event hook')},useLayoutEffect:()=>{throw Error('Unexpected event hook')}});
-        try { const tree=Toaster({toaster:store});const item=[tree.props.children].flat(Infinity).find(Boolean);const toast=item.type(item.props);return typeof toast.props.ondismiss }
+        try {
+          const projected=Toaster({toaster:store});
+          // The installed browser entry can return a VNode around the raw wrapper.
+          const tree=typeof projected.type==='function'?projected.type(projected.props):projected;
+          if(tree.type!=='a-toaster') throw Error('Expected a projected Toaster host');
+          const entry=[tree.props.children].flat(Infinity).find(Boolean);
+          const toast=entry.type(entry.props);
+          return typeof toast.props.ondismiss;
+        }
         finally {configure(React.createElement,React.Fragment,React)}
       };`,resolveDir},outfile:`${framework}.js`,format:'esm',jsx:'automatic',jsxImportSource:'@antadesign/anta',define:{'process.env.NODE_ENV':'"production"'},
       alias:{...alias,...(react&&!consumerRoot?{'react-dom/client':requirePlot.resolve('react-dom/client')}:{})}}))
