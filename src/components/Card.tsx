@@ -16,6 +16,10 @@ export interface CardProps extends BaseProps {
    *  (`<Text size="small">`) in the heading section. Tinted to match `tone`, like
    *  the title. Omit for no subtitle. */
   subtitle?: React.ReactNode
+  /** Content beside the heading, such as a status tag or a group of buttons.
+   *  It aligns to the end of the header and wraps below the heading when space
+   *  runs out. When `href` is set, pass only non-interactive content. */
+  headerAside?: React.ReactNode
   /** Leading visual for the header, laid out to the left of the `header` /
    *  `subtitle` as one aligned row (so it doesn't sit inline in the title, where it
    *  mis-aligns). A **string** is an icon shape, rendered as an `<Icon>` inside a
@@ -95,6 +99,20 @@ export interface CardProps extends BaseProps {
  * </Card>
  * ```
  *
+ * @example Header status and controls
+ * ```tsx
+ * <Card
+ *   header="Build history"
+ *   subtitle="Last seven days"
+ *   headerAside={<>
+ *     <Tag tone="success" label="Up to date" />
+ *     <Button label="Refresh" onClick={refresh} />
+ *   </>}
+ * >
+ *   Build results
+ * </Card>
+ * ```
+ *
  * @example Link card
  * ```tsx
  * <Card href="/docs/ci" header="CI integration guide">
@@ -103,7 +121,7 @@ export interface CardProps extends BaseProps {
  * ```
  */
 export const Card = ({
-  header, subtitle, icon, footer, media, mediaPosition, tone, priority, size,
+  header, subtitle, headerAside, icon, footer, media, mediaPosition, tone, priority, size,
   selected, loading, round, href, target, rel, ping, className, style, children,
   tabIndex, ...rest
 }: CardProps) => {
@@ -121,13 +139,14 @@ export const Card = ({
     typeof node === "string" || typeof node === "number" ? String(node).replace(/\s+/g, " ").trim() || undefined : undefined
   const textName = textValue(header) ?? textValue(children)
   const present = (node: React.ReactNode) => typeof node !== "boolean" && hasChildren(node)
+  const showAside = present(headerAside)
   const busy = aria["aria-busy"] as React.AriaAttributes["aria-busy"]
   const label = aria["aria-label"] as string | undefined
   const content = (
     <>
       {present(media) && <a-card-media>{media}</a-card-media>}
       <a-card-content>
-        {(present(header) || present(subtitle) || present(icon)) && (
+        {(present(header) || present(subtitle) || present(icon) || showAside) && (
           <a-card-header>
             {present(icon) && (
               <a-card-icon>
@@ -146,6 +165,7 @@ export const Card = ({
                 )}
               </a-card-title>
             )}
+            {showAside && <a-card-aside>{headerAside}</a-card-aside>}
           </a-card-header>
         )}
         {present(children) && (

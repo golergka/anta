@@ -5,6 +5,10 @@ changes are not listed.
 
 ## Unreleased
 
+### Added
+
+- [Card header content](/card/#header-controls) supports a status tag or actions beside the heading through `headerAside`. The region wraps when space is limited.
+
 ### Fixed
 
 - Browser JSX imports register the custom elements that each component renders. Load styles separately through `bundle.css` or granular stylesheet imports.

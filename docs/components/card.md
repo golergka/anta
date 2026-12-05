@@ -18,9 +18,8 @@ optional full-bleed `media` region. Each is optional; omit unused regions. Spaci
 gap are a full `--card-padding`, and the header sits a half-step closer to its body
 (`--card-padding / 2`). A string `header` becomes a `<Title>` and a string body a
 `<Text>`; pass your own node (`<Title>`, `<Text>`, a layout) to take over. An
-optional `subtitle` renders under the title as smaller text (`<Text size="small">`). There's
-no dedicated actions region: lay out header controls (a button, a tag) inside the
-`header` itself.
+optional `subtitle` renders under the title as smaller text (`<Text size="small">`).
+`headerAside` places a status or controls beside the title and subtitle.
 
 ```tsx
 <Card
@@ -115,20 +114,21 @@ the card fully round, clamped to its box.
 
 ## Header controls
 
-There is no dedicated actions region. To place a control in the top-right of the
-header, pass a layout node as `header`. For example, use a flex row containing
-the title and a "more" button. That layout determines where both items appear.
+Use `header` for the title and `subtitle` for supporting text. Pass a status tag,
+controls, or both to `headerAside`. The region moves below the heading when the
+card is too narrow for both to fit on one row. For a linked card, use passive
+content such as a status tag.
 
 ```tsx
 <Card
-  header={
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-      <Title level={4}>Production database</Title>
-      <Button size="small" priority="tertiary" icon="more" aria-label="More" />
-    </div>
-  }
+  header="Production database"
+  subtitle="Primary instance"
+  headerAside={<>
+    <Tag size="small" tone="success" label="Healthy" />
+    <Button size="small" priority="tertiary" icon="more" aria-label="Database actions" />
+  </>}
 >
-  Region us-east-1 · 4 vCPU · 16 GB
+  <Text>Region us-east-1 · 4 vCPU · 16 GB</Text>
 </Card>
 ```
 
@@ -212,6 +212,7 @@ it also blocks navigation until the load resolves.
 | `children?` | ReactNode | — | The card body. A string is wrapped in a `<Text>` at secondary priority, following the card's `tone` and `size`; pass your own nodes to take over. |
 | `footer?` | ReactNode | — | Footer content, usually action buttons. Rendered as a **left-aligned** row (wraps under pressure) — the opposite of `Dialog`'s right-aligned footer. |
 | `header?` | ReactNode | — | Header content, in the top zone. A string is wrapped in a `<Title>` — a real heading in the document outline, tinted to match `tone`, at a level that tracks `size` (small → 5, medium → 4, large → 3). Pass your own node (`<Title level={2}>`, an `<h2>`) for a different level or styling. Omit for no header. |
+| `headerAside?` | ReactNode | — | Content beside the heading, such as a status tag or a group of buttons. It aligns to the end of the header and wraps below the heading when space runs out. When `href` is set, pass only non-interactive content. |
 | `href?` | string | — | Turn the whole card into a native link. ARIA props and `tabIndex` apply to that anchor. A text header or body supplies its default name; custom content uses the native content name. Override with `aria-label` or `aria-labelledby`. Linked cards must not contain interactive controls. |
 | `icon?` | (string & {}) \| string \| number \| bigint \| boolean \| ReactElement \| Iterable \| ReactPortal \| Promise \| null | — | Leading visual for the header, laid out to the left of the `header` / `subtitle` as one aligned row (so it doesn't sit inline in the title, where it mis-aligns). A **string** is an icon shape, rendered as an `<Icon>` inside a circular chip (sized per the card via `--card-icon-size`); pass an `<img>`, initials (`<Text>`), or any node to use it as-is. Omit for none. |
 | `loading?` | boolean | — | Loading state — dims the card with a skeleton pulse, sets `aria-busy`, and (in link mode) blocks navigation. |
@@ -318,8 +319,9 @@ styles in server-rendered JSX and need separate CSP handling.
 
 Card renders its complete light-DOM structure immediately. Its regions are
 `a-card-layout` in link mode, `a-card-media`, `a-card-content`, `a-card-header`,
-`a-card-icon`, `a-card-title`, `a-card-body`, and `a-card-footer`. Use child selectors to style
-these tags. Card needs no shadow parts or pre-upgrade layout.
+`a-card-icon`, `a-card-title`, `a-card-aside`, `a-card-body`, and `a-card-footer`.
+For raw HTML, put `a-card-aside` after `a-card-title` inside `a-card-header`.
+Use child selectors to style these tags.
 
 Each example keeps its CSS in a `<style>` **inside** its own preview, targeting a
 demo class on that preview's card — so the rule you read is literally in the

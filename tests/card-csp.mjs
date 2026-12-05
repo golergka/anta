@@ -16,8 +16,12 @@ const policy = "default-src 'self'; script-src 'self'; style-src 'self'; style-s
 const browsers = new Map()
 let server, origin, renderServer
 
-const nodeFactory = `const node = props => React.createElement(Card, {
+const nodeFactory = `const node = ({withAside, ...props}) => React.createElement(Card, {
   header: 'Heading', footer: props.href != null ? 'Footer' : [React.createElement('button', {key: 1}, 'First'), React.createElement('button', {key: 2}, 'Second')],
+  headerAside: withAside ? React.createElement(React.Fragment, null,
+    React.createElement('span', null, 'Ready'),
+    React.createElement('button', {onClick: () => { window.refreshed = true }}, 'Refresh results')
+  ) : undefined,
   ...props,
 }, 'children' in props ? props.children : React.createElement('div', null, 'Body'))`
 const serverProps = { href: '#server', role: 'article', 'data-owner': 'app' }
@@ -78,6 +82,7 @@ before(async () => {
     for (const file of result.outputFiles) assets.set(`/${framework}.${file.path.endsWith('.css') ? 'css' : 'js'}`, file.text)
   }
   assert.doesNotMatch(renderServer({ header: false, subtitle: false, icon: false, media: false, footer: false, children: false }), /<a-card-(header|title|body|icon|media|footer)>/)
+  assert.match(renderServer({ href: '#details', title: 'Tooltip', headerAside: 'Ready' }), /<a-card title="Tooltip"><a [^>]*aria-label="Heading"[^>]*>.*<a-card-aside>Ready<\/a-card-aside>/)
   assets.set('/consumer-links.css', 'a{display:inline-block;flex-direction:row}')
   assets.set('/consumer-links-utilities.css', '@layer utilities{a{display:block;flex-direction:column}}')
   assets.set('/fixture.css', await readFile(new URL('./card-csp.fixture.css', import.meta.url), 'utf8'))
@@ -226,6 +231,31 @@ for (const engine of engines) {
     })
   }
   for (const framework of ['React', 'Preact']) {
+    test.fast(`${engine.name()}: ${framework} Card header keeps actions reachable as it wraps`, async t => {
+      const page = await pageFor(t, engine)
+      await page.evaluate(framework => import(`/${framework}.js`), framework)
+      await page.evaluate(() => window.renderCard({ withAside: true, subtitle: 'Recent results' }))
+      const card = page.locator('a-card')
+      const title = card.locator('a-card-header > a-card-title')
+      const action = card.locator('a-card-header > a-card-aside').getByRole('button', { name: 'Refresh results' })
+      await action.waitFor()
+      assert.equal(await title.getByRole('heading', { name: 'Heading', level: 4 }).count(), 1)
+      assert.equal(await title.getByText('Recent results').count(), 1)
+      const wideTitle = await title.boundingBox()
+      const wideAction = await action.boundingBox()
+      assert.ok(wideAction.x >= wideTitle.x + wideTitle.width)
+      assert.ok(wideAction.y < wideTitle.y + wideTitle.height)
+      await card.evaluate(n => n.classList.add('narrow'))
+      const narrowTitle = await title.boundingBox()
+      const narrowAction = await action.boundingBox()
+      const narrowCard = await card.boundingBox()
+      assert.ok(narrowAction.y >= narrowTitle.y + narrowTitle.height)
+      assert.ok(narrowAction.x + narrowAction.width <= narrowCard.x + narrowCard.width)
+      await action.press('Enter')
+      assert.equal(await page.evaluate(() => window.refreshed), true)
+      await page.evaluate(() => window.renderCard({ header: null, headerAside: false }))
+      await card.locator('a-card-header').waitFor({ state: 'detached' })
+    })
     test.fast(`${engine.name()}: ${framework} hydrates Card without layout or ownership changes`, async t => {
       const page = await pageFor(t, engine, 'granular', true)
       assert.equal(await page.locator('a-card > a[data-anta-card-link] > a-card-layout').count(),1)
