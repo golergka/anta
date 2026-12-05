@@ -63,6 +63,54 @@ test('Tabs uses one tab stop and TabPanel forwards common props', async t => {
   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('value')), 'security')
 })
 
+test('Text inputs next to raw tabs keep focus and caret navigation', async t => {
+  const context = await browser.newContext()
+  t.after(() => context.close())
+  const page = await context.newPage()
+  await page.goto(origin)
+  const group = page.locator('#raw-group')
+  const activity = group.getByRole('tab', { name: 'Activity' })
+  const filter = group.getByRole('textbox', { name: 'Filter views' })
+  const keys = [['Home', 0], ['End', 6], ['ArrowLeft', 2], ['ArrowRight', 4]]
+
+  for (const [key, caret] of keys) {
+    await t.test(key, async () => {
+      await activity.click()
+      await filter.fill('filter')
+      await filter.evaluate(input => input.setSelectionRange(3, 3))
+      await page.keyboard.press(key)
+
+      const state = await filter.evaluate(input => ({
+        selected: input.closest('a-tabs').value,
+        focused: input === document.activeElement,
+        caret: input.selectionStart,
+      }))
+      assert.deepEqual(state, { selected: 'activity', focused: true, caret })
+    })
+  }
+})
+
+test('Raw tabs still navigate from the focusable host and individual triggers', async t => {
+  const context = await browser.newContext()
+  t.after(() => context.close())
+  const page = await context.newPage()
+  await page.goto(origin)
+  const host = page.getByRole('tablist', { name: 'Raw views' })
+  await host.press('ArrowRight')
+  assert.equal(await host.evaluate(tabs => tabs.value), 'activity')
+  assert.equal(await host.evaluate(tabs => tabs === document.activeElement), true)
+  await page.keyboard.press('End')
+  assert.equal(await host.evaluate(tabs => tabs.value), 'settings')
+
+  const group = page.locator('#raw-group')
+  await group.getByRole('tab', { name: 'Activity' }).press('ArrowRight')
+  assert.equal(await group.evaluate(tabs => tabs.value), 'settings')
+  assert.equal(await group.getByRole('tab', { name: 'Settings' }).evaluate(tab => tab === document.activeElement), true)
+  await page.keyboard.press('Home')
+  assert.equal(await group.evaluate(tabs => tabs.value), 'overview')
+  assert.equal(await group.getByRole('tab', { name: 'Overview' }).evaluate(tab => tab === document.activeElement), true)
+})
+
 for (const mode of ['controlled', 'uncontrolled']) {
   test(`Closing a focused ${mode} tab keeps selection and focus inside the strip`, async t => {
     const context = await browser.newContext()

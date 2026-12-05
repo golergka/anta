@@ -62,6 +62,19 @@ render(
     </section>
     <ClosableTabs />
     <ClosableTabs controlled />
+    <a-tabs id="raw-group" role="group" default-state="activity">
+      <a-tabs-list role="tablist" aria-label="Workspace views">
+        <a-tab role="tab" value="overview" tabIndex={-1}>Overview</a-tab>
+        <a-tab role="tab" value="activity" tabIndex={0}>Activity</a-tab>
+        <a-tab role="tab" value="settings" tabIndex={-1}>Settings</a-tab>
+      </a-tabs-list>
+      <input type="text" aria-label="Filter views" />
+    </a-tabs>
+    <a-tabs id="raw-tablist" role="tablist" aria-label="Raw views" tabIndex={0} default-state="overview">
+      <a-tab role="tab" value="overview">Overview</a-tab>
+      <a-tab role="tab" value="activity">Activity</a-tab>
+      <a-tab role="tab" value="settings">Settings</a-tab>
+    </a-tabs>
     <section id="sibling-tabs">
       <Tabs defaultValue="first" options={[{ value: 'first', label: 'First' }, { value: 'next', label: 'Next' }]}>
         <TabPanel value="first">First panel</TabPanel>

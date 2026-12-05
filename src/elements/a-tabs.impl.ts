@@ -350,9 +350,12 @@ export class ATabsElement extends HTMLElementBase {
     const target = e.target as Element | null;
     if (this.#isDisabled || isModifiedNavigationKey(e) || e.defaultPrevented ||
         target?.closest?.("a-tabs, button[data-anta-tab-close]") !== this) return;
+    const focused = target.closest<ATabElement>("a-tab");
+    // A raw tablist can hold focus itself. Leave sibling controls' keys alone.
+    if (target !== this && !focused) return;
+
     const enabled = this.#tabs.filter((t) => !t.hasAttribute("disabled"));
     if (enabled.length === 0) return;
-    const focused = target.closest<ATabElement>("a-tab");
 
     if (e.key === "Delete" && focused && enabled.includes(focused)) {
       if (this.#closeButton(focused)) {
