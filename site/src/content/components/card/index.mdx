@@ -12,7 +12,7 @@ import Disclosure from '../../../components/Disclosure.astro'
 import Columns from '../../../components/Columns.astro'
 import Col from '../../../components/Col.astro'
 import cardDemoCode from './card.demo.ts'
-import { Card, Text, Title, Button, Icon, Tag } from '@antadesign/anta'
+import { Card, Text, Title, Button, Icon } from '@antadesign/anta'
 
 # Card
 
@@ -26,6 +26,9 @@ A card stylizes only its own surface, never its content's typography. Pass
 `<Title>` and a `<Text>` that follow the card's `tone` and `size`; pass your own
 nodes to take over. It shares the `tone` / `priority` / `size` vocabulary with the
 rest of Anta.
+
+Use `header` for the title and `subtitle` for supporting text.
+Use [`headerAside`](#header-controls) for an action beside the title.
 
 <Disclosure title="Playground" anchor={false} brand>
 
@@ -55,9 +58,8 @@ optional full-bleed `media` region. Each is optional; omit unused regions. Spaci
 gap are a full `--card-padding`, and the header sits a half-step closer to its body
 (`--card-padding / 2`). A string `header` becomes a `<Title>` and a string body a
 `<Text>`; pass your own node (`<Title>`, `<Text>`, a layout) to take over. An
-optional `subtitle` renders under the title as smaller text (`<Text size="small">`). There's
-no dedicated actions region: lay out header controls (a button, a tag) inside the
-`header` itself.
+optional `subtitle` renders under the title as smaller text (`<Text size="small">`).
+`headerAside` places a status or controls beside the title and subtitle.
 
 <Preview background="var(--bg-2)" gap="16px" align="stretch">
   <a-card style={{ width: '340px' }}>
@@ -132,6 +134,43 @@ no dedicated actions region: lay out header controls (a button, a tag) inside th
   footer={<><Button priority="secondary" label="Launch" /><Button priority="tertiary" label="Edit" /></>}
 >
   The same four zones, with the media bleeding to the left edge instead of the top.
+</Card>
+```
+
+## Header controls
+
+Pass the title to `header` and the supporting text to `subtitle`. Pass a button
+or a group of controls to `headerAside`.
+
+When space runs out, `headerAside` wraps below the title and subtitle. When you
+set `href`, use display content such as a status tag in the header.
+
+<Preview background="var(--bg-2)">
+  <a-card style={{ width: '340px', maxWidth: '100%' }}>
+    <a-card-content>
+      <a-card-header>
+        <a-card-title>
+          <Title level={4}>Build history</Title>
+          <Text size="small" priority="tertiary">Last seven days</Text>
+        </a-card-title>
+        <a-card-aside>
+          <Button size="small" label="Refresh" />
+        </a-card-aside>
+      </a-card-header>
+      <a-card-body>
+        <Text>Build results</Text>
+      </a-card-body>
+    </a-card-content>
+  </a-card>
+</Preview>
+
+```tsx folded
+<Card
+  header="Build history"
+  subtitle="Last seven days"
+  headerAside={<Button size="small" label="Refresh" onClick={refresh} />}
+>
+  Build results
 </Card>
 ```
 
@@ -288,47 +327,6 @@ the card fully round, clamped to its box.
 ```tsx folded
 <Card round={16} header="Custom radius">…</Card>
 <Card round="0" header="Square">…</Card>
-```
-
-## Header controls
-
-There is no dedicated actions region. To place a control in the top-right of the
-header, pass a layout node as `header`. For example, use a flex row containing
-the title and a "more" button. That layout determines where both items appear.
-
-<Preview background="var(--bg-2)">
-  <a-card style={{ width: '340px' }}>
-    <a-card-content>
-      <a-card-header>
-        <a-card-title>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-      <Title level={4}>Production database</Title>
-      <Button size="small" priority="tertiary" icon="more" aria-label="More" />
-    </div>
-        </a-card-title>
-      </a-card-header>
-      <a-card-body>
-        <Text>Region us-east-1 · 4 vCPU · 16 GB</Text>
-      </a-card-body>
-    </a-card-content>
-  </a-card>
-</Preview>
-
-{/* These docs render statically, so the preview uses the equivalent element
-    composition — passing the header vnode as a prop is dropped by Astro's static
-    SSR. In your app, the JSX `header={…}` form below is the API. */}
-
-```tsx folded
-<Card
-  header={
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-      <Title level={4}>Production database</Title>
-      <Button size="small" priority="tertiary" icon="more" aria-label="More" />
-    </div>
-  }
->
-  Region us-east-1 · 4 vCPU · 16 GB
-</Card>
 ```
 
 ## Footer
@@ -635,8 +633,9 @@ styles in server-rendered JSX and need separate CSP handling.
 
 Card renders its complete light-DOM structure immediately. Its regions are
 `a-card-layout` in link mode, `a-card-media`, `a-card-content`, `a-card-header`,
-`a-card-icon`, `a-card-title`, `a-card-body`, and `a-card-footer`. Use child selectors to style
-these tags. Card needs no shadow parts or pre-upgrade layout.
+`a-card-icon`, `a-card-title`, `a-card-aside`, `a-card-body`, and `a-card-footer`.
+For raw HTML, put `a-card-aside` after `a-card-title` inside `a-card-header`.
+Use child selectors to style these tags.
 
 Each example keeps its CSS in a `<style>` **inside** its own preview, targeting a
 demo class on that preview's card — so the rule you read is literally in the

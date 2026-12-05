@@ -5,6 +5,9 @@ import { Title } from "./Title"
 import { Text } from "./Text"
 import { Icon } from "./Icon"
 
+/**
+ * A Card header takes the title in `header`, supporting text in `subtitle`, and controls in `headerAside`.
+ */
 export interface CardProps extends BaseProps {
   /** Header content, in the top zone. A string is wrapped in a `<Title>` — a real
    *  heading in the document outline, tinted to match `tone`, at a level that
@@ -12,10 +15,13 @@ export interface CardProps extends BaseProps {
    *  (`<Title level={2}>`, an `<h2>`) for a different level or styling. Omit for
    *  no header. */
   header?: React.ReactNode
-  /** A secondary line under the header title, rendered as smaller text
-   *  (`<Text size="small">`) in the heading section. Tinted to match `tone`, like
-   *  the title. Omit for no subtitle. */
+  /** Supporting text below the title. Use `subtitle` with `headerAside` to keep it
+   *  with the title when the controls wrap. Card renders it as small, toned text. */
   subtitle?: React.ReactNode
+  /** A button, group of controls, or status beside the title and subtitle.
+   *  Card moves this content below the title and subtitle when space runs out.
+   *  When you set `href`, use only display content such as a status tag. */
+  headerAside?: React.ReactNode
   /** Leading visual for the header, laid out to the left of the `header` /
    *  `subtitle` as one aligned row (so it doesn't sit inline in the title, where it
    *  mis-aligns). A **string** is an icon shape, rendered as an `<Icon>` inside a
@@ -88,10 +94,14 @@ export interface CardProps extends BaseProps {
  * Card needs no element registration; load its external CSS through the bundle
  * or the granular `@antadesign/anta/elements/a-card` entry.
  *
- * @example Basic usage
+ * @example Action beside the title
  * ```tsx
- * <Card header="Deployment ready" footer={<Button priority="primary" label="Deploy" />}>
- *   Your build passed all checks and is ready to ship.
+ * <Card
+ *   header="Build history"
+ *   subtitle="Last seven days"
+ *   headerAside={<Button label="Refresh" onClick={refresh} />}
+ * >
+ *   Build results
  * </Card>
  * ```
  *
@@ -103,7 +113,7 @@ export interface CardProps extends BaseProps {
  * ```
  */
 export const Card = ({
-  header, subtitle, icon, footer, media, mediaPosition, tone, priority, size,
+  header, subtitle, headerAside, icon, footer, media, mediaPosition, tone, priority, size,
   selected, loading, round, href, target, rel, ping, className, style, children,
   tabIndex, ...rest
 }: CardProps) => {
@@ -121,13 +131,14 @@ export const Card = ({
     typeof node === "string" || typeof node === "number" ? String(node).replace(/\s+/g, " ").trim() || undefined : undefined
   const textName = textValue(header) ?? textValue(children)
   const present = (node: React.ReactNode) => typeof node !== "boolean" && hasChildren(node)
+  const showAside = present(headerAside)
   const busy = aria["aria-busy"] as React.AriaAttributes["aria-busy"]
   const label = aria["aria-label"] as string | undefined
   const content = (
     <>
       {present(media) && <a-card-media>{media}</a-card-media>}
       <a-card-content>
-        {(present(header) || present(subtitle) || present(icon)) && (
+        {(present(header) || present(subtitle) || present(icon) || showAside) && (
           <a-card-header>
             {present(icon) && (
               <a-card-icon>
@@ -146,6 +157,7 @@ export const Card = ({
                 )}
               </a-card-title>
             )}
+            {showAside && <a-card-aside>{headerAside}</a-card-aside>}
           </a-card-header>
         )}
         {present(children) && (

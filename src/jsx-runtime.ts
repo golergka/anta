@@ -248,6 +248,7 @@ export interface AntaIntrinsicElements {
   'a-card-header': BaseAttributes
   'a-card-icon': BaseAttributes
   'a-card-title': BaseAttributes
+  'a-card-aside': BaseAttributes
   'a-card-body': BaseAttributes
   'a-input-date-time-container': BaseAttributes
   'a-banner': ABannerAttributes

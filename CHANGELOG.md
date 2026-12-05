@@ -5,6 +5,10 @@ changes are not listed.
 
 ## Unreleased
 
+### Added
+
+- [Card](/card/#header-controls) accepts `headerAside` for controls or status beside the title and subtitle.
+
 ### Fixed
 
 - Browser JSX imports register the custom elements that each component renders. Load styles separately through `bundle.css` or granular stylesheet imports.

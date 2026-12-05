@@ -217,6 +217,14 @@ export { TabPanel } from './components/TabPanel'
 export type { TabPanelProps } from './components/TabPanel'
 export { Dialog } from './components/Dialog'
 export type { DialogProps } from './components/Dialog'
+/**
+ * Card takes the title in `header`, supporting text in `subtitle`, and header controls in `headerAside`.
+ * @example
+ * ```tsx
+ * <Card header="Build history" subtitle="Last seven days" headerAside={<Button label="Refresh" onClick={refresh} />}>Build results</Card>
+ * ```
+ * @see [Card header controls](../docs/components/card.md#header-controls)
+ */
 export { Card } from './components/Card'
 export type { CardProps } from './components/Card'
 export { Banner } from './components/Banner'

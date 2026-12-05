@@ -11,6 +11,9 @@ A card stylizes only its own surface, never its content's typography. Pass
 nodes to take over. It shares the `tone` / `priority` / `size` vocabulary with the
 rest of Anta.
 
+Use `header` for the title and `subtitle` for supporting text.
+Use [`headerAside`](#header-controls) for an action beside the title.
+
 ## Anatomy
 
 A card is three stacked sections — `header`, body (`children`), `footer` — plus an
@@ -18,9 +21,8 @@ optional full-bleed `media` region. Each is optional; omit unused regions. Spaci
 gap are a full `--card-padding`, and the header sits a half-step closer to its body
 (`--card-padding / 2`). A string `header` becomes a `<Title>` and a string body a
 `<Text>`; pass your own node (`<Title>`, `<Text>`, a layout) to take over. An
-optional `subtitle` renders under the title as smaller text (`<Text size="small">`). There's
-no dedicated actions region: lay out header controls (a button, a tag) inside the
-`header` itself.
+optional `subtitle` renders under the title as smaller text (`<Text size="small">`).
+`headerAside` places a status or controls beside the title and subtitle.
 
 ```tsx
 <Card
@@ -41,6 +43,24 @@ no dedicated actions region: lay out header controls (a button, a tag) inside th
   footer={<><Button priority="secondary" label="Launch" /><Button priority="tertiary" label="Edit" /></>}
 >
   The same four zones, with the media bleeding to the left edge instead of the top.
+</Card>
+```
+
+## Header controls
+
+Pass the title to `header` and the supporting text to `subtitle`. Pass a button
+or a group of controls to `headerAside`.
+
+When space runs out, `headerAside` wraps below the title and subtitle. When you
+set `href`, use display content such as a status tag in the header.
+
+```tsx
+<Card
+  header="Build history"
+  subtitle="Last seven days"
+  headerAside={<Button size="small" label="Refresh" onClick={refresh} />}
+>
+  Build results
 </Card>
 ```
 
@@ -111,25 +131,6 @@ the card fully round, clamped to its box.
 ```tsx
 <Card round={16} header="Custom radius">…</Card>
 <Card round="0" header="Square">…</Card>
-```
-
-## Header controls
-
-There is no dedicated actions region. To place a control in the top-right of the
-header, pass a layout node as `header`. For example, use a flex row containing
-the title and a "more" button. That layout determines where both items appear.
-
-```tsx
-<Card
-  header={
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-      <Title level={4}>Production database</Title>
-      <Button size="small" priority="tertiary" icon="more" aria-label="More" />
-    </div>
-  }
->
-  Region us-east-1 · 4 vCPU · 16 GB
-</Card>
 ```
 
 ## Footer
@@ -212,6 +213,7 @@ it also blocks navigation until the load resolves.
 | `children?` | ReactNode | — | The card body. A string is wrapped in a `<Text>` at secondary priority, following the card's `tone` and `size`; pass your own nodes to take over. |
 | `footer?` | ReactNode | — | Footer content, usually action buttons. Rendered as a **left-aligned** row (wraps under pressure) — the opposite of `Dialog`'s right-aligned footer. |
 | `header?` | ReactNode | — | Header content, in the top zone. A string is wrapped in a `<Title>` — a real heading in the document outline, tinted to match `tone`, at a level that tracks `size` (small → 5, medium → 4, large → 3). Pass your own node (`<Title level={2}>`, an `<h2>`) for a different level or styling. Omit for no header. |
+| `headerAside?` | ReactNode | — | A button, group of controls, or status beside the title and subtitle. Card moves this content below the title and subtitle when space runs out. When you set `href`, use only display content such as a status tag. |
 | `href?` | string | — | Turn the whole card into a native link. ARIA props and `tabIndex` apply to that anchor. A text header or body supplies its default name; custom content uses the native content name. Override with `aria-label` or `aria-labelledby`. Linked cards must not contain interactive controls. |
 | `icon?` | (string & {}) \| string \| number \| bigint \| boolean \| ReactElement \| Iterable \| ReactPortal \| Promise \| null | — | Leading visual for the header, laid out to the left of the `header` / `subtitle` as one aligned row (so it doesn't sit inline in the title, where it mis-aligns). A **string** is an icon shape, rendered as an `<Icon>` inside a circular chip (sized per the card via `--card-icon-size`); pass an `<img>`, initials (`<Text>`), or any node to use it as-is. Omit for none. |
 | `loading?` | boolean | — | Loading state — dims the card with a skeleton pulse, sets `aria-busy`, and (in link mode) blocks navigation. |
@@ -223,7 +225,7 @@ it also blocks navigation until the load resolves.
 | `round?` | boolean \| number \| string | — | Fully-round corners (`border-radius: 999px`, clamped to the box). Pass a `number` (px) or a CSS length string (`'1rem'`) for a custom radius. Omit for the default `--card-radius`. |
 | `selected?` | boolean | — | Selected / chosen state — draws an inset ring in the tone color, for choice-card / plan-picker patterns. |
 | `size?` | 'small' \| 'medium' \| 'large' | 'medium' | Size variant — scales the padding. |
-| `subtitle?` | ReactNode | — | A secondary line under the header title, rendered as smaller text (`<Text size="small">`) in the heading section. Tinted to match `tone`, like the title. Omit for no subtitle. |
+| `subtitle?` | ReactNode | — | Supporting text below the title. Use `subtitle` with `headerAside` to keep it with the title when the controls wrap. Card renders it as small, toned text. |
 | `target?` | string | — | Anchor target (only with `href`). |
 | `tone?` | 'neutral' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'critical' \| (string & {}) | 'neutral' | Semantic tone, or any literal CSS color (`'#ff1493'`, `'rebeccapurple'`) for a one-off custom tone. Named tones re-point the surface + text; a custom color keeps its hue while lightness/chroma are pinned. `'neutral'` (the default) is the same as omitting it. |
 
@@ -318,8 +320,9 @@ styles in server-rendered JSX and need separate CSP handling.
 
 Card renders its complete light-DOM structure immediately. Its regions are
 `a-card-layout` in link mode, `a-card-media`, `a-card-content`, `a-card-header`,
-`a-card-icon`, `a-card-title`, `a-card-body`, and `a-card-footer`. Use child selectors to style
-these tags. Card needs no shadow parts or pre-upgrade layout.
+`a-card-icon`, `a-card-title`, `a-card-aside`, `a-card-body`, and `a-card-footer`.
+For raw HTML, put `a-card-aside` after `a-card-title` inside `a-card-header`.
+Use child selectors to style these tags.
 
 Each example keeps its CSS in a `<style>` **inside** its own preview, targeting a
 demo class on that preview's card — so the rule you read is literally in the
