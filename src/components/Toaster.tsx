@@ -74,15 +74,18 @@ const ToastItem = ({ entry, store }: { entry: ToastEntry; store: ToasterStore })
  * Announcement is opt-in **per toast** (`add(render, { politeness })`), not a
  * blanket live region on the whole toaster.
  *
- * Requires `@antadesign/anta/elements` to be imported (client-side only) to
- * register the underlying custom elements.
+ * The browser bundle registers the underlying custom elements. For granular
+ * imports, see `docs/install-config.md`.
+ * See "Timing and dismissal" in `docs/components/toaster.md` for persistent
+ * notifications and custom close buttons.
  *
  * @example
  * ```tsx
  * <Toaster />   // mount once, keep it mounted
  *
- * // A bare string is auto-wrapped in a dismissible Banner:
+ * // Each call adds a separate notification with its own close button:
  * Toaster.manager.add(() => 'Saved', { placement: 'bottom-right' })
+ * Toaster.manager.add(() => 'Update available', { duration: Infinity })
  *
  * // Or toast a Banner yourself and wire its dismiss to the toast:
  * Toaster.manager.add((id) => (

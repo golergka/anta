@@ -1,5 +1,30 @@
 # Anta documentation
 
+## Get started
+
+In a browser app, import `@antadesign/anta/bundle.css` in the entry point.
+Import components from `@antadesign/anta/bundle`.
+If the entry point already loads the JavaScript bundle and its stylesheet,
+you can also import JSX components from `@antadesign/anta`.
+For server rendering, Preact, or granular imports, see
+[Install and configure](./install-config.md).
+
+## Find a component
+
+| If you need to… | Use |
+| --- | --- |
+| Group content on a surface with a title or subtitle | [Card](./components/card.md#anatomy) |
+| Put a button or other control in a card header | [Card header controls](./components/card.md#header-controls) |
+| Show a profile image or initials | [Avatar](./components/avatar.md#initials) |
+| Show a badge, short status, or count | [Tag](./components/tag.md#tone) |
+| Explain a control on hover and keyboard focus | [Tooltip](./components/tooltip.md#hover-and-keyboard-focus) |
+| Show a stack of independently dismissible notifications | [Toaster](./components/toaster.md#mount-the-region-drive-the-store) |
+| Show a notice in the page layout | [Banner](./components/banner.md) |
+| Switch between views with keyboard navigation | [Tabs and TabPanel](./components/tabs.md#panels) |
+| Open a list of actions from a button | [Menu](./components/menu.md) |
+| Collect text or a choice in a form | [Input](./components/input.md), [Select](./components/select.md) |
+| Match a light or dark appearance | [Theming](./theming.md) |
+
 Anta is designed for a clean DOM. Prefer the props and attributes exposed by each component over custom `className` or `style` definitions. Learn about Anta components from the documentation links and use them whenever they meet the need. For example, use `<Title>` instead of `<h1>` through `<h6>`, `<Text>` instead of a styled `<div>` or `<p>`, and `<Tooltip>` instead of an element's `title` attribute. Refer to each component's documentation page to learn about configuration, customization, and styling.
 
 ## Documentation

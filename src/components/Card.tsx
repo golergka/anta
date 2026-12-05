@@ -9,8 +9,9 @@ export interface CardProps extends BaseProps {
   /** Header content, in the top zone. A string is wrapped in a `<Title>` — a real
    *  heading in the document outline, tinted to match `tone`, at a level that
    *  tracks `size` (small → 5, medium → 4, large → 3). Pass your own node
-   *  (`<Title level={2}>`, an `<h2>`) for a different level or styling. Omit for
-   *  no header. */
+   *  (`<Title level={2}>`, an `<h2>`) for a different level or styling.
+   *  To place a control beside the title, pass a row with both as `header`.
+   *  Omit for no header. */
   header?: React.ReactNode
   /** A secondary line under the header title, rendered as smaller text
    *  (`<Text size="small">`) in the heading section. Tinted to match `tone`, like
@@ -87,6 +88,8 @@ export interface CardProps extends BaseProps {
  * structure, link attributes, and ARIA. Raw HTML authors write the same markup.
  * Card needs no element registration; load its external CSS through the bundle
  * or the granular `@antadesign/anta/elements/a-card` entry.
+ *
+ * See "Header controls" in `docs/components/card.md` for a JSX example.
  *
  * @example Basic usage
  * ```tsx

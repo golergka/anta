@@ -5,6 +5,29 @@ design tokens, declarative web components, and typed JSX wrappers. Use the same
 components in React, Preact via compat, plain HTML, and custom JSX runtimes via
 `configure()`.
 
+## Get started
+
+```sh
+npm install --save-exact @antadesign/anta
+```
+
+In a browser app, load the bundle stylesheet in your entry point. Import JSX
+components from the JavaScript bundle, which also registers the custom elements.
+
+```tsx
+import '@antadesign/anta/bundle.css'
+import { Button } from '@antadesign/anta/bundle'
+
+export function HelpLink() {
+  return <Button href="/help" label="Help" />
+}
+```
+
+Use the [component finder](./docs/index.md#find-a-component) for common UI tasks.
+The package includes these guides under `docs/` for offline use.
+For server rendering, Preact, or granular imports, see
+[Install and configure](./docs/install-config.md).
+
 ## License
 
 Anta is [MIT licensed](./LICENSE.md), with one exception: the Antithesis theme

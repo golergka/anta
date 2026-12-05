@@ -4,15 +4,15 @@
  * Portable UI components with web component internals and JSX wrappers.
  * Works with React, Preact (via compat or `configure()`), or any custom JSX runtime.
  *
- * Import components from this entry point:
- * ```ts
- * import { Progress } from '@antadesign/anta'
- * ```
+ * Find component guides by task in `docs/index.md` in the installed package or
+ * source checkout. The guides include JSX examples and styling options.
  *
- * Register custom elements (client-side only):
- * ```ts
- * import '@antadesign/anta/elements'
- * ```
+ * For browser apps, pair `@antadesign/anta/bundle` with
+ * `@antadesign/anta/bundle.css`. The JavaScript bundle exports these wrappers
+ * and registers their custom elements.
+ *
+ * This entry point supports JSX on the server and granular browser imports.
+ * See `docs/install-config.md` for styles, element registration, and Preact.
  *
  * @packageDocumentation
  */
