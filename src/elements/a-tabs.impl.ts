@@ -322,15 +322,17 @@ export class ATabsElement extends HTMLElementBase {
   }
 
   #closeButton(tab: ATabElement) {
-    const buttons = this.querySelectorAll<HTMLButtonElement>(":scope > button[data-anta-tab-close]:enabled");
-    return Array.from(buttons).find((button) => button.dataset.antaTabClose === tab.value);
+    const buttons = this.querySelectorAll<HTMLButtonElement>(
+      ":scope > button[data-anta-tab-close], :scope > a-tabs-action > button[data-anta-tab-close]",
+    );
+    return Array.from(buttons).find((button) => !button.disabled && button.dataset.antaTabClose === tab.value);
   }
 
   private onClick = (e: MouseEvent) => {
     const target = e.target as Element | null;
     if (this.#isDisabled || target?.closest?.("a-tabs") !== this) return;
     const close = target.closest<HTMLButtonElement>("button[data-anta-tab-close]");
-    if (close?.parentElement === this) {
+    if (close?.matches("a-tabs > button, a-tabs > a-tabs-action > button")) {
       const tab = this.#tabs.find((item) => item.value === close.dataset.antaTabClose);
       if (!close.disabled && tab) this.#requestClose(tab, close);
       return;

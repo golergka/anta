@@ -43,6 +43,48 @@ function ClosableTabs({ controlled = false }: { controlled?: boolean }) {
   )
 }
 
+function TabsWithActions() {
+  const [activityOpen, setActivityOpen] = useState(true)
+  const [pinned, setPinned] = useState(false)
+  const [filter, setFilter] = useState('')
+  const [tabChanges, setTabChanges] = useState(0)
+  const options = [
+    { value: 'overview', label: 'Overview' },
+    {
+      value: 'activity',
+      label: 'Activity',
+      closeLabel: 'Close Activity',
+      action: (
+        <>
+          <button type="button" aria-pressed={pinned} onClick={() => setPinned(current => !current)}>
+            Pin Activity
+          </button>
+          <input type="text" aria-label="Filter Activity" onChange={event => setFilter(event.currentTarget.value)} />
+        </>
+      ),
+    },
+    { value: 'settings', label: 'Settings' },
+  ].filter(option => activityOpen || option.value !== 'activity')
+
+  return (
+    <section id="tabs-with-actions">
+      <Tabs
+        label="Report views"
+        defaultValue="overview"
+        options={options}
+        onChange={() => setTabChanges(current => current + 1)}
+        onClose={() => setActivityOpen(false)}
+      >
+        {options.map(option => (
+          <TabPanel key={option.value} value={option.value}>{option.label} report</TabPanel>
+        ))}
+      </Tabs>
+      <output aria-label="Tab change count">{tabChanges}</output>
+      <output aria-label="Committed filter">{filter}</output>
+    </section>
+  )
+}
+
 render(
   <>
     <section id="basic-tabs">
@@ -62,6 +104,7 @@ render(
     </section>
     <ClosableTabs />
     <ClosableTabs controlled />
+    <TabsWithActions />
     <a-tabs id="raw-group" role="group" default-state="activity">
       <a-tabs-list role="tablist" aria-label="Workspace views">
         <a-tab role="tab" value="overview" tabIndex={-1}>Overview</a-tab>

@@ -230,6 +230,7 @@ export interface AntaIntrinsicElements {
   'a-menu-group-label': BaseAttributes
   'a-tabs': ATabsAttributes
   'a-tabs-list': BaseAttributes
+  'a-tabs-action': BaseAttributes & { inert?: boolean }
   'a-tab': ATabAttributes
   'a-tab-label': BaseAttributes
   'a-tabpanel': ATabpanelAttributes

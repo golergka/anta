@@ -10,6 +10,7 @@ changes are not listed.
 - [Avatar](/avatar/#initials) accepts `initials` to display a name's initials when there is no photo.
 - [Tag](/tag/#interactive-tags) accepts `onRemove` and `removeLabel` for a keyboard-focusable removal action.
 - [Tabs](/tabs/#close-tabs) supports named close controls and restores keyboard focus after the application removes a tab.
+- [Tabs](/tabs/#tab-actions) accepts a separate command in each option's `action` slot.
 
 ### Fixed
 

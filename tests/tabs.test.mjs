@@ -166,6 +166,65 @@ for (const mode of ['controlled', 'uncontrolled']) {
   })
 }
 
+test('Tab actions have independent focus and events alongside close buttons', async t => {
+  const context = await browser.newContext()
+  t.after(() => context.close())
+  const page = await context.newPage()
+  await page.goto(origin)
+  const fixture = page.locator('#tabs-with-actions')
+  const group = fixture.getByRole('group')
+  const tablist = group.getByRole('tablist', { name: 'Report views' })
+  const overview = tablist.getByRole('tab', { name: 'Overview', exact: true })
+  const activity = tablist.getByRole('tab', { name: 'Activity', exact: true })
+  const settings = tablist.getByRole('tab', { name: 'Settings', exact: true })
+  const pin = group.getByRole('button', { name: 'Pin Activity' })
+  const filter = group.getByRole('textbox', { name: 'Filter Activity' })
+  const close = group.getByRole('button', { name: 'Close Activity' })
+  const changeCount = fixture.getByLabel('Tab change count')
+  const panel = text => fixture.getByRole('tabpanel').filter({ hasText: text })
+
+  await panel('Overview report').waitFor()
+  assert.equal(await tablist.getByRole('tab').count(), 3)
+  assert.equal(await tablist.getByRole('button').count(), 0)
+  assert.equal(await tablist.getByRole('textbox').count(), 0)
+  assert.equal(await pin.count(), 1)
+  assert.equal(await filter.count(), 1)
+  await page.addScriptTag({ path: requireRoot.resolve('axe-core/axe.min.js') })
+  const { violations } = await fixture.evaluate(element => window.axe.run(element, {
+    runOnly: ['aria-required-children', 'aria-required-parent', 'nested-interactive'],
+  }))
+  assert.deepEqual(violations.map(({ id }) => id), [])
+
+  await pin.click()
+  assert.equal(await pin.getAttribute('aria-pressed'), 'true')
+  assert.equal(await pin.evaluate(button => button === document.activeElement), true)
+  assert.equal(await panel('Overview report').isVisible(), true)
+  assert.equal(await changeCount.textContent(), '0')
+
+  await page.keyboard.press('Tab')
+  assert.equal(await filter.evaluate(input => input === document.activeElement), true)
+  await page.keyboard.type('events')
+  await page.keyboard.press('Home')
+  assert.equal(await filter.evaluate(input => input.selectionStart), 0)
+  await page.keyboard.press('Tab')
+  assert.equal(await fixture.getByLabel('Committed filter').textContent(), 'events')
+  assert.equal(await changeCount.textContent(), '0')
+  assert.equal(await panel('Overview report').isVisible(), true)
+
+  await overview.press('ArrowRight')
+  await panel('Activity report').waitFor()
+  assert.equal(await activity.evaluate(tab => tab === document.activeElement), true)
+  assert.equal(await changeCount.textContent(), '1')
+
+  await close.press('Enter')
+  await panel('Settings report').waitFor()
+  assert.equal(await settings.evaluate(tab => tab === document.activeElement), true)
+  assert.equal(await activity.count(), 0)
+  assert.equal(await pin.count(), 0)
+  assert.equal(await filter.count(), 0)
+  assert.equal(await changeCount.textContent(), '2')
+})
+
 test('TabPanel follows its own strip across sibling and nested Tabs and Steps', async t => {
   const context = await browser.newContext()
   t.after(() => context.close())

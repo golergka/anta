@@ -8,6 +8,7 @@ content yourself.
 Options also accept icons, custom content, `className`, `style`, and `data-*`
 attributes. See [Panels](#panels) for content layout.
 Use [closable tabs](#close-tabs) for views the reader can remove.
+Use [tab actions](#tab-actions) for commands such as pinning a view.
 
 ## Priority
 
@@ -148,6 +149,44 @@ enabled tab. Provide a focus target when all tabs can close.
 If you control selection, `onClose(value, nextValue)` supplies the suggested
 active value. It keeps the current selection or picks the next enabled tab.
 If the last enabled tab closes, the suggested value can be `null`.
+
+## Tab actions
+
+Set `action` on an option to put a command beside its tab. Give the control
+an accessible name and keep its state in your app. Tab reaches the command
+in the normal focus order. Activating the command keeps the current view
+selected.
+
+```tsx
+import { useState } from 'react'
+import { Tabs } from '@antadesign/anta'
+
+export function ProjectViews() {
+  const [pinned, setPinned] = useState(false)
+
+  return (
+    <Tabs
+      label="Project views"
+      defaultValue="open"
+      options={[
+        {
+          value: 'open',
+          label: 'Open',
+          action: (
+            <button type="button" aria-pressed={pinned} onClick={() => setPinned(!pinned)}>
+              Pin Open
+            </button>
+          ),
+        },
+        { value: 'shared', label: 'Shared' },
+      ]}
+    />
+  )
+}
+```
+
+Use `closeLabel` with `onClose` for commands that remove tabs. The same option
+can include an `action` and a close button.
 
 ## Overflow
 

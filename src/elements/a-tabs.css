@@ -243,7 +243,12 @@
     max-width: none;
   }
 
-  a-tabs > button[data-anta-tab-close] {
+  a-tabs-action {
+    display: flex;
+    align-items: center;
+    gap: inherit;
+  }
+  :is(a-tabs, a-tabs-action) > button[data-anta-tab-close] {
     flex: none;
     display: grid;
     place-items: center;
@@ -259,15 +264,15 @@
     font-variation-settings: inherit;
     cursor: pointer;
   }
-  a-tabs > button[data-anta-tab-close]:enabled:hover {
+  :is(a-tabs, a-tabs-action) > button[data-anta-tab-close]:enabled:hover {
     background: var(--tab-secondary-bg);
     color: var(--tab-selected-text);
   }
-  a-tabs > button[data-anta-tab-close]:focus-visible {
+  :is(a-tabs, a-tabs-action) > button[data-anta-tab-close]:focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: -2px;
   }
-  a-tabs > button[data-anta-tab-close]:disabled {
+  :is(a-tabs, a-tabs-action) > button[data-anta-tab-close]:disabled {
     color: var(--text-4);
     cursor: default;
   }
@@ -285,7 +290,7 @@
     grid-column: 1 / -1;
     grid-row: 1;
   }
-  a-tabs:not([orientation="vertical"]) > button[data-anta-tab-close] {
+  a-tabs:not([orientation="vertical"]) > :is(a-tabs-action, button[data-anta-tab-close]) {
     grid-row: 1;
   }
   @media (hover: hover) and (pointer: fine) {
