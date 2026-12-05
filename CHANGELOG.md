@@ -7,6 +7,7 @@ changes are not listed.
 
 ### Fixed
 
+- Server and worker JSX imports use native ESM paths. Node can load the package root without a bundler-specific resolver.
 - Browser JSX imports register the custom elements that each component renders. Load styles separately through `bundle.css` or granular stylesheet imports.
 - Browser JSX imports preserve worker projections and leave application-defined custom elements in place. A Button with `href` renders a link and skips button registration.
 - [Slider](/slider/) keeps committed drag values within the current bounds when they change mid-drag.

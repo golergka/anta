@@ -51,6 +51,18 @@ test('the complete JSX API can be bundled for a worker without CSS or browser el
   }
 })
 
+test('Node can import the JSX API without a resolver or browser globals', async () => {
+  const root = await import('@antadesign/anta')
+  const components = await import('@antadesign/anta/components')
+  const runtime = await import('@antadesign/anta/jsx-runtime')
+  const { Button } = await import('@antadesign/anta/components/Button.js')
+
+  assert.equal(root.Button, Button)
+  assert.equal(components.Button, Button)
+  assert.equal(root.configure, runtime.configure)
+  assert.equal(Button({ label: 'Continue' }).type, 'a-button')
+})
+
 test('browser JSX registers a component before rendering and preserves its API', async () => {
   const result = await bundleSource(`
     import { createElement } from 'react'
