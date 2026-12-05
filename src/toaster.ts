@@ -7,10 +7,10 @@
  * the reconciler, so React/Preact owns every toast node — no imperative append,
  * no coordinator, no node refs.
  *
- * A toast's content is a **render function** `(id) => …`. Return a string, a JSX
- * node, or a real DOM `Node`; the `<Toaster>` renders a string / JSX through the
- * reconciler and hands a DOM node to the `<a-toast>` element to slot. The `id`
- * lets the content wire its own dismiss button (`() => manager.dismiss(id)`).
+ * A toast accepts a string, JSX, or a DOM `Node`. You can also return content
+ * from a render function. The function receives the toast id so an action can
+ * dismiss the toast. `<Toaster>` renders strings and JSX through the configured
+ * renderer and hands a DOM node to `<a-toast>` to slot.
  *
  * Dismissal is two-phase so the exit animation plays: `dismiss(id)` marks the
  * entry `leaving` (it stays rendered), the `<a-toast>` element animates out and
@@ -82,14 +82,14 @@ export interface ToastEntry {
 
 /** The toast controller returned by {@link createToaster}. */
 export interface Toaster {
-  /** Show `render()` as a toast; returns its id. Reusing an existing `id` replaces
-   *  that toast's content in place and restarts its timer; options omitted on the
-   *  upsert are kept from the live toast. */
-  add(render: ToastRender, opts?: ToastOptions): string
+  /** Show a toast and return its id. Pass a render function when the content
+   *  needs the id. Reuse an id to replace its content and restart its timer.
+   *  The updated toast keeps options you omit. */
+  add(content: ToastContent | ToastRender, opts?: ToastOptions): string
   /** Request dismissal: the toast animates out, then leaves. */
   dismiss(id: string): void
   /** Replace a live toast's content in place. */
-  update(id: string, render: ToastRender): void
+  update(id: string, content: ToastContent | ToastRender): void
   /** Dismiss every toast. */
   clear(): void
   /** Drop an entry now (no animation) — the wrapper calls this once the element
@@ -109,6 +109,10 @@ const EMPTY: readonly ToastEntry[] = Object.freeze([])
 
 let uid = 0
 
+function renderContent(content: ToastContent | ToastRender): ToastRender {
+  return typeof content === 'function' ? content : () => content
+}
+
 /**
  * Create a toast store. Export one as your app singleton and drive it from
  * anywhere; bind it to a mounted region with `<Toaster toaster={…} />`. Most apps
@@ -117,7 +121,7 @@ let uid = 0
  * @example
  * ```ts
  * export const toaster = createToaster()
- * toaster.add(() => <Card>Saved</Card>, { placement: 'bottom-right' })
+ * toaster.add('Saved', { placement: 'bottom-right' })
  * ```
  */
 export function createToaster(): Toaster {
@@ -127,13 +131,13 @@ export function createToaster(): Toaster {
   const listeners = new Set<() => void>()
   const emit = () => listeners.forEach((fn) => fn())
 
-  function add(render: ToastRender, opts: ToastOptions = {}): string {
+  function add(content: ToastContent | ToastRender, opts: ToastOptions = {}): string {
     const id = opts.id ?? `t${++uid}`
     const i = snapshot.findIndex((e) => e.id === id)
     const prev = i === -1 ? undefined : snapshot[i]
     const next: ToastEntry = {
       id,
-      render,
+      render: renderContent(content),
       // On an upsert (existing id), keep the live toast's placement / duration /
       // politeness when the caller omits them — so replacing the content doesn't
       // silently reset a sticky toast to auto-dismiss or move it to another
@@ -161,14 +165,14 @@ export function createToaster(): Toaster {
     if (changed) emit()
   }
 
-  function update(id: string, render: ToastRender): void {
+  function update(id: string, content: ToastContent | ToastRender): void {
     let changed = false
     snapshot = snapshot.map((e) => {
       // Skip a toast that's already dismissing — updating a dying node would just
       // flash and vanish. Re-add with the same id to revive + replace instead.
       if (e.id === id && !e.leaving) {
         changed = true
-        return { ...e, render, rev: e.rev + 1 }
+        return { ...e, render: renderContent(content), rev: e.rev + 1 }
       }
       return e
     })

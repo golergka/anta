@@ -20,8 +20,9 @@ Show temporary notices in one of six viewport placements. Toast a `Banner`,
 `Card`, string, JSX, or an existing DOM node. Toaster handles placement, stacking,
 and dismissal timing.
 
-Mount `Toaster` once in your application, then call `Toaster.manager.add()`
-when an action needs feedback.
+Mount `Toaster` once in your application. To show feedback after an action,
+call `Toaster.manager.add('Saved')`. When an action inside a toast needs its
+generated id, pass a render function to `add`.
 
 <ToasterPreview />
 

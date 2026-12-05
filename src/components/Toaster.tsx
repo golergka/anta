@@ -82,7 +82,7 @@ const ToastItem = ({ entry, store }: { entry: ToastEntry; store: ToasterStore })
  * <Toaster />   // mount once, keep it mounted
  *
  * // A bare string is auto-wrapped in a dismissible Banner:
- * Toaster.manager.add(() => 'Saved', { placement: 'bottom-right' })
+ * Toaster.manager.add('Saved', { placement: 'bottom-right' })
  *
  * // Or toast a Banner yourself and wire its dismiss to the toast:
  * Toaster.manager.add((id) => (
@@ -118,7 +118,7 @@ const getDefaultStore = () => (defaultStore ??= createToaster())
 
 /**
  * The `<Toaster>` component, carrying the default toast store as a static:
- * `Toaster.manager.add(render, opts)`. A function-with-a-static (like
+ * `Toaster.manager.add(content, opts)`. A function-with-a-static (like
  * `Component.displayName`) — no class component, which would couple to a renderer.
  */
 export const Toaster = ToasterImpl as typeof ToasterImpl & {

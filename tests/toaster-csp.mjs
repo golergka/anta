@@ -299,6 +299,20 @@ for(const engine of engines) for(const mode of ['granular','bundle']){
     });assert.equal(exit.count,1);assert.ok(exit.opacity>0&&exit.opacity<1)
     await page.waitForFunction(()=>!document.querySelector('a-toast'))
   })
+  test.fast(`${prefix}: the default store shows and updates direct toast content`, async t => {
+    const page = await pageFor(t, engine, mode)
+    await register(page, mode)
+    await page.evaluate(() => import('/React.js'))
+    await page.evaluate(() => {
+      mount(false, true)
+      window.directToastId = manager.add('Saved', { duration: Infinity })
+    })
+    const toast = page.locator('#toaster a-toast')
+    await toast.getByText('Saved', { exact: true }).waitFor()
+    await page.evaluate(() => manager.update(window.directToastId, 'Updated'))
+    await toast.getByText('Updated', { exact: true }).waitFor()
+    assert.equal(await toast.count(), 1)
+  })
   for(const framework of ['React','Preact']){
     test.fast(`${prefix} ${framework}: SSR hydration preserves nodes and store updates, dismissal, and default manager work`,async t=>{
       const page=await pageFor(t,engine,mode,`&ssr&framework=${framework}`)
