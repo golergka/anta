@@ -247,6 +247,9 @@ export interface AntaIntrinsicElements {
   'a-card-media': BaseAttributes
   'a-card-content': BaseAttributes
   'a-card-header': BaseAttributes
+  'a-card-heading': BaseAttributes
+  'a-card-heading-actions': BaseAttributes
+  'a-card-subtitle': BaseAttributes
   'a-card-icon': BaseAttributes
   'a-card-title': BaseAttributes
   'a-card-body': BaseAttributes

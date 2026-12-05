@@ -55,9 +55,8 @@ optional full-bleed `media` region. Each is optional; omit unused regions. Spaci
 gap are a full `--card-padding`, and the header sits a half-step closer to its body
 (`--card-padding / 2`). A string `header` becomes a `<Title>` and a string body a
 `<Text>`; pass your own node (`<Title>`, `<Text>`, a layout) to take over. An
-optional `subtitle` renders under the title as smaller text (`<Text size="small">`). There's
-no dedicated actions region: lay out header controls (a button, a tag) inside the
-`header` itself.
+optional `subtitle` renders under the title as smaller text (`<Text size="small">`).
+For separate header actions or a scrolling body, use [named regions](#compose-a-card-from-regions).
 
 <Preview background="var(--bg-2)" gap="16px" align="stretch">
   <a-card style={{ width: '340px' }}>
@@ -292,9 +291,8 @@ the card fully round, clamped to its box.
 
 ## Header controls
 
-There is no dedicated actions region. To place a control in the top-right of the
-header, pass a layout node as `header`. For example, use a flex row containing
-the title and a "more" button. That layout determines where both items appear.
+For `Card`, pass a layout node as `header` to place a control beside the
+heading. The layout node sets the position of both items.
 
 <Preview background="var(--bg-2)">
   <a-card style={{ width: '340px' }}>
@@ -330,6 +328,53 @@ the title and a "more" button. That layout determines where both items appear.
   Region us-east-1 · 4 vCPU · 16 GB
 </Card>
 ```
+
+## Compose a card from regions
+
+`CardLayout` takes the same surface, media, and link props as `Card`.
+`CardHeader` places `actions` beside the heading. The subtitle appears below the heading.
+
+Set `scroll` on `CardBody` to scroll its content independently of the header and footer.
+Set a height limit on the body. Set `tabIndex={0}` to let keyboard users focus the body.
+Give the body an accessible name.
+
+```tsx
+import { Button, CardBody, CardFooter, CardHeader, CardLayout, Text, Title } from '@antadesign/anta'
+
+type BuildHistoryProps = {
+  builds: { id: string; label: string }[]
+  onRefresh: () => void
+}
+
+function BuildHistory({ builds, onRefresh }: BuildHistoryProps) {
+  return (
+    <CardLayout>
+      <CardHeader
+        subtitle={<Text size="small">Production deployments</Text>}
+        actions={<Button label="Refresh" size="small" onClick={onRefresh} />}
+      >
+        <Title level={2}>Build history</Title>
+      </CardHeader>
+      <CardBody
+        scroll
+        tabIndex={0}
+        style={{ maxBlockSize: '12rem' }}
+        role="region"
+        aria-label="Recent builds"
+      >
+        <ul>
+          {builds.map(build => <li key={build.id}>{build.label}</li>)}
+        </ul>
+      </CardBody>
+      <CardFooter>
+        <Text size="small">{builds.length} builds</Text>
+      </CardFooter>
+    </CardLayout>
+  )
+}
+```
+
+If you set `href` on `CardLayout`, keep interactive controls outside the card.
 
 ## Footer
 
@@ -643,9 +688,8 @@ demo class on that preview's card — so the rule you read is literally in the
 preview's DOM, next to the element it styles. In your app, swap the demo class for
 your own selector.
 
-**Scroll a capped body.** The card never scrolls, and the body doesn't by default.
-When you cap the card's height and want the body to scroll instead of the card
-growing, that's one line on `a-card-body`:
+**Scroll a capped body.** For `Card`, set a height limit on the card and apply
+`overflow: auto` to `a-card-body`. `CardLayout` also supports [a scrolling body](#compose-a-card-from-regions).
 
 <Preview background="var(--bg-2)">
   <a-card class="scrollable" style={{ width: '320px', height: '160px' }}>
