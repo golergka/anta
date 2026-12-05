@@ -115,6 +115,11 @@ The shared browser checks cover browser errors, registration, styles, and tokens
 They fail behavior in every setup mode. Preconfigured samples also record setup
 failures under Anta use and diagnostics. Do not repeat these checks in samples.
 
+The shared renderer spy reports configuration failures as Anta use. The
+grader records the Anta instance, its observed factory, and the active
+renderer in `diagnostics.rendererConfiguration`. The Next.js build report
+appears under `prerender`. Insufficient evidence does not change the score.
+
 1. Describe the shortest browser or source check for each outcome in the
    sample's `README.md`. Ask a reviewer to identify plausible false passes and
    false failures before implementing a check with ambiguous criteria.

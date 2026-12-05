@@ -1,13 +1,16 @@
 """Check the real installer, package provenance, and onboarding fixtures without inference."""
 
+import asyncio
 import json
 import os
 import unittest
+from types import SimpleNamespace
 
-from grading import SAMPLES, verify
+from grading import GRADER_MODULES, SAMPLES, verify
 from checkout_package import PACKAGE_FINGERPRINT
 from run import install_network
-from workspace import docker, load_manifest, overlay_workspace, sample_workspace
+from suite import benchmark_result
+from workspace import HERE, docker, load_manifest, overlay_workspace, sample_workspace
 
 
 class InstallNetwork(unittest.TestCase):
@@ -76,9 +79,47 @@ class OnboardingFixtures(unittest.TestCase):
                 docker("exec", worker, "npm", "ci", timeout=150)
             overlay_workspace(worker, fixture, app_files=True)
             grade = verify(worker, sample.name)
+            if sample.name == "onboarding-toolbar" and fixture.name == "pass":
+                self.check_renderer_matrix(worker)
         expected = json.loads((fixture / "expected.json").read_text())
         details = (grade["steps"], grade["diagnostics"], grade["browserErrors"])
-        for key, value in expected.items():
-            self.assertEqual(grade[key], value, details)
+        def assert_expected(actual, expected):
+            for key, value in expected.items():
+                if isinstance(value, dict):
+                    assert_expected(actual[key], value)
+                else:
+                    self.assertEqual(actual[key], value, details)
+
+        assert_expected(grade, expected)
+        prerender = grade["diagnostics"].get("rendererConfiguration", {}).get("prerender", {})
+        if sample.name == "onboarding-settings" and fixture.name == "pass":
+            self.assertTrue(
+                any(instance["factories"] for instance in prerender.get("instances", [])),
+                prerender,
+            )
+        explanations = [
+            *expected.get("useFailures", []),
+            *(issue["message"] for issue in prerender.get("issues", [])),
+        ]
+        if explanations:
+            scorer = benchmark_result()
+            state = SimpleNamespace(metadata={"verification": grade})
+            score = asyncio.run(scorer(state, None))
+            self.assertEqual(score.value["use"], 0)
+            self.assertEqual(score.value["behavior"], expected["behaviorScore"])
+            for failure in explanations:
+                self.assertIn(failure, grade["useFailures"])
+                self.assertIn(failure, score.explanation)
         if grade["use"] is False:
             self.assertTrue(grade.get("useFailures"), details)
+
+    def check_renderer_matrix(self, worker):
+        directory = docker("exec", worker, "mktemp", "-d").stdout.strip()
+        docker("exec", worker, "mkdir", f"{directory}/tests")
+        for module in GRADER_MODULES:
+            if module.endswith(".mts"):
+                docker("cp", str(HERE / module), f"{worker}:{directory}/{module}")
+        test = "tests/renderer-spy.test.mjs"
+        docker("cp", str(HERE / test), f"{worker}:{directory}/{test}")
+        result = docker("exec", worker, "node", "--test", f"{directory}/{test}", timeout=90, check=False)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

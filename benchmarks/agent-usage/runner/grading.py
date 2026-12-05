@@ -13,6 +13,14 @@ from source_view import write_source_view
 from grade_explanation import explain_grade
 from workspace import HERE, docker, load_manifest
 
+GRADER_MODULES = (
+    "browser.mjs", "suite.mjs", "locators.mjs", "tag-tone.mjs", "input-field.mjs",
+    "onboarding.mjs", "select-field.mjs", "use-checks.mjs",
+    "renderer-probes.mts", "renderer-spy.mts", "server-renderer-spy.mts",
+    "prerender-spy.mts", "prerender-spy-preload.mts",
+)
+
+
 CAPTURE_SOURCE = r'''
 import json, os
 from pathlib import Path
@@ -122,7 +130,7 @@ def verify(worker, sample_id, sample_input=None, baseline=None, *, context_level
     runner_dir = f"{directory}/runner"
     sample_dir = f"{directory}/samples/{sample_id}"
     docker("exec", worker, "mkdir", "-p", runner_dir, sample_dir)
-    for module in ("browser.mjs", "suite.mjs", "locators.mjs", "tag-tone.mjs", "input-field.mjs", "onboarding.mjs", "select-field.mjs", "use-checks.mjs"):
+    for module in GRADER_MODULES:
         docker("cp", str(HERE / module), f"{worker}:{runner_dir}/{module}")
     docker("cp", str(grader), f"{worker}:{sample_dir}/grader.mjs")
     try:

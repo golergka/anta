@@ -1,15 +1,25 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:net'
+import { once } from 'node:events'
 import {
+  addRendererChecks,
   addSharedChecks,
   isInteractionFailure,
   withBrowser,
 } from './browser.mjs'
 import { validateUse } from './use-checks.mjs'
 import { createCheck } from './suite.mjs'
+import { observePrerender } from './prerender-spy.mts'
+import { unavailableRenderer } from './renderer-spy.mts'
+import { attachServerRendererSpy } from './server-renderer-spy.mts'
 
-export class SubmissionBuildError extends Error {}
+export class SubmissionBuildError extends Error {
+  constructor(message, prerender) {
+    super(message)
+    this.prerender = prerender
+  }
+}
 
 export async function declaresRuntimeAnta(requireUse) {
   return requireUse(
@@ -35,17 +45,25 @@ export async function productionApp(mode, run) {
     mode === 'project-build' ? 'npm' : `./node_modules/.bin/${command}`
   const buildArgs = mode === 'project-build' ? ['run', 'build'] : ['build']
   const env = { ...process.env, NEXT_TELEMETRY_DISABLED: '1' }
-  const build = spawnSync(buildCommand, buildArgs, {
-    cwd: '/workspace',
-    env,
-    encoding: 'utf8',
-  })
+  const runBuild = (buildEnv) =>
+    spawnSync(buildCommand, buildArgs, {
+      cwd: '/workspace',
+      env: buildEnv,
+      encoding: 'utf8',
+    })
+  const { result: build, prerender } =
+    mode === 'next'
+      ? observePrerender(env, runBuild)
+      : { result: runBuild(env) }
   if (build.error) throw build.error
   if (build.status === null)
     throw new Error(`App build process terminated (${build.signal})`)
   if (build.status !== 0) {
     const output = [build.stdout, build.stderr].filter(Boolean).join('\n')
-    throw new SubmissionBuildError((output || 'App build failed').slice(-2000))
+    throw new SubmissionBuildError(
+      (output || 'App build failed').slice(-2000),
+      prerender,
+    )
   }
   const port = await new Promise((resolve) => {
     const socket = createServer().listen(0, '127.0.0.1', () => {
@@ -57,13 +75,39 @@ export async function productionApp(mode, run) {
     mode === 'next'
       ? ['start', '-H', '127.0.0.1', '-p', port]
       : ['preview', '--host', '127.0.0.1', '--port', port, '--strictPort']
-  const server = spawn(`./node_modules/.bin/${command}`, args, {
-    cwd: '/workspace',
-    env,
-    stdio: 'ignore',
-  })
+  const spawnServer = (inspect = false) =>
+    spawn(
+      inspect ? process.execPath : `./node_modules/.bin/${command}`,
+      inspect
+        ? [
+            '--inspect-brk=127.0.0.1:0',
+            './node_modules/next/dist/bin/next',
+            ...args,
+          ]
+        : args,
+      {
+        cwd: '/workspace',
+        env,
+        stdio: inspect ? ['ignore', 'ignore', 'pipe'] : 'ignore',
+      },
+    )
+  let server = spawnServer(mode === 'next')
+  let serverRenderer
   const origin = `http://127.0.0.1:${port}`
   try {
+    if (mode === 'next') {
+      try {
+        serverRenderer = await attachServerRendererSpy(server)
+      } catch {
+        if (server.exitCode === null && server.signalCode === null) {
+          const exited = once(server, 'exit')
+          server.kill()
+          await exited
+        }
+        server = spawnServer()
+        serverRenderer = { snapshot: unavailableRenderer, close() {} }
+      }
+    }
     for (let attempt = 0; attempt < 100; attempt++) {
       if (
         // Any HTTP response establishes readiness. Grade the submitted page
@@ -79,12 +123,16 @@ export async function productionApp(mode, run) {
           () => false,
         )
       )
-        return await run(origin)
+        return await run(origin, {
+          readServerRenderer: serverRenderer?.snapshot,
+          prerender,
+        })
       if (server.exitCode !== null) break
       await new Promise((resolve) => setTimeout(resolve, 100))
     }
     throw new Error('The production server did not start')
   } finally {
+    serverRenderer?.close()
     server.kill()
   }
 }
@@ -98,8 +146,9 @@ export async function onboarding(test, { production } = {}) {
   let browserErrors = []
   let shared
   let interrupted = false
-  const run = async (appOrigin) =>
-    withBrowser(
+  let failedPrerender
+  const run = async (appOrigin, { readServerRenderer, prerender } = {}) => {
+    await withBrowser(
       async ({
         page,
         origin,
@@ -232,11 +281,15 @@ export async function onboarding(test, { production } = {}) {
       },
       { appOrigin },
     )
+    if (readServerRenderer) shared.serverRenderer = await readServerRenderer()
+    shared.prerenderRenderer = prerender
+  }
   try {
     if (production) await productionApp(production, run)
     else await run()
   } catch (error) {
     if (!(error instanceof SubmissionBuildError)) throw error
+    failedPrerender = error.prerender
     steps['app loads'] = { error: error.message }
     if (!useFailures.length && !use)
       useFailures.push(`Anta use could not be checked: ${error.message}`)
@@ -259,7 +312,9 @@ export async function onboarding(test, { production } = {}) {
   }
   console.log(
     JSON.stringify(
-      shared ? addSharedChecks(result, shared, browserErrors) : result,
+      shared
+        ? addSharedChecks(result, shared, browserErrors)
+        : addRendererChecks(result, { prerender: failedPrerender }),
     ),
   )
 }

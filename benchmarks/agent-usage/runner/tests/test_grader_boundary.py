@@ -6,6 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from grade_explanation import explain_grade
+from grading import GRADER_MODULES
 from workspace import HERE, docker, load_manifest, sample_workspace
 
 
@@ -89,7 +90,7 @@ class GraderBoundary(unittest.TestCase):
         )
         with sample_workspace(load_manifest()) as worker, TemporaryDirectory() as temp:
             grader_dir = docker("exec", worker, "mktemp", "-d").stdout.strip()
-            for module in ("browser.mjs", "suite.mjs", "use-checks.mjs"):
+            for module in GRADER_MODULES:
                 docker("cp", str(HERE / module), f"{worker}:{grader_dir}/{module}")
             script = Path(temp) / "grade.mjs"
             for name, body, error in cases:
@@ -115,7 +116,7 @@ class GraderBoundary(unittest.TestCase):
     def test_submitted_app_that_does_not_build_fails(self):
         with sample_workspace(load_manifest()) as worker, TemporaryDirectory() as temp:
             directory = docker("exec", worker, "mktemp", "-d").stdout.strip()
-            for module in ("browser.mjs", "suite.mjs", "onboarding.mjs", "use-checks.mjs"):
+            for module in GRADER_MODULES:
                 docker("cp", str(HERE / module), f"{worker}:{directory}/{module}")
             source = Path(temp) / "App.tsx"
             source.write_text("export function App() { return <")
