@@ -1,4 +1,4 @@
-import { HTMLElementBase, anchorRect, isMenuOpen, isInsideOpenMenu } from '../anta_helpers'
+import { HTMLElementBase, anchorRect, isComposingKey, isMenuOpen, isInsideOpenMenu } from '../anta_helpers'
 import { debounce } from 'es-toolkit'
 import { CONTAINED_EVENT_TYPES, createPropagationStopper, isContainedEvent } from '../event-containment'
 
@@ -655,7 +655,8 @@ export class ATooltipElement extends HTMLElementBase {
       // on external scroll (capture catches nested scroll containers too) rather
       // than leaving the bubble orphaned over empty space.
       this.view.addEventListener('scroll', this.onScroll, { capture: true, passive: true })
-      this.doc.addEventListener('keydown', this.onKeyDown, true)
+      // Handle Tooltip Escape before the menu's document capture listener.
+      this.view.addEventListener('keydown', this.onKeyDown, true)
       // Follow the cursor for the whole time it's shown — including after the
       // pointer has left the anchor (close pending) AND through the exit fade
       // — so a following bubble keeps trailing the mouse instead of freezing.
@@ -709,7 +710,7 @@ export class ATooltipElement extends HTMLElementBase {
     this.fading = false
     const doc = this.#globalDocument
     doc?.defaultView?.removeEventListener('scroll', this.onScroll, { capture: true })
-    doc?.removeEventListener('keydown', this.onKeyDown, true)
+    doc?.defaultView?.removeEventListener('keydown', this.onKeyDown, true)
     if (this.docMoveBound) {
       doc?.removeEventListener('mousemove', this.onDocMove)
       this.docMoveBound = false
@@ -793,7 +794,12 @@ export class ATooltipElement extends HTMLElementBase {
   }
 
   private onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') this.hide() // Escape dismisses immediately
+    if (e.key !== 'Escape' || !this.shown || e.defaultPrevented || isComposingKey(e)) return
+    if (e.cancelable && this.anchor?.matches(':focus-within')) {
+      e.preventDefault()
+      e.stopPropagation()
+    }
+    this.hide()
   }
 
   /** Open now if another tooltip is hot (skip delay), else (re)arm the delayed
