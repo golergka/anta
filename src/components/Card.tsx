@@ -5,6 +5,11 @@ import { Title } from "./Title"
 import { Text } from "./Text"
 import { Icon } from "./Icon"
 
+/**
+ * Pass `header` and `subtitle` to use the card's title region. Put actions in
+ * `footer` to keep them outside a scrolling body. For an action next to the
+ * heading, pass a layout with the heading and action as `header`.
+ */
 export interface CardProps extends BaseProps {
   /** Header content, in the top zone. A string is wrapped in a `<Title>` — a real
    *  heading in the document outline, tinted to match `tone`, at a level that

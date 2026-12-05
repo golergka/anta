@@ -2,6 +2,18 @@ import { useNativeEventProps } from '../native-event-props'
 import { nativeStateChange, type StateChangeEvent } from '../anta_helpers'
 import type { BaseProps, DOMEventHandlers, PanelState } from '../general_types'
 
+/**
+ * Panel scrolls within its parent and can maximize without remounting its children.
+ * Give the parent a definite height to constrain scrolling in normal mode.
+ *
+ * @example Maximize and restore from a button inside Panel
+ * ```tsx
+ * <Panel>
+ *   <Input label="Notes" />
+ *   <Button label="Maximize or restore" data-custom-event="paneltoggle" />
+ * </Panel>
+ * ```
+ */
 export interface PanelProps extends BaseProps, DOMEventHandlers {
   /** Fill the browser viewport and contain keyboard focus within the panel.
    * When supplied, the application owns the state. */
