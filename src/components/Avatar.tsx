@@ -13,6 +13,9 @@ export interface AvatarProps extends Omit<BaseProps, 'children'> {
    *  the first 3 words) and the accessible name, and seeds generation when `seed`
    *  is absent. */
   name?: string
+  /** Show initials from `name` whenever `src` is absent. The generator still
+   * controls the background color. */
+  initials?: boolean
   /** Image URL. When set, the image is shown instead of a generated userpic,
    *  cropped to fill the container. */
   src?: string
@@ -39,10 +42,11 @@ export interface AvatarProps extends Omit<BaseProps, 'children'> {
  * Renders an `<a-avatar>` web component. Generation runs in `avatar-core`; pass a
  * `generator` config to cap the space to your brand (see the color and dimension
  * options on `AvatarGenConfig`). With no `generator`, a varied figure is drawn;
- * a config whose head and body shapes are both `off` renders initials instead.
+ * `initials` displays the person's initials when there is no photo.
  *
- * Requires `@antadesign/anta/elements` to be imported (client-side only) to
- * register the underlying custom element.
+ * Browser imports from the package root register the element on render.
+ * For renderer-only imports, load `@antadesign/anta/elements/a-avatar`
+ * on the client.
  *
  * @example Generated userpic
  * ```tsx
@@ -57,15 +61,12 @@ export interface AvatarProps extends Omit<BaseProps, 'children'> {
  * <Avatar src="/vlad.jpg" name="Vlad Korobov" badge="success" />
  * ```
  *
- * @example Initials (no figure shape configured)
+ * @example Initials
  * ```tsx
- * <Avatar
- *   name="Vlad Korobov"
- *   generator={{ headRadiusTop: { mode: 'off' }, headRadiusBottom: { mode: 'off' }, bodyBorderRadius: { mode: 'off' } }}
- * />
+ * <Avatar name="Vlad Korobov" initials round size="small" />
  * ```
  */
-export const Avatar = ({ seed, name, src, size, badge, round, generator, className, style, ...rest }: AvatarProps) => {
+export const Avatar = ({ seed, name, initials, src, size, badge, round, generator, className, style, ...rest }: AvatarProps) => {
   const numericSize = typeof size === 'number'
   // A numeric size feeds the pixel value through `--avatar-size` (computed key
   // via the shared helper — a literal `--avatar-size` key trips the excess-
@@ -79,6 +80,7 @@ export const Avatar = ({ seed, name, src, size, badge, round, generator, classNa
     <a-avatar
       seed={seed}
       name={name}
+      initials={initials ? '' : undefined}
       src={src}
       // 'medium' (and unset) is the implicit default — emit no DOM attribute.
       size={!numericSize && size && size !== 'medium' ? size : undefined}

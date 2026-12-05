@@ -10,8 +10,8 @@ import { resolveAvatar, avatarToSvg, getInitials, DEFAULT_CONFIG, type AvatarGen
  * brand constraints ride on the `config` attribute as a JSON string, so the
  * element stays declarative — it works from server-rendered HTML and hand-
  * authored markup, not only through the wrapper. With no `config`,
- * `DEFAULT_CONFIG` produces a varied figure; a config whose head and body shapes
- * are both `off` renders initials.
+ * `DEFAULT_CONFIG` produces a varied figure. The `initials` attribute or a config
+ * with all shapes off renders initials.
  *
  * Shadow structure — the picture is the box, with no wrapper around it:
  *
@@ -23,7 +23,7 @@ import { resolveAvatar, avatarToSvg, getInitials, DEFAULT_CONFIG, type AvatarGen
  * unclipped so the badge can sit at the very corner.
  */
 export class AAvatarElement extends HTMLElementBase {
-  static observedAttributes = ['seed', 'name', 'src', 'size', 'badge', 'config']
+  static observedAttributes = ['seed', 'name', 'src', 'size', 'badge', 'config', 'initials']
 
   #badge: HTMLSpanElement
   #picture?: Element
@@ -81,6 +81,7 @@ export class AAvatarElement extends HTMLElementBase {
 
     const seed = this.getAttribute('seed') ?? name ?? ''
     const resolved = resolveAvatar(this.#parseConfig(), seed)
+    if (this.hasAttribute('initials')) resolved.figure = false
     // Parse through a template so the shadow root's own children survive; the
     // generated markup is ours, and `avatar-core` escapes the name it embeds.
     const tpl = document.createElement('template')

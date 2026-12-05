@@ -23,12 +23,13 @@
  *   `Toaster.manager.add(() => 'Saved')`. Use Banner for an inline status or alert.
  * - Card groups content with `header`, `subtitle`, and `footer`. Use Panel for
  *   a scroll container that can maximize while its children stay mounted.
- * - Tag displays a status badge or filter chip. Expander reveals a collapsible
- *   section. For an action inside its header, see the Expander actions guide.
+ * - Tag displays a status badge or filter chip. Pass `onRemove` for a remove button.
+ * - Avatar displays a profile photo. Pass `initials` and `name` for an initials fallback.
+ * - Expander reveals a collapsible section. Use its `actions` for separate controls.
  *
  * @packageDocumentation
  */
-export { Avatar } from './components/Avatar' /** Profile image or generated figure. For initials from `name`, see `../docs/components/avatar.md#initials`. */
+export { Avatar } from './components/Avatar' /** Profile image or generated figure. Pass `initials` to show letters from `name` when there is no photo. */
 export type { AvatarProps } from './components/Avatar'
 export {
   resolveAvatar,
@@ -92,7 +93,7 @@ export type {
 } from './box-types'
 export { Title } from './components/Title'
 export type { TitleProps } from './components/Title'
-export { Tag } from './components/Tag' /** Status badge, count, or filter chip. Use `label` for a status and a labeled Button to remove a chip. */
+export { Tag } from './components/Tag' /** Status badge, count, or filter chip. Pass `onRemove` for a named keyboard-focusable remove button. */
 export type { TagProps } from './components/Tag'
 export { Icon } from './components/Icon'
 export type { IconProps } from './components/Icon'

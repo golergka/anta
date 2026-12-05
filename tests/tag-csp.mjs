@@ -161,6 +161,28 @@ for (const engine of engines) {
       assert.deepEqual(await page.evaluate(() => violations), [])
     } finally {await page.close()}
   })
+  test.fast(`${engine.name()}: the Tag removal action works from the keyboard`, async () => {
+    const page = await browsers.get(engine).newPage()
+    try {
+      await page.goto(origin)
+      await page.addScriptTag({type: 'module', url: `${origin}/Preact.js`})
+      await page.evaluate(() => {
+        window.removals = 0
+        window.renderTag({label: 'Status', value: 'Failed', onRemove: () => window.removals++})
+      })
+      const remove = page.getByRole('button', {name: 'Remove Status: Failed'})
+      assert.equal(await remove.getAttribute('type'), 'button')
+      await remove.focus()
+      assert.equal(await remove.evaluate(element => element === document.activeElement), true)
+      await page.keyboard.press('Enter')
+      await page.keyboard.press('Space')
+      assert.equal(await page.evaluate(() => removals), 2)
+      await page.evaluate(() => window.renderTag({removeLabel: 'Clear filter', onRemove: () => window.removals++}))
+      await page.getByRole('button', {name: 'Clear filter'}).click()
+      assert.equal(await page.evaluate(() => removals), 3)
+      assert.deepEqual(await page.evaluate(() => violations), [])
+    } finally {await page.close()}
+  })
 }
 
 if (engines.includes(chromium)) {

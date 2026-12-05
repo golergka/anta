@@ -140,6 +140,26 @@
     border-radius: inherit;
   }
 
+  a-tag > button[data-tag-remove] {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: 24px;
+    block-size: 24px;
+    padding: 0;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    font: 16px/1 var(--sans-serif, sans-serif);
+
+    &:hover { background-color: color-mix(in oklch, currentColor 12%, transparent); }
+    &:focus-visible {
+      outline: 2px solid var(--focus-ring, currentColor);
+      outline-offset: -2px;
+    }
+  }
+
   /* Edge buttons supply their own spacing inside the tag. */
   a-tag:has(> :is(a-button, button, a[data-anta][role="button"]):first-child) {
     padding-inline-start: 0;

@@ -10,6 +10,12 @@ export interface TagProps extends BaseProps {
   /** Displays the tag's value, such as a count, version, or duration.
    *  When space is limited, the value truncates before the label. */
   value?: string
+  /** Handle activation of the tag's remove button. Update application state to
+   * remove the tag. */
+  onRemove?: React.MouseEventHandler<HTMLButtonElement>
+  /** Accessible name for the remove button. The default uses the label and
+   * value. Supply this when the tag text comes from children or needs translation. */
+  removeLabel?: string
   /** Selects a semantic color. A CSS color defines a custom tone.
    *  @defaultValue neutral */
   tone?: 'neutral' | 'brand' | 'info' | 'success' | 'warning' | 'critical' | (string & {})
@@ -37,9 +43,9 @@ export interface TagProps extends BaseProps {
  * child elements for several segments separated by dividers. Add `icon` or
  * `iconTrailing` for decorative icons.
  *
- * Tag is presentational. Wrap it in an anchor for navigation or place a
- * named Button inside it for removal. Keep navigation and removal as sibling
- * controls when both actions are needed.
+ * Wrap a display-only Tag in an anchor for navigation. Pass `onRemove` for a
+ * keyboard-focusable remove button. When a chip has both actions, render
+ * navigation and removal as sibling controls.
  *
  * See [Install and configure](https://anta.design/install/) for stylesheet setup.
  *
@@ -49,12 +55,18 @@ export interface TagProps extends BaseProps {
  * <Tag tone="info" icon="hourglass" label="Build" value="2m 14s" />
  * <Tag size="small" allcaps label="Running" />
  * ```
+ * @example Removable filter
+ * ```tsx
+ * <Tag label="Owner" value="Maya" onRemove={clearOwner} />
+ * ```
  */
 export const Tag = ({
   icon,
   iconTrailing,
   label,
   value,
+  onRemove,
+  removeLabel,
   tone,
   priority,
   size,
@@ -80,7 +92,9 @@ export const Tag = ({
   // screen readers announce something; a consumer's own `aria-label` (via
   // ...rest) wins by spread order.
   const isIconOnly =
-    icon != null && label == null && value == null && children == null && iconTrailing == null
+    icon != null && label == null && value == null && children == null && iconTrailing == null && !onRemove
+  const tagName = [label, value].filter(Boolean).join(': ')
+  const removalName = removeLabel?.trim() || `Remove ${tagName || 'tag'}`
 
   return (
     <a-tag
@@ -106,6 +120,11 @@ export const Tag = ({
       {hasValue && <a-tag-value>{value}</a-tag-value>}
       {children}
       {iconTrailing && <Icon shape={iconTrailing} />}
+      {onRemove && (
+        <button type="button" data-tag-remove="" aria-label={removalName} onClick={onRemove}>
+          <span aria-hidden="true">×</span>
+        </button>
+      )}
     </a-tag>
   )
 }

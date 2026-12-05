@@ -120,6 +120,21 @@ test('Avatar round changes and image/generated swaps retain their styling under 
   }
 })
 
+test('Avatar initials follow the name when the photo is removed', async t => {
+  const page = await pageFor(t)
+  const avatar = page.locator('a-avatar')
+  await renderAvatar(page, { name: 'Jamie Doe', initials: true, src: '/portrait.svg' })
+  assert.equal(await avatar.locator('img').count(), 1)
+  assert.equal(await avatar.locator('svg text').count(), 0)
+  await renderAvatar(page, { name: 'Jamie Doe', initials: true })
+  assert.equal(await avatar.getAttribute('aria-label'), 'Jamie Doe')
+  assert.equal(await avatar.locator('svg text').textContent(), 'JD')
+  await renderAvatar(page, { name: 'Robin Lee', initials: true })
+  assert.equal(await avatar.locator('svg text').textContent(), 'RL')
+  await renderAvatar(page, { name: 'Robin Lee', initials: false })
+  assert.equal(await avatar.locator('svg text').count(), 0)
+})
+
 test('Avatar badge visibility, placement, and cutout follow the badge attribute under CSP', async t => {
   const page = await pageFor(t)
   await renderAvatar(page, { seed: 'octocat', size: 'small', round: true })

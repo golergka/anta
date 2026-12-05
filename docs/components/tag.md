@@ -188,9 +188,10 @@ export default function Demo() {
 }
 ```
 
-Place a `Button` inside a tag when users need to act on it, such as removing
-an applied filter. Handle the button's `onClick` to update application state
-and control whether the tag is rendered.
+Pass `onRemove` to add a keyboard-focusable remove button. Update application
+state in the handler. The button's accessible name includes the label and
+value. Pass `removeLabel` for custom text or a translation. If the tag
+also links to a destination, put the link and remove control side by side.
 
 ```tsx
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
@@ -203,7 +204,7 @@ export default function Demo() {
 
   useLayoutEffect(() => {
     if (previousVisible.current !== visible) {
-      controls.current?.querySelector<HTMLElement>('a-button')?.focus()
+      controls.current?.querySelector<HTMLElement>('a-button, button')?.focus()
       previousVisible.current = visible
     }
   }, [visible])
@@ -211,16 +212,7 @@ export default function Demo() {
   return (
     <div ref={controls} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
       {visible && (
-        <Tag tone="info" label="Frontend">
-          <Button
-            priority="tertiary"
-            tone="info"
-            size="small"
-            icon="x"
-            aria-label="Remove Frontend"
-            onClick={() => setVisible(false)}
-          />
-        </Tag>
+        <Tag tone="info" label="Frontend" onRemove={() => setVisible(false)} />
       )}
       {!visible && (
         <Button size="small" label="Reset example" onClick={() => setVisible(true)} />
@@ -239,7 +231,9 @@ export default function Demo() {
 | `iconTrailing?` | IconShape | — | Adds a decorative icon after the text. |
 | `interactive?` | boolean | — | Shows a pointer cursor and a stronger hover border when the whole tag is actionable. Pressing restores the resting border. |
 | `label?` | string | — | Displays a short status or a key before `value`. A label paired with a value uses a heavier weight; a label on its own uses the default weight. |
+| `onRemove?` | MouseEventHandler | — | Handle activation of the tag's remove button. Update application state to remove the tag. |
 | `priority?` | 'primary' \| 'secondary' \| 'tertiary' | secondary | Sets the emphasis: solid fill, subtle fill, or outline. |
+| `removeLabel?` | string | — | Accessible name for the remove button. The default uses the label and value. Supply this when the tag text comes from children or needs translation. |
 | `size?` | 'small' \| 'medium' \| 'large' | medium | Sets the tag's dimensions. |
 | `tone?` | 'neutral' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'critical' \| (string & {}) | neutral | Selects a semantic color. A CSS color defines a custom tone. |
 | `value?` | string | — | Displays the tag's value, such as a count, version, or duration. When space is limited, the value truncates before the label. |

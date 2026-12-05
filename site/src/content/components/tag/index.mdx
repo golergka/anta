@@ -295,9 +295,10 @@ export default function Demo() {
 }
 ```
 
-Place a `Button` inside a tag when users need to act on it, such as removing
-an applied filter. Handle the button's `onClick` to update application state
-and control whether the tag is rendered.
+Pass `onRemove` to add a keyboard-focusable remove button. Update application
+state in the handler. The button's accessible name includes the label and
+value. Pass `removeLabel` for custom text or a translation. If the tag
+also links to a destination, put the link and remove control side by side.
 
 <Preview>
   <TagRemoveDemo client:load />
@@ -314,7 +315,7 @@ export default function Demo() {
 
   useLayoutEffect(() => {
     if (previousVisible.current !== visible) {
-      controls.current?.querySelector<HTMLElement>('a-button')?.focus()
+      controls.current?.querySelector<HTMLElement>('a-button, button')?.focus()
       previousVisible.current = visible
     }
   }, [visible])
@@ -322,16 +323,7 @@ export default function Demo() {
   return (
     <div ref={controls} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
       {visible && (
-        <Tag tone="info" label="Frontend">
-          <Button
-            priority="tertiary"
-            tone="info"
-            size="small"
-            icon="x"
-            aria-label="Remove Frontend"
-            onClick={() => setVisible(false)}
-          />
-        </Tag>
+        <Tag tone="info" label="Frontend" onRemove={() => setVisible(false)} />
       )}
       {!visible && (
         <Button size="small" label="Reset example" onClick={() => setVisible(true)} />

@@ -14,8 +14,6 @@ import Col from '../../../components/Col.astro'
 import avatarDemoCode from './avatar.demo.ts'
 import { Avatar } from '@antadesign/anta'
 
-export const initialsOnly = { headRadiusTop: { mode: 'off' }, headRadiusBottom: { mode: 'off' }, bodyBorderRadius: { mode: 'off' } }
-
 export const brandRange = { bgColor: { mode: 'range', l: [0.5, 0.62], c: [0.09, 0.15], h: [255, 285] }, harmony: true }
 
 export const palette = { bgColor: { mode: 'list', values: ['#6c5ce7', '#00b894', '#e17055', '#0984e3', '#fdcb6e'] }, headRadiusTop: { mode: 'off' }, headRadiusBottom: { mode: 'off' }, bodyBorderRadius: { mode: 'off' } }
@@ -70,27 +68,21 @@ seed, while the head and body hues stay coordinated with the background.
 
 ## Initials
 
-Turn the shape dimensions off in the `generator` and the avatar falls back to
-initials — the first letter of each of the first three words of `name` — over the
-generated background. The background color still varies with the seed.
+Pass `initials` to show the first letter of each of the first three words of
+`name` when there is no photo. The seed still controls the background color.
+Set `src` when a photo becomes available.
 
 <Preview gap="12px">
-  <Avatar name="Vlad Korobov" size={56} generator={initialsOnly} />
-  <Avatar name="Marie Skłodowska Curie" size={56} generator={initialsOnly} />
-  <Avatar name="Madonna" size={56} generator={initialsOnly} />
-  <Avatar name="Ada Lovelace" size={56} generator={initialsOnly} />
+  <Avatar name="Vlad Korobov" size={56} initials />
+  <Avatar name="Marie Skłodowska Curie" size={56} initials />
+  <Avatar name="Madonna" size={56} initials />
+  <Avatar name="Ada Lovelace" size={56} initials />
 </Preview>
 
 ```tsx folded
-const initials = {
-  headRadiusTop: { mode: 'off' },
-  headRadiusBottom: { mode: 'off' },
-  bodyBorderRadius: { mode: 'off' },
-}
-
-<Avatar name="Vlad Korobov" generator={initials} />
-<Avatar name="Marie Skłodowska Curie" generator={initials} />
-<Avatar name="Madonna" generator={initials} />
+<Avatar name="Vlad Korobov" initials />
+<Avatar name="Marie Skłodowska Curie" initials />
+<Avatar name="Madonna" initials />
 ```
 
 ## Image and badge
@@ -164,7 +156,7 @@ radius instead. The badge hugs the circle's edge on a round frame.
   <Avatar round seed="user-42" name="Vlad Korobov" size={56} />
   <Avatar round seed="lena-r" name="Lena Rossi" size={56} badge="success" />
   <Avatar round seed="8f21ac" name="Sam Okafor" size={56} />
-  <Avatar round name="Ada Lovelace" size={56} generator={initialsOnly} />
+  <Avatar round name="Ada Lovelace" size={56} initials />
   <Avatar seed="k-tanaka" name="Kenji Tanaka" size={56} round={10} />
 </Preview>
 
@@ -383,16 +375,13 @@ generates from plain markup with no JavaScript of your own.
 
 <Preview gap="12px">
   <a-avatar seed="user-42" name="Vlad Korobov" style="--avatar-size: 56px"></a-avatar>
-  <a-avatar name="Vlad Korobov" style="--avatar-size: 56px" config='{"headRadiusTop":{"mode":"off"},"headRadiusBottom":{"mode":"off"},"bodyBorderRadius":{"mode":"off"}}'></a-avatar>
+  <a-avatar name="Vlad Korobov" style="--avatar-size: 56px" initials></a-avatar>
 </Preview>
 
 ```html
 <a-avatar seed="user-42" name="Vlad Korobov"></a-avatar>
 
-<a-avatar
-  name="Vlad Korobov"
-  config='{"headRadiusTop":{"mode":"off"},"headRadiusBottom":{"mode":"off"},"bodyBorderRadius":{"mode":"off"}}'
-></a-avatar>
+<a-avatar name="Vlad Korobov" initials></a-avatar>
 ```
 
 </Disclosure>

@@ -216,6 +216,8 @@ export interface AAvatarAttributes extends BaseAttributes {
   /** Name — supplies the initials fallback and accessible name, and seeds
    *  generation when `seed` is absent. */
   name?: string
+  /** Presence selects initials from `name` whenever `src` is absent. */
+  initials?: boolean | ''
   /** Image URL. Shown instead of a generated userpic when present. */
   src?: string
   /** Size of the square container. `medium` is the default; set a pixel size via

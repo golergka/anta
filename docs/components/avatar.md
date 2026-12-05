@@ -1,5 +1,3 @@
-export const initialsOnly = { headRadiusTop: { mode: 'off' }, headRadiusBottom: { mode: 'off' }, bodyBorderRadius: { mode: 'off' } }
-
 export const brandRange = { bgColor: { mode: 'range', l: [0.5, 0.62], c: [0.09, 0.15], h: [255, 285] }, harmony: true }
 
 export const palette = { bgColor: { mode: 'list', values: ['#6c5ce7', '#00b894', '#e17055', '#0984e3', '#fdcb6e'] }, headRadiusTop: { mode: 'off' }, headRadiusBottom: { mode: 'off' }, bodyBorderRadius: { mode: 'off' } }
@@ -31,20 +29,14 @@ seed, while the head and body hues stay coordinated with the background.
 
 ## Initials
 
-Turn the shape dimensions off in the `generator` and the avatar falls back to
-initials — the first letter of each of the first three words of `name` — over the
-generated background. The background color still varies with the seed.
+Pass `initials` to show the first letter of each of the first three words of
+`name` when there is no photo. The seed still controls the background color.
+Set `src` when a photo becomes available.
 
 ```tsx
-const initials = {
-  headRadiusTop: { mode: 'off' },
-  headRadiusBottom: { mode: 'off' },
-  bodyBorderRadius: { mode: 'off' },
-}
-
-<Avatar name="Vlad Korobov" generator={initials} />
-<Avatar name="Marie Skłodowska Curie" generator={initials} />
-<Avatar name="Madonna" generator={initials} />
+<Avatar name="Vlad Korobov" initials />
+<Avatar name="Marie Skłodowska Curie" initials />
+<Avatar name="Madonna" initials />
 ```
 
 ## Image and badge
@@ -274,6 +266,7 @@ the fallback letters.
 |------|------|---------|-------------|
 | `badge?` | 'neutral' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'critical' \| (string & {}) | — | Corner badge, colored by tone. Pass a named tone or any literal CSS color; the application decides what each tone means (`success` for online, `critical` for busy, `neutral` for offline). Omit for no badge. |
 | `generator?` | AvatarGenConfig | — | Brand generation constraints — each dimension is OFF / ANY / RANGE / LIST. Colors cap OKLCH ranges or pass an explicit palette. Omit for the default varied figure. Define one config for the app and reuse it across avatars. |
+| `initials?` | boolean | — | Show initials from `name` whenever `src` is absent. The generator still controls the background color. |
 | `name?` | string | — | Person or entity name. Supplies the initials fallback (up to 3 letters from the first 3 words) and the accessible name, and seeds generation when `seed` is absent. |
 | `round?` | boolean \| number \| string | — | Fully-round (circular) frame. Pass a `number` (px) or a CSS length string for a custom radius instead. |
 | `seed?` | string | — | Alphanumeric seed that deterministically drives the generated userpic. The same seed always renders the same avatar. Falls back to `name` when omitted, so a stable user id or name is a good value. |
@@ -289,10 +282,7 @@ generates from plain markup with no JavaScript of your own.
 ```html
 <a-avatar seed="user-42" name="Vlad Korobov"></a-avatar>
 
-<a-avatar
-  name="Vlad Korobov"
-  config='{"headRadiusTop":{"mode":"off"},"headRadiusBottom":{"mode":"off"},"bodyBorderRadius":{"mode":"off"}}'
-></a-avatar>
+<a-avatar name="Vlad Korobov" initials></a-avatar>
 ```
 
 ## Styling
