@@ -189,7 +189,8 @@ export default function Demo() {
 ```
 
 Pass `onRemove` to add a keyboard-focusable remove button. Update application
-state in the handler. The button's accessible name includes the label and
+state in the handler. Pass the complete visible text in `label` for a chip
+with a single phrase. The button's accessible name includes the label and
 value. Pass `removeLabel` for custom text or a translation. If the tag
 also links to a destination, put the link and remove control side by side.
 
@@ -230,7 +231,7 @@ export default function Demo() {
 | `icon?` | IconShape | — | Adds a decorative icon before the text. |
 | `iconTrailing?` | IconShape | — | Adds a decorative icon after the text. |
 | `interactive?` | boolean | — | Shows a pointer cursor and a stronger hover border when the whole tag is actionable. Pressing restores the resting border. |
-| `label?` | string | — | Displays a short status or a key before `value`. A label paired with a value uses a heavier weight; a label on its own uses the default weight. |
+| `label?` | string | — | Displays a complete phrase or a key before `value`. Pass the full text, including punctuation, for a chip with one label. Paired keys use a heavier weight than their values. |
 | `onRemove?` | MouseEventHandler | — | Handle activation of the tag's remove button. Update application state to remove the tag. |
 | `priority?` | 'primary' \| 'secondary' \| 'tertiary' | secondary | Sets the emphasis: solid fill, subtle fill, or outline. |
 | `removeLabel?` | string | — | Accessible name for the remove button. The default uses the label and value. Supply this when the tag text comes from children or needs translation. |

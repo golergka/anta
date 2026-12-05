@@ -4,8 +4,9 @@ import { neutralToneAttr, toneStyle } from "../anta_helpers"
 import { Icon } from "./Icon"
 
 export interface TagProps extends BaseProps {
-  /** Displays a short status or a key before `value`. A label paired with a
-   *  value uses a heavier weight; a label on its own uses the default weight. */
+  /** Displays a complete phrase or a key before `value`. Pass the full text,
+   * including punctuation, for a chip with one label. Paired keys use a heavier
+   * weight than their values. */
   label?: string
   /** Displays the tag's value, such as a count, version, or duration.
    *  When space is limited, the value truncates before the label. */
@@ -57,7 +58,7 @@ export interface TagProps extends BaseProps {
  * ```
  * @example Removable filter
  * ```tsx
- * <Tag label="Owner" value="Maya" onRemove={clearOwner} />
+ * <Tag label="Team: Platform" onRemove={clearTeam} />
  * ```
  */
 export const Tag = ({
