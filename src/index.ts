@@ -17,7 +17,7 @@
  *
  * @packageDocumentation
  */
-export { Avatar } from './components/Avatar'
+export { Avatar } from './components/Avatar' /** Profile image or generated figure. For initials from `name`, see `../docs/components/avatar.md#initials`. */
 export type { AvatarProps } from './components/Avatar'
 export {
   resolveAvatar,
@@ -47,7 +47,7 @@ export { Progress } from './components/Progress'
 export type { ProgressProps } from './components/Progress'
 export { Loader } from './components/Loader'
 export type { LoaderProps } from './components/Loader'
-export { Text } from './components/Text'
+export { Text } from './components/Text' /** Typography for body text and metadata. Pair `truncate` with `expandable` to reveal clipped text. */
 export type { TextProps, ExpandMode } from './components/Text'
 export { Box } from './components/Box'
 export type { BoxProps } from './components/Box'
@@ -94,7 +94,7 @@ export type {
   PriorityMode,
   UnderlineMode,
 } from './components/Button'
-export { ButtonCopy } from './components/ButtonCopy'
+export { ButtonCopy } from './components/ButtonCopy' /** Clipboard button. `copy` takes plain text. `copyNode` copies an ancestor region with its formatting. */
 export type { ButtonCopyProps } from './components/ButtonCopy'
 export type { CopyTarget } from './components/copy-props'
 export { Breadcrumbs } from './components/Breadcrumbs'
@@ -108,7 +108,7 @@ export type {
   BreadcrumbTextSeparator,
 } from './components/Breadcrumbs'
 export { ICON_SHAPES, ICON_SYNONYMS } from './elements/a-icon.shapes'
-export { Tooltip } from './components/Tooltip'
+export { Tooltip } from './components/Tooltip' /** Keep it mounted inside its trigger. It opens on hover or focus and closes on Escape. */
 export type { TooltipProps } from './components/Tooltip'
 export { Checkbox } from './components/Checkbox'
 export type { CheckboxProps, CheckboxValue } from './components/Checkbox'
@@ -129,7 +129,7 @@ export { MenuSeparator } from './components/MenuSeparator'
 export type { MenuSeparatorProps } from './components/MenuSeparator'
 export { MenuGroup } from './components/MenuGroup'
 export type { MenuGroupProps } from './components/MenuGroup'
-export { Expander } from './components/Expander'
+export { Expander } from './components/Expander' /** Collapse and expand content with this disclosure. Pair `open` with `onStateChange` for controlled state. */
 export type { ExpanderProps } from './components/Expander'
 export { Input } from './components/Input'
 export type { InputProps, InputChangeAttrs, InputFormValue } from './components/Input'
@@ -139,7 +139,7 @@ export { Calendar } from './components/Calendar'
 export type { CalendarProps, CalendarChangeAttrs } from './components/Calendar'
 export { InputDate } from './components/InputDate'
 export type { InputDateProps, InputDateChangeAttrs } from './components/InputDate'
-export { InputTime } from './components/InputTime'
+export { InputTime } from './components/InputTime' /** Segmented time input. Read `value` (`HH:mm` or `''`) in the second argument to `onValueChange`. */
 export type { InputTimeProps, InputTimeChangeAttrs } from './components/InputTime'
 export { InputAutocomplete } from './components/InputAutocomplete'
 export type { InputAutocompleteProps } from './components/InputAutocomplete'
@@ -219,7 +219,7 @@ export { Dialog } from './components/Dialog'
 export type { DialogProps } from './components/Dialog'
 export { Card } from './components/Card'
 export type { CardProps } from './components/Card'
-export { Banner } from './components/Banner'
+export { Banner } from './components/Banner' /** Alert or status notice. Use `role="alert"` for urgent announcements. */
 export type { BannerProps } from './components/Banner'
 export { Toaster, createToaster } from './components/Toaster'
 export type {
