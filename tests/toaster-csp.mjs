@@ -171,12 +171,17 @@ for(const engine of engines) for(const mode of ['granular','bundle']){
   const prefix=`${engine.name()} ${mode}`
   test.fast(`${prefix}: external countdown resolves, pauses, restarts, and becomes sticky under CSP`,async t=>{
     const page=await pageFor(t,engine,mode);await register(page,mode);await raw(page,{duration:'1500'})
-    await page.waitForTimeout(180);const started=await progress(page);assert.ok(started<0.99&&started>0.5,`progress ${started}`)
+    const waitForCountdown = () => page.waitForFunction(() => {
+      const surface = document.querySelector('a-toast')?.firstElementChild
+      return surface && Number(getComputedStyle(surface).getPropertyValue('--toast-remaining')) < 0.99
+    })
+    await waitForCountdown()
+    const started=await progress(page);assert.ok(started<0.99&&started>0.5,`progress ${started}`)
     await page.locator('a-toast').evaluate(t=>t.dispatchEvent(new PointerEvent('pointerenter')))
     const paused=await progress(page);await page.waitForTimeout(180);assert.ok(Math.abs(await progress(page)-paused)<0.02)
     await page.locator('a-toast').evaluate(t=>t.restart());assert.ok(await progress(page)>0.98)
     await page.waitForTimeout(140);assert.ok(await progress(page)>0.98)
-    await page.locator('a-toast').evaluate(t=>t.dispatchEvent(new PointerEvent('pointerleave')));await page.waitForTimeout(120);assert.ok(await progress(page)<0.99)
+    await page.locator('a-toast').evaluate(t=>t.dispatchEvent(new PointerEvent('pointerleave')));await waitForCountdown()
     await page.locator('a-toast').evaluate(t=>{t.setAttribute('duration','Infinity');t.restart()});assert.equal(await progress(page),1)
     assert.equal(await page.locator('a-toast').evaluate(t=>t.shadowRoot.querySelector('slot').getAnimations().length),0)
   })
