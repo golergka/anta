@@ -1,5 +1,6 @@
-import { CLEAR_TRIGGER, type InputFormValue } from '../input-events'
+import { CLEAR_TRIGGER, inputChangeAttrs, type InputFormValue, type InputValueEvent } from '../input-events'
 import type { BaseProps, DOMEventHandlers } from '../general_types'
+import type { AInputElement } from '../elements/a-input.impl'
 import type { IconShape } from '../elements/a-icon.shapes'
 import { nativeStateChange, neutralToneAttr, toneStyle, roundStyle, roundAttr } from '../anta_helpers'
 import { Button } from './Button'
@@ -12,9 +13,7 @@ export type { InputFormValue } from '../input-events'
 export interface InputChangeAttrs {
   /** Current value. */
   value: string
-  /** The field's `name` — handy for keyed updates: `s => ({ ...s, [name]: value })`.
-   *  The one caller-provided field carried here, for that pattern; read anything
-   *  else (`id`, `type`, `className`) off `event.target`. */
+  /** Field name for keyed updates. Read other field properties from `event.currentTarget`. */
   name?: string
   /** `true` when the value is empty. */
   empty: boolean
@@ -57,10 +56,11 @@ export interface InputProps extends BaseProps, DOMEventHandlers {
    * surrounding interface.
    * @defaultValue medium */
   size?: 'small' | 'medium' | 'large'
-  /** Controlled value. Update it with `onInput` or `onValueChange` for live
-   * editing. Form reset and restoration preserve controlled text; release
-   * retains the current text. */
+  /** Controlled value. Pass a state setter to `onValueInput` for live updates.
+   * Form reset and restoration preserve controlled text. */
   value?: string
+  /** Ref to the `<a-input>` element in the browser. Use its `focus()` method to focus the field. */
+  inputRef?: React.Ref<AInputElement>
   /** Submit this value instead of the displayed text. Omit or pass undefined to
    * submit the live text, including in button mode. Null omits the field. Arrays
    * submit repeated entries under `name`. Numbers and booleans become strings. */
@@ -150,13 +150,15 @@ export interface InputProps extends BaseProps, DOMEventHandlers {
   /** Fires when editing changes the value or the field is cleared. Read
    * `e.target.value`. */
   onInput?: (e: any) => void
+  /** Receives the current text on `input`. Pass a string state setter directly. */
+  onValueInput?: (value: string) => void
   /** Fires on native commit, such as blur or Enter, and on clear. Use `onInput` or
    * `onValueChange` for live edits. Read `e.target.value`. */
   onChange?: (e: any) => void
   /** Receive the current text, field name, and validation result while editing
    * and when an edit is committed, including clear. Can run more than once for
    * the same value. Use `event.type` to distinguish the events. */
-  onValueChange?: (event: any, attrs: InputChangeAttrs) => void
+  onValueChange?: (event: InputValueEvent<AInputElement>, attrs: InputChangeAttrs) => void
   /** Fires before the built-in clear action. Call `e.preventDefault()`
    * synchronously to keep the value and cancel `onClearInput`. Corresponds to the
    * cancelable, bubbling `clearclick` event. */
@@ -182,22 +184,6 @@ export interface InputProps extends BaseProps, DOMEventHandlers {
 }
 
 const presence = (on: boolean | undefined) => (on ? '' : undefined)
-
-// Build the `onValueChange` attrs snapshot from the event target (the <a-input>
-// host — the value retargets to it). Carries the value + derived results only;
-// `name` is the lone caller-provided field, kept for keyed `[name]: value`
-// updates. Read `id` / `type` / `className` off `event.target` if needed.
-const attrsOf = (e: any): InputChangeAttrs => {
-  const el = e?.target ?? {}
-  const value = el.value ?? ''
-  return {
-    value,
-    name: el.name || undefined,
-    empty: !value,
-    valid: el.validity ? el.validity.valid : undefined,
-    validationMessage: el.validationMessage ?? '',
-  }
-}
 
 // Autocomplete default, derived from `type` (the `autoComplete` prop overrides
 // it): the types that *are* valid autocomplete tokens map to themselves; the
@@ -248,6 +234,7 @@ export const Input = ({
   size,
   round,
   value,
+  inputRef,
   formValue,
   defaultValue,
   multiline,
@@ -278,6 +265,7 @@ export const Input = ({
   step,
   role,
   onInput,
+  onValueInput,
   onChange,
   onValueChange,
   onClearClick,
@@ -289,8 +277,19 @@ export const Input = ({
   ...rest
 }: InputProps) => {
   const eventProps = useNativeEventProps({
-    oninput: onInput || onValueChange ? (e: any) => { onInput?.(e); onValueChange?.(e, attrsOf(e)) } : undefined,
-    onchange: onChange || onValueChange ? (e: any) => { onChange?.(e); onValueChange?.(e, attrsOf(e)) } : undefined,
+    oninput: onInput || onValueInput || onValueChange ? (event: InputValueEvent<AInputElement>) => {
+      onInput?.(event)
+      if (onValueInput || onValueChange) {
+        const attrs = inputChangeAttrs(event)
+        const { value } = attrs
+        onValueChange?.(event, attrs)
+        onValueInput?.(value)
+      }
+    } : undefined,
+    onchange: onChange || onValueChange ? (event: InputValueEvent<AInputElement>) => {
+      onChange?.(event)
+      onValueChange?.(event, inputChangeAttrs(event))
+    } : undefined,
     onclearclick: onClearClick ? (e: any) => onClearClick(nativeStateChange(e).event) : undefined,
     onclearinput: onClearInput ? (e: any) => onClearInput(nativeStateChange(e).event) : undefined,
     oninputformreset: onFormReset,
@@ -312,6 +311,7 @@ export const Input = ({
 
   return (
     <a-input
+      ref={inputRef}
       priority={priority && priority !== 'primary' ? priority : undefined}
       size={size && size !== 'medium' ? size : undefined}
       round={roundAttr(round)}

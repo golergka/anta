@@ -21,7 +21,7 @@ The field provides hour and minute sections, with AM/PM in 12-hour locales.
 Enter digits or use the arrow keys to adjust each section.
 
 The value is a 24-hour `HH:mm` string, or `''` while the time is incomplete.
-Use `defaultValue` for an initial time, or pair `value` with `onValueChange`
+Use `defaultValue` for an initial time, or pair `value` with `onValueInput`
 to control it. Add `name` to submit the value with a form.
 
 <Disclosure title="Playground" anchor={false} brand>
@@ -115,12 +115,17 @@ range is clamped to the nearest bound as you step or leave the field, and flags
 
 ## Controlled values and clearing
 
-Update `value` from `onValueChange` to control the time. An incomplete time reports
-an empty string while the native segments retain the text being edited.
+Pass your state setter to `onValueInput` to control the time. An incomplete time
+reports an empty string while the sections keep the text from the edit.
 Omit `value` or pass `undefined` to release control and retain the current time.
 Form reset and browser restoration preserve a controlled value; an uncontrolled
 reset restores `defaultValue`. Call
 `preventDefault()` in `onClearClick` to keep a value when clearing is disallowed.
+
+Use `onValueChange(event, attrs)` for validation or to detect a commit. It
+receives the native event and a value snapshot on `input` and `change`.
+Pass an object or callback ref to `inputRef` to access `<a-input-time>` in the
+browser. Call its `focus()` method to focus the first section.
 
 <Preview>
   <InputTimeInteractions client:load />
@@ -131,7 +136,7 @@ const [value, setValue] = useState('09:30')
 const [keep, setKeep] = useState(false)
 
 <InputTime label="Meeting" locale="en-US" value={value} clearable
-  onValueChange={(_, attrs) => setValue(attrs.value)}
+  onValueInput={setValue}
   onClearClick={event => { if (keep) event.preventDefault() }} />
 <Checkbox checked={keep} onStateChange={(_, { next }) => setKeep(next === true)}>
   Keep the value when clearing

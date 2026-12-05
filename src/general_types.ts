@@ -1,4 +1,6 @@
 import type { IconShape } from './elements/a-icon.shapes'
+import type { AInputElement } from './elements/a-input.impl'
+import type { AInputTimeElement } from './elements/a-input-time.impl'
 import type { BoxContextChange, BoxDisplay, BoxMeasurementChange } from './box-types'
 import type { CaptureInputModifier, CapturePanInput, CapturePointerInput, CaptureWheelActivation, CaptureWheelInput } from './capture-types'
 
@@ -732,6 +734,7 @@ export interface ASwitchAttributes extends BaseAttributes {
  * for styling, and `:state(filled)` / `:state(invalid)` as CSS hooks.
  */
 export interface AInputAttributes extends BaseAttributes {
+  ref?: React.Ref<AInputElement>
   /** Standard ARIA attributes describe the native input/textarea in the shadow
    * tree and are delegated there when the element upgrades. */
   [key: `aria-${string}`]: unknown
@@ -874,6 +877,7 @@ export interface ASliderAttributes extends BaseAttributes {
 /** Attributes for the `<a-input-time>` custom element — a segmented wall-clock
  *  time field (hour / minute / AM-PM native text-input sections in one box). */
 export interface AInputTimeAttributes extends BaseAttributes {
+  ref?: React.Ref<AInputTimeElement>
   /** Standard naming/description ARIA describes the complete segmented field;
    * invalid/error state is delegated to its focusable segments. */
   [key: `aria-${string}`]: unknown

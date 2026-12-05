@@ -5,10 +5,15 @@ changes are not listed.
 
 ## Unreleased
 
+### Added
+
+- [Input](/input/#controlled-and-uncontrolled) and [InputTime](/input-time/#controlled-values-and-clearing) accept state setters through `onValueInput` and expose their field elements through `inputRef`.
+
 ### Fixed
 
 - Browser JSX imports register the custom elements that each component renders. Load styles separately through `bundle.css` or granular stylesheet imports.
 - [Slider](/slider/) keeps committed drag values within the current bounds when they change mid-drag.
+- Input and InputTime type the first `onValueChange` argument as a native event. The second argument contains the value snapshot.
 
 ## 0.3.39 — November 22, 2026
 

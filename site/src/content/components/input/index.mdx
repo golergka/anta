@@ -338,15 +338,15 @@ longer content.
 
 // Controlled: application state supplies the value.
 const [value, setValue] = useState('')
-<Input label="Name" value={value} autoComplete="name" onInput={(e) => setValue(e.target.value)} />
+<Input label="Name" value={value} autoComplete="name" onValueInput={setValue} />
 ```
 
 </Col>
 <Col>
 
-Use `defaultValue` when the field can manage its own value. Use `value` with
-`onInput` or `onValueChange` when your application needs to keep track of every
-edit, such as updating a search or showing a character count.
+Use `defaultValue` for a field that manages its own value. For a controlled
+field, pass your state setter to `onValueInput`. The callback receives the
+current text on each `input` event.
 
 Omit `value` or pass `undefined` to release control and retain the current text.
 Form reset and browser restoration preserve controlled text; reset it by updating
@@ -363,11 +363,15 @@ formatting in your change handler.
 </Col>
 </Columns>
 
+Pass an object or callback ref to `inputRef` for access to the `<a-input>`
+element in the browser. Call its `focus()` method to focus the field.
+
 ## Events
 
 | Handler | When it fires | Value or action |
 |---|---|---|
 | `onInput(e)` | When editing changes the value, or the field is cleared | Read `e.target.value` |
+| `onValueInput(value)` | On `input` | Current text |
 | `onChange(e)` | On commit, such as blur or Enter, or when cleared | Read `e.target.value` |
 | `onValueChange(e, attrs)` | On both `input` and `change` | `{ value, name, empty, valid, validationMessage }` |
 | `onClearClick(e)` | Before clearing | Call `e.preventDefault()` synchronously to cancel |
@@ -375,7 +379,8 @@ formatting in your change handler.
 
 Use `onValueChange` to receive the current text and validation result together.
 It runs while editing and when an edit is committed, so it can run more than
-once for the same value.
+once for the same value. The first argument is the native event. Read the field
+from `event.currentTarget` during the callback.
 
 Use `onClearClick` to keep a draft from being cleared. Try **Clear** with
 **Protect draft** enabled, then turn protection off and try again.

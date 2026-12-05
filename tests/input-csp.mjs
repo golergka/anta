@@ -29,7 +29,10 @@ const factory = `const app = (props = {}) => React.createElement(Input, {
   hint:React.createElement('em', {}, 'Helpful hint'), defaultValue:'Hello', clearable:true,
   leading:React.createElement('span', {}, 'Prefix'),
   trailing:React.createElement(Button, {'aria-label':'Action', icon:'eye'}), ...props,
-  onValueChange:(event, attrs)=>{window.valueReport=attrs},
+  onValueChange:(event, attrs)=>{
+    window.valueReport=attrs;
+    window.fieldEvent=[event.type,event instanceof Event,event.currentTarget===window.serverHost];
+  },
 })`
 
 
@@ -107,6 +110,7 @@ before(async () => {
       ${factory}; let root; window.recoverableErrors=[];
       window.hydrateInput = props => { configure(React.createElement,React.Fragment,React,{hydratingEvents:true}); ${react ? "root = hydrateRoot(document.querySelector('#mount'), app(props), {onRecoverableError:e=>window.recoverableErrors.push(e.message)})" : "hydrate(app(props), document.querySelector('#mount'))"} };
       window.renderInput = props => { ${react ? "root ??= createRoot(document.querySelector('#mount')); root.render(app(props))" : "render(app(props), document.querySelector('#mount'))"} };
+      window.unmountInput = () => { ${react ? 'root.unmount()' : "render(null, document.querySelector('#mount'))"} };
       window.renderAction = (fieldProps, buttonProps, copy, tooltip) => window.renderInput({
         ...fieldProps, trailing:React.createElement(copy ? ButtonCopy : Button,buttonProps,
           tooltip?React.createElement(React.Fragment,{},false,React.createElement(Tooltip,{},'Help')):undefined),
@@ -785,23 +789,37 @@ for (const engine of engines) for (const mode of ['granular','bundle']) {
       await field(page).evaluate(host=>{window.serverHost=host;window.serverChildren=[...host.children]})
       await register(page,mode)
       await page.addScriptTag({url:`/${framework}.js`,type:'module'})
-      await page.evaluate(()=>window.hydrateInput({name:'message'}));await frames(page)
+      await page.evaluate(()=>{
+        window.inputRef={current:null};window.inputValues=[];
+        hydrateInput({name:'message',inputRef,onValueInput:value=>inputValues.push(value)});
+      });await frames(page)
       assert.deepEqual(await page.evaluate(()=>recoverableErrors),[])
       assert.equal(await field(page).getAttribute('name'),'message')
       assert.equal(await field(page).evaluate(host=>host===serverHost&&serverChildren.every((node,i)=>host.children[i]===node)),true)
       const native=control(page)
+      assert.equal(await native.evaluate(node=>{
+        inputRef.current.focus()
+        return inputRef.current===serverHost&&node.getRootNode().activeElement===node
+      }),true)
       assert.equal(await native.evaluate(node=>node.ariaLabelledByElements[0].textContent),'Message')
       assert.equal(await native.evaluate(node=>node.ariaDescribedByElements[0].textContent),'Helpful hint')
       await field(page).evaluate(host=>{window.clearEvents=[];for(const type of ['clearclick','input','change','clearinput'])host.addEventListener(type,event=>clearEvents.push(event.type));window.cancel=e=>e.preventDefault();host.addEventListener('clearclick',cancel)})
       await page.locator('[slot="clear"] a-button').click()
       assert.equal(await field(page).evaluate(host=>host.value),'Hello')
       assert.deepEqual(await page.evaluate(()=>clearEvents),['clearclick'])
+      assert.deepEqual(await page.evaluate(()=>inputValues),[])
       await field(page).evaluate(host=>{host.removeEventListener('clearclick',cancel);clearEvents=[]})
       await page.locator('[slot="clear"] a-button').click()
       assert.deepEqual(await page.evaluate(()=>clearEvents),['clearclick','input','change','clearinput'])
       assert.equal(await page.evaluate(()=>valueReport.value),'')
       assert.equal(await page.evaluate(()=>valueReport.name),'message')
+      assert.deepEqual(await page.evaluate(()=>fieldEvent),['change',true,true])
+      assert.deepEqual(await page.evaluate(()=>inputValues),[''])
       assert.equal(await native.evaluate(node=>node.getRootNode().activeElement===node),true)
+      await native.fill('Draft')
+      await page.locator('#after').focus()
+      assert.deepEqual(await page.evaluate(()=>inputValues),['','Draft'])
+      assert.equal(await page.evaluate(()=>valueReport.value),'Draft')
       await page.evaluate(()=>renderInput({button:true,value:'Chosen',role:'combobox','aria-label':'Explicit','aria-expanded':'true'}));await frames(page)
       assert.equal(await control(page).getAttribute('role'),'combobox')
       assert.equal(await control(page).getAttribute('aria-label'),'Explicit')
@@ -812,8 +830,10 @@ for (const engine of engines) for (const mode of ['granular','bundle']) {
       assert.equal(await control(page).evaluate(node=>node.ariaDescribedByElements.map(n=>n.textContent).join('|')),'Chosen|Helpful hint')
       await page.evaluate(()=>renderWithoutEvents());await frames(page)
       await field(page).evaluate(host=>{window.eventlessHost=host;host.value='Retained edit'})
-      await page.evaluate(()=>renderInput({defaultValue:'Fresh'}));await frames(page)
+      await page.evaluate(()=>renderInput({defaultValue:'Fresh',inputRef}));await frames(page)
       assert.equal(await field(page).evaluate(host=>host===eventlessHost&&host.value==='Retained edit'),true)
+      await page.evaluate(()=>unmountInput());await frames(page)
+      assert.equal(await page.evaluate(()=>inputRef.current),null)
     })
   }
   test(`${name}: types, password skeleton, placeholder, truncation, and consumer overrides`,async t=>{

@@ -8,6 +8,26 @@ export const INPUT_FORM_RESET_EVENT = 'inputformreset'
  * repeated entries under the field name; null omits the field. */
 export type InputFormValue = string | number | boolean | readonly (string | number | boolean)[] | null
 
+/** Native input or commit event. `currentTarget` is the field during the callback. */
+export type InputValueEvent<T extends HTMLElement> = Event & { readonly currentTarget: T }
+
+export function inputChangeAttrs(event: Event) {
+  const field = event.target as (EventTarget & {
+    value?: string
+    name?: string
+    validity?: ValidityState
+    validationMessage?: string
+  }) | null
+  const value = field?.value ?? ''
+  return {
+    value,
+    name: field?.name || undefined,
+    empty: !value,
+    valid: field?.validity?.valid,
+    validationMessage: field?.validationMessage ?? '',
+  }
+}
+
 export function ownsInputClearRequest(host: Element, event: Event): boolean {
   return event.composedPath().find(node => {
     const name = (node as Element)?.localName

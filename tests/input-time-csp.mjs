@@ -56,6 +56,7 @@ before(async()=>{
     const module=new Module(resolve(`tests/time-${framework}.cjs`));module._compile(ssr.outputFiles[0].text,module.id);renderers.set(framework,module.exports.render)
     save(await compile({stdin:{contents:`${imports}${react?"import {createRoot,hydrateRoot} from 'react-dom/client'":"import {render,hydrate} from 'preact'"};${factory};let root;window.reports=[];window.cleared=0;window.recoveries=[];
       window.show=props=>{${react?"root??=createRoot(document.querySelector('#mount'));root.render(app(props))":"render(app(props),document.querySelector('#mount'))"}};
+      window.unmountTime=()=>{${react?'root.unmount()':"render(null,document.querySelector('#mount'))"}};
       window.hydrateTime=props=>{configure(React.createElement,React.Fragment,React,{hydratingEvents:true});${react?"root=hydrateRoot(document.querySelector('#mount'),app(props),{onRecoverableError:e=>recoveries.push(e.message)})":"hydrate(app(props),document.querySelector('#mount'))"}};
       window.showBare=()=>{const node=React.createElement(InputTime,{id:'field',label:React.createElement('strong',{},'Start'),hint:React.createElement('em',{},'Helpful hint'),defaultValue:'09:30',locale:'en-US',clearable:true});${react?"root.render(node)":"render(node,document.querySelector('#mount'))"}};
       window.showActions=(props={})=>show({...props,trailing:React.createElement(React.Fragment,{},React.createElement(Button,{icon:'check','aria-label':'Confirm'}),React.createElement(Button,{},'Save'))});
@@ -286,9 +287,20 @@ for(const engine of engines)for(const mode of ['granular','bundle']){
     const page=await pageFor(t,engine,mode,`&ssr&framework=${framework}`)
     assert.equal(await host(page).locator('[style]').count(),0)
     await host(page).evaluate(el=>{window.originalHost=el;window.originalChildren=[...el.children]})
-    await register(page,mode);await client(page,framework);await page.evaluate(()=>hydrateTime({}));await frames(page)
+    await register(page,mode);await client(page,framework)
+    await page.evaluate(()=>{
+      window.inputValues=[];
+      window.timeRef=null;
+      window.setTimeRef=element=>{window.timeRef=element};
+      hydrateTime({inputRef:setTimeRef,onValueInput:value=>inputValues.push(value)});
+    });await frames(page)
     assert.equal(await host(page).evaluate(el=>el===originalHost&&[...el.children].every((child,i)=>child===originalChildren[i])),true)
     assert.deepEqual(await page.evaluate(()=>recoveries),[])
+    assert.equal(await segment(page,'hour').evaluate(el=>{
+      timeRef.focus()
+      return timeRef===originalHost&&el.getRootNode().activeElement===el
+    }),true)
+    await page.locator('#after').focus();await frames(page)
     const labels=await host(page).evaluate(el=>{const group=el.shadowRoot.querySelector('[role=group]');return {label:group.ariaLabelledByElements?.map(el=>el.textContent),hint:group.ariaDescribedByElements?.map(el=>el.textContent)}})
     assert.deepEqual(labels,{label:['Start'],hint:['Helpful hint']})
     if(engine===chromium){const session=await page.context().newCDPSession(page),tree=await session.send('Accessibility.getFullAXTree');assert.ok(tree.nodes.some(node=>node.role?.value==='group'&&node.name?.value==='Start'&&node.description?.value==='Helpful hint'));await session.detach()}
@@ -296,6 +308,12 @@ for(const engine of engines)for(const mode of ['granular','bundle']){
     await page.evaluate(()=>{window.veto=true;window.events=[];for(const type of ['clearclick','input','change','clearinput'])originalHost.addEventListener(type,e=>events.push(e.type))})
     await host(page).locator('[slot=clear] a-button').click();assert.equal(await value(page),'09:30');assert.deepEqual(await page.evaluate(()=>events),['clearclick']);assert.equal(await page.evaluate(()=>cleared),0)
     await page.evaluate(()=>{window.veto=false;events=[]});await host(page).locator('[slot=clear] a-button').click();assert.equal(await value(page),'');assert.deepEqual((await page.evaluate(()=>events)).slice(0,4),['clearclick','input','change','clearinput'])
+    assert.deepEqual(await page.evaluate(()=>inputValues),[''])
+    await segment(page,'hour').fill('1')
+    await segment(page,'minute').fill('3')
+    await page.locator('#after').focus()
+    assert.deepEqual(await page.evaluate(()=>inputValues),['','','01:03'])
+    assert.deepEqual(await page.evaluate(()=>[reports.at(-1)[0],reports.at(-1)[1].value]),['change','01:03'])
     await page.evaluate(()=>{window.echo=true;show({value:'',locale:'en-GB'})});await frames(page)
     await segment(page,'minute').fill('3');await segment(page,'hour').fill('1');assert.equal(await value(page),'01:03')
     await page.evaluate(()=>show({value:'14:20',name:'changed'}));await frames(page);assert.equal(await value(page),'14:20');assert.equal(await host(page).getAttribute('name'),'changed')
@@ -304,9 +322,11 @@ for(const engine of engines)for(const mode of ['granular','bundle']){
     await segment(page,'hour').fill('14');await segment(page,'minute').fill('20')
     await page.evaluate(()=>{window.savedHour=originalHost.shadowRoot.querySelector('[part~=hour]');showBare()});await frames(page)
     const count=await page.evaluate(()=>reports.length);await segment(page,'minute').fill('22');assert.equal(await page.evaluate(()=>reports.length),count)
-    await page.evaluate(()=>show({locale:'en-US'}));await frames(page);assert.equal(await value(page),'14:22')
+    await page.evaluate(()=>show({locale:'en-US',inputRef:setTimeRef}));await frames(page);assert.equal(await value(page),'14:22')
     assert.equal(await segment(page,'hour').evaluate(el=>el===savedHour),true)
     await segment(page,'hour').fill('15');assert.equal((await page.evaluate(()=>reports)).at(-1)[1].value,'15:22')
+    await page.evaluate(()=>unmountTime());await frames(page)
+    assert.equal(await page.evaluate(()=>timeRef),null)
   })
   test.fast(`${name}: nested clear requests stay with their nearest field and readonly blocks the action`,async t=>{
     const page=await pageFor(t,engine,mode);await register(page,mode)

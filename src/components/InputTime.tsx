@@ -1,6 +1,7 @@
-import { CLEAR_TRIGGER } from '../input-events'
+import { CLEAR_TRIGGER, inputChangeAttrs, type InputValueEvent } from '../input-events'
 import { useNativeEventProps } from '../native-event-props'
 import type { BaseProps, DOMEventHandlers } from '../general_types'
+import type { AInputTimeElement } from '../elements/a-input-time.impl'
 import type { IconShape } from '../elements/a-icon.shapes'
 import { nativeStateChange, neutralToneAttr, toneStyle, roundStyle, roundAttr } from '../anta_helpers'
 import { Button } from './Button'
@@ -42,9 +43,10 @@ export interface InputTimeProps extends BaseProps, DOMEventHandlers {
   /** Size variant. small=24px, medium=28px, large=32px tall.
    *  @defaultValue medium */
   size?: 'small' | 'medium' | 'large'
-  /** Controlled value — 24-hour `"HH:mm"`. Pair with `onValueChange`. Reset and
-   * restoration preserve it; releasing control retains the current time. */
+  /** Controlled time in 24-hour `"HH:mm"` format. Pass a state setter to `onValueInput`. */
   value?: string
+  /** Ref to the `<a-input-time>` element in the browser. Use `focus()` to focus the first section. */
+  inputRef?: React.Ref<AInputTimeElement>
   /** Initial value for the uncontrolled case (24-hour `"HH:mm"`). */
   defaultValue?: string
   /** BCP-47 locale driving the clock (12h vs 24h), segment order, separator, and
@@ -83,11 +85,13 @@ export interface InputTimeProps extends BaseProps, DOMEventHandlers {
   round?: boolean | number | string
   /** Focus this field when its containing `Dialog` opens. */
   autoFocus?: boolean
+  /** Receives the current time on `input`. An incomplete time reports `''`. */
+  onValueInput?: (value: string) => void
   /** Fires on every edit (`input`), with the native event + an `attrs` snapshot
    *  (`value`, `name`, `empty`, `valid`, `validationMessage`). Also fires on
    *  `change` (blur) and on clear. Read-only blur is silent unless committing
    *  an edit made before the field became read-only. */
-  onValueChange?: (event: any, attrs: InputTimeChangeAttrs) => void
+  onValueChange?: (event: InputValueEvent<AInputTimeElement>, attrs: InputTimeChangeAttrs) => void
   /** Fires before clearing. Call `preventDefault()` synchronously to keep the value. */
   onClearClick?: (e: CustomEvent) => void
   /** Fires after the built-in clear button has cleared the field. */
@@ -99,18 +103,6 @@ export interface InputTimeProps extends BaseProps, DOMEventHandlers {
 }
 
 const presence = (on: boolean | undefined) => (on ? '' : undefined)
-
-const attrsOf = (e: any): InputTimeChangeAttrs => {
-  const el = e?.target ?? {}
-  const value = el.value ?? ''
-  return {
-    value,
-    name: el.name || undefined,
-    empty: !value,
-    valid: el.validity ? el.validity.valid : undefined,
-    validationMessage: el.validationMessage ?? '',
-  }
-}
 
 const STATUS_ICON: Record<string, IconShape> = {
   critical: 'warning-diamond',
@@ -131,7 +123,7 @@ const STATUS_ICON: Record<string, IconShape> = {
  *
  * The clock and layout follow the locale (`en-US` → 12-hour, most others 24),
  * overridable with `hour12`. The value is a 24-hour `"HH:mm"` string; controlled
- * (`value` + `onValueChange`) or uncontrolled (`defaultValue`), submitting under
+ * (`value` + `onValueInput`) or uncontrolled (`defaultValue`), submitting under
  * `name`.
  *
  * Import element behavior in the browser. The wrapper supports server rendering;
@@ -139,7 +131,7 @@ const STATUS_ICON: Record<string, IconShape> = {
  *
  * @example
  * ```tsx
- * <InputTime label="Start" defaultValue="09:30" onValueChange={(_, { value }) => save(value)} />
+ * <InputTime label="Start" value={time} onValueInput={setTime} />
  * ```
  */
 export const InputTime = ({
@@ -151,6 +143,7 @@ export const InputTime = ({
   size,
   round,
   value,
+  inputRef,
   defaultValue,
   locale,
   hour12,
@@ -165,6 +158,7 @@ export const InputTime = ({
   dimActions,
   trailing,
   autoFocus,
+  onValueInput,
   onValueChange,
   onClearClick,
   onClearInput,
@@ -174,8 +168,13 @@ export const InputTime = ({
   ...rest
 }: InputTimeProps) => {
   const eventProps = useNativeEventProps({
-    oninput: onValueChange ? (e: any) => onValueChange(e, attrsOf(e)) : undefined,
-    onchange: onValueChange ? (e: any) => onValueChange(e, attrsOf(e)) : undefined,
+    oninput: onValueInput || onValueChange ? (event: InputValueEvent<AInputTimeElement>) => {
+      const attrs = inputChangeAttrs(event)
+      const { value } = attrs
+      onValueChange?.(event, attrs)
+      onValueInput?.(value)
+    } : undefined,
+    onchange: onValueChange ? (event: InputValueEvent<AInputTimeElement>) => onValueChange(event, inputChangeAttrs(event)) : undefined,
     onclearclick: onClearClick ? (e: any) => onClearClick(nativeStateChange(e).event) : undefined,
     onclearinput: onClearInput ? (e: any) => onClearInput(nativeStateChange(e).event) : undefined,
   })
@@ -184,6 +183,7 @@ export const InputTime = ({
 
   return (
     <a-input-time
+      ref={inputRef}
       size={size && size !== 'medium' ? size : undefined}
       round={roundAttr(round)}
       data-anta-value-mode={value !== undefined ? 'controlled' : 'uncontrolled'}
