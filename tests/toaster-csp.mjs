@@ -22,11 +22,41 @@ const jsxAlias = consumerRoot ? {} : { '@antadesign/anta/jsx-runtime': resolve(s
 const preactCompat = consumerRoot ? 'preact/compat' : requireSite.resolve('preact/compat')
 const policy = "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'none'; img-src 'self' data:; object-src 'none'"
 const browsers = new Map(), assets = new Map(), renderers = new Map()
-const imports = `import {Toaster, createToaster, Banner, Card, Button, Input, configure} from '${consumerRoot ? base : source+'/index'}'`
+const imports = `import {Toast, Toaster, createToaster, Banner, Card, Button, Input, configure} from '${consumerRoot ? base : source+'/index'}'`
 const factory = `
   let store = createToaster(); const e = React.createElement;
-  const app = (useDefault=false) => e(React.Fragment, {},
-    e(Toaster, {id:'toaster', ...(useDefault?{}:{toaster:store})}),
+  const durableNotices = [
+    { id: 'profile', message: 'Profile saved', dismissLabel: 'Dismiss profile' },
+    { id: 'audit', message: 'Audit queued', dismissLabel: 'Dismiss audit' },
+  ];
+  function DeclarativeToasts({ timedOnMount }) {
+    const [remaining, setRemaining] = React.useState(durableNotices);
+    const [timed, setTimed] = React.useState(timedOnMount);
+    return e(React.Fragment, {},
+      e('button', { type: 'button', onClick: () => setTimed(true) }, 'Show short toast'),
+      e(Toaster, { id: 'toaster', toaster: store },
+        remaining.map(({ id, message, dismissLabel }) => e(Toast, {
+          key: id,
+          duration: Infinity,
+          placement: 'top-left',
+          politeness: 'polite',
+          onDismiss: () => {
+            window.childDismissals.push(id);
+            setRemaining(current => current.filter(notice => notice.id !== id));
+          },
+        }, e('span', {}, message), e('button', { type: 'button', 'data-toast-dismiss': '' }, dismissLabel))),
+        timed && e(Toast, {
+          key: 'timed',
+          duration: timedOnMount ? 150 : 600,
+          onDismiss: () => {
+            window.childDismissals.push('timed');
+            setTimed(false);
+          },
+        }, e('button', { type: 'button' }, 'Keep short toast open'))));
+  }
+  const app = (useDefault=false, declarative='') => e(React.Fragment, {},
+    declarative ? e(DeclarativeToasts, { timedOnMount: declarative === 'timed' }) :
+      e(Toaster, {id:'toaster', ...(useDefault?{}:{toaster:store})}),
     e('a-toast', {id:'ssr-toast',duration:'Infinity'}, e('a', {id:'ssr-link',href:'#details'}, 'Authored content')));
 `
 let server, origin
@@ -64,16 +94,17 @@ before(async () => {
     const alias={...jsxAlias,...(react?consumerRoot?{}:{react:resolve('node_modules/react')}:{react:preactCompat})}
     const result=await compile({stdin:{contents:`import React from 'react';${imports};${factory};
       ${react?"import {renderToString} from 'react-dom/server'":"import renderToString from 'preact-render-to-string'"};
-      export const render=()=>renderToString(app());`,resolveDir},platform:'node',format:'cjs',jsx:'automatic',jsxImportSource:'@antadesign/anta',
+      export const render=declarative=>renderToString(app(false,declarative));`,resolveDir},platform:'node',format:'cjs',jsx:'automatic',jsxImportSource:'@antadesign/anta',
       alias:{...alias,...(consumerRoot?{}:react?{'react-dom/server':requirePlot.resolve('react-dom/server')}:{'preact-render-to-string':requireRenderer.resolve('preact-render-to-string')})}})
     const compiled=new Module(resolve(`tests/toaster-${framework}-server.cjs`));compiled._compile(result.outputFiles[0].text,compiled.id);renderers.set(framework,compiled.exports.render)
     save(framework,await compile({stdin:{contents:`import React from 'react';${imports};${factory};
       ${react?"import {createRoot,hydrateRoot} from 'react-dom/client'":"import {render,hydrate} from 'preact'"};
-      let root;window.recoverableErrors=[];window.store=store;window.manager=Toaster.manager;window.clicks=0;window.subscriptionCount=0;
+      let root;window.recoverableErrors=[];window.store=store;window.manager=Toaster.manager;window.clicks=0;window.subscriptionCount=0;window.childDismissals=[];
       for(const manager of [store,Toaster.manager]){const subscribe=manager.subscribe;manager.subscribe=callback=>{window.subscriptionCount++;const unsubscribe=subscribe(callback);return()=>{window.subscriptionCount--;unsubscribe()}}};
-      window.mount=(hydration=false,useDefault=false)=>{
+      window.mount=(hydration=false,useDefault=false,declarative='')=>{
         configure(React.createElement,React.Fragment,React,{hydratingEvents:hydration});
-        ${react?"if(hydration)root=hydrateRoot(document.querySelector('#mount'),app(useDefault),{onRecoverableError:e=>window.recoverableErrors.push(e.message)});else{root??=createRoot(document.querySelector('#mount'));root.render(app(useDefault))}":"(hydration?hydrate:render)(app(useDefault),document.querySelector('#mount'))"}
+        const view=app(useDefault,declarative);
+        ${react?"if(hydration)root=hydrateRoot(document.querySelector('#mount'),view,{onRecoverableError:e=>window.recoverableErrors.push(e.message)});else{root??=createRoot(document.querySelector('#mount'));root.render(view)}":"(hydration?hydrate:render)(view,document.querySelector('#mount'))"}
       };
       window.mountWithStore=external=>{store=external;window.store=store;window.mount()};
       window.unmount=()=>{${react?"root.unmount();root=undefined":"render(null,document.querySelector('#mount'))"}};
@@ -88,7 +119,7 @@ before(async () => {
       window.update=(id,kind)=>store.update(id,()=>kind==='node'?window.contentNode:e('strong',{},kind));
       window.projectEvents=()=>{
         configure(React.createElement,React.Fragment,{useMemo:f=>f(),useSyncExternalStore:(_s,get)=>get(),useState:()=>{throw Error('Unexpected event hook')},useLayoutEffect:()=>{throw Error('Unexpected event hook')}});
-        try { const tree=Toaster({toaster:store});const item=tree.props.children[0];const toast=item.type(item.props);return typeof toast.props.ondismiss }
+        try { const tree=Toaster({toaster:store});const item=[tree.props.children].flat(Infinity).find(Boolean);const toast=item.type(item.props);return typeof toast.props.ondismiss }
         finally {configure(React.createElement,React.Fragment,React)}
       };`,resolveDir},outfile:`${framework}.js`,format:'esm',jsx:'automatic',jsxImportSource:'@antadesign/anta',define:{'process.env.NODE_ENV':'"production"'},
       alias:{...alias,...(react&&!consumerRoot?{'react-dom/client':requirePlot.resolve('react-dom/client')}:{})}}))
@@ -102,7 +133,7 @@ before(async () => {
     const screenshot=url.searchParams.has('capture')
     res.setHeader('Content-Security-Policy', original||screenshot?policy.replace("style-src 'self'","style-src 'self' 'unsafe-inline'"):policy)
     res.setHeader('Content-Type',`${url.pathname.endsWith('.js')?'text/javascript':url.pathname.endsWith('.css')?'text/css':'text/html'}; charset=utf-8`)
-    res.end(assets.get(url.pathname)??`<!doctype html><link rel="stylesheet" href="/${mode}.css"><link rel="stylesheet" href="/fixture.css"><script src="/boot.js"></script><button id="under">Underlying action</button><main id="mount">${url.searchParams.has('ssr')?renderers.get(url.searchParams.get('framework')??'React')():''}</main><a href="#after" id="after">After</a>`)
+    res.end(assets.get(url.pathname)??`<!doctype html><link rel="stylesheet" href="/${mode}.css"><link rel="stylesheet" href="/fixture.css"><script src="/boot.js"></script><button id="under">Underlying action</button><main id="mount">${url.searchParams.has('ssr')?renderers.get(url.searchParams.get('framework')??'React')(url.searchParams.get('declarative')??''):''}</main><a href="#after" id="after">After</a>`)
   })
   await new Promise(r=>server.listen(0,'127.0.0.1',r));origin=`http://127.0.0.1:${server.address().port}`
   for(const engine of engines){
@@ -300,6 +331,65 @@ for(const engine of engines) for(const mode of ['granular','bundle']){
     await page.waitForFunction(()=>!document.querySelector('a-toast'))
   })
   for(const framework of ['React','Preact']){
+    test.fast(`${prefix} ${framework}: declarative children dismiss independently alongside manager entries`, async t => {
+      const page = await pageFor(t, engine, mode)
+      await register(page, mode)
+      await page.evaluate(framework => import(`/${framework}.js`), framework)
+      await page.evaluate(() => mount(false, false, 'interactive'))
+      const toaster = page.locator('#toaster')
+      const profile = toaster.locator('a-toast').filter({ hasText: 'Profile saved' })
+      const audit = toaster.locator('a-toast').filter({ hasText: 'Audit queued' })
+      const managed = toaster.locator('a-toast').filter({ hasText: 'Manager entry' })
+      await Promise.all([profile.waitFor(), audit.waitFor()])
+      await page.evaluate(() => add('Manager entry', { id: 'managed', duration: Infinity }))
+      await managed.waitFor()
+      assert.equal(await profile.getAttribute('slot'), 'top-left')
+      assert.equal(await profile.getAttribute('role'), 'status')
+      assert.equal(await profile.getAttribute('duration'), 'Infinity')
+      assert.equal(await audit.getAttribute('duration'), 'Infinity')
+
+      await profile.getByRole('button', { name: 'Dismiss profile' }).click()
+      await profile.waitFor({ state: 'detached' })
+      assert.deepEqual(await page.evaluate(() => childDismissals), ['profile'])
+      assert.equal(await audit.isVisible(), true)
+      await audit.getByRole('button', { name: 'Dismiss audit' }).press('Enter')
+      await audit.waitFor({ state: 'detached' })
+      assert.deepEqual(await page.evaluate(() => childDismissals), ['profile', 'audit'])
+      assert.equal(await managed.isVisible(), true)
+      assert.deepEqual(await page.evaluate(() => store.getSnapshot().map(entry => entry.id)), ['managed'])
+
+      await page.getByRole('button', { name: 'Show short toast' }).press('Enter')
+      const shortToast = toaster.locator('a-toast').filter({ hasText: 'Keep short toast open' })
+      const keepOpen = shortToast.getByRole('button', { name: 'Keep short toast open' })
+      await keepOpen.focus()
+      assert.equal(await keepOpen.evaluate(button => button === document.activeElement), true)
+      await page.waitForTimeout(750)
+      assert.equal(await shortToast.isVisible(), true)
+      assert.deepEqual(await page.evaluate(() => childDismissals), ['profile', 'audit'])
+
+      await page.locator('#after').focus()
+      await shortToast.waitFor({ state: 'detached' })
+      assert.deepEqual(await page.evaluate(() => childDismissals), ['profile', 'audit', 'timed'])
+      assert.equal(await managed.isVisible(), true)
+    })
+    test.fast(`${prefix} ${framework}: declarative short toast expires only after hydration`, async t => {
+      const page = await pageFor(t, engine, mode, `&ssr&framework=${framework}&declarative=timed`)
+      const toaster = page.locator('#toaster')
+      const profile = toaster.locator('a-toast').filter({ hasText: 'Profile saved' })
+      const timed = toaster.locator('a-toast').filter({ hasText: 'Keep short toast open' })
+      await profile.evaluate(toast => { window.serverProfile = toast })
+      await register(page, mode)
+      await timed.waitFor()
+      await page.waitForTimeout(220)
+      assert.equal(await timed.evaluate(toast => toast.matches(':state(leaving)')), false)
+
+      await page.evaluate(framework => import(`/${framework}.js`), framework)
+      await page.evaluate(() => mount(true, false, 'timed'))
+      await timed.waitFor({ state: 'detached' })
+      assert.deepEqual(await page.evaluate(() => childDismissals), ['timed'])
+      assert.equal(await profile.evaluate(toast => toast === window.serverProfile), true)
+      assert.deepEqual(await page.evaluate(() => recoverableErrors), [])
+    })
     test.fast(`${prefix} ${framework}: SSR hydration preserves nodes and store updates, dismissal, and default manager work`,async t=>{
       const page=await pageFor(t,engine,mode,`&ssr&framework=${framework}`)
       assert.equal(await page.locator('#toaster').textContent(),'');assert.equal(await page.locator('#ssr-link').textContent(),'Authored content')

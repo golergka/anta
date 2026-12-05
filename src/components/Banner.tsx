@@ -57,6 +57,7 @@ type StateChangeDetail = { next: "open" | "closed"; prev: "open" | "closed" }
 
 /**
  * Full-width notice with a message, supporting content, actions, and dismissal.
+ * To display a floating notification, put Banner inside a Toast in a Toaster.
  * JSX owns the light-DOM regions and ARIA. External CSS renders the layout before
  * registration; the browser element owns visibility through ElementInternals.
  *

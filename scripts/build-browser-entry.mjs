@@ -37,6 +37,7 @@ const registrations = {
   Tabs: 'tab tabs tabpanel tooltip',
   Text: 'text tooltip button',
   Title: 'tooltip',
+  Toast: 'toast',
   Toaster: 'toast toaster banner button',
   Tooltip: 'tooltip',
 }

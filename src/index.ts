@@ -233,7 +233,9 @@ export { Card } from './components/Card' /** Content surface with `header`, `sub
 export type { CardProps } from './components/Card'
 export { Banner } from './components/Banner' /** Inline Alert or status notice. Use `role="alert"` for urgent announcements and `dismissed` to control visibility. */
 export type { BannerProps } from './components/Banner'
-export { Toaster, createToaster } from './components/Toaster' /** Toast notification region. Mount `<Toaster />` once and add messages with `Toaster.manager.add(() => 'Saved')`. */
+export { Toast } from './components/Toast' /** App-owned notification JSX. Render a conditional Toast inside Toaster and remove it in onDismiss. */
+export type { ToastProps } from './components/Toast'
+export { Toaster, createToaster } from './components/Toaster' /** Notification region for JSX Toast children and messages from Toaster.manager. */
 export type {
   ToasterProps,
   ToasterManager,

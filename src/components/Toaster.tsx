@@ -12,6 +12,8 @@ export interface ToasterProps extends BaseProps {
   /** Accessible label for the region landmark.
    *  @defaultValue 'Notifications' */
   label?: string
+  /** App-owned `Toast` children. The region also renders its store entries. */
+  children?: React.ReactNode
 }
 
 /** One rendered toast. Calls the entry's render function and routes the result by
@@ -65,17 +67,16 @@ const ToastItem = ({ entry, store }: { entry: ToastEntry; store: ToasterStore })
 }
 
 /**
- * `<Toaster>` — the mounted notification region. Keep one mounted somewhere in
- * your app (a portal is fine); toasts are added imperatively through the store
- * (`Toaster.manager`, or a `createToaster()` you pass as `toaster`). It
- * subscribes to the store and renders each toast through the reconciler, so
- * React or Preact renders the toast nodes.
+ * `<Toaster>` is the mounted notification region. Keep one mounted in your
+ * app. Render conditional `Toast` children for notifications you own in JSX,
+ * or add notifications through `Toaster.manager` or a supplied store.
  *
  * Announcement is opt-in **per toast** (`add(render, { politeness })`), not a
  * blanket live region on the whole toaster.
  *
- * Requires `@antadesign/anta/elements` to be imported (client-side only) to
- * register the underlying custom elements.
+ * The browser root registers the underlying elements. With
+ * `@antadesign/anta/components`, register them through
+ * `@antadesign/anta/elements` on the client. Load the styles separately.
  *
  * @example
  * ```tsx
@@ -95,8 +96,7 @@ const ToasterImpl = ({
   label = "Notifications",
   className,
   style,
-  // The region's children come from the store, not from JSX.
-  children: _children,
+  children,
   ...rest
 }: ToasterProps) => {
   const store = toaster ?? getDefaultStore()
@@ -107,6 +107,7 @@ const ToasterImpl = ({
       {entries.map((entry) => (
         <ToastItem key={entry.id} entry={entry} store={store} />
       ))}
+      {children}
     </a-toaster>
   )
 }
@@ -117,9 +118,8 @@ let defaultStore: ToasterStore | undefined
 const getDefaultStore = () => (defaultStore ??= createToaster())
 
 /**
- * The `<Toaster>` component, carrying the default toast store as a static:
- * `Toaster.manager.add(render, opts)`. A function-with-a-static (like
- * `Component.displayName`) — no class component, which would couple to a renderer.
+ * Render app-owned JSX with `<Toaster>{visible && <Toast onDismiss={hide}>…</Toast>}</Toaster>`.
+ * For notifications outside JSX, call `Toaster.manager.add(render, opts)`.
  */
 export const Toaster = ToasterImpl as typeof ToasterImpl & {
   /** The default toast store, bound to a `<Toaster>` mounted with no `toaster`. */

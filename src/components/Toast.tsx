@@ -1,0 +1,69 @@
+/** Expose the native toast lifecycle to app-owned JSX notifications. */
+import { nativeStateChange } from "../anta_helpers"
+import type { BaseProps } from "../general_types"
+import { useLayoutEffect, useState } from "../jsx-runtime"
+import { useNativeEventProps } from "../native-event-props"
+import type { ToastOptions, ToastPlacement } from "../toaster"
+
+/** App-owned notification content for a Toaster region. */
+export interface ToastProps extends Omit<BaseProps, "slot"> {
+  /** Placement in the surrounding Toaster.
+   * @defaultValue "bottom-right" */
+  placement?: ToastPlacement
+  /** Time before automatic dismissal in milliseconds. Use `Infinity` to
+   * keep the toast until dismissed. Hover and keyboard focus pause the timer.
+   * Mount a new toast to start a fresh timer.
+   * @defaultValue 5000 */
+  duration?: number
+  /** How a screen reader announces this notification. Omit to avoid an announcement. */
+  politeness?: ToastOptions["politeness"]
+  /** Start the exit animation from app state. Keep the toast mounted until `onDismiss`. */
+  leaving?: boolean
+  /** Remove this toast from app state after its exit animation completes. */
+  onDismiss: () => void
+}
+
+/**
+ * A notification whose JSX and presence belong to your app. Render it inside
+ * `Toaster`. Supply the content and use `data-toast-dismiss` on a control
+ * that should close the whole notification.
+ *
+ * @example
+ * ```tsx
+ * <Toaster>
+ *   {visible && (
+ *     <Toast duration={Infinity} onDismiss={() => setVisible(false)}>
+ *       <Banner message="Changes saved" closable={false}
+ *         actions={<Button label="Dismiss" data-toast-dismiss />} />
+ *     </Toast>
+ *   )}
+ * </Toaster>
+ * ```
+ */
+export const Toast = ({
+  children, placement = "bottom-right", duration, politeness, leaving,
+  onDismiss, className, ...rest
+}: ToastProps) => {
+  const events = useNativeEventProps({
+    ondismiss: (event: CustomEvent) => {
+      if (nativeStateChange(event).isOwn) onDismiss()
+    },
+  })
+  const [mounted, setMounted] = useState(false)
+  useLayoutEffect(() => setMounted(true), [])
+
+  return (
+    <a-toast
+      class={className}
+      {...rest}
+      slot={placement}
+      duration={duration === undefined ? undefined : String(duration)}
+      role={politeness === "assertive" ? "alert" : politeness === "polite" ? "status" : undefined}
+      leaving={leaving ? "" : undefined}
+      data-anta-defer-toast={mounted && events.ondismiss ? undefined : ""}
+      {...events}
+    >
+      {children}
+    </a-toast>
+  )
+}

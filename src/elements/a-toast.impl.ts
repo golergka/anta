@@ -12,6 +12,8 @@ const DEFAULT_DURATION = 5000
 // control — native `<button>`, `<a>`, `<a-button>`, `<a-menu-item>` — with
 // keyboard activation for free (Enter/Space synthesizes a real click).
 const DISMISS_ATTR = 'data-toast-dismiss'
+// An app-owned Toast waits for its dismiss listener before starting on hydration.
+const DEFER_ATTR = 'data-anta-defer-toast'
 
 /** One notification in a Toaster placement slot. The host owns entry/exit motion;
  * its shadow content slot carries the inherited `--toast-remaining` countdown.
@@ -28,7 +30,7 @@ const DISMISS_ATTR = 'data-toast-dismiss'
 export class AToastElement extends HTMLElementBase {
   // `leaving` triggers the exit; `rev` (bumped on an in-place update) restarts
   // the timer. `duration` is read on demand, not observed.
-  static observedAttributes = ['leaving', 'rev']
+  static observedAttributes = ['leaving', 'rev', DEFER_ATTR]
 
   /** Off-DOM state channel — drives `:state(leaving)` for the exit fade. */
   #internals?: ElementInternals
@@ -124,6 +126,10 @@ export class AToastElement extends HTMLElementBase {
         // Re-added while dismissing (upsert on the same id) — cancel the exit.
         this.#revive()
       }
+    } else if (name === DEFER_ATTR && this.isConnected) {
+      if (this.hasAttribute(DEFER_ATTR)) this.#pause()
+      else if (this.hasAttribute('leaving')) this.dismiss()
+      else this.#armIfActive()
     } else if (name === 'rev') {
       // An in-place update — restart the countdown from the (possibly new) duration.
       if (this.isConnected) this.restart()
@@ -184,7 +190,7 @@ export class AToastElement extends HTMLElementBase {
 
   /** Paused while either hold is active. */
   get #paused(): boolean {
-    return this.#hovered || this.#focused
+    return this.#hovered || this.#focused || this.hasAttribute(DEFER_ATTR)
   }
 
   #startTimer() {
@@ -335,7 +341,7 @@ export class AToastElement extends HTMLElementBase {
    *  removes the node on that event — the element never removes itself.
    *  Idempotent within each connection. */
   dismiss() {
-    if (this.#exitTimer != null || this.#dismissed) return
+    if (this.#exitTimer != null || this.#dismissed || this.hasAttribute(DEFER_ATTR)) return
     this.#leaving = true
     this.#clearTimer()
     this.#pauseCountdown()
