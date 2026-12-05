@@ -27,6 +27,19 @@ export default function Demo() {
 }
 ```
 
+## Timestamps
+
+Use `dateTime` to give a visible timestamp a machine-readable value.
+Use `inline` to keep the timestamp on the same line as surrounding text.
+
+```tsx
+import { Text } from '@antadesign/anta'
+
+<Text inline priority="tertiary" dateTime="2026-06-12T09:30:00Z">
+  09:30 UTC
+</Text>
+```
+
 ## Truncation and expansion
 
 `truncate` limits text to one line with `true` or to a specific line count with a number.
@@ -81,6 +94,7 @@ export default function Demo() {
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `collapsible?` | boolean | — | Keeps the control visible after expansion so readers can collapse the text again. Requires `expandable`. |
+| `dateTime?` | string | — | Renders the children in a native `<time>` element with this `datetime` value. Pass the visible timestamp as children. |
 | `expandable?` | boolean | — | Shows a fade and a **Show more** control when truncated text overflows. Requires `truncate` and replaces the automatic tooltip. |
 | `expandableInert?` | boolean | — | Lets readers click anywhere in the preview to expand the text. Links and text selection become available after expansion. Requires `expandable`. |
 | `inline?` | boolean | — | Lets Text sit within a line as an inline block. |

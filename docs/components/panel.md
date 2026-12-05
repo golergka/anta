@@ -9,11 +9,20 @@ auto-height parent, percentage height follows normal CSS sizing and the Panel
 can grow with its content. A parent's `min-height` alone does not generally
 establish a height for `height: 100%` to fill.
 
-> **Warning:** For now, Panel is a nonvisual utility container only. Supply your
-> own appearance and controls. Built-in chrome, resizing, and folding are not
-> available yet.
-
 ## Usage
+
+### Surface
+
+Use `variant="surface"` for a settings or workspace region that grows with its
+content. Set a maximum height to make the content scroll. Give a named region
+`role="region"` and reference its heading with `aria-labelledby`.
+
+```tsx
+<Panel variant="surface" role="region" aria-labelledby="settings-heading">
+  <h2 id="settings-heading">Workspace settings</h2>
+  <Input label="Project name" />
+</Panel>
+```
 
 ### Declarative
 
@@ -111,6 +120,7 @@ uncontrolled transition. In controlled mode, reject a request by leaving
 | `defaultMaximized?` | boolean | — | Initial viewport maximization for an uncontrolled panel, read once on connect. |
 | `maximized?` | boolean | — | Fill the browser viewport and contain keyboard focus within the panel. When supplied, the application owns the state. |
 | `onStateChange?` | (event, detail) => void | — | Requested maximization change. Update `maximized` to accept a controlled request, or prevent the event to veto an uncontrolled request. |
+| `variant?` | 'surface' | — | Paint a bordered surface with padding. In normal layout, its height follows the content. Set a maximum height to contain scrolling. |
 
 ## Web component
 
@@ -130,6 +140,7 @@ The button toggles the nearest panel without JavaScript handlers.
 
 Use `state="normal"` or `state="maximized"` for controlled state, or `default-state="maximized"`
 for an initially maximized, uncontrolled panel.
+Use `variant="surface"` to style the panel as a padded surface.
 
 `requestMaximize()` and `requestRestore()` emit a cancelable, non-bubbling
 `statechange` with `{ next, prev }` using those state strings.

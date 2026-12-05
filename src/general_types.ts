@@ -218,6 +218,8 @@ export interface AAvatarAttributes extends BaseAttributes {
   name?: string
   /** Presence selects initials from `name` whenever `src` is absent. */
   initials?: boolean | ''
+  /** Tone for the surface and text when the picture displays initials. */
+  'initials-tone'?: 'neutral' | 'brand' | 'info' | 'success' | 'warning' | 'critical' | (string & {})
   /** Image URL. Shown instead of a generated userpic when present. */
   src?: string
   /** Size of the square container. `medium` is the default; set a pixel size via
@@ -313,6 +315,7 @@ export type PanelState = 'normal' | 'maximized'
 
 /** Attributes for the persistent viewport-capable container. */
 export interface APanelAttributes extends BaseAttributes {
+  variant?: 'surface'
   state?: PanelState
   'default-state'?: PanelState
   onstatechange?: (event: CustomEvent<{ next: PanelState; prev: PanelState }> | { nativeEvent: CustomEvent<{ next: PanelState; prev: PanelState }> }) => void

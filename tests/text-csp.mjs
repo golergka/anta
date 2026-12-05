@@ -14,7 +14,8 @@ const engines = componentEngines([chromium, firefox, webkit])
 const source = resolve(process.env.ANTA_TEXT_PACKAGE_ROOT ? `${process.env.ANTA_TEXT_PACKAGE_ROOT}/dist` : 'src')
 const policy = "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'none'; object-src 'none'"
 const longText = 'The quick brown fox jumps over the lazy dog repeatedly while the morning sun rises over a sleepy town that nobody has visited in years. Down by the river the old mill still turns, and the market stalls creak open one by one in the early light.'
-const initialProps = { truncate: true, expandable: true, collapsible: true, children: longText, 'data-owner': 'app' }
+const dateTime = '2026-06-12T09:30:00Z'
+const initialProps = { truncate: true, expandable: true, collapsible: true, dateTime, children: longText, 'data-owner': 'app' }
 const factory = `const node = props => React.createElement(Text, props, props.children ?? ${JSON.stringify(longText)})`
 const browsers = new Map()
 let server, origin, renderServer
@@ -42,7 +43,10 @@ before(async () => {
   compiled._compile(result.outputFiles[0].text, compiled.id)
   renderServer = compiled.exports.render
   assert.doesNotMatch(renderServer(initialProps), /style=/)
-  assert.doesNotMatch(renderServer({ children: 'Ordinary text' }), /a-text-content|a-button/)
+  assert.doesNotMatch(renderServer({ children: 'Ordinary text' }), /a-text-content|a-button|<time/)
+  const timestamp = renderServer({ inline: true, dateTime, children: '09:30 UTC' })
+  assert.match(timestamp, /<a-text\b[^>]* inline="">/)
+  assert.match(timestamp, /<time datetime="2026-06-12T09:30:00Z">09:30 UTC<\/time>/i)
   for (const framework of ['React', 'Preact']) {
     const react = framework === 'React'
     const result = await build({
@@ -380,6 +384,9 @@ for (const engine of engines) {
       const page = await pageFor(t, engine, 'granular', true)
       const before = await geometry(page)
       const html = await page.locator('a-text').evaluate(n => n.outerHTML)
+      const time = page.locator('a-text-content > time')
+      assert.equal(await time.getAttribute('datetime'), dateTime)
+      await time.evaluate(node => { window.originalTime = node })
       await register(page)
       await page.evaluate(framework => import(`/${framework}.js`), framework)
       await page.evaluate(props => window.hydrateText(props), initialProps)
@@ -389,7 +396,8 @@ for (const engine of engines) {
       await page.locator('a-button').click()
       assert.equal(await expanded(page), true)
       await page.evaluate(props => window.renderText({ ...props, children: `${props.children} Updated.` }), initialProps)
-      await page.waitForFunction(() => document.querySelector('a-text-content').textContent.endsWith('Updated.'))
+      await page.waitForFunction(() => document.querySelector('a-text-content > time').textContent.endsWith('Updated.'))
+      assert.equal(await time.evaluate(node => node === window.originalTime), true)
       assert.equal(await expanded(page), true)
       assert.deepEqual(await buttonState(page), { label: 'Show less', expanded: 'true' })
       await page.evaluate(props => window.renderText({ ...props, truncate: 3 }), initialProps)
@@ -474,8 +482,9 @@ for (const engine of engines) {
     const page = await pageFor(t, engine, 'tooltip')
     await register(page, 'tooltip')
     await page.evaluate(() => import('/Preact.js'))
-    await page.evaluate(() => window.renderText({ truncate: true }))
+    await page.evaluate(dateTime => window.renderText({ truncate: true, inline: true, dateTime }), dateTime)
     await page.locator('a-text > a-tooltip').waitFor({ state: 'attached' })
+    assert.equal(await page.locator('a-text > time').getAttribute('datetime'), dateTime)
     await page.locator('a-tooltip').evaluate(n => n.show())
     assert.equal(await page.locator('a-tooltip').evaluate(n => n.shadowRoot.querySelector('[popover]').matches(':popover-open')), true)
     assert.equal(await page.locator('a-tooltip').evaluate(n => n.shadowRoot.querySelector('[popover]').textContent), longText)

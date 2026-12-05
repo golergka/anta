@@ -68,9 +68,9 @@ seed, while the head and body hues stay coordinated with the background.
 
 ## Initials
 
-Pass `initials` to show the first letter of each of the first three words of
-`name` when there is no photo. The seed still controls the background color.
-Set `src` when a photo becomes available.
+When there is no photo, pass `initials` to show the first letter of each of
+the first three words in `name`. When a photo is available, pass its URL to `src`.
+The generator supplies the initials colors by default.
 
 <Preview gap="12px">
   <Avatar name="Vlad Korobov" size={56} initials />
@@ -83,6 +83,19 @@ Set `src` when a photo becomes available.
 <Avatar name="Vlad Korobov" initials />
 <Avatar name="Marie Skłodowska Curie" initials />
 <Avatar name="Madonna" initials />
+```
+
+Pass a named tone or a CSS color to `initialsTone` to tint the initials and
+their background. The color pair follows the light or dark theme.
+
+<Preview gap="12px">
+  <Avatar name="Lena Rossi" initials initialsTone="brand" round size={32} />
+  <Avatar name="Ada Lovelace" initials initialsTone="rebeccapurple" round size={32} />
+</Preview>
+
+```tsx folded
+<Avatar name="Lena Rossi" initials initialsTone="brand" round size={32} />
+<Avatar name="Ada Lovelace" initials initialsTone="rebeccapurple" round size={32} />
 ```
 
 ## Image and badge
@@ -375,13 +388,13 @@ generates from plain markup with no JavaScript of your own.
 
 <Preview gap="12px">
   <a-avatar seed="user-42" name="Vlad Korobov" style="--avatar-size: 56px"></a-avatar>
-  <a-avatar name="Vlad Korobov" style="--avatar-size: 56px" initials></a-avatar>
+  <a-avatar name="Vlad Korobov" style="--avatar-size: 56px" initials initials-tone="brand" role="img" aria-label="Vlad Korobov"></a-avatar>
 </Preview>
 
 ```html
 <a-avatar seed="user-42" name="Vlad Korobov"></a-avatar>
 
-<a-avatar name="Vlad Korobov" initials></a-avatar>
+<a-avatar name="Vlad Korobov" initials initials-tone="brand" role="img" aria-label="Vlad Korobov"></a-avatar>
 ```
 
 </Disclosure>
@@ -392,9 +405,11 @@ Reach for the props first: **`size`** sets the dimensions and **`generator`** th
 generated look. Everything else is `--avatar-*` custom properties on the host and
 `::part()` on the shadow content.
 
-Numeric `size`, custom `round`, and literal `badge` colors serialize inline styles
-during server rendering. If your policy uses `style-src-attr 'none'`, omit those
-customization props and set the values through a class and an allowed stylesheet.
+Numeric `size`, custom `round`, and CSS colors for `badge` or `initialsTone`
+produce inline styles during server rendering. If your policy uses
+`style-src-attr 'none'`, set custom sizes and colors through an allowed stylesheet.
+For an initials color in a stylesheet, pass `initialsTone="neutral"` and set
+`--avatar-initials-tone-source` on the avatar.
 See [Content Security Policy](/install/#content-security-policy).
 
 The container is a rounded square by default; `round` makes it a circle and takes

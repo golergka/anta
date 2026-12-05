@@ -15,10 +15,13 @@ changes are not listed.
 - [Tabs](/tabs/#events) reports pointer and keyboard activation through `onActivate`, including reselecting the active tab.
 - [Button](/button/#focus-from-another-control) accepts `elementRef` and types the standard DOM handlers it forwards.
 - [Avatar](/avatar/#initials) accepts `initials` to display a name's initials when there is no photo.
+- [Avatar](/avatar/#initials) accepts `initialsTone` to set the palette for initials.
+- [Panel](/panel/#surface) accepts `variant="surface"` for a padded region that grows with its content.
 - [Tag](/tag/#interactive-tags) accepts `onRemove` and `removeLabel` for a keyboard-focusable removal action.
 - [Tabs](/tabs/#close-tabs) supports named close controls and restores keyboard focus after the application removes a tab.
 - [Toaster](/toaster/) renders app-owned `Toast` children alongside its store entries.
 - [Card](/card/) has named layout regions for custom headings, header actions, and a scrolling body.
+- [Text](/text/#timestamps) accepts `dateTime` to render a native timestamp inside styled text.
 
 ### Fixed
 
