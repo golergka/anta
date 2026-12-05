@@ -19,10 +19,12 @@
  * - Tabs and TabPanel switch views. Pass `options` with unique `value` fields.
  *   For controlled selection, update `value` in `onStateChange`. To let users
  *   close a view, set its `closeLabel` and remove it in `onClose`.
- * - Toaster shows temporary notifications. Mount `<Toaster />` once, then call
+ * - Render a conditional `<Toast onDismiss={hide}>…</Toast>` inside `Toaster`.
+ *   Remove the toast in `onDismiss`. To use the store, call
  *   `Toaster.manager.add(() => 'Saved')`. Use Banner for an inline status or alert.
- * - Card groups content with `header`, `subtitle`, and `footer`. Use Panel for
- *   a scroll container that can maximize while its children stay mounted.
+ * - Pass `header` and `subtitle` to Card. Use CardLayout with CardHeader for
+ *   heading actions. Set `scroll` and `style.maxBlockSize` on CardBody.
+ *   Use Panel to maximize a scroll container while its children stay mounted.
  * - Tag displays a status badge or filter chip. Pass `onRemove` for a remove button.
  * - Avatar displays a profile photo. Pass `initials` and `name` for an initials fallback.
  * - Expander reveals a collapsible section. Use its `actions` for separate controls.
