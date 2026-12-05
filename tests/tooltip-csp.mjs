@@ -75,7 +75,7 @@ before(async () => {
     const alias = {...jsxAlias, ...(react ? consumerRoot ? {} : {react:process.env.ANTA_TOOLTIP_REACT_ROOT?requireReact.resolve('react'):resolve('node_modules/react')} : {react:preactCompat})}
     const result = await compile({stdin:{contents:`import React from 'react'; ${components};
       ${react ? "import {renderToString} from 'react-dom/server'" : "import renderToString from 'preact-render-to-string'"};
-      export {CONTAINED_EVENT_TYPES} from '${consumerRoot ? '@antadesign/anta/event-containment' : source+'/event-containment'}';
+      export {CONTAINED_EVENT_TYPES} from '${consumerRoot ? '@antadesign/anta/event-containment.js' : source+'/event-containment'}';
       ${factory}; ${stepsFactory}; ${containmentFactory}; export const render = props => renderToString(app(props));
       export const renderSteps = props => renderToString(stepsApp(props));
       export const renderContainment = props => renderToString(containmentApp(props));`, resolveDir}, platform:'node', format:'cjs',
@@ -219,9 +219,10 @@ for(const engine of engines) for(const mode of ['granular','bundle']) {
     const page=await pageFor(t,engine,mode);await register(page,mode);await mount(page)
     await page.locator('#anchor').hover();await waitOpen(page)
     await page.keyboard.press('Escape');assert.equal(await open(page),false)
-    await page.mouse.move(10,10);await page.keyboard.press('Tab');await waitOpen(page)
+    const tab = engine === webkit ? 'Alt+Tab' : 'Tab'
+    await page.mouse.move(10,10);await page.keyboard.press(tab);await waitOpen(page)
     await page.evaluate(()=>window.dispatchEvent(new Event('scroll')));assert.equal(await open(page),false)
-    await page.keyboard.press('Tab');await page.waitForTimeout(160);assert.equal(await open(page),false)
+    await page.keyboard.press(tab);await page.waitForTimeout(160);assert.equal(await open(page),false)
   })
   test.fast(`${name}: focused Tooltip takes the first Escape inside Dialog`, async t => {
     const page = await pageFor(t, engine, mode)
