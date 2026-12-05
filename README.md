@@ -5,6 +5,9 @@ design tokens, declarative web components, and typed JSX wrappers. Use the same
 components in React, Preact via compat, plain HTML, and custom JSX runtimes via
 `configure()`.
 
+Start with the [installed component guide](./llms.txt) to find a component and
+its version-matched documentation offline.
+
 ## License
 
 Anta is [MIT licensed](./LICENSE.md), with one exception: the Antithesis theme
@@ -28,9 +31,8 @@ Append this section to your application's agent instruction file, such as
 ```md
 ## Anta
 
-Before Anta UI work, read
-`node_modules/@antadesign/anta/docs/index.md`
-and the pages relevant to the task.
+Before Anta UI work, read `node_modules/@antadesign/anta/llms.txt` and the
+pages relevant to the task.
 Verify component names, imports, props, and event signatures against the
 installed documentation and TypeScript declarations. Do not infer Anta APIs
 from similarly named components in other libraries.
