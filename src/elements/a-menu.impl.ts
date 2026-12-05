@@ -1645,6 +1645,7 @@ export class AMenuElement extends HTMLElementBase {
 
     // Escape always closes the topmost menu, wherever focus is inside it.
     if (e.key === 'Escape') {
+      if (e.defaultPrevented) return
       e.preventDefault()
       e.stopPropagation()
       this.requestClose(e)

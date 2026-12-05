@@ -223,6 +223,24 @@ for(const engine of engines) for(const mode of ['granular','bundle']) {
     await page.evaluate(()=>window.dispatchEvent(new Event('scroll')));assert.equal(await open(page),false)
     await page.keyboard.press('Tab');await page.waitForTimeout(160);assert.equal(await open(page),false)
   })
+  test.fast(`${name}: standalone Tooltip lets Escape reach the focused trigger`, async t => {
+    const page = await pageFor(t, engine, mode)
+    await register(page, mode)
+    await mount(page)
+    const anchor = page.locator('#anchor')
+    await anchor.evaluate(element => {
+      window.escapePrevented = []
+      element.addEventListener('keydown', event => {
+        if (event.key === 'Escape') window.escapePrevented.push(event.defaultPrevented)
+      })
+    })
+    await anchor.focus()
+    await waitOpen(page)
+    await page.keyboard.press('Escape')
+    await waitOpen(page, 'a-tooltip', false)
+    assert.deepEqual(await page.evaluate(() => window.escapePrevented), [false])
+    assert.equal(await anchor.evaluate(element => element === document.activeElement), true)
+  })
   test.fast(`${name}: focused Tooltip takes the first Escape inside Dialog`, async t => {
     const page = await pageFor(t, engine, mode)
     await register(page, mode)

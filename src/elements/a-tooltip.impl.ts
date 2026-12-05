@@ -795,9 +795,11 @@ export class ATooltipElement extends HTMLElementBase {
 
   private onKeyDown = (e: KeyboardEvent) => {
     if (e.key !== 'Escape' || !this.shown || e.defaultPrevented || isComposingKey(e)) return
-    if (e.cancelable && this.anchor?.matches(':focus-within')) {
-      e.preventDefault()
-      e.stopPropagation()
+    const anchor = this.anchor
+    if (e.cancelable && anchor?.matches(':focus-within')) {
+      const inModal = e.composedPath().some(target =>
+        target instanceof this.view.HTMLDialogElement && target.matches(':modal'))
+      if (inModal || isInsideOpenMenu(anchor)) e.preventDefault()
     }
     this.hide()
   }

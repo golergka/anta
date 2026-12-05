@@ -63,9 +63,11 @@ Each element entry imports its own CSS for your bundler to include and registers
 its browser class when needed. Some entries load only CSS and have no custom
 element class to register. Element entries do not import global tokens or the reset.
 
-JSX wrappers produce `<a-*>` tags and attributes. They do not register browser
-elements or import CSS. Load element entries in the browser's UI thread;
-see [Registering elements](#registering-elements) for server and worker rendering.
+JSX wrappers produce `<a-*>` tags and attributes. In browser builds, root
+imports register the custom elements they use on first render. Load the styles
+separately. Use `@antadesign/anta/components` when the application controls
+registration. See [Registering elements](#registering-elements) for server and
+worker rendering.
 
 Composed components have CSS-only entries for their layout styles:
 
@@ -202,10 +204,9 @@ and your installed Anta version. Web documentation may describe a newer release.
 
 ## Registering elements
 
-JSX wrappers render `<a-*>` tags. Load their browser definitions and styles in
-the UI thread before rendering or hydrating those tags. For full bundle usage,
-import both entries at the top of your browser app entry, outside components
-and hooks:
+JSX wrappers render `<a-*>` tags. Load styles in the UI thread before
+rendering or hydrating those tags. For full bundle usage, import both entries
+at the top of your browser app entry, outside components and hooks:
 
 ```ts
 // src/main.tsx (or wherever your root render lives)
@@ -232,6 +233,11 @@ To load all browser elements and layout styles, replace the individual element
 imports with `import '@antadesign/anta/elements'`. Keep the shared tokens and
 optional reset. Registration is idempotent and guarded when `customElements`
 is unavailable. CSS imports need a bundler that handles stylesheets.
+
+In a browser build, root JSX imports define only the elements the rendered
+component uses. They leave existing custom element definitions and their
+behavior in place. When the DOM is unavailable, a root JSX component still
+returns its projection through the configured renderer.
 
 CSS-only components such as Title, Tag, Progress, Icon, and Loader render
 without custom element registration. Their entries load styles. Icon and Loader
@@ -278,8 +284,8 @@ import '@antadesign/anta/elements/a-button'
 import '@antadesign/anta/elements/a-title'
 ```
 
-Rendering a JSX wrapper does not register its browser element. Raw `<a-*>`
-markup uses the same browser entries and can omit the JSX wrappers.
+Worker JSX produces a projection for the UI thread. Raw `<a-*>` markup
+uses the same browser entries and can omit the JSX wrappers.
 For a custom JSX runtime, call `configure()` in the process or thread that
 renders the wrappers; see [Framework setup](#framework-setup). Worker renderers
 receive native event subscriptions in the first projection. The browser listener

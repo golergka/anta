@@ -45,22 +45,29 @@ await mkdir('dist/browser', { recursive: true })
 const entries = Object.entries(registrations)
 await Promise.all(entries.map(async ([name, tags]) => {
   const elements = tags.split(' ').map(tag => ({
+    tag: `a-${tag}`,
     binding: `register_a_${tag.replaceAll('-', '_')}`,
     path: `../elements/a-${tag}.impl.js`,
   }))
   for (const { path } of elements) await access(new URL(`../dist/browser/${path}`, import.meta.url))
-  const calls = elements.map(({ binding }) => `    ${binding}()`).join('\n')
-  const condition = name === 'Title' ? ' && lineClamp(props.truncate) != null' : ''
+  // Application-owned definitions must not acquire Anta's delegated handlers.
+  const calls = elements.map(({ tag, binding }) => `    if (!customElements.get('${tag}')) ${binding}()`).join('\n')
+  const condition = {
+    Button: ' && props.href == null',
+    Title: ' && lineClamp(props.truncate) != null',
+  }[name] ?? ''
   await writeFile(`dist/browser/${name}.js`, [
     `import { ${name} as component } from '../components/${name}.js'`,
     "import { jsx } from '../jsx-runtime.js'",
     ...(name === 'Tooltip' ? ["import { markTooltipComponent } from '../components/Tooltip.js'"] : []),
-    ...(condition ? ["import { lineClamp } from '../anta_helpers.js'"] : []),
+    ...(name === 'Title' ? ["import { lineClamp } from '../anta_helpers.js'"] : []),
     ...elements.map(({ binding, path }) => `import { ${binding} } from '${path}'`),
     '',
     'let registered = false',
     `export function ${name}(props) {`,
-    `  if (!registered && typeof HTMLElement !== 'undefined' && typeof customElements !== 'undefined'${condition}) {`,
+    // A worker bundler can pick the browser condition without providing a DOM.
+    "  if (typeof HTMLElement === 'undefined' || typeof customElements === 'undefined') return component(props)",
+    `  if (!registered${condition}) {`,
     calls,
     '    registered = true',
     '  }',
