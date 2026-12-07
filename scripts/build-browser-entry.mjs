@@ -63,6 +63,7 @@ await Promise.all(entries.map(async ([name, tags]) => {
     `import { ${name} as component } from '../components/${name}.js'`,
     "import { jsx } from '../jsx-runtime.js'",
     ...(name === 'Tooltip' ? ["import { markTooltipComponent } from '../components/Tooltip.js'"] : []),
+    ...(name === 'Toast' ? ["import { markToastComponent } from '../components/Toast.js'"] : []),
     ...(name === 'Title' ? ["import { lineClamp } from '../anta_helpers.js'"] : []),
     ...elements.map(({ binding, path }) => `import { ${binding} } from '${path}'`),
     '',
@@ -77,6 +78,7 @@ await Promise.all(entries.map(async ([name, tags]) => {
     '  return jsx(component, props)',
     '}',
     ...(name === 'Tooltip' ? ['markTooltipComponent(Tooltip)'] : []),
+    ...(name === 'Toast' ? ['markToastComponent(Toast)'] : []),
     ...(name === 'Toaster' ? ["Object.defineProperty(Toaster, 'manager', Object.getOwnPropertyDescriptor(component, 'manager'))"] : []),
     '',
   ].join('\n'))

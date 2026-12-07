@@ -80,7 +80,7 @@ before(async () => {
     save(mode, await compile({stdin:{contents,resolveDir},outfile:`${mode}.js`,format:'esm',alias:{react:preactCompat}}))
   }
   for (const entry of ['granular','bundle']) {
-    save(`${entry}-api`,await compile({stdin:{contents:`export {createToaster,Toaster,configure} from '${entry==='bundle'?base+'/bundle':consumerRoot?base:source+'/index'}';${entry==='bundle'&&(consumerRoot||process.env.ANTA_TOASTER_PACKAGE_ROOT)?`import '${base}/bundle.css';`:''}`,resolveDir},outfile:`${entry}-api.js`,format:'esm',alias:{...jsxAlias,react:preactCompat}}))
+    save(`${entry}-api`,await compile({stdin:{contents:`export {createToaster,Toast,Toaster,configure} from '${entry==='bundle'?base+'/bundle':consumerRoot?base:source+'/index'}';${entry==='bundle'&&(consumerRoot||process.env.ANTA_TOASTER_PACKAGE_ROOT)?`import '${base}/bundle.css';`:''}`,resolveDir},outfile:`${entry}-api.js`,format:'esm',alias:{...jsxAlias,react:preactCompat}}))
   }
   if (process.env.ANTA_TOASTER_COMPARE_ORIGINAL === '1' && !consumerRoot && !process.env.ANTA_TOASTER_PACKAGE_ROOT) {
     const result = await build({stdin:{contents:`import './src/tokens.css';import './src/reset.css';${['a-toaster','a-toast','a-banner','a-card','a-button','a-icon','a-input','a-title','a-text','a-tooltip'].map(entry=>`import './src/elements/${entry}';`).join('')}`,resolveDir:process.cwd()},
@@ -117,6 +117,10 @@ before(async () => {
         return manager.add(render,opts);
       };
       window.update=(id,kind)=>store.update(id,()=>kind==='node'?window.contentNode:e('strong',{},kind));
+      window.addAuthoredToast=(message, opts = {}, component = Toast) => store.add(id => e(component, {
+        duration: Infinity, placement: 'bottom-left', politeness: 'polite', className: 'authored-toast',
+        onDismiss: () => { window.childDismissals.push(id); store.remove(id) },
+      }, e(Banner, { message, dismissed: false, onDismiss: () => store.dismiss(id) })), opts);
       window.projectEvents=()=>{
         configure(React.createElement,React.Fragment,{useMemo:f=>f(),useSyncExternalStore:(_s,get)=>get(),useState:()=>{throw Error('Unexpected event hook')},useLayoutEffect:()=>{throw Error('Unexpected event hook')}});
         try {
@@ -345,6 +349,55 @@ for(const engine of engines) for(const mode of ['granular','bundle']){
     await page.waitForFunction(()=>!document.querySelector('a-toast'))
   })
   for(const framework of ['React','Preact']){
+    test.fast(`${prefix} ${framework}: the store owns one returned Toast across package entries`, async t => {
+      const page = await pageFor(t, engine, mode, `&ssr&framework=${framework}`)
+      await register(page, mode)
+      await page.evaluate(framework => import(`/${framework}.js`), framework)
+
+      const toaster = page.locator('#toaster')
+      const managed = toaster.locator('a-toast.authored-toast')
+      await page.evaluate(async mode => {
+        const { Toast } = await import(mode === 'bundle' ? '/granular-api.js' : '/bundle-api.js')
+        window.otherToastEntry = Toast
+        addAuthoredToast('Authored notice', { id: 'managed' }, Toast)
+      }, mode)
+      assert.equal(await page.evaluate(() => projectEvents()), 'function')
+      await page.evaluate(() => mount(true))
+      await managed.getByText('Authored notice').waitFor()
+      assert.equal(await toaster.locator('a-toast').count(), 1)
+      assert.equal(await managed.getAttribute('duration'), 'Infinity')
+      assert.equal(await managed.getAttribute('role'), 'status')
+      assert.equal(await managed.getAttribute('slot'), 'bottom-right')
+      await managed.evaluate(el => { window.managedToast = el })
+
+      await page.evaluate(() => addAuthoredToast('Updated notice', {
+        id: 'managed', duration: 60_000, placement: 'top-left', politeness: 'assertive',
+      }, otherToastEntry))
+      await managed.getByText('Updated notice').waitFor()
+      assert.equal(await managed.getAttribute('duration'), '60000')
+      assert.equal(await managed.getAttribute('slot'), 'top-left')
+      assert.equal(await managed.getAttribute('role'), 'alert')
+      await page.evaluate(() => addAuthoredToast('Final notice', { id: 'managed' }, otherToastEntry))
+      await managed.getByText('Final notice').waitFor()
+      assert.equal(await managed.evaluate(el => el === window.managedToast), true)
+      assert.equal(await managed.getAttribute('duration'), '60000')
+      assert.equal(await managed.getAttribute('slot'), 'top-left')
+      assert.equal(await managed.getAttribute('role'), 'alert')
+      assert.equal(await managed.getAttribute('rev'), '2')
+      await page.evaluate(() => addAuthoredToast('Sticky notice', { id: 'managed', duration: undefined }, otherToastEntry))
+      await managed.getByText('Sticky notice').waitFor()
+      assert.equal(await managed.evaluate(el => el === window.managedToast), true)
+      assert.equal(await managed.getAttribute('duration'), 'Infinity')
+      assert.equal(await managed.getAttribute('slot'), 'top-left')
+
+      await page.evaluate(() => add('text', { id: 'other', duration: Infinity }))
+      await managed.getByRole('button', { name: 'Dismiss', exact: true }).press('Enter')
+      await managed.waitFor({ state: 'detached' })
+      assert.deepEqual(await page.evaluate(() => childDismissals), ['managed'])
+      assert.deepEqual(await page.evaluate(() => store.getSnapshot().map(entry => entry.id)), ['other'])
+      assert.equal(await toaster.getByText('Saved', { exact: true }).isVisible(), true)
+      assert.deepEqual(await page.evaluate(() => recoverableErrors), [])
+    })
     test.fast(`${prefix} ${framework}: declarative children dismiss independently alongside manager entries`, async t => {
       const page = await pageFor(t, engine, mode)
       await register(page, mode)
