@@ -1667,7 +1667,7 @@ export class AMenuElement extends HTMLElementBase {
     // activate the cursor (focus stays put so you keep typing); every other key
     // falls through to the input. Suppresses the plain-menu item nav + type-ahead.
     const search = this.#searchField
-    if (search && containsFocus(search, active)) {
+    if (search && e.composedPath().includes(search)) {
       this.handleComboKey(e)
       return
     }

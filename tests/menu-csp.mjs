@@ -400,7 +400,7 @@ for(const engine of engines)for(const mode of ['granular','bundle']){
     await page.waitForFunction(()=>menu.listening&&document.querySelector('#trigger').shadowRoot.querySelector('input').ariaActiveDescendantElement===document.querySelector('#alpha'));await settled(page)
     assert.equal(await page.evaluate(()=>originalField.shadowRoot.querySelector('input').ariaActiveDescendantElement),null)
     assert.equal(await page.locator('#menu').evaluate(el=>el.isOpen),true);assert.ok(Math.abs((await metrics(page)).x-240)<=1)
-    await page.locator('#trigger').evaluate(el=>el.focus());await page.keyboard.press('ArrowDown');assert.equal(await page.locator('#beta').evaluate(el=>el.active),true)
+    await page.locator('#trigger input').press('ArrowDown');await page.waitForFunction(()=>document.querySelector('#beta').active)
     await page.locator('#trigger').evaluate(el=>el.remove());await settled(page);await page.locator('#menu').evaluate(el=>el.insertAdjacentHTML('beforebegin','<button id="trigger">New trigger</button>'));await page.waitForFunction(()=>menu.listening);await settled(page)
     assert.equal(await page.locator('#beta').evaluate(el=>el.active),false);assert.equal(await page.locator('#menu').evaluate(el=>el.isOpen),true)
   })
