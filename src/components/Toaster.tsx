@@ -83,9 +83,11 @@ const ToastItem = ({ entry, store }: { entry: ToastEntry; store: ToasterStore })
  * Announcement is opt-in **per toast** (`add(render, { politeness })`), not a
  * blanket live region on the whole toaster.
  *
- * The browser root registers the underlying elements. With
- * `@antadesign/anta/components`, register them through
- * `@antadesign/anta/elements` on the client. Load the styles separately.
+ * If you import Toaster from the package root, load
+ * `@antadesign/anta/elements` in your browser entry.
+ * For granular setup, load `@antadesign/anta/elements/a-toaster` and
+ * `@antadesign/anta/elements/a-toast`. If you pass plain text to the store,
+ * also load `@antadesign/anta/elements/a-banner` for dismissible notifications.
  *
  * @example
  * ```tsx

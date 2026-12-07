@@ -46,9 +46,8 @@ export interface AvatarProps extends Omit<BaseProps, 'children'> {
  * options on `AvatarGenConfig`). With no `generator`, a varied figure is drawn;
  * `initials` displays the person's initials when there is no photo.
  *
- * Browser imports from the package root register the element on render.
- * For renderer-only imports, load `@antadesign/anta/elements/a-avatar`
- * on the client.
+ * If you import Avatar from the package root, register its element in your
+ * browser entry. Import `@antadesign/anta/elements/a-avatar` for granular setup.
  *
  * @example Generated userpic
  * ```tsx

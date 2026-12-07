@@ -1,5 +1,9 @@
 'use client';
 import * as React from 'react';
+import '@antadesign/anta/elements/a-button';
+import '@antadesign/anta/elements/a-tabs';
+import '@antadesign/anta/elements/a-tab';
+import '@antadesign/anta/elements/a-tabpanel';
 import { Button, Title, Tag, Steps, TabPanel, configure } from '@antadesign/anta';
 
 configure(React.createElement, React.Fragment, React, { hydratingEvents: true });

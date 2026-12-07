@@ -1,6 +1,7 @@
 import { render } from 'preact';
 import { useState } from 'preact/hooks';
 import '@antadesign/anta/bundle.css';
+import '@antadesign/anta/elements/a-button';
 import { Button, Title, Tag } from '@antadesign/anta';
 import './app.css';
 function App() {

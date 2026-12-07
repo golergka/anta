@@ -4,16 +4,13 @@
  * Portable UI components with web component internals and JSX wrappers.
  * Works with React, Preact (via compat or `configure()`), or any custom JSX runtime.
  *
- * Import components from this entry point:
- * ```ts
- * import { Progress } from '@antadesign/anta'
- * ```
+ * The package root exports JSX wrappers without element registration or CSS.
+ * Use it in a server or worker renderer, or pair it with explicit browser imports.
  *
- * Browser bundlers register the elements these components use when they render.
- * For raw custom elements, import the browser entries directly:
- * ```ts
- * import '@antadesign/anta/elements'
- * ```
+ * For the default browser setup, import `@antadesign/anta/bundle` and
+ * `@antadesign/anta/bundle.css`. For separate browser imports, use
+ * `@antadesign/anta/elements` or the individual `@antadesign/anta/elements/a-*`
+ * entries. Load `@antadesign/anta/tokens.css` with these separate entries.
  *
  * Choose components by the interaction:
  * - Set `onValueRequest` on a controlled Switch, Checkbox, RadioGroup, or Calendar

@@ -124,9 +124,7 @@ before(async () => {
       window.projectEvents=()=>{
         configure(React.createElement,React.Fragment,{useMemo:f=>f(),useSyncExternalStore:(_s,get)=>get(),useState:()=>{throw Error('Unexpected event hook')},useLayoutEffect:()=>{throw Error('Unexpected event hook')}});
         try {
-          const projected=Toaster({toaster:store});
-          // The installed browser entry can return a VNode around the raw wrapper.
-          const tree=typeof projected.type==='function'?projected.type(projected.props):projected;
+          const tree=Toaster({toaster:store});
           if(tree.type!=='a-toaster') throw Error('Expected a projected Toaster host');
           const entry=[tree.props.children].flat(Infinity).find(Boolean);
           const toast=entry.type(entry.props);

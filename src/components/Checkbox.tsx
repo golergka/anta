@@ -110,7 +110,8 @@ export interface CheckboxProps extends BaseProps {
  * Checkbox with an accessible name and keyboard activation.
  * Use `defaultChecked` for an initial value or pass `checked` and
  * `onValueRequest` for controlled use.
- * With the granular entry, import the element stylesheet and registration.
+ * For granular setup, load `@antadesign/anta/elements/a-checkbox` in your
+ * browser entry. It registers the element and loads its styles.
  *
  * ```tsx
  * import '@antadesign/anta/elements/a-checkbox'

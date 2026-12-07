@@ -169,9 +169,9 @@ export type PriorityMode =
  * `href` is set) with the design system's tone × priority matrix applied
  * via CSS attributes.
  *
- * Browser imports from the package root register the custom element on
- * render. With `@antadesign/anta/components`, register it on the client
- * through `@antadesign/anta/elements/a-button`.
+ * If you import Button from the package root, load
+ * `@antadesign/anta/elements/a-button` in your browser entry.
+ * This entry provides the button styles and registers `<a-button>`.
  *
  * @example Basic usage
  * ```tsx

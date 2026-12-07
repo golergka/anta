@@ -1,4 +1,4 @@
-// Exercise generated browser exports in a worker renderer and in a browser registry.
+// Verify worker rendering and explicit browser registration through package exports.
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { readFile } from 'node:fs/promises'
@@ -7,34 +7,54 @@ import { runInNewContext } from 'node:vm'
 import { build } from 'esbuild'
 
 const requireSite = createRequire(new URL('../site/package.json', import.meta.url))
-let script
+let jsxScript
+let buttonRegistration
+const bulkRegistrations = new Map()
 
-before(async () => {
+async function browserScript(contents) {
   const bundled = await build({
-    stdin: {
-      contents: `
-        import { Button, Link, configure } from '@antadesign/anta'
-        configure((type, props) => ({ type, props }), undefined, {})
-        globalThis.projectButton = props => Button({ label: 'Save', ...props })
-        globalThis.projectLink = props => Link({ href: '/settings', children: 'Settings', ...props })
-      `,
-      resolveDir: process.cwd(),
-    },
+    stdin: { contents, resolveDir: process.cwd() },
     bundle: true,
     write: false,
     platform: 'browser',
     format: 'iife',
+    outfile: 'browser-consumer.js',
     target: 'es2022',
   })
-  script = bundled.outputFiles[0].text
+  return bundled.outputFiles.find(file => file.path.endsWith('.js')).text
+}
+
+before(async () => {
+  const [jsx, button, bundle, elements] = await Promise.all([
+    browserScript(`
+      import { Button, Link, Tag, configure } from '@antadesign/anta'
+      configure((type, props) => ({ type, props }), undefined, {})
+      globalThis.projectButton = props => Button({ label: 'Save', ...props })
+      globalThis.projectLink = props => Link({ href: '/settings', children: 'Settings', ...props })
+      globalThis.projectTag = () => Tag({ label: 'Passed', tone: 'success' })
+    `),
+    browserScript(`
+      import { AButtonElement } from '@antadesign/anta/elements/a-button'
+      globalThis.AntaButtonElement = AButtonElement
+    `),
+    browserScript("import '@antadesign/anta/bundle'"),
+    browserScript("import '@antadesign/anta/elements'"),
+  ])
+  jsxScript = jsx
+  buttonRegistration = button
+  bulkRegistrations.set('bundle', bundle)
+  bulkRegistrations.set('elements', elements)
 })
 
-test('the browser export projects the native tag in a worker renderer', () => {
+test('root JSX projects Button, Tag, and Link in a worker renderer', () => {
   const worker = { window: {} }
-  runInNewContext(script, worker)
+  runInNewContext(jsxScript, worker)
   const button = worker.projectButton()
   assert.equal(button.type, 'a-button')
   assert.equal(button.props.role, 'button')
+  const tag = worker.projectTag()
+  assert.equal(tag.type, 'a-tag')
+  assert.equal(tag.props.tone, 'success')
   const link = worker.projectLink({ target: '_blank', rel: 'noopener' })
   assert.equal(link.type, 'a')
   assert.equal(link.props.href, '/settings')
@@ -42,7 +62,7 @@ test('the browser export projects the native tag in a worker renderer', () => {
   assert.equal(link.props.rel, 'noopener')
 })
 
-test('automatic registration leaves application-defined buttons in charge', async t => {
+test('root JSX leaves existing definitions alone and the explicit button entry keeps the first constructor', async t => {
   const { chromium } = requireSite('playwright')
   const browser = await chromium.launch({
     headless: true,
@@ -55,27 +75,59 @@ test('automatic registration leaves application-defined buttons in charge', asyn
   await page.evaluate(() => {
     class ApplicationButton extends HTMLElement {}
     customElements.define('a-button', ApplicationButton)
+    window.ApplicationButton = ApplicationButton
     window.clicks = 0
     document.querySelector('a-button').addEventListener('click', () => window.clicks++)
   })
-  await page.addScriptTag({ content: script })
+  await page.addScriptTag({ content: jsxScript })
   await page.evaluate(() => { window.projectButton() })
   await page.locator('a-button').press('Enter')
   assert.equal(await page.evaluate(() => window.clicks), 0)
-  assert.equal(await page.evaluate(() => customElements.get('a-button').name), 'ApplicationButton')
+  await page.addScriptTag({ content: buttonRegistration })
+  assert.deepEqual(await page.evaluate(() => {
+    const constructor = customElements.get('a-button')
+    return [constructor === window.ApplicationButton, constructor === window.AntaButtonElement]
+  }), [true, false])
 
   const cleanPage = await browser.newPage()
   await cleanPage.setContent('<a-button tabindex="0">Anta action</a-button>')
-  await cleanPage.addScriptTag({ content: script })
-  await cleanPage.evaluate(() => { window.projectButton({ href: '/settings' }) })
-  assert.equal(await cleanPage.evaluate(() => customElements.get('a-button') === undefined), true)
+  await cleanPage.addScriptTag({ content: jsxScript })
   await cleanPage.evaluate(() => {
+    window.projectButton({ href: '/settings' })
     window.projectButton()
     window.clicks = 0
     document.querySelector('a-button').addEventListener('click', () => window.clicks++)
   })
+  assert.equal(await cleanPage.evaluate(() => customElements.get('a-button') === undefined), true)
+  await cleanPage.locator('a-button').press('Enter')
+  assert.equal(await cleanPage.evaluate(() => window.clicks), 0)
+
+  await cleanPage.addScriptTag({ content: buttonRegistration })
+  await cleanPage.addScriptTag({ content: bulkRegistrations.get('bundle') })
+  assert.deepEqual(await cleanPage.evaluate(() => [
+    customElements.get('a-button') === window.AntaButtonElement,
+    document.querySelector('a-button') instanceof window.AntaButtonElement,
+  ]), [true, true])
   await cleanPage.locator('a-button').press('Enter')
   assert.equal(await cleanPage.evaluate(() => window.clicks), 1)
+})
+
+test('the explicit bundle and elements entries register interactive elements', async t => {
+  const { chromium } = requireSite('playwright')
+  const browser = await chromium.launch({
+    headless: true,
+    channel: process.env.CAPTURE_TEST_BROWSER_CHANNEL || undefined,
+  })
+  t.after(() => browser.close())
+
+  for (const [entry, script] of bulkRegistrations) {
+    const page = await browser.newPage()
+    await page.addScriptTag({ content: script })
+    const registered = await page.evaluate(() => ['a-button', 'a-expander', 'a-tag']
+      .map(tag => Boolean(customElements.get(tag))))
+    assert.deepEqual(registered, [true, true, false], entry)
+    await page.close()
+  }
 })
 
 test('Link inherits Anta styles and uses native form and keyboard behavior', async t => {
@@ -97,7 +149,7 @@ test('Link inherits Anta styles and uses native form and keyboard behavior', asy
   await page.goto('https://links.test/')
   await page.addStyleTag({ content: tokens })
   await page.addStyleTag({ content: linkStyles })
-  await page.addScriptTag({ content: script })
+  await page.addScriptTag({ content: jsxScript })
   assert.deepEqual(await page.evaluate(() => {
     const { type, props } = window.projectLink()
     const anchor = document.createElement(type)
