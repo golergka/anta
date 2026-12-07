@@ -59,7 +59,11 @@ before(async()=>{
       window.hydrateTime=props=>{configure(React.createElement,React.Fragment,React,{hydratingEvents:true});${react?"root=hydrateRoot(document.querySelector('#mount'),app(props),{onRecoverableError:e=>recoveries.push(e.message)})":"hydrate(app(props),document.querySelector('#mount'))"}};
       window.showBare=()=>{const node=React.createElement(InputTime,{id:'field',label:React.createElement('strong',{},'Start'),hint:React.createElement('em',{},'Helpful hint'),defaultValue:'09:30',locale:'en-US',clearable:true});${react?"root.render(node)":"render(node,document.querySelector('#mount'))"}};
       window.showActions=(props={})=>show({...props,trailing:React.createElement(React.Fragment,{},React.createElement(Button,{icon:'check','aria-label':'Confirm'}),React.createElement(Button,{},'Save'))});
-      window.showDate=()=>{const node=React.createElement(InputDate,{label:'Meeting',time:true,locale:'en-US',defaultValue:'2026-10-15T09:30',name:'meeting'});${react?"root??=createRoot(document.querySelector('#mount'));root.render(node)":"render(node,document.querySelector('#mount'))"}};`,resolveDir},outfile:`${framework}.js`,format:'esm',jsx:'automatic',jsxImportSource:'@antadesign/anta',define:{'process.env.NODE_ENV':'"production"'},alias:{...aliases,...(react&&!consumer?{'react-dom/client':requirePlot.resolve('react-dom/client')}:{})}}),framework)
+      window.showDate=()=>{
+        const field=React.createElement(InputDate,{label:'Meeting',time:true,locale:'en-US',defaultValue:'2026-10-15T09:30',name:'meeting'});
+        const node=React.createElement('form',{id:'meeting-form'},field);
+        ${react?"root??=createRoot(document.querySelector('#mount'));root.render(node)":"render(node,document.querySelector('#mount'))"}
+      };`,resolveDir},outfile:`${framework}.js`,format:'esm',jsx:'automatic',jsxImportSource:'@antadesign/anta',define:{'process.env.NODE_ENV':'"production"'},alias:{...aliases,...(react&&!consumer?{'react-dom/client':requirePlot.resolve('react-dom/client')}:{})}}),framework)
   }
   assets.set('/boot.js',`window.violations=[];document.addEventListener('securitypolicyviolation',e=>violations.push({directive:e.effectiveDirective,source:e.sourceFile}));`)
   assets.set('/fixture.css',`body{margin:32px;font-family:system-ui}.tone-color{--input-time-tone-source:#7c3aed}.touch-time{width:300px;margin-top:300px}.touch-time::after{content:"";display:block;height:2000px}#mount{width:550px}.dark{color-scheme:dark}.rtl{direction:rtl}.override{width:300px}.override::part(field){min-height:45px;border-radius:13px;outline:3px solid blue}.override::part(segment){font-size:19px;width:70px;color:rgb(100,20,30)}.override::part(period){width:100px}.override::part(segment)::placeholder{color:rgb(10,90,20)}.override::part(literal){color:rgb(90,20,100)}.inset{--input-time-trailing-inset:9px}span{display:inline-block}`)
@@ -419,14 +423,47 @@ for(const engine of engines)for(const mode of ['granular','bundle']){
     if(engine===chromium){await segment(page,'hour').focus();const session=await page.context().newCDPSession(page);const tree=await session.send('Accessibility.getFullAXTree');assert.ok(tree.nodes.some(node=>node.role?.value==='textbox'&&node.name?.value==='Hour'));await session.detach()}
   })
   test(`${name}: locale segment order, separators, periods, mode changes and stable native sizes`,async t=>{
-    const page=await pageFor(t,engine,mode);await register(page,mode)
-    for(const locale of ['en-US','en-GB','fi-FI','ja-JP','zh-CN','ko-KR','ar-EG','es-MX'])for(const hour12 of [true,false]){
-      await mount(page,`<a-input-time locale="${locale}" hour12="${hour12}" value="01:05"></a-input-time>`)
-      const actual=await host(page).evaluate(el=>[...el.shadowRoot.querySelector('[part=segments]').children].map(child=>child.part.contains('segment')?child.part.contains('period')?'dayPeriod':child.part.contains('hour')?'hour':'minute':child.textContent))
-      const expected=new Intl.DateTimeFormat(locale,{hour:'numeric',minute:'numeric',hour12}).formatToParts(new Date(2000,0,1,13,5)).filter(p=>p.type!=='literal'||p.value.trim()).map(p=>p.type==='literal'?p.value:p.type)
-      assert.deepEqual(actual,expected,`${locale} ${hour12}`)
-      if(hour12){const period=segment(page,'period');const width=await period.evaluate(el=>{const canvas=document.createElement('canvas'),context=canvas.getContext('2d');context.font=getComputedStyle(el).font; if(el.clientWidth<context.measureText(el.value).width)throw new Error('Locale period clipped');return el.getBoundingClientRect().width});await host(page).evaluate(el=>el.value='13:05');assert.equal(await period.evaluate(el=>el.getBoundingClientRect().width),width);assert.equal(await period.inputValue(),new Intl.DateTimeFormat(locale,{hour:'numeric',minute:'numeric',hour12:true}).formatToParts(new Date(2000,0,1,13,5)).find(p=>p.type==='dayPeriod').value)}
-      await host(page).evaluate(el=>el.setAttribute('hour12',el.getAttribute('hour12')==='true'?'false':'true'));assert.equal(await value(page),hour12?'13:05':'01:05')
+    const page = await pageFor(t, engine, mode)
+    await register(page, mode)
+    for (const locale of ['en-US', 'en-GB', 'fi-FI', 'ja-JP', 'zh-CN', 'ko-KR', 'ar-EG', 'es-MX']) {
+      for (const hour12 of [true, false]) {
+        const description = `${locale}, hour12=${hour12}`
+        await mount(page, `<a-input-time locale="${locale}" hour12="${hour12}" value="01:05"></a-input-time>`)
+        const actual = await host(page).evaluate(el => {
+          const row = el.shadowRoot.querySelector('[part=segments]')
+          return [...row.children].map(child => {
+            if (!child.part.contains('segment')) return child.textContent
+            if (child.part.contains('period')) return 'dayPeriod'
+            return child.part.contains('hour') ? 'hour' : 'minute'
+          })
+        })
+        const { order, afternoon } = await page.evaluate(({ locale, hour12 }) => {
+          const format = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: 'numeric', hour12 })
+          const parts = format.formatToParts(new Date(2000, 0, 1, 13, 5))
+          return {
+            order: parts.filter(part => part.type !== 'literal' || part.value.trim())
+              .map(part => part.type === 'literal' ? part.value : part.type),
+            afternoon: parts.find(part => part.type === 'dayPeriod')?.value,
+          }
+        }, { locale, hour12 })
+        assert.deepEqual(actual, order, description)
+
+        if (hour12) {
+          const period = segment(page, 'period')
+          const width = await period.evaluate(el => {
+            const context = document.createElement('canvas').getContext('2d')
+            context.font = getComputedStyle(el).font
+            if (el.clientWidth < context.measureText(el.value).width) throw new Error('Locale period clipped')
+            return el.getBoundingClientRect().width
+          })
+          await host(page).evaluate(el => el.value = '13:05')
+          assert.equal(await period.evaluate(el => el.getBoundingClientRect().width), width, description)
+          assert.equal(await period.inputValue(), afternoon, description)
+        }
+
+        await host(page).evaluate((el, nextMode) => el.setAttribute('hour12', String(nextMode)), !hour12)
+        assert.equal(await value(page), hour12 ? '13:05' : '01:05', description)
+      }
     }
   })
   test(`${name}: live ARIA precedence, removal and segment error references`,async t=>{
@@ -478,12 +515,25 @@ for(const engine of engines)for(const mode of ['granular','bundle']){
     }
   })
   test(`${name}: InputDate time composition commits on blur under strict CSP`,async t=>{
-    const page=await pageFor(t,engine,mode,'',{menu:true});await register(page,mode);await client(page,'Preact');await page.evaluate(()=>showDate());await frames(page)
-    await page.locator('a-input').locator('[part=input]').click();await frames(page)
-    await segment(page,'hour').fill('11');await page.locator('a-input').locator('[part=input]').click();await frames(page)
-    assert.equal(await page.locator('input[type=hidden]').inputValue(),'2026-10-15T11:30')
-    assert.equal(await host(page).evaluate(el=>el.shadowRoot.querySelectorAll('style').length),0)
-    const violations=await page.evaluate(()=>window.violations);assert.deepEqual(violations,[])
+    const page = await pageFor(t, engine, mode, '', { menu: true })
+    await register(page, mode)
+    await client(page, 'Preact')
+    await page.evaluate(() => showDate())
+    await frames(page)
+    const date = page.locator('a-input').locator('[part=input]')
+    const submitted = () => page.locator('#meeting-form').evaluate(form => [...new FormData(form)])
+    const initial = [['meeting', '2026-10-15T09:30']]
+    assert.deepEqual(await submitted(), initial)
+
+    await date.click()
+    await frames(page)
+    await segment(page, 'hour').fill('11')
+    assert.deepEqual(await submitted(), initial)
+    await date.click()
+    await frames(page)
+    assert.deepEqual(await submitted(), [['meeting', '2026-10-15T11:30']])
+    assert.equal(await host(page).evaluate(el => el.shadowRoot.querySelectorAll('style').length), 0)
+    assert.deepEqual(await page.evaluate(() => window.violations), [])
   })
   test(`${name}: touch places the caret and edits native segments`,async t=>{
     const page=await pageFor(t,engine,mode,'',{hasTouch:true});await register(page,mode);await mount(page,'<a-input-time locale="en-GB" value="10:30"></a-input-time>')

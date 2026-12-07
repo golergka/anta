@@ -971,7 +971,11 @@ for(const engine of engines) for(const mode of ['granular','bundle']) {
       })
       const actual=await metrics(current)
       assert.equal(actual.find(region=>region.part==='field').box[3],variant==='small'?24:variant==='large'?32:variant==='multiline'||variant==='fixed'?72:28)
-      assert.equal(actual.find(region=>region.part==='label').box[3],variant==='small'?18:variant==='large'?26:22)
+      const labelHeight = actual.find(region => region.part === 'label').box[3]
+      const expectedLabelHeight = variant === 'small' ? 18 : variant === 'large' ? 26 : 22
+      // Allow one layout subpixel in the measured label line box.
+      assert.ok(Math.abs(labelHeight - expectedLabelHeight) <= 1 / 64,
+        `${name} ${variant}: expected a ${expectedLabelHeight}px label, measured ${labelHeight}px`)
       if(assets.has('/original.js')) {
         const original=await browsers.get(engine).newPage({viewport:{width:900,height:500},reducedMotion:'reduce'})
         original.setDefaultTimeout(8000)
