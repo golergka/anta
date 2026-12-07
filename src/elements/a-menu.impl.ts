@@ -8,8 +8,8 @@ import {
   setMenuPresence,
   type PopupAriaReceiver,
 } from '../anta_helpers'
-import { AMenuItemElement, MENU_ITEM_SELECTOR, isMenuItemEl, isCustomMenuItem, ensureMenuItemKeyListener } from './a-menu-item.impl'
-import { activeFocus, cycleFocus, focusParent, tabStops } from './focus'
+import { AMenuItemElement, MENU_ITEM_SELECTOR, isMenuItemEl, isCustomMenuItem, menuRowForEvent, ensureMenuItemKeyListener } from './a-menu-item.impl'
+import { activeFocus, canFocus, containsFocus, cycleFocus, focusParent, tabStops } from './focus'
 import { emitCopyRequest } from './copy-behavior'
 import { createPropagationStopper } from '../event-containment'
 
@@ -174,7 +174,7 @@ function createCoordination(doc: Document): MenuCoordination {
    *  suppressed while the menu is open. */
   function nodeHitsMenus(node: Node): boolean {
     for (const m of openStack) {
-      if (m.contains(node) || m.surface.contains(node)) return true
+      if (containsFocus(m.surface, node)) return true
     }
     return false
   }
@@ -209,16 +209,18 @@ function createCoordination(doc: Document): MenuCoordination {
     dismiss()
   }
 
+  function keyboardMenu(e: KeyboardEvent): AMenuElement | undefined {
+    const menu = openStack.at(-1)
+    const modal = e.composedPath().find(node => isElement(node) && node.matches(':modal')) as HTMLElement | undefined
+    return menu && (!modal || containsFocus(modal, menu.surface)) ? menu : undefined
+  }
+
   function onDocKeyDown(e: KeyboardEvent) {
-    const menu = openStack[openStack.length - 1]
-    if (!menu) return
-    menu.handleKey(e)
+    keyboardMenu(e)?.handleKey(e)
   }
 
   function onDocKeyUp(e: KeyboardEvent) {
-    const menu = openStack[openStack.length - 1]
-    if (!menu) return
-    menu.handleKeyUp(e)
+    keyboardMenu(e)?.handleKeyUp(e)
   }
 
   /** Dismiss the open system after an outside interaction or resize. Routed through
@@ -496,6 +498,7 @@ export class AMenuElement extends HTMLElementBase {
   }
 
   disconnectedCallback() {
+    this.#clearFocusReturn()
     this.#stopPropagation([])
     this.#unwatchTrigger?.()
     this.#unwatchTrigger = undefined
@@ -515,12 +518,13 @@ export class AMenuElement extends HTMLElementBase {
     this.#connectedDocument = undefined
   }
 
-  /** Rebind only when the authored sibling node changes, after reconciliation.
-   *  Keep open state intact; focus remains with the application replacing it. */
+  /** Rebind the authored sibling after reconciliation. */
   #syncTriggerAnchor() {
     if (!this.isConnected) return
     const anchor = this.triggerAnchor ?? undefined
     if (anchor === this.#observedAnchor) return
+    const restoreFocus = this.#focusReturnAnchor && this.#focusReturnAnchor === this.#observedAnchor
+    if (restoreFocus) this.#clearFocusReturn()
     if (this.#observedAnchor) this.#coordination.unobserve(this, this.#observedAnchor)
     this.teardownListeners()
     this.listening = false
@@ -545,6 +549,7 @@ export class AMenuElement extends HTMLElementBase {
       }
     }
     this.#syncPopupAriaRelations()
+    if (restoreFocus) this.#restoreTriggerFocus()
   }
 
   attributeChangedCallback(name: string) {
@@ -646,21 +651,34 @@ export class AMenuElement extends HTMLElementBase {
   get #triggerFocusable(): HTMLElement | null {
     const a = this.triggerAnchor
     if (!a) return null
+    if (this.isSubmenu && canFocus(a)) return a
     const sel =
       'a-input, a-button, button, [href], input:not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])'
     return a.matches(sel) ? a : a.querySelector<HTMLElement>(sel)
   }
 
-  /** Return focus to the trigger. Focuses the first focusable in the anchor; if
-   *  there is none (a mis-authored trigger — e.g. `renderTrigger` returning a
-   *  fragment or a non-focusable node), warns instead of silently focusing air. */
-  private focusTrigger() {
-    const f = this.#triggerFocusable
-    if (f) f.focus()
-    else if (this.triggerAnchor) {
-      console.warn(
-        '[a-menu] trigger has no focusable element — a menu trigger (or `Select` renderTrigger) must be a single focusable element.',
-      )
+  #restoreFocusOnClose = false
+  #focusReturnAnchor?: HTMLElement
+
+  #clearFocusReturn = () => {
+    if (!this.#focusReturnAnchor) return
+    this.#focusReturnAnchor = undefined
+    this.#connectedDocument?.removeEventListener('focusin', this.#clearFocusReturn, true)
+  }
+
+  #restoreTriggerFocus() {
+    if (!this.isConnected || this.isOpen) return
+    const active = activeFocus(this.doc)
+    if (active && active !== this.doc.body && active !== this.doc.documentElement &&
+        !containsFocus(this.surface, active)) return
+
+    const anchor = this.triggerAnchor
+    this.#triggerFocusable?.focus({ preventScroll: true })
+    // React can replace the trigger in a later commit. Follow that replacement
+    // only while focus belongs to the trigger to which the menu returned it.
+    if (!this.isSubmenu && anchor && containsFocus(anchor, activeFocus(this.doc))) {
+      this.#focusReturnAnchor = anchor
+      this.doc.addEventListener('focusin', this.#clearFocusReturn, true)
     }
   }
 
@@ -1033,26 +1051,16 @@ export class AMenuElement extends HTMLElementBase {
    *  uncontrolled and not vetoed. */
   requestClose(originEvent?: Event) {
     if (!this._shown) return
-    const stack = this.#coordination.stack
-    // Close any menus stacked ABOVE this one first — e.g. `Calendar`'s year/month
-    // jump menu, which sits inside `InputDate`'s popover: toggling that popover
-    // shut via its own anchor closes it but would otherwise leave the jump menu in
-    // the stack with its controlled consumer still holding `open === true`, so it
-    // can never be reopened. Emit a notify-only `statechange('closed')` for each
-    // (as `closeAll` / `show`'s trim do) so a controlled one resets, then hide +
-    // pop them. No-op in the common case where this IS the top of the stack.
-    const idx = stack.indexOf(this)
-    if (idx !== -1) {
-      for (let i = stack.length - 1; i > idx; i--) {
-        const m = stack[i]
-        if (m.isOpen && !m._dismissNotified) m.emitChange('closed')
-        m._doHide()
-      }
-      stack.length = idx + 1
-    }
+    const key = originEvent?.type === 'keydown' ? (originEvent as KeyboardEvent).key : undefined
+    const fromKeyboard = key === 'Escape' || key === 'ArrowLeft' ||
+      (originEvent?.type === 'click' && (originEvent as MouseEvent).detail === 0)
+    const active = activeFocus(this.doc)
+    this.#restoreFocusOnClose = fromKeyboard && (containsFocus(this.surface, active) ||
+      (key === 'Escape' && (!active || active === this.doc.body)))
     const ok = this.emitChange('closed', { originEvent })
+    if (!ok) this.#restoreFocusOnClose = false
     if (this.isControlled) {
-      this._dismissNotified = true
+      if (this._shown) this._dismissNotified = true
       return
     }
     if (ok) this.hide()
@@ -1098,7 +1106,7 @@ export class AMenuElement extends HTMLElementBase {
       let container: AMenuElement | undefined
       if (anchor)
         for (let i = stack.length - 1; i >= 0; i--) {
-          if (stack[i] !== this && stack[i].contains(anchor)) {
+          if (stack[i] !== this && containsFocus(stack[i].surface, anchor)) {
             container = stack[i]
             break
           }
@@ -1125,6 +1133,7 @@ export class AMenuElement extends HTMLElementBase {
       return
     }
 
+    this.#clearFocusReturn()
     const wasEmpty = stack.length === 0
     // Opening atop an already-open menu (a submenu over its parent, or a
     // sibling submenu) appears INSTANTLY — the enter-fade reads as a blink next
@@ -1177,16 +1186,17 @@ export class AMenuElement extends HTMLElementBase {
   private hide(notifyDescendants = true) {
     const stack = this.#coordination.stack
     const idx = stack.indexOf(this)
+    const restore = this.#restoreFocusOnClose
+    this.#restoreFocusOnClose = false
     if (idx === -1) {
       if (this._shown) this._doHide()
-      return
+    } else {
+      for (const menu of stack.splice(idx).reverse()) {
+        if (notifyDescendants && menu !== this && menu.isOpen && !menu._dismissNotified) menu.emitChange('closed')
+        if (menu.isOpen) menu._doHide()
+      }
     }
-    for (let i = stack.length - 1; i >= idx; i--) {
-      const menu = stack[i]
-      if (notifyDescendants && i > idx && menu.isOpen && !menu._dismissNotified) menu.emitChange('closed')
-      menu._doHide()
-    }
-    stack.length = idx
+    if (restore && notifyDescendants) this.#restoreTriggerFocus()
     if (stack.length === 0) this.#coordination.unbind()
   }
 
@@ -1514,54 +1524,27 @@ export class AMenuElement extends HTMLElementBase {
       if (isElement(node) && node.localName === 'a-menu' && node !== this) return
     }
 
-    // Contain the click so activating an item doesn't also register as a click on
-    // whatever the menu is nested in (a clickable row / card). Scoped to genuine
-    // `<a-menu-item>` / `[data-menu-close]` activations. They report selection
-    // and named close actions separately from the click. Link items and plain
-    // content keep bubbling (a link's `onSelect` uses its delegated click);
-    // the `stop-propagation` attribute contains those too when asked. A declarative
-    // trigger in the path is exempt — its own click must reach the document / host
-    // listener that acts on it, even when it rides on a menu item.
+    const row = menuRowForEvent(e)
     let contain = false
     let exemptTrigger = false
     for (const node of e.composedPath()) {
       if (node === this.surface) break
-      if (!(isElement(node))) continue
+      if (!isElement(node)) continue
       if (node.matches(DECLARATIVE_TRIGGER)) exemptTrigger = true
-      if (isCustomMenuItem(node) || node.hasAttribute('data-menu-close')) contain = true
+      if (node === row || node.hasAttribute('data-menu-close')) contain = true
     }
     if (contain && !exemptTrigger) e.stopPropagation()
 
-    // Selection pass — do the "which item was actually activated?" walk HERE, on
-    // the UI thread where the composed path is real, and emit a pre-filtered
-    // `menuselect` on that item. The `MenuItem` wrapper then reacts with a pure
-    // handler (no `.closest()` / `e.target` walking — a worker-thread reactive
-    // engine has no live tree to traverse). Dispatched as a MouseEvent so it
-    // carries the modifier keys (`Select`'s Alt/Option-click isolate reads
-    // `altKey`). Fires regardless of the open/close decision below — a
-    // `data-menu-open` multi-select row selects AND stays open. The innermost
-    // a-menu-item wins (a bubbled child click doesn't re-fire on ancestors); a
-    // submenu parent (nested `<a-menu>`) opens its flyout, so it's not a selection.
-    // A submenu's leaf bubbles through this parent surface too (the nested `<a-menu>`
-    // is a real descendant — never portaled), so dispatch only for an item that
-    // belongs to THIS menu (`closest('a-menu') === this`); its own submenu dispatches
-    // for it, otherwise `menuselect` would fire once per ancestor menu level.
-    for (const node of e.composedPath()) {
-      if (node === this.surface) break
-      if (isCustomMenuItem(node)) {
-        if (!node.hasAttribute('disabled') && !node.querySelector(':scope > a-menu') && node.closest('a-menu') === this) {
-          node.dispatchEvent(
-            new MouseEvent('menuselect', {
-              bubbles: false,
-              altKey: e.altKey,
-              ctrlKey: e.ctrlKey,
-              metaKey: e.metaKey,
-              shiftKey: e.shiftKey,
-            }),
-          )
-        }
-        break
-      }
+    // Report only the row that owns the click. Keep submenu triggers and actions
+    // from embedded controls separate from row selection.
+    if (isCustomMenuItem(row) && !row.hasAttribute('disabled') &&
+        !row.querySelector(':scope > a-menu') && row.closest('a-menu') === this) {
+      row.dispatchEvent(new this.view.MouseEvent('menuselect', {
+        altKey: e.altKey,
+        ctrlKey: e.ctrlKey,
+        metaKey: e.metaKey,
+        shiftKey: e.shiftKey,
+      }))
     }
 
     for (const node of e.composedPath()) {
@@ -1572,7 +1555,7 @@ export class AMenuElement extends HTMLElementBase {
       // `data-popover-stay`; put it on an item, a group, or any container).
       if (node.hasAttribute('data-menu-open')) return
 
-      if (isCustomMenuItem(node)) {
+      if (node === row && isCustomMenuItem(node)) {
         if (node.hasAttribute('disabled')) {
           e.preventDefault()
           return
@@ -1593,7 +1576,7 @@ export class AMenuElement extends HTMLElementBase {
       // current document (target="_blank" / download); a same-tab link unloads
       // the page anyway. Disabled links carry pointer-events:none, so a click
       // never lands on them to reach here.
-      if (node.matches('a[data-anta-menu-item]')) return this.closeSystem(e)
+      if (node === row && node.matches('a[data-anta-menu-item]')) return this.closeSystem(e)
 
       const closeAction = node.getAttribute('data-menu-close')
       if (closeAction !== null) {
@@ -1649,7 +1632,7 @@ export class AMenuElement extends HTMLElementBase {
       return
     }
     if (isModifiedNavigationKey(e)) return
-    const active = this.doc.activeElement as HTMLElement | null
+    const active = activeFocus(this.doc) as HTMLElement | null
 
     // Escape always closes the topmost menu, wherever focus is inside it.
     if (e.key === 'Escape') {
@@ -1657,7 +1640,6 @@ export class AMenuElement extends HTMLElementBase {
       e.preventDefault()
       e.stopPropagation()
       this.requestClose(e)
-      this.focusTrigger()
       return
     }
 
@@ -1685,7 +1667,7 @@ export class AMenuElement extends HTMLElementBase {
     // activate the cursor (focus stays put so you keep typing); every other key
     // falls through to the input. Suppresses the plain-menu item nav + type-ahead.
     const search = this.#searchField
-    if (search && (active === search || search.contains(active as Node))) {
+    if (search && containsFocus(search, active)) {
       this.handleComboKey(e)
       return
     }
@@ -1694,7 +1676,7 @@ export class AMenuElement extends HTMLElementBase {
     // focus is on a menu item (or still outside, entering via ArrowDown). If
     // the user has Tabbed onto a NESTED control in this menu (input, slider,
     // button), hand the keys back to it.
-    const within = active?.closest('a-menu') === this
+    const within = containsFocus(this.surface, active)
     if (within && !isMenuItemEl(active)) return
 
     const items = this.navigableItems()
@@ -1728,9 +1710,7 @@ export class AMenuElement extends HTMLElementBase {
       case 'ArrowLeft':
         if (this.isSubmenu) {
           e.preventDefault()
-          const anchorItem = this.triggerAnchor
           this.requestClose(e)
-          anchorItem?.focus()
         }
         break
       default:
@@ -1795,7 +1775,7 @@ export class AMenuElement extends HTMLElementBase {
         // checkbox in `data-menu-open` custom content — would otherwise re-enter
         // show() and collapse this submenu (and any deeper) via the
         // sibling-collapse pass. Ignore those.
-        if (e.composedPath().includes(this.surface)) return
+        if (e.composedPath().includes(this.surface) || menuRowForEvent(e) !== anchor) return
         this.requestOpen({ originEvent: e })
       }
       anchor.addEventListener('click', onClick)

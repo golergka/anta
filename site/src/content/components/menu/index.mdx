@@ -30,8 +30,9 @@ grouped sections, and nested submenus.
 
 The trigger can be replaced while Menu stays mounted, such as when a responsive
 layout switches controls. Keep Menu immediately after the replacement element.
-Menu reconnects its trigger listeners and popup relationships without resetting
-its open state.
+Menu reconnects its trigger listeners and popup relationships and keeps its open state.
+After a keyboard selection closes the menu, focus returns to the trigger.
+If the application replaces that trigger, focus returns to the replacement.
 
 Open state is uncontrolled by default — pass **`onStateChange`** (event-first:
 `(event, { next, prev })`, or listen for the raw **`statechange`** event) to

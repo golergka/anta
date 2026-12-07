@@ -18,8 +18,8 @@
 export interface KeyActivation {
   /** Keys that activate — `['Enter', ' ']` for buttons/menu items. */
   keys: readonly string[]
-  /** Resolve the activatable element from the event target (e.g. `closest`). */
-  resolve(target: EventTarget | null): HTMLElement | null
+  /** Resolve the activatable element from the event path. */
+  resolve(event: KeyboardEvent): HTMLElement | null
   /** Blocked (disabled / loading) — swallow the key without activating. */
   blocked?(el: HTMLElement): boolean
   /** Runs on keyup: the actual activation (a synthesized `click()`). */
@@ -35,7 +35,7 @@ export function installKeyActivation(doc: Document, config: KeyActivation): void
     (e) => {
       // Ignore OS key-repeat — holding a key must not queue repeated activations.
       if (e.repeat || !config.keys.includes(e.key)) return
-      const el = config.resolve(e.target)
+      const el = config.resolve(e)
       if (!el) return
       e.preventDefault()
       armed = config.blocked?.(el) ? null : el
@@ -47,7 +47,7 @@ export function installKeyActivation(doc: Document, config: KeyActivation): void
     'keyup',
     (e) => {
       if (!config.keys.includes(e.key)) return
-      const el = config.resolve(e.target)
+      const el = config.resolve(e)
       // Only activate the same element the keydown armed — a focus move between
       // press and release cancels, like a native button.
       if (!el || el !== armed) {

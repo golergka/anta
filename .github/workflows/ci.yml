@@ -222,6 +222,7 @@ jobs:
           fi
           changed=$(git diff --name-only "$TEST_BASE_SHA"...HEAD -- \
             'src/elements/a-menu*' 'src/elements/a-input*' 'src/elements/a-button.*' 'src/elements/a-tooltip.*' 'src/elements/a-copy.*' \
+            'src/elements/a-dialog.*' 'src/elements/a-card.*' src/components/Card.tsx \
             src/elements/{index,focus,key-activation,shadow-aria,copy-behavior}.ts \
             src/components/{Menu,MenuItem,MenuItemCopy,Input,InputAutocomplete,InputDate,InputTime,Select,SelectFaceted,Breadcrumbs,Button,Tooltip}.tsx src/components/copy-props.ts \
             src/{jsx-runtime,native-event-props,anta_helpers,button-content,element-base,general_types,index,bundle}.ts \

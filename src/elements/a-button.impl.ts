@@ -24,8 +24,7 @@ function installDocumentHandlers(doc: Document | undefined) {
   // own delegation; the button no longer knows about it.)
   installKeyActivation(doc, {
     keys: ["Enter", " "],
-    resolve: (t) =>
-      (t as HTMLElement)?.closest?.("a-button") as AButtonElement | null,
+    resolve: buttonForEvent,
     blocked: (el) =>
       el.hasAttribute("disabled") || el.hasAttribute("loading"),
     activate: (el) => el.click(),
@@ -179,10 +178,13 @@ function findForm(el: HTMLElement): HTMLFormElement | null {
     : null;
 }
 
+function buttonForEvent(event: Event): AButtonElement | null {
+  const button = event.composedPath().find(node => (node as Element).localName === "a-button");
+  return (button as AButtonElement | undefined) ?? null;
+}
+
 function handleClick(e: MouseEvent) {
-  const el = (e.target as HTMLElement).closest(
-    "a-button",
-  ) as AButtonElement | null;
+  const el = buttonForEvent(e);
   if (!el) return;
   // Block activation while disabled / loading — also covers a programmatic
   // `el.click()` that bypasses the CSS pointer-events guard.
