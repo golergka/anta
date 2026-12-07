@@ -6,6 +6,11 @@ import { neutralToneAttr, toneStyle, roundStyle, roundAttr, wrapLabel } from "..
 /**
  * Button runs an action. Pass `href` to render a link with Button styling.
  *
+ * Use `Link` for inline navigation, including links inside a form. Use
+ * `Tabs` for buttons that switch views or files. Tabs handles arrow-key
+ * navigation and supports independent close actions. Use `Tag` with
+ * `onRemove` to display an applied filter and let people clear it.
+ *
  * Pass Button to `Card.footer` for a card action. Use `Expander.actions` for
  * header controls that work independently of the disclosure. Inside Panel,
  * pass `data-custom-event="paneltoggle"` to toggle viewport maximization.

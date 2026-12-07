@@ -9,6 +9,8 @@ import { Icon } from "./Icon"
  * Pass `header` and `subtitle` to use the card's title region. Put actions in
  * `footer` to keep them outside a scrolling body. For an action next to the
  * heading, pass a layout as `header` or compose the regions with `CardLayout`.
+ * Use `Panel variant="surface"` for a settings section that grows with its
+ * contents or can maximize in place.
  */
 export interface CardProps extends BaseProps {
   /** Header content, in the top zone. A string is wrapped in a `<Title>` — a real

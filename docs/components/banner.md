@@ -4,6 +4,9 @@ Use Banner for announcements, status changes, and notices that need an action.
 Its full-width surface keeps the message visible without opening a dialog.
 Add supporting content and actions, or let the reader dismiss the notice.
 
+For temporary notifications, use [Toaster](./toaster.md). Use Banner for the message
+and its actions. Toaster manages placement, timing, and dismissal.
+
 ## Message and content
 
 Pass `message` for the notice and `children` for supporting information such as a

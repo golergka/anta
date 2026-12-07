@@ -1,6 +1,8 @@
 import type { BaseProps } from "../general_types"
 import type { IconShape } from '../elements/a-icon.shapes'
 
+/** For a collapsible group such as a folder, put the Icon in an Expander title.
+ * Expander supplies the keyboard control and announces its expanded state. */
 export interface IconProps extends BaseProps {
   /** Which icon to render. The set of valid shapes comes from Anta's
    *  built-in icons plus any consumer-generated shapes (via the
