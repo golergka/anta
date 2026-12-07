@@ -394,7 +394,7 @@ jobs:
             'src/elements/a-toast*' 'src/elements/a-banner.*' 'src/elements/a-card.*' \
             'src/elements/a-button.*' 'src/elements/a-icon*' 'src/elements/a-input.*' \
             'src/elements/a-title.*' 'src/elements/a-text.*' 'src/elements/a-tooltip.*' \
-            src/components/{Toaster,Banner,Card,Button,Icon,Input,Title,Text,Tooltip}.tsx \
+            src/components/{Toast,Toaster,Banner,Card,Button,Icon,Input,Title,Text,Tooltip}.tsx \
             src/{toaster,jsx-runtime,native-event-props,input-events,anta_helpers,button-content,element-base,general_types,index,bundle}.ts \
             src/elements/{index,input-focus-modality,input-trailing-actions,key-activation,shadow-aria}.ts \
             src/{tokens,reset,theme-antune,theme-antithesis}.css \
