@@ -45,12 +45,9 @@ import { HTMLElementBase, parseOpenState } from '../anta_helpers'
  *
  * ## Dismiss
  *
- * The three dismiss paths — Esc (native `cancel`), a backdrop click, and the
- * close button (its bubbling `closerequest` event) — all funnel into one
- * `requestClose()`. `persistent` disables the light-dismiss paths (Esc +
- * backdrop) so the dialog only closes via explicit controls — for alert /
- * destructive-confirm dialogs. The close button and programmatic close still
- * work.
+ * Escape, backdrop clicks, close buttons, and dialog-method form submissions
+ * all use the same close request. A persistent dialog accepts explicit close
+ * requests and ignores Escape and backdrop clicks.
  *
  * A backdrop click counts only when the pointer press AND the release both land
  * on the dialog element itself (the backdrop retargets to it). A click on
@@ -59,13 +56,10 @@ import { HTMLElementBase, parseOpenState } from '../anta_helpers'
  * and a text-selection drag that starts inside and releases on the backdrop
  * doesn't either (the press began on content).
  *
- * A native close the element did NOT route — a `<form method="dialog">` submit,
- * a consumer calling the shadow `<dialog>`'s `close()`, bfcache — is reconciled
- * by a `close` listener so the DOM never drifts from the contract: controlled
- * re-asserts `state` (reopening if still `open`), uncontrolled records the
- * closed intent. Our own closes are counted (`#programmaticCloses`) and skipped:
- * a counter, not a synchronous flag, because the native `close` event fires from
- * a queued task and a burst of closes queues several.
+ * The native `close` listener reconciles closes that bypass the component.
+ * A controlled dialog reasserts `state`. An uncontrolled dialog records the
+ * closed intent. A counter lets the listener skip closes that the component
+ * starts because native `close` events can queue before dispatch.
  *
  * ## Focus
  *
@@ -150,6 +144,8 @@ export class ADialogElement extends HTMLElementBase {
   #triggerDocument?: Document
   #internals: ElementInternals
   #headerObserver?: MutationObserver
+  #submitRoot?: Node
+  #pendingReturnValue?: string
 
   constructor() {
     super()
@@ -222,6 +218,7 @@ export class ADialogElement extends HTMLElementBase {
         return
       }
       this.#pressedBackdrop = false
+      this.#pendingReturnValue = undefined
       if (this.#controlled) this.#reflect(parseOpenState(this.getAttribute('state')))
       else this.#wantOpen = false
     })
@@ -234,6 +231,8 @@ export class ADialogElement extends HTMLElementBase {
   }
 
   connectedCallback() {
+    this.#submitRoot = this.getRootNode()
+    this.#submitRoot.addEventListener('submit', this.#onSubmit)
     this.#syncHeader()
     if (this.#controlled) {
       this.#reflect(parseOpenState(this.getAttribute('state')))
@@ -253,6 +252,9 @@ export class ADialogElement extends HTMLElementBase {
   }
 
   disconnectedCallback() {
+    this.#submitRoot?.removeEventListener('submit', this.#onSubmit)
+    this.#submitRoot = undefined
+    this.#pendingReturnValue = undefined
     this.#teardownTriggerListener()
     this.#headerObserver?.disconnect()
     this.#headerObserver = undefined
@@ -320,10 +322,30 @@ export class ADialogElement extends HTMLElementBase {
   /** Announce a requested CLOSE (cancelable, before applying), then — uncontrolled
    *  and un-vetoed — apply it. Controlled: never self-apply. */
   requestClose() {
+    this.#requestClose()
+  }
+
+  #requestClose(returnValue?: string) {
     if (this.#current === 'closed') return
+    this.#pendingReturnValue = returnValue
     const ok = this.#announce('closed')
-    if (this.#controlled) return
-    if (ok) this.#close()
+    if (!ok) this.#pendingReturnValue = undefined
+    if (ok && !this.#controlled) this.#close()
+  }
+
+  // Slots do not make the owned native dialog a DOM ancestor of a form.
+  // Listen at the root so application submit handlers can cancel first.
+  #onSubmit = (event: Event) => {
+    if (!this.dialog.open || event.defaultPrevented) return
+    const path = event.composedPath()
+    if (path.find(node => (node as Element).localName === 'dialog') !== this.dialog) return
+    const form = path[0] as HTMLFormElement
+    if (form.localName !== 'form') return
+    const submitter = (event as SubmitEvent).submitter as HTMLButtonElement | HTMLInputElement | null
+    const method = submitter?.hasAttribute('formmethod') ? submitter.formMethod : form.method
+    if (method !== 'dialog') return
+    event.preventDefault()
+    this.#requestClose(submitter?.value)
   }
 
   /** Dispatch the cancelable `statechange` for a requested transition. Returns
@@ -370,9 +392,11 @@ export class ADialogElement extends HTMLElementBase {
   #close() {
     this.#pressedBackdrop = false
     this.#wantOpen = false
+    const returnValue = this.#pendingReturnValue
+    this.#pendingReturnValue = undefined
     if (!this.dialog.open) return
     this.#programmaticCloses++
-    this.dialog.close()
+    this.dialog.close(returnValue)
   }
 
   #syncRegions(header = this.headerSlot.assignedNodes().length > 0) {
