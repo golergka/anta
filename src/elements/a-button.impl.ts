@@ -172,7 +172,7 @@ function findForm(el: HTMLElement): HTMLFormElement | null {
   const formId = el.getAttribute("form");
   const candidate = formId === null
     ? el.closest("form")
-    : el.ownerDocument.getElementById(formId);
+    : (el.getRootNode() as Document | ShadowRoot).getElementById(formId);
   return candidate?.namespaceURI === "http://www.w3.org/1999/xhtml" && candidate.localName === "form"
     ? candidate as HTMLFormElement
     : null;

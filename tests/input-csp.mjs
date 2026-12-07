@@ -208,15 +208,23 @@ for (const engine of engines) for (const mode of ['granular','bundle']) {
       window.submitted = []
       const host = document.querySelector('#mount')
       const shadow = host.attachShadow({ mode: 'open' })
-      shadow.innerHTML = '<form><input name="title" value="Project"><a-button id="save" type="submit" tabindex="0">Save</a-button></form>'
+      shadow.innerHTML = `
+        <form id="editor">
+          <input name="title" value="Project">
+          <a-button id="save" type="submit" tabindex="0">Save</a-button>
+        </form>
+        <a-button id="saveFromFooter" type="submit" form="editor" tabindex="0">Save from footer</a-button>
+      `
       shadow.addEventListener('submit', event => {
         event.preventDefault()
         submitted.push(new FormData(event.target).get('title'))
       })
     })
-    await page.locator('#save').press('Enter')
-    await page.locator('#save').click()
-    assert.deepEqual(await page.evaluate(() => submitted), ['Project', 'Project'])
+    for (const selector of ['#save', '#saveFromFooter']) {
+      await page.locator(selector).press('Enter')
+      await page.locator(selector).click()
+    }
+    assert.deepEqual(await page.evaluate(() => submitted), ['Project', 'Project', 'Project', 'Project'])
   })
   test.fast(`${name}: initial metrics, native modes, and authored ownership`, async t => {
     const page = await pageFor(t,engine,mode)
