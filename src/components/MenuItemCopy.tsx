@@ -33,9 +33,9 @@ export type MenuItemCopyProps = MenuItemCommonProps &
 
 /**
  * Copying menu item — a `MenuItem` preset for copy-to-clipboard rows inside a
- * `Menu`. Set `copy` for a literal string, `copyNode` to copy a DOM region, or
- * `copyUrl` to copy the current page URL. For dynamic text, pass a controlled
- * `copy` string and set it in `onCopyRequest` before activation.
+ * `Menu`. Set `copy` for a literal string, `copyNode` for an ancestor region,
+ * `copyFrom` for a region by ID, or `copyUrl` for the current URL. For dynamic
+ * text, update a controlled `copy` string in `onCopyRequest` before activation.
  *
  * It composes a plain `<MenuItem>` with a slotted `<a-copy>` child that performs
  * the write when the row is chosen — the item itself carries no copy behavior.
@@ -50,7 +50,7 @@ export type MenuItemCopyProps = MenuItemCommonProps &
  * ```tsx
  * <Menu>
  *   <MenuItemCopy copy={shareUrl} label="Copy link" kbd="⌘C" />
- *   <MenuItemCopy copyNode=".invoice" label="Copy invoice" />
+ *   <MenuItemCopy copyFrom="invoice" label="Copy invoice" />
  * </Menu>
  * ```
  * @see [Component documentation](../../docs/components/menu.md)
@@ -65,6 +65,7 @@ export const MenuItemCopy = ({
   onCopyRequest,
   copy,
   copyNode,
+  copyFrom,
   copyUrl,
   copyWithUrl,
   children,
@@ -81,6 +82,7 @@ export const MenuItemCopy = ({
   const copyAttrs = useCopyElementProps({
     copy,
     copyNode,
+    copyFrom,
     copyUrl,
     copyWithUrl,
     onCopyRequest,
@@ -94,11 +96,10 @@ export const MenuItemCopy = ({
       label={label}
       tone={shownTone}
       {...iconSlot}
-      // Keep the menu open on select so the icon / tone feedback is visible (a
-      // closing row would tear down before the swap shows). For `copyNode`, mark
-      // the row so the serializer strips it from the copied region.
+      // Keep the menu open to show feedback. Exclude this row if it falls inside
+      // the copied region.
       data-menu-open=""
-      data-copy-node-button={isNodeCopy({ copyNode }) ? '' : undefined}
+      data-copy-node-button={isNodeCopy({ copyNode, copyFrom }) ? '' : undefined}
       {...rest}
     >
       {children}

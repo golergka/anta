@@ -406,10 +406,9 @@ chevron stay centered on the row, so it composes with a trailing counter.
 
 ## MenuItemCopy
 
-`MenuItemCopy` is a row that copies to the clipboard when chosen: `copy` for a
-string, `copyNode` for a DOM region, or `copyUrl` for the current URL. It composes
-a `<MenuItem>` with a slotted `<a-copy>` element that performs the write, and
-keeps the menu open on select so the check / retone feedback shows. `onCopied(ok)`
+`MenuItemCopy` copies to the clipboard when selected. Use `copy` for a string,
+`copyFrom` for a region by HTML ID, `copyNode` for an ancestor, or `copyUrl` for
+the current URL. The menu stays open to show the result. `onCopied(ok)`
 fires after each attempt. `iconPlacement="trailing"` moves the feedback glyph to
 the end of the row; `"none"` shows a cursor-near confirmation instead.
 
@@ -421,6 +420,7 @@ navigating links.
 <Menu>
   <MenuItemCopy copy={pageUrl} label="Copy link" kbd="⌘C" />
   <MenuItemCopy copy={embedHtml} icon="braces" label="Copy embed" />
+  <MenuItemCopy copyFrom="report-summary" label="Copy report" />
   <MenuSeparator />
   <MenuItem icon="external-link" label="Open in new tab" href="/menu" target="_blank" />
 </Menu>
@@ -433,6 +433,7 @@ navigating links.
 | `children?` | ReactNode | — | Item content. With `label` set, children are extra content — most notably the nested `<Menu>` for a submenu parent. |
 | `copiedLabel?` | string | Copied | Text in the successful no-icon confirmation. |
 | `copy?` | string | — | Text copied to the clipboard on activation. |
+| `copyFrom?` | string | — | Copy rich HTML and plain text from the element with this ID in the same document or shadow root. Pass the ID itself. Copy looks up the element on activation. |
 | `copyNode?` | boolean \| string | — | Copy a DOM node as rich text (`text/html`) + plain text. `true` copies the nearest ancestor marked `data-copy-source`; a string is a CSS selector for an ancestor region (`closest`). The copy control is stripped from the copied output. |
 | `copyUrl?` | true | — | Copy the current page URL (`location.href`). |
 | `copyWithUrl?` | boolean | — | Prefix the copied text with `// URL: <current page URL>`. |

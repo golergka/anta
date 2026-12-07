@@ -27,6 +27,7 @@ the whole trail.
 | `href` | `string` | Destination URL for a link item. |
 | `target` | `string` | Link target, such as `'_blank'`. Requires `href`. |
 | `copy` | `string` | Literal text to copy. |
+| `copyFrom` | `string` | HTML ID of a region to copy as HTML and plain text. |
 | `copyNode` | `boolean` or `string` | `true` copies the nearest ancestor marked `data-copy-source`; a CSS selector chooses an ancestor region. `false` disables the node target. |
 | `copyUrl` | `true` | Copies the current page URL. |
 | `copyWithUrl` | `boolean` | Prefixes literal `copy` text with the current page URL. |
@@ -41,7 +42,7 @@ the whole trail.
 | `data-*`, `aria-*` | Attribute-specific values | Attributes forwarded to the item control. |
 
 Use `href` for a link, omit navigation and copy props for an action, or choose
-exactly one of `copy`, `copyNode`, and `copyUrl` for a copy item. Copy items
+one of `copy`, `copyFrom`, `copyNode`, and `copyUrl` for a copy item. Copy items
 cannot use `href`, `target`, or `iconTrailing`. `copyWithUrl` and
 `onCopyRequest` apply only to literal `copy` text.
 
@@ -120,8 +121,7 @@ become menu selections.
 
 ## Copying the current item
 
-An item with `copy`, `copyNode`, or `copyUrl` uses `ButtonCopy` while visible and
-`MenuItemCopy` if it is folded. Copy entries cannot combine with `href`. Mark a
+Copy items use `ButtonCopy` while visible and `MenuItemCopy` when folded. Mark a
 copying final item `current` when it represents the current page.
 
 ```tsx
@@ -139,9 +139,9 @@ copying final item `current` when it represents the current page.
 />
 ```
 
-Use `copyUrl` to copy `location.href`, `copyNode` to copy a marked rendered
-region, or `copy` for a known string. For dynamic text, pass a controlled `copy`
-string and set it from `onCopyRequest`. `onCopied` receives the result.
+Use `copyFrom` to copy a region by HTML ID. Use `copyNode` to copy an ancestor.
+Use `copyUrl` to copy `location.href`. For dynamic text, pass a controlled
+`copy` string and set it from `onCopyRequest`. `onCopied` receives the result.
 
 ## Component props
 

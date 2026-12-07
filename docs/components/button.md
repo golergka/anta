@@ -188,9 +188,22 @@ pointer; keyboard activation shows it at the button's inline start. Use
 
 ### Copy a DOM node
 
-Use `copyNode` to copy a rendered region as `text/html` and plain text. Bare
-`copyNode` finds the nearest `data-copy-source`; a string selects an ancestor.
-The copy control itself is omitted from the copied content.
+Use `copyFrom` to copy a separate region by its HTML ID. The control reads the
+current content on activation and copies HTML and plain text. The ID must be
+in the same DOM tree as the control. Copied Anta Title headings become native
+headings so editors can format them without Anta styles.
+
+```tsx
+<section id="report-summary">
+  <h2>Build report</h2>
+  <p><em>Ready for review</em></p>
+</section>
+<ButtonCopy copyFrom="report-summary" label="Copy report" />
+```
+
+Use `copyNode` to copy an ancestor. Bare `copyNode` finds the nearest
+`data-copy-source`. Pass a CSS selector to choose a different ancestor.
+The control excludes itself from the copied content.
 
 ```tsx
 <div data-copy-source>
@@ -236,8 +249,7 @@ cannot cross that boundary as a callable reference.
 update sends a serializable `copy` string to the DOM control, which writes it
 during the user activation required by the Clipboard API. A `lazyCopy` callback
 would only hide this state update in a main-thread wrapper and would not work
-across renderers. Separate `copy`, `copyNode`, and `copyUrl` inputs also keep the
-clipboard format explicit.
+across renderers. The copy prop determines the clipboard format.
 
 ### Props
 
@@ -245,6 +257,7 @@ clipboard format explicit.
 |------|------|---------|-------------|
 | `copiedLabel?` | string | Copied | Text in the successful no-icon confirmation. |
 | `copy?` | string | — | Text copied to the clipboard on activation. |
+| `copyFrom?` | string | — | Copy rich HTML and plain text from the element with this ID in the same document or shadow root. Pass the ID itself. Copy looks up the element on activation. |
 | `copyNode?` | boolean \| string | — | Copy a DOM node as rich text (`text/html`) + plain text. `true` copies the nearest ancestor marked `data-copy-source`; a string is a CSS selector for an ancestor region (`closest`). The copy control is stripped from the copied output. |
 | `copyUrl?` | true | — | Copy the current page URL (`location.href`). |
 | `copyWithUrl?` | boolean | — | Prefix the copied text with `// URL: <current page URL>`. |
@@ -425,6 +438,9 @@ submit a surrounding form. Use `type="submit"` or `type="reset"` for form action
 ```
 
 ### Copy feedback
+
+For raw HTML, put `copy-from="report-summary"` on `<a-copy>` to copy the
+element with that ID.
 
 Put `<a-copy>` directly inside an activatable control. Add `toast` for the
 floating success confirmation and `copied-label` to change its text. The

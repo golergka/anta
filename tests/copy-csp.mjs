@@ -70,9 +70,9 @@ before(async () => {
         return React.createElement(ButtonCopy,{copy:value,label:'Dynamic copy',iconPlacement:'none',onCopyRequest:()=>setValue('Dynamic '+(++window.dynamicRequests))});
       }
       window.renderDynamicCopy = () => {window.dynamicRequests=0;commit(React.createElement(DynamicCopy))};
-      window.renderMenu = () => commit(React.createElement(React.Fragment,null,
+      window.renderMenu = (props={}) => commit(React.createElement(React.Fragment,null,
         React.createElement(Button,{label:'Actions'}), React.createElement(Menu,null,
-          React.createElement(MenuItemCopy,{copy:'Menu value',label:'Copy row',iconPlacement:'none',...handlers('menu')}))));
+          React.createElement(MenuItemCopy,{copy:'Menu value',label:'Copy row',iconPlacement:'none',...handlers('menu'),...props}))));
     `, resolveDir},outfile:`${framework}.js`,format:'esm',jsx:'automatic',jsxImportSource:'@antadesign/anta',
       define:{'process.env.NODE_ENV':'"production"'},alias:{...alias,...(react&&!consumerRoot?{'react-dom/client':requirePlot.resolve('react-dom/client')}: {})}}),framework)
   }
@@ -134,6 +134,13 @@ const seek=(page,time)=>feedback(page).evaluate((el,time)=>{const [a]=el.getAnim
 
 test.fast('Copy SSR keeps light DOM authored and emits no feedback or layout styles',()=>{
   for(const render of renderers.values()){const html=render({copiedLabel:'Saved'});assert.match(html,/<a-copy[^>]*copied-label="Saved"/);assert.doesNotMatch(html,/style=|part=|popover=/)}
+})
+test.fast('Copy SSR projects copyFrom as copy-from', () => {
+  for (const render of renderers.values()) {
+    const html = render({ copy: undefined, copyFrom: 'result:summary' })
+    assert.match(html, /<a-copy\b[^>]*\bcopy-from="result:summary"/)
+    assert.doesNotMatch(html, /<a-copy\b[^>]*\scopy=/)
+  }
 })
 for(const engine of engines)for(const mode of ['granular','bundle']){
   const name=`${engine.name()} ${mode}`
@@ -286,6 +293,103 @@ for(const engine of engines)for(const mode of ['granular','bundle']){
     await page.locator('#inner').click();await shown(page);assert.deepEqual(await page.evaluate(()=>writes),['Value'])
     await page.locator('#inner').focus();await page.keyboard.press('Enter');await page.waitForFunction(()=>writes.length===2)
     assert.deepEqual(await page.evaluate(()=>writes),['Value','Value'])
+  })
+  test.fast(`${name}: copy-from reads the current sibling source on activation`, async t => {
+    const page = await pageFor(t, engine, mode)
+    await register(page, mode)
+    await mount(page, `
+      <button id="control">Copy<a-copy copy-from="result:summary"></a-copy></button>
+      <section id="result:summary"><a-title class="report" level="3" role="heading" aria-level="3">Summary</a-title><p>Report <strong>ready</strong>.</p><button data-copy-node-button>Omit me</button></section>`)
+    const control = page.locator('#control')
+    const source = page.locator('[id="result:summary"]')
+    await control.click()
+    await page.waitForFunction(() => window.outcomes.length === 1)
+    assert.deepEqual(await page.evaluate(() => window.rich), [{
+      'text/plain': 'SummaryReport ready.',
+      'text/html': '<section id="result:summary"><h3 class="report">Summary</h3><p>Report <strong>ready</strong>.</p></section>',
+    }])
+    assert.equal(await source.locator('a-title').textContent(), 'Summary')
+    assert.equal(await source.getByRole('button', { name: 'Omit me' }).count(), 1)
+
+    await control.hover()
+    await page.mouse.down()
+    await source.evaluate(element => {
+      const replacement = element.cloneNode(true)
+      replacement.querySelector('strong').textContent = 'updated'
+      element.replaceWith(replacement)
+    })
+    await page.mouse.up()
+    await page.waitForFunction(() => window.outcomes.length === 2)
+    assert.deepEqual(await page.evaluate(() => window.rich), [{
+      'text/plain': 'SummaryReport updated.',
+      'text/html': '<section id="result:summary"><h3 class="report">Summary</h3><p>Report <strong>updated</strong>.</p></section>',
+    }])
+
+    await source.evaluate(element => {
+      element.remove()
+      delete window.rich
+    })
+    await control.click()
+    await page.waitForFunction(() => window.outcomes.length === 3)
+    assert.deepEqual(await page.evaluate(() => window.outcomes.map(outcome => outcome.ok)), [true, true, false])
+    assert.deepEqual(await page.evaluate(() => window.writes), [])
+    assert.equal(await page.evaluate(() => window.rich), undefined)
+  })
+  test.fast(`${name}: copy-from resolves an ID only inside its own shadow root`, async t => {
+    const page = await pageFor(t, engine, mode)
+    await register(page, mode)
+    await mount(page, '<p id="copy-source">Document content</p><div id="shadow-host"></div>')
+    await page.locator('#shadow-host').evaluate(host => {
+      const root = host.attachShadow({ mode: 'open' })
+      root.innerHTML = '<p id="copy-source">Shadow <strong>content</strong></p><a-copy copy-from="copy-source"></a-copy>'
+      const copy = root.querySelector('a-copy')
+      window.shadowCopyResults = []
+      copy.addEventListener('copydone', event => window.shadowCopyResults.push(event.detail.ok))
+      copy.activate()
+    })
+    await page.waitForFunction(() => window.shadowCopyResults.length === 1)
+    assert.deepEqual(await page.evaluate(() => window.rich), [{
+      'text/plain': 'Shadow content',
+      'text/html': '<p id="copy-source">Shadow <strong>content</strong></p>',
+    }])
+    await page.locator('#shadow-host').evaluate(host => {
+      host.shadowRoot.getElementById('copy-source').remove()
+      delete window.rich
+      host.shadowRoot.querySelector('a-copy').activate()
+    })
+    await page.waitForFunction(() => window.shadowCopyResults.length === 2)
+    assert.deepEqual(await page.evaluate(() => window.shadowCopyResults), [true, false])
+    assert.deepEqual(await page.evaluate(() => window.writes), [])
+    assert.equal(await page.evaluate(() => window.rich), undefined)
+    assert.equal(await page.locator('#mount > #copy-source').textContent(), 'Document content')
+  })
+  for (const framework of ['React', 'Preact']) test.fast(`${name} ${framework}: copy-from works in ButtonCopy and MenuItemCopy`, async t => {
+    const page = await pageFor(t, engine, mode)
+    await register(page, mode)
+    await page.evaluate(framework => import(`/${framework}.js`), framework)
+    await page.evaluate(() => {
+      document.querySelector('#mount').insertAdjacentHTML('beforebegin', '<p id="result:summary">Rich <em>result</em></p>')
+      window.renderCopy({ copy: undefined, copyFrom: 'result:summary', onCopyRequest: undefined })
+    })
+    await page.getByRole('button', { name: 'Copy', exact: true }).press('Enter')
+    await page.waitForFunction(() => window.reports.some(([version, ok]) => version === 'second' && ok === true))
+    assert.deepEqual(await page.evaluate(() => window.rich), [{
+      'text/plain': 'Rich result',
+      'text/html': '<p id="result:summary">Rich <em>result</em></p>',
+    }])
+    await page.evaluate(() => {
+      document.getElementById('result:summary').querySelector('em').textContent = 'menu result'
+      delete window.rich
+      window.renderMenu({ copy: undefined, copyFrom: 'result:summary', onCopyRequest: undefined })
+    })
+    await page.getByRole('button', { name: 'Actions' }).click()
+    await page.getByRole('menuitem', { name: 'Copy row' }).click()
+    await page.waitForFunction(() => window.reports.some(([version, ok]) => version === 'menu' && ok === true))
+    assert.deepEqual(await page.evaluate(() => window.rich), [{
+      'text/plain': 'Rich menu result',
+      'text/html': '<p id="result:summary">Rich <em>menu result</em></p>',
+    }])
+    assert.deepEqual(await page.evaluate(() => window.writes), [])
   })
   for(const order of [['original',mode],[mode,'original']])if(!consumerRoot&&process.env.ANTA_COPY_COMPARE_ORIGINAL==='1')test(`${name}: legacy load order ${order.join(' then ')} activates once`,async t=>{
     const page=await pageFor(t,engine,mode,'',true)

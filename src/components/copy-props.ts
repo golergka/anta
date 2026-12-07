@@ -2,11 +2,9 @@ import { nativeStateChange } from '../anta_helpers'
 import { useNativeEventProps } from '../native-event-props'
 
 /**
- * The copy target for a copy preset (`ButtonCopy` / `MenuItemCopy`) — exactly
- * one of a literal string, a DOM region, or the page URL. The write itself is
- * performed by the slotted `<a-copy>` element; these props map to its attributes
- * via `useCopyElementProps`. `copyWithUrl` / `onCopyRequest` are only meaningful for
- * the string target, so the union pins them `never` elsewhere.
+ * A literal string, an ancestor region, a DOM ID, or the page URL.
+ * The slotted `<a-copy>` element writes to the clipboard. `copyWithUrl` and
+ * `onCopyRequest` apply to the literal string target.
  */
 export type CopyTarget =
   | {
@@ -21,6 +19,7 @@ export type CopyTarget =
       /** Fires after the copy attempt with whether it succeeded. */
       onCopied?: (ok: boolean) => void
       copyNode?: never
+      copyFrom?: never
       copyUrl?: never
     }
   | {
@@ -32,6 +31,20 @@ export type CopyTarget =
       /** Fires after the copy attempt with whether it succeeded. */
       onCopied?: (ok: boolean) => void
       copy?: never
+      copyFrom?: never
+      copyUrl?: never
+      copyWithUrl?: never
+      onCopyRequest?: never
+    }
+  | {
+      /** Copy rich HTML and plain text from the element with this ID in the
+       *  same document or shadow root. Pass the ID itself. Copy looks up the
+       *  element on activation. */
+      copyFrom: string
+      /** Fires after the copy attempt with whether it succeeded. */
+      onCopied?: (ok: boolean) => void
+      copy?: never
+      copyNode?: never
       copyUrl?: never
       copyWithUrl?: never
       onCopyRequest?: never
@@ -43,6 +56,7 @@ export type CopyTarget =
       onCopied?: (ok: boolean) => void
       copy?: never
       copyNode?: never
+      copyFrom?: never
       copyWithUrl?: never
       onCopyRequest?: never
     }
@@ -52,6 +66,7 @@ export type CopyTarget =
 type CopyElementInput = {
   copy?: string
   copyNode?: boolean | string
+  copyFrom?: string
   copyUrl?: true
   copyWithUrl?: boolean
   onCopyRequest?: () => void
@@ -64,10 +79,11 @@ type CopyElementInput = {
  *  Shared by `ButtonCopy` / `MenuItemCopy` so the mapping (and the cross-renderer
  *  `copydone` detail unwrap) lives in one place. */
 export function copyElementProps(p: CopyElementInput) {
-  const { copy, copyNode, copyUrl, copyWithUrl, onCopyRequest, onCopied, toast, copiedLabel } = p
+  const { copy, copyNode, copyFrom, copyUrl, copyWithUrl, onCopyRequest, onCopied, toast, copiedLabel } = p
   return {
     copy: copy != null ? copy : undefined,
     'copy-node': copyNode === true ? '' : typeof copyNode === 'string' ? copyNode : undefined,
+    'copy-from': copyFrom,
     'copy-url': copyUrl ? '' : undefined,
     'copy-with-url': copyWithUrl ? '' : undefined,
     toast: toast ? '' : undefined,
@@ -92,6 +108,6 @@ export function useCopyElementProps(p: CopyElementInput) {
 
 /** True when these props copy a DOM node — the host control must then be marked
  *  `data-copy-node-button` so the serializer strips it from the copied region. */
-export function isNodeCopy(p: { copyNode?: boolean | string }): boolean {
-  return p.copyNode != null && p.copyNode !== false
+export function isNodeCopy({ copyNode, copyFrom }: Pick<CopyElementInput, 'copyNode' | 'copyFrom'>): boolean {
+  return copyFrom != null || (copyNode != null && copyNode !== false)
 }

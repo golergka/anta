@@ -40,9 +40,9 @@ export type ButtonCopyProps = ButtonProps & {
 
 /**
  * Copy button — a `Button` preset for copy-to-clipboard. Set `copy` for a literal
- * string, `copyNode` to copy a DOM region, or `copyUrl` to copy the current page
- * URL. For dynamic text, pass a controlled `copy` string and set it in
- * `onCopyRequest` before activation.
+ * string, `copyNode` for an ancestor region, `copyFrom` for a region by ID, or
+ * `copyUrl` for the current URL. For dynamic text, update a controlled `copy`
+ * string in `onCopyRequest` before activation.
  *
  * It composes a plain `<Button>` with a slotted `<a-copy>` child that performs
  * the write — the button itself carries no copy behavior. This wrapper flips the
@@ -63,6 +63,7 @@ export type ButtonCopyProps = ButtonProps & {
  * <ButtonCopy copy={code} label="Copy" iconPlacement="trailing" />
  * <ButtonCopy copy={code} label="Copy snippet" iconPlacement="none" copiedLabel="Copied" />
  * <ButtonCopy copyNode=".snippet" label="Copy block" priority="tertiary" />
+ * <ButtonCopy copyFrom="invoice" label="Copy invoice" />
  * <ButtonCopy copyUrl label="Copy link" />                      // copies location.href
  * ```
  * @see [Component documentation](../../docs/components/button.md)
@@ -76,6 +77,7 @@ export const ButtonCopy = ({
   onCopyRequest,
   copy,
   copyNode,
+  copyFrom,
   copyUrl,
   copyWithUrl,
   label,
@@ -100,6 +102,7 @@ export const ButtonCopy = ({
   const copyAttrs = useCopyElementProps({
     copy,
     copyNode,
+    copyFrom,
     copyUrl,
     copyWithUrl,
     onCopyRequest,
@@ -117,9 +120,8 @@ export const ButtonCopy = ({
       // Icon-only (no visible text) gets an accessible name; a consumer's own
       // `aria-label` wins.
       aria-label={ariaLabel ?? (hasText ? undefined : 'Copy')}
-      // For `copyNode`, mark the whole button so the serializer strips it (and
-      // its `<a-copy>` child) from the copied region.
-      data-copy-node-button={isNodeCopy({ copyNode }) ? '' : undefined}
+      // Exclude this button if it falls inside the copied region.
+      data-copy-node-button={isNodeCopy({ copyNode, copyFrom }) ? '' : undefined}
       {...rest}
     >
       {children}

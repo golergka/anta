@@ -16,6 +16,7 @@ changes are not listed.
 - [Menu](/menu/#custom-content-and-the-close-behavior) reports named close actions before it requests dismissal.
 - [Tabs](/tabs/#events) reports pointer and keyboard activation through `onActivate`, including reselecting the active tab.
 - [Button](/button/#focus-from-another-control) accepts `elementRef` and types the standard DOM handlers it forwards.
+- [ButtonCopy](/button/#copy-a-dom-node) and MenuItemCopy accept `copyFrom` to copy a rendered region by HTML ID.
 - [Avatar](/avatar/#initials) accepts `initials` to display a name's initials when there is no photo.
 - [Avatar](/avatar/#initials) accepts `initialsTone` to set the palette for initials.
 - [Panel](/panel/#surface) accepts `variant="surface"` for a padded region that grows with its content.
