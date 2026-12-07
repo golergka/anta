@@ -182,7 +182,11 @@ for(const engine of engines) for(const mode of ['granular','bundle']){
     })
     await waitForCountdown()
     const started=await progress(page);assert.ok(started<0.99&&started>0.5,`progress ${started}`)
-    await page.locator('a-toast').evaluate(t=>t.dispatchEvent(new PointerEvent('pointerenter')))
+    await page.locator('a-toast').evaluate(async toast => {
+      const [countdown] = toast.shadowRoot.querySelector('slot').getAnimations()
+      toast.dispatchEvent(new PointerEvent('pointerenter'))
+      await countdown.ready
+    })
     const paused=await progress(page);await page.waitForTimeout(180);assert.ok(Math.abs(await progress(page)-paused)<0.02)
     await page.locator('a-toast').evaluate(t=>t.restart());assert.ok(await progress(page)>0.98)
     await page.waitForTimeout(140);assert.ok(await progress(page)>0.98)
