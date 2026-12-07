@@ -117,10 +117,13 @@ before(async () => {
         return manager.add(render,opts);
       };
       window.update=(id,kind)=>store.update(id,()=>kind==='node'?window.contentNode:e('strong',{},kind));
-      window.addAuthoredToast=(message, opts = {}, component = Toast) => store.add(id => e(component, {
+      window.addAuthoredToast=(message, opts = {}, component = Toast, fragment = false) => store.add(id => {
+        const toast = e(component, {
         duration: Infinity, placement: 'bottom-left', politeness: 'polite', className: 'authored-toast',
         onDismiss: () => { window.childDismissals.push(id); store.remove(id) },
-      }, e(Banner, { message, dismissed: false, onDismiss: () => store.dismiss(id) })), opts);
+        }, e(Banner, { message, dismissed: false, onDismiss: () => store.dismiss(id) }));
+        return fragment ? e(React.Fragment, null, toast) : toast;
+      }, opts);
       window.projectEvents=()=>{
         configure(React.createElement,React.Fragment,{useMemo:f=>f(),useSyncExternalStore:(_s,get)=>get(),useState:()=>{throw Error('Unexpected event hook')},useLayoutEffect:()=>{throw Error('Unexpected event hook')}});
         try {
@@ -375,7 +378,7 @@ for(const engine of engines) for(const mode of ['granular','bundle']){
       assert.equal(await managed.getAttribute('duration'), '60000')
       assert.equal(await managed.getAttribute('slot'), 'top-left')
       assert.equal(await managed.getAttribute('role'), 'alert')
-      await page.evaluate(() => addAuthoredToast('Final notice', { id: 'managed' }, otherToastEntry))
+      await page.evaluate(() => addAuthoredToast('Final notice', { id: 'managed' }, otherToastEntry, true))
       await managed.getByText('Final notice').waitFor()
       assert.equal(await managed.evaluate(el => el === window.managedToast), true)
       assert.equal(await managed.getAttribute('duration'), '60000')

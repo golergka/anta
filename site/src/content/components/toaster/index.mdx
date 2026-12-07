@@ -258,8 +258,9 @@ dismiss that notification. See [Timing and dismissal](#timing-and-dismissal).
 
 Return a string or number for a dismissible Banner, or JSX for custom content.
 
-A store callback can return a `Toast` directly. Toaster renders one notice and
-calls the Toast's `onDismiss` after it removes the entry. The store controls
+A store callback can return a `Toast` directly or inside a Fragment with one child.
+Toaster renders one notice and calls `onDismiss` after it removes the entry.
+The store controls
 placement. Toaster uses the returned Toast's `duration` or `politeness` when
 the corresponding stored value is `undefined`.
 For an existing widget, return its DOM node. Use a stable node that is not owned
