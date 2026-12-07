@@ -30,7 +30,8 @@ export interface InputProps extends BaseProps, DOMEventHandlers {
    * field. Use `leading` and `trailing` for content inside the field. */
   children?: React.ReactNode
   /** Explain what to enter. Accepts text or JSX and also names the field for
-   * screen readers. */
+   * screen readers. For a label outside the field, omit this prop and associate
+   * an HTML `label` with the input's `id`. */
   label?: React.ReactNode
   /** Persistent help or feedback below the field. `status` colors the message and
    * adds a status icon. */

@@ -1,5 +1,6 @@
 import { CLEAR_TRIGGER, CLEAR_CLICK_EVENT, CLEAR_INPUT_EVENT, ownsInputClearRequest, inputValueIsControlled } from '../input-events'
 import { inputTrailingActions } from './input-trailing-actions'
+import { associatedLabels, observeAssociatedLabels } from './associated-labels'
 import { HTMLElementBase, isModifiedNavigationKey } from '../anta_helpers'
 import { applyShadowAria, ariaAttributeProperty, type ShadowAriaAttribute } from './shadow-aria'
 import { MODALITY, trackFocusModality, type InputDocument } from './input-focus-modality'
@@ -23,7 +24,9 @@ const WRITE_DELEGATED_ARIA = Symbol('writeDelegatedAria')
  * cross-segment focus, increment/wrap, and digit auto-advance — coordination that
  * needs a live element, so it lives here (the wrapper holds no DOM ref). Standard
  * naming and description ARIA is consumed from the host and delegated to the
- * shadow group; invalid/error state is delegated to its focusable segments.
+ * shadow group. Without an explicit ARIA name, the group uses the label slot
+ * first and then any native `<label>` associated with the host. The focusable
+ * segments receive the invalid and error values.
  *
  * Localization is derived from `Intl`: the clock (12h vs 24h) from the resolved
  * `hourCycle`, the segment ORDER + separator + whether an AM/PM segment exists at
@@ -114,6 +117,7 @@ export class AInputTimeElement extends HTMLElementBase {
   ]
 
   #internals?: ElementInternals
+  #releaseAssociatedLabels?: () => void
   #field: HTMLDivElement
   #labelSlot: HTMLSlotElement
   #hintSlot: HTMLSlotElement
@@ -219,10 +223,15 @@ export class AInputTimeElement extends HTMLElementBase {
       this.#ready = true
     }
     this.#trailingActions.sync()
+    this.#releaseAssociatedLabels = observeAssociatedLabels(this, this.#internals, () =>
+      !this.#delegatedAria.has('aria-labelledby') && !this.#delegatedAria.has('aria-label') &&
+      !this.#labelSlot.assignedElements().length, this.#onLabelSlotChange)
   }
 
   disconnectedCallback() {
     this.#trailingActions.disconnect()
+    this.#releaseAssociatedLabels?.()
+    this.#releaseAssociatedLabels = undefined
     this.#releaseModality?.()
     this.#releaseModality = undefined
     this.#pointerSegment = undefined
@@ -757,7 +766,8 @@ export class AInputTimeElement extends HTMLElementBase {
   #applyGroupLabel() {
     if (this.#delegatedAria.has('aria-labelledby')) return
     if (this.#delegatedAria.has('aria-label')) { this.#segRow.ariaLabelledByElements = []; return }
-    this.#segRow.ariaLabelledByElements = this.#labelSlot.assignedElements()
+    const slottedLabels = this.#labelSlot.assignedElements()
+    this.#segRow.ariaLabelledByElements = slottedLabels.length ? slottedLabels : associatedLabels(this, this.#internals)
   }
 
   #onLabelSlotChange = () => {

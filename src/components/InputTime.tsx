@@ -26,7 +26,8 @@ export interface InputTimeProps extends BaseProps, DOMEventHandlers {
    *  a `<Tooltip>` takes no space and anchors to the field). */
   children?: React.ReactNode
   /** Field label, shown above the control and used as the segment group's
-   *  accessible name. */
+   *  accessible name. For a label outside the field, omit this prop and
+   *  associate an HTML `label` with the input's `id`. */
   label?: React.ReactNode
   /** Message below the field. `status` recolors it and prefixes a glyph. */
   hint?: React.ReactNode

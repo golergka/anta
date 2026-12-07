@@ -220,7 +220,7 @@ export interface SelectCommonProps<V extends OptionValue = string> extends Omit<
    *  @defaultValue true */
   dimActions?: boolean
   /** Visible field label and accessible name for the default trigger. If omitted,
-   *  provide `aria-label` or `aria-labelledby` that identifies the field.
+   *  associate an HTML `label` with the trigger's `id`, or provide an ARIA name.
    *  Leading content and the chevron are hidden from assistive technologies and
    *  do not label the trigger. */
   label?: string

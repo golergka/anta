@@ -65,9 +65,13 @@ before(async()=>{
   assets.set('/fixture.css',`body{margin:32px;font-family:system-ui}.tone-color{--input-time-tone-source:#7c3aed}.touch-time{width:300px;margin-top:300px}.touch-time::after{content:"";display:block;height:2000px}#mount{width:550px}.dark{color-scheme:dark}.rtl{direction:rtl}.override{width:300px}.override::part(field){min-height:45px;border-radius:13px;outline:3px solid blue}.override::part(segment){font-size:19px;width:70px;color:rgb(100,20,30)}.override::part(period){width:100px}.override::part(segment)::placeholder{color:rgb(10,90,20)}.override::part(literal){color:rgb(90,20,100)}.inset{--input-time-trailing-inset:9px}span{display:inline-block}`)
   server=createServer((req,res)=>{
     const url=new URL(req.url,'http://localhost'),mode=url.searchParams.get('mode')??'granular'
+    const externalLabel = url.searchParams.has('external-label')
+    const markup = url.searchParams.has('ssr')
+      ? renderers.get(url.searchParams.get('framework') ?? 'React')(externalLabel ? { label: null } : {})
+      : ''
     res.setHeader('Content-Security-Policy',mode==='original'?policy.replace("style-src 'self'","style-src 'self' 'unsafe-inline'"):policy)
     res.setHeader('Content-Type',`${url.pathname.endsWith('.js')?'text/javascript':url.pathname.endsWith('.css')?'text/css':'text/html'}; charset=utf-8`)
-    res.end(assets.get(url.pathname)??`<!doctype html><link rel="stylesheet" href="/${mode}.css"><link rel="stylesheet" href="/fixture.css"><script src="/boot.js"></script><main id="mount">${url.searchParams.has('ssr')?renderers.get(url.searchParams.get('framework')??'React')({}):''}</main><a href="#after" id="after">After</a>`)
+    res.end(assets.get(url.pathname)??`<!doctype html><link rel="stylesheet" href="/${mode}.css"><link rel="stylesheet" href="/fixture.css"><script src="/boot.js"></script><main id="mount">${markup}</main>${externalLabel ? '<label id="external-label" for="field">Time from outside the island</label>' : ''}<a href="#after" id="after">After</a>`)
   })
   await new Promise(r=>server.listen(0,'127.0.0.1',r));origin=`http://127.0.0.1:${server.address().port}`
   for(const engine of engines){const browser=await engine.launch({headless:true,...(engine===chromium?process.env.ANTA_INPUT_TIME_CHROMIUM_EXECUTABLE?{executablePath:process.env.ANTA_INPUT_TIME_CHROMIUM_EXECUTABLE}:{channel:process.env.CAPTURE_TEST_BROWSER_CHANNEL||undefined}:{})});browsers.set(engine,browser);console.log(`${engine.name()}: ${browser.version()}`)}
@@ -214,7 +218,19 @@ for(const engine of engines)for(const mode of ['granular','bundle']){
     await page.evaluate(()=>{
       window.trailingChanges=0
       const Observer=window.MutationObserver
-      window.MutationObserver=class extends Observer {constructor(callback){super((records,observer)=>{window.trailingChanges++;callback(records,observer)})}}
+      const trailingObservers = new WeakSet()
+      window.MutationObserver = class extends Observer {
+        constructor(callback) {
+          super((records, observer) => {
+            if (trailingObservers.has(observer)) window.trailingChanges++
+            callback(records, observer)
+          })
+        }
+        observe(target, options) {
+          if (target.matches?.('a-input-trailing,a-input-time-trailing')) trailingObservers.add(this)
+          super.observe(target, options)
+        }
+      }
     })
     for(const tag of ['a-input','a-input-time']){
       await mount(page,`<${tag} locale="en-GB"><${tag}-trailing slot="trailing"> <a-button><span>Save</span></a-button></${tag}-trailing></${tag}>`)
@@ -317,6 +333,83 @@ for(const engine of engines)for(const mode of ['granular','bundle']){
     await host(page).evaluate(el=>{el.removeAttribute('readonly');el.setAttribute('disabled','')})
     await host(page).evaluate(el=>el.querySelector('a-button').dispatchEvent(new CustomEvent('clearrequest',{bubbles:true})));assert.equal(await value(page),'10:00')
   })
+  test.fast(`${name}: native labels name shadow fields and follow association changes`, async t => {
+    const page = await pageFor(t, engine, mode)
+    await register(page, mode)
+    await mount(page, `<form><a-input id="email" name="email" value="a@example.test"></a-input>
+      <label id="email-label" for="email">Email address</label>
+      <label id="time-label">Start time<a-input-time id="time" name="time" locale="en-GB" value="09:30"></a-input-time></label>
+      <label id="format-label" for="format">Item format</label>
+      <a-input id="format" button value="Standard"></a-input></form>`)
+    const email = page.locator('#email').locator('[part=input]')
+    const time = host(page).locator('[part=segments]')
+    const format = page.locator('#format').locator('[part=input]')
+    const labelIds = field => field.evaluate(el => el.ariaLabelledByElements.map(label => label.id))
+    assert.deepEqual(await labelIds(email), ['email-label'])
+    assert.deepEqual(await labelIds(time), ['time-label'])
+    assert.deepEqual(await labelIds(format), ['format-label'])
+    assert.deepEqual(await format.evaluate(el => el.ariaDescribedByElements.map(node => node.textContent)), ['Standard'])
+    await page.locator('#email-label').click()
+    assert.equal(await email.evaluate(el => el.getRootNode().activeElement === el), true)
+    assert.deepEqual(await page.locator('form').evaluate(el => [...new FormData(el)]), [
+      ['email', 'a@example.test'], ['time', '09:30'],
+    ])
+
+    await page.evaluate(() => {
+      const previous = document.getElementById('email-label')
+      previous.htmlFor = 'other'
+      previous.insertAdjacentHTML('afterend', '<label id="new-label" for="email">New email address</label>')
+    })
+    assert.deepEqual(await labelIds(email), ['new-label'])
+    await page.locator('#email').evaluate(el => {
+      el.setAttribute('aria-label', 'Authored name')
+      el.innerHTML = '<span id="slot-label" slot="label">Slotted name</span>'
+    })
+    assert.deepEqual(await labelIds(email), [])
+    assert.equal(await email.getAttribute('aria-label'), 'Authored name')
+    await page.locator('#email').evaluate(el => el.setAttribute('aria-labelledby', 'email-label'))
+    assert.deepEqual(await labelIds(email), ['email-label'])
+    await page.locator('#email').evaluate(el => {
+      el.removeAttribute('aria-labelledby')
+      el.removeAttribute('aria-label')
+    })
+    assert.deepEqual(await labelIds(email), ['slot-label'])
+    await page.locator('#slot-label').evaluate(el => el.remove())
+    assert.deepEqual(await labelIds(email), ['new-label'])
+
+    await page.evaluate(() => {
+      const input = document.getElementById('time')
+      const wrapper = document.createElement('div')
+      document.querySelector('form').append(wrapper)
+      const shadow = wrapper.attachShadow({ mode: 'open' })
+      shadow.innerHTML = '<label id="shadow-label" for="time">Time in shadow</label>'
+      shadow.append(input)
+    })
+    assert.deepEqual(await labelIds(time), ['shadow-label'])
+    const reassigned = await page.locator('#shadow-label').evaluate(el => {
+      el.htmlFor = 'missing'
+      return el.control
+    })
+    assert.equal(reassigned, null)
+    await frames(page)
+    assert.deepEqual(await labelIds(time), [])
+  })
+  for (const framework of ['React', 'Preact']) {
+    test.fast(`${name} ${framework}: an external native label survives hydration`, async t => {
+      const page = await pageFor(t, engine, mode, `&ssr&framework=${framework}&external-label`)
+      const original = await host(page).elementHandle()
+      await register(page, mode)
+      const group = host(page).locator('[part=segments]')
+      const label = () => group.evaluate(el => el.ariaLabelledByElements[0]?.textContent)
+      assert.equal(await label(), 'Time from outside the island')
+      await client(page, framework)
+      await page.evaluate(() => hydrateTime({ label: null }))
+      await frames(page)
+      assert.equal(await host(page).evaluate((el, previous) => el === previous, original), true)
+      assert.equal(await label(), 'Time from outside the island')
+      assert.deepEqual(await page.evaluate(() => recoveries), [])
+    })
+  }
   test(`${name}: period editing, 24-hour digit conversion, selection and modified navigation`,async t=>{
     const page=await pageFor(t,engine,mode);await register(page,mode);await mount(page,'<a-input-time locale="en-US"></a-input-time>')
     await segment(page,'hour').fill('18');await segment(page,'minute').fill('30');assert.equal(await value(page),'18:30');assert.equal(await segment(page,'hour').inputValue(),'06')

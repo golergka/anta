@@ -1,5 +1,6 @@
 import { CLEAR_TRIGGER, CLEAR_CLICK_EVENT, CLEAR_INPUT_EVENT, INPUT_FORM_RESET_EVENT, ownsInputClearRequest, inputValueIsControlled, type InputFormValue } from '../input-events'
 import { inputTrailingActions } from './input-trailing-actions'
+import { associatedLabels, observeAssociatedLabels } from './associated-labels'
 import { MODALITY, trackFocusModality, type InputDocument } from './input-focus-modality'
 import { HTMLElementBase, SYNC_POPUP_ARIA, type PopupAriaRelations } from '../anta_helpers'
 import {
@@ -53,7 +54,9 @@ import {
  * ## Declarative DOM and ARIA delegation
  *
  * Standard `role` / `aria-*` values are consumed from the host and moved to the
- * native shadow control so assistive technology sees one focused field. The
+ * native shadow control so assistive technology sees one focused field. When
+ * the host has no explicit ARIA name, the control uses the label slot first
+ * and then any native `<label>` associated with the host. The
  * element intercepts attribute and ARIAMixin property removal, keeping reactive
  * updates in sync after the visible host attribute has been consumed. Other
  * host state remains declarative. Filled / invalid (status="critical") use
@@ -130,6 +133,7 @@ export class AInputElement extends HTMLElementBase {
   private popupControls: Element | null = null
   private popupActiveDescendant: Element | null = null
   #labelObserver?: MutationObserver
+  #releaseAssociatedLabels?: () => void
   #labelHasText = false
 
   constructor() {
@@ -248,12 +252,16 @@ export class AInputElement extends HTMLElementBase {
     else this.syncAutoHeight()
     this.ready = true
     this.#trailingActions.sync()
-    this.applyLabelAria()
-    this.applyDescriptionAria()
+    this.#releaseAssociatedLabels = observeAssociatedLabels(this, this.internals, () =>
+      !this.delegatedAria.has('aria-labelledby') && !this.delegatedAria.has('aria-label') &&
+      !this.labelSlot.assignedElements().length, this.onLabelSlotChange)
+    this.onLabelSlotChange()
   }
 
   disconnectedCallback() {
     this.#labelObserver?.disconnect()
+    this.#releaseAssociatedLabels?.()
+    this.#releaseAssociatedLabels = undefined
     this.#trailingActions.disconnect()
     this.#releaseModality?.()
     this.#releaseModality = undefined
@@ -617,14 +625,15 @@ export class AInputElement extends HTMLElementBase {
       c.ariaLabelledByElements = []
       return
     }
-    const labels = this.labelSlot.assignedElements()
+    const slottedLabels = this.labelSlot.assignedElements()
+    const labels = slottedLabels.length ? slottedLabels : associatedLabels(this, this.internals)
     c.ariaLabelledByElements = labels
     this.#labelHasText = labels.some(label => !!label.textContent?.trim())
     if (!isButton(c) || !this.isConnected || !labels.length) return
     // An empty label lets the button's content become its name. Only this
     // transition changes whether its value belongs in the description.
     this.#labelObserver ??= new this.view.MutationObserver(() => {
-      const hasText = this.labelSlot.assignedElements().some(label => !!label.textContent?.trim())
+      const hasText = labels.some(label => !!label.textContent?.trim())
       if (hasText === this.#labelHasText) return
       this.#labelHasText = hasText
       this.applyDescriptionAria()

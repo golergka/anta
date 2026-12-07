@@ -33,6 +33,9 @@ Use `icon` to replace the leading clock, or `icon={false}` to remove it.
 <InputTime label="Start time" defaultValue="09:30" onValueChange={(_, { value }) => save(value)} />
 ```
 
+For a label outside the field, [associate an HTML label with the field's `id`](./input.md#use-a-label-outside-the-field).
+The label names the segment group. Clicking it focuses the first segment.
+
 ## Locale
 
 Set `locale` to choose the clock format, section order, separator, and AM/PM
@@ -102,7 +105,7 @@ const [keep, setKeep] = useState(false)
 | `hint?` | ReactNode | — | Message below the field. `status` recolors it and prefixes a glyph. |
 | `hour12?` | boolean | — | Force the clock: `true` = 12-hour (AM/PM), `false` = 24-hour. Omit to follow the locale. |
 | `icon?` | false \| IconShape | clock | Leading icon at the start of the field — the clock affordance. Pass another shape to change it, or `false` to drop it. |
-| `label?` | ReactNode | — | Field label, shown above the control and used as the segment group's accessible name. |
+| `label?` | ReactNode | — | Field label, shown above the control and used as the segment group's accessible name. For a label outside the field, omit this prop and associate an HTML `label` with the input's `id`. |
 | `locale?` | string | navigator.language | BCP-47 locale driving the clock (12h vs 24h), segment order, separator, and the AM/PM text. |
 | `max?` | string | — | Latest allowed time, 24-hour `"HH:mm"`. A complete value above it is clamped down (on step / blur) and flagged `rangeOverflow`. |
 | `min?` | string | — | Earliest allowed time, 24-hour `"HH:mm"`. A complete value below it is clamped up (on step / blur) and flagged `rangeUnderflow` for form validity. |

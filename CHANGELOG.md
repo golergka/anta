@@ -25,6 +25,7 @@ changes are not listed.
 
 ### Fixed
 
+- [Associated HTML labels](/input/#use-a-label-outside-the-field) name the controls in Input, InputTime, and Select's default trigger.
 - Bundlers resolve `@antadesign/anta/dist/reset.css` and `@antadesign/anta/dist/bundle.css` to the same files as the top-level stylesheet imports.
 - Server and worker JSX imports use native ESM paths. Node can load the package root without a bundler-specific resolver.
 - Browser JSX imports register the custom elements that each component renders. Load styles separately through `bundle.css` or granular stylesheet imports.

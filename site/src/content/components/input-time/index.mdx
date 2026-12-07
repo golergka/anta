@@ -66,6 +66,9 @@ Use `icon` to replace the leading clock, or `icon={false}` to remove it.
 <InputTime label="Start time" defaultValue="09:30" onValueChange={(_, { value }) => save(value)} />
 ```
 
+For a label outside the field, [associate an HTML label with the field's `id`](/input/#use-a-label-outside-the-field).
+The label names the segment group. Clicking it focuses the first segment.
+
 ## Locale
 
 Set `locale` to choose the clock format, section order, separator, and AM/PM

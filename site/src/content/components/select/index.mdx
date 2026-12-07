@@ -21,8 +21,9 @@ import { SelectOptionsDemo, SelectControlledDemo, SelectModesDemo, SelectSizeSta
 choose a setting, filter a view, or configure a list. Add search for longer
 lists, and use groups or submenus to organize related options.
 
-Give the field a visible `label`. If you omit it, provide `aria-label` or
-`aria-labelledby` so people using assistive technology can identify the control.
+Give the field a visible `label`. For a label outside Select, [associate the
+HTML label with the default trigger's `id`](/input/#use-a-label-outside-the-field).
+If the layout has no visible label, provide `aria-label` or `aria-labelledby`.
 Include any meaningful prefix in that name; leading content and the chevron
 are decorative.
 

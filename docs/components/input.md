@@ -42,6 +42,16 @@ instructions here so they remain available while someone types.
 The label also names the field for screen readers, and the hint provides its
 description.
 
+### Use a label outside the field
+
+If the layout places the label outside Input, set the label's `htmlFor` to
+the field's `id`. The label names the field and focuses it when clicked.
+
+```tsx
+<label htmlFor="work-email">Work email</label>
+<Input id="work-email" type="email" name="email" autoComplete="email" />
+```
+
 ## Tooltip
 
 ```tsx
@@ -462,7 +472,7 @@ Narrow the preview to see the layout adjust.
 | `formValue?` | InputFormValue | — | Submit this value instead of the displayed text. Omit or pass undefined to submit the live text, including in button mode. Null omits the field. Arrays submit repeated entries under `name`. Numbers and booleans become strings. |
 | `hint?` | ReactNode | — | Persistent help or feedback below the field. `status` colors the message and adds a status icon. |
 | `inputMode?` | 'none' \| 'text' \| 'decimal' \| 'numeric' \| 'tel' \| 'search' \| 'email' \| 'url' | — | Virtual keyboard hint. Overrides the value derived from `type` without changing validation. |
-| `label?` | ReactNode | — | Explain what to enter. Accepts text or JSX and also names the field for screen readers. |
+| `label?` | ReactNode | — | Explain what to enter. Accepts text or JSX and also names the field for screen readers. For a label outside the field, omit this prop and associate an HTML `label` with the input's `id`. |
 | `leading?` | ReactNode | — | Content at the start of the field, such as an icon or text. |
 | `max?` | number \| string | — | Maximum value for `type="number"`. |
 | `maxLength?` | number | — | Maximum text length for native types that support it. |
