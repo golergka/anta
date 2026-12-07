@@ -27,6 +27,13 @@ changes are not listed.
 
 ### Fixed
 
+- [Dialog](/dialog/) routes slotted dialog-method form submissions through its close request.
+- [Menu](/menu/) yields Tab and Escape to a newer modal and restores focus after a keyboard selection.
+- [Menu](/menu/) keeps its submenu open when the application rejects a close request.
+- [Menu](/menu/) isolates embedded controls and keeps link selection from activating a surrounding Card.
+- [Menu](/menu/) recognizes nested menus across shadow roots. [Button](/button/) submits forms and accepts keyboard activation in shadow roots.
+- [Toaster](/toaster/) renders one managed Toast from a single-child Fragment.
+
 - [Steps](/steps/) forwards `onActivate` for controlled selection and reselection.
 - [Expander](/expander/#title) applies an authored accessible name to its toggle button.
 - [Removable tags](/tag/#interactive-tags) display both parts of a key-value label, separated by a colon.
