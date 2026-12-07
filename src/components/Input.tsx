@@ -58,7 +58,7 @@ export interface InputProps extends BaseProps, DOMEventHandlers {
    * surrounding interface.
    * @defaultValue medium */
   size?: 'small' | 'medium' | 'large'
-  /** Controlled value. Update it with `onInput` or `onValueChange` for live
+  /** Controlled value. Update it with `onValueInput` for live
    * editing. Form reset and restoration preserve controlled text; release
    * retains the current text. */
   value?: string
@@ -151,6 +151,8 @@ export interface InputProps extends BaseProps, DOMEventHandlers {
   /** Fires when editing changes the value or the field is cleared. Read
    * `e.target.value`. */
   onInput?: (e: any) => void
+  /** Receives the current text when editing changes it or the field is cleared. */
+  onValueInput?: (value: string) => void
   /** Fires on native commit, such as blur or Enter, and on clear. Use `onInput` or
    * `onValueChange` for live edits. Read `e.target.value`. */
   onChange?: (e: any) => void
@@ -279,6 +281,7 @@ export const Input = ({
   step,
   role,
   onInput,
+  onValueInput,
   onChange,
   onValueChange,
   onClearClick,
@@ -290,7 +293,15 @@ export const Input = ({
   ...rest
 }: InputProps) => {
   const eventProps = useNativeEventProps({
-    oninput: onInput || onValueChange ? (e: any) => { onInput?.(e); onValueChange?.(e, attrsOf(e)) } : undefined,
+    oninput: onInput || onValueInput || onValueChange ? (event: Event) => {
+      onInput?.(event)
+      if (onValueInput || onValueChange) {
+        const attrs = attrsOf(event)
+        const { value } = attrs
+        onValueChange?.(event, attrs)
+        onValueInput?.(value)
+      }
+    } : undefined,
     onchange: onChange || onValueChange ? (e: any) => { onChange?.(e); onValueChange?.(e, attrsOf(e)) } : undefined,
     onclearclick: onClearClick ? (e: any) => onClearClick(nativeStateChange(e).event) : undefined,
     onclearinput: onClearInput ? (e: any) => onClearInput(nativeStateChange(e).event) : undefined,

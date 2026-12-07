@@ -7,6 +7,7 @@ changes are not listed.
 
 ### Added
 
+- [Input](/input/#events) and [InputTime](/input-time/#controlled-values-and-clearing) accept a state setter through `onValueInput`.
 - Switch, Checkbox, RadioGroup, and Calendar accept a state setter through `onValueRequest`.
 - [TabList and Tab](/tabs/#compose-tabs-with-separate-actions) support custom tab markup, independent actions, and keyboard navigation.
 - [TabPanel](/tabs/#jsx-vs-dom) accepts `tabsId` to follow a tab strip in another layout region.

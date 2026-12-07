@@ -43,7 +43,7 @@ export interface InputTimeProps extends BaseProps, DOMEventHandlers {
   /** Size variant. small=24px, medium=28px, large=32px tall.
    *  @defaultValue medium */
   size?: 'small' | 'medium' | 'large'
-  /** Controlled value — 24-hour `"HH:mm"`. Pair with `onValueChange`. Reset and
+  /** Controlled value in 24-hour `"HH:mm"` format. Pair with `onValueInput`. Reset and
    * restoration preserve it; releasing control retains the current time. */
   value?: string
   /** Initial value for the uncontrolled case (24-hour `"HH:mm"`). */
@@ -84,6 +84,8 @@ export interface InputTimeProps extends BaseProps, DOMEventHandlers {
   round?: boolean | number | string
   /** Focus this field when its containing `Dialog` opens. */
   autoFocus?: boolean
+  /** Receives the current time on edit or clear. An incomplete time reports `''`. */
+  onValueInput?: (value: string) => void
   /** Fires on every edit (`input`), with the native event + an `attrs` snapshot
    *  (`value`, `name`, `empty`, `valid`, `validationMessage`). Also fires on
    *  `change` (blur) and on clear. Read-only blur is silent unless committing
@@ -166,6 +168,7 @@ export const InputTime = ({
   dimActions,
   trailing,
   autoFocus,
+  onValueInput,
   onValueChange,
   onClearClick,
   onClearInput,
@@ -175,7 +178,12 @@ export const InputTime = ({
   ...rest
 }: InputTimeProps) => {
   const eventProps = useNativeEventProps({
-    oninput: onValueChange ? (e: any) => onValueChange(e, attrsOf(e)) : undefined,
+    oninput: onValueInput || onValueChange ? (event: Event) => {
+      const attrs = attrsOf(event)
+      const { value } = attrs
+      onValueChange?.(event, attrs)
+      onValueInput?.(value)
+    } : undefined,
     onchange: onValueChange ? (e: any) => onValueChange(e, attrsOf(e)) : undefined,
     onclearclick: onClearClick ? (e: any) => onClearClick(nativeStateChange(e).event) : undefined,
     onclearinput: onClearInput ? (e: any) => onClearInput(nativeStateChange(e).event) : undefined,

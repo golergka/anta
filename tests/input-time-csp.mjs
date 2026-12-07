@@ -306,7 +306,11 @@ for(const engine of engines)for(const mode of ['granular','bundle']){
     const page=await pageFor(t,engine,mode,`&ssr&framework=${framework}`)
     assert.equal(await host(page).locator('[style]').count(),0)
     await host(page).evaluate(el=>{window.originalHost=el;window.originalChildren=[...el.children]})
-    await register(page,mode);await client(page,framework);await page.evaluate(()=>hydrateTime({}));await frames(page)
+    await register(page,mode);await client(page,framework)
+    await page.evaluate(() => {
+      window.inputValues = []
+      hydrateTime({ onValueInput: value => window.inputValues.push(value) })
+    });await frames(page)
     assert.equal(await host(page).evaluate(el=>el===originalHost&&[...el.children].every((child,i)=>child===originalChildren[i])),true)
     assert.deepEqual(await page.evaluate(()=>recoveries),[])
     const labels=await host(page).evaluate(el=>{const group=el.shadowRoot.querySelector('[role=group]');return {label:group.ariaLabelledByElements?.map(el=>el.textContent),hint:group.ariaDescribedByElements?.map(el=>el.textContent)}})
@@ -316,8 +320,13 @@ for(const engine of engines)for(const mode of ['granular','bundle']){
     await page.evaluate(()=>{window.veto=true;window.events=[];for(const type of ['clearclick','input','change','clearinput'])originalHost.addEventListener(type,e=>events.push(e.type))})
     await host(page).locator('[slot=clear] a-button').click();assert.equal(await value(page),'09:30');assert.deepEqual(await page.evaluate(()=>events),['clearclick']);assert.equal(await page.evaluate(()=>cleared),0)
     await page.evaluate(()=>{window.veto=false;events=[]});await host(page).locator('[slot=clear] a-button').click();assert.equal(await value(page),'');assert.deepEqual((await page.evaluate(()=>events)).slice(0,4),['clearclick','input','change','clearinput'])
-    await page.evaluate(()=>{window.echo=true;show({value:'',locale:'en-GB'})});await frames(page)
+    assert.deepEqual(await page.evaluate(() => window.inputValues), [''])
+    await page.evaluate(() => {
+      window.echo = true
+      show({ value: '', locale: 'en-GB', onValueInput: value => window.inputValues.push(value) })
+    });await frames(page)
     await segment(page,'minute').fill('3');await segment(page,'hour').fill('1');assert.equal(await value(page),'01:03')
+    assert.equal(await page.evaluate(() => window.inputValues.at(-1)), '01:03')
     await page.evaluate(()=>show({value:'14:20',name:'changed'}));await frames(page);assert.equal(await value(page),'14:20');assert.equal(await host(page).getAttribute('name'),'changed')
     await page.evaluate(()=>show({value:'14:20',name:undefined,readOnly:true}));await frames(page);assert.equal(await host(page).evaluate(el=>el.name),'');assert.equal(await segment(page,'hour').evaluate(el=>el.readOnly),true)
     await page.evaluate(()=>{window.echo=false;show({locale:'en-US'})});await frames(page)
