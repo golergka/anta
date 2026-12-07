@@ -11,6 +11,7 @@ before(async () => {
       contents: `export * from './src/jsx-runtime';
         export { Dialog } from './src/components/Dialog';
         export { Menu } from './src/components/Menu';
+        export { MenuItem } from './src/components/MenuItem';
         export { Input } from './src/components/Input';
         export { InputTime } from './src/components/InputTime';
         export { InputDate } from './src/components/InputDate';
@@ -367,6 +368,22 @@ for (const shim of [false, true]) test(`Menu worker subscriptions are immediate 
     menu.props.onstatechange({target:'child',currentTarget:'menu',detail:{next:'closed',prev:'open'}})
     assert.deepEqual(state, {next:true,prev:false})
   } finally { if (shim) delete globalThis.window }
+})
+
+test('worker link MenuItem forwards selection on the native anchor without hooks', () => {
+  runtime.configure(h, undefined, {})
+  const selectEvent = { preventDefault() {}, shiftKey: true }
+  const calls = []
+  const link = runtime.MenuItem({
+    href: '#details',
+    label: 'Details',
+    value: 'details',
+    onSelect: (event, detail) => calls.push([event, detail]),
+  })
+  assert.equal(link.type, 'a')
+  assert.equal(link.props.href, '#details')
+  link.props.onClickCapture(selectEvent)
+  assert.deepEqual(calls, [[selectEvent, { value: 'details', label: 'Details' }]])
 })
 
 for (const shim of [false, true]) test(`Dialog forwards worker requests immediately (window shim: ${shim})`, () => {

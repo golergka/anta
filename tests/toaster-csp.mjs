@@ -119,8 +119,8 @@ before(async () => {
       window.update=(id,kind)=>store.update(id,()=>kind==='node'?window.contentNode:e('strong',{},kind));
       window.addAuthoredToast=(message, opts = {}, component = Toast, fragment = false) => store.add(id => {
         const toast = e(component, {
-        duration: Infinity, placement: 'bottom-left', politeness: 'polite', className: 'authored-toast',
-        onDismiss: () => { window.childDismissals.push(id); store.remove(id) },
+          duration: Infinity, placement: 'bottom-left', politeness: 'polite', className: 'authored-toast',
+          onDismiss: () => { window.childDismissals.push(id); store.remove(id) },
         }, e(Banner, { message, dismissed: false, onDismiss: () => store.dismiss(id) }));
         return fragment ? e(React.Fragment, null, toast) : toast;
       }, opts);
@@ -360,7 +360,7 @@ for(const engine of engines) for(const mode of ['granular','bundle']){
       await page.evaluate(async mode => {
         const { Toast } = await import(mode === 'bundle' ? '/granular-api.js' : '/bundle-api.js')
         window.otherToastEntry = Toast
-        addAuthoredToast('Authored notice', { id: 'managed' }, Toast)
+        addAuthoredToast('Authored notice', { id: 'managed' }, Toast, true)
       }, mode)
       assert.equal(await page.evaluate(() => projectEvents()), 'function')
       await page.evaluate(() => mount(true))
