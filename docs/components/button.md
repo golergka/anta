@@ -135,6 +135,27 @@ or pressed state.
 <Button tone="brand" selected label="Toggled on" />
 ```
 
+## Focus from another control
+
+Pass `elementRef` to access the Button's underlying element after mount.
+Call `focus()` to move keyboard focus. Button also accepts standard handlers
+such as `onFocus` and `onKeyDown`.
+
+```tsx
+import { useRef } from 'react'
+import { Button } from '@antadesign/anta'
+
+function ReportActions() {
+  const refresh = useRef<HTMLElement | null>(null)
+  return (
+    <>
+      <Button label="Go to Refresh" onClick={() => refresh.current?.focus()} />
+      <Button label="Refresh" elementRef={refresh} />
+    </>
+  )
+}
+```
+
 ## ButtonCopy
 
 `ButtonCopy` is a `Button` preset for copy-to-clipboard. Its copy glyph changes
@@ -229,6 +250,7 @@ clipboard format explicit.
 | `copyWithUrl?` | boolean | — | Prefix the copied text with `// URL: <current page URL>`. |
 | `disabled?` | boolean | — | Disable the button. |
 | `download?` | string \| boolean | — | Anchor download attribute. Empty string / `true` triggers a download with the resource's default name; a string overrides the filename. |
+| `elementRef?` | React.Ref | — | Ref to the rendered `<a-button>` or anchor in a browser renderer. |
 | `form?` | string | — | Form id when the button isn't a descendant of its form. |
 | `href?` | string | — | URL to link to. A definite string renders `<a role="button">`; omit it (or pass `undefined`) to render `<a-button>`, so `href={maybeUrl}` degrades to a plain button when the URL is absent. |
 | `icon?` | IconShape | — | Leading icon shape. When set alone (no `label`, no `iconTrailing`, no visible `children`), the button renders as a square icon-only control and the wrapper auto-supplies `aria-label={icon}` (override by passing your own `aria-label`). Tooltip and copy helpers do not count as visible content. Set an explicit name for custom child components. |
@@ -237,7 +259,7 @@ clipboard format explicit.
 | `label?` | string | — | Label text. Renders between the leading icon and `children`. |
 | `loading?` | boolean | — | Show a rotating loading indicator. Blocks clicks and keyboard activation, and removes the button from the tab order while active. |
 | `native?` | false \| boolean \| true | false | Render a native HTML button for the browser's keyboard and form behavior. Native buttons default to `type="button"` and report themselves as `SubmitEvent.submitter` when used to submit a form. |
-| `onClick?` | (e) => void | — | Click handler. |
+| `onClick?` | — | — | Handles activation while the Button is enabled. |
 | `onCopied?` | (ok) => void | — | Fires after the copy attempt with whether it succeeded. |
 | `onCopyRequest?` | () => void | — | Refresh a dynamic `copy` value before activation. Set the new string in application state so the next render updates `copy`. Return values are ignored. Fires on pointerdown and Enter/Space keydown. |
 | `paddingless?` | boolean | — | Drops outer padding to zero. |
@@ -256,6 +278,18 @@ clipboard format explicit.
 | `underlineOnHover?` | boolean | — | Hide the underline at rest and reveal it on hover. |
 
 ## Link mode
+
+Use Anta `Link` for inline navigation. It renders a native anchor and accepts
+the anchor's standard properties, such as `target` and `download`.
+
+```tsx
+import { Link } from '@antadesign/anta'
+
+<Link href="/docs">Read the documentation</Link>
+```
+
+For granular styles, load `@antadesign/anta/tokens.css` and
+`@antadesign/anta/elements/a-link.css`.
 
 Set `href` to render a link with button styling. An absent or `undefined` URL
 keeps the regular button, which makes conditional links straightforward.
@@ -327,6 +361,7 @@ take ownership of `onClick`.
 |------|------|---------|-------------|
 | `disabled?` | boolean | — | Disable the button. |
 | `download?` | string \| boolean | — | Anchor download attribute. Empty string / `true` triggers a download with the resource's default name; a string overrides the filename. |
+| `elementRef?` | React.Ref | — | Ref to the rendered `<a-button>` or anchor in a browser renderer. |
 | `form?` | string | — | Form id when the button isn't a descendant of its form. |
 | `href?` | string | — | URL to link to. A definite string renders `<a role="button">`; omit it (or pass `undefined`) to render `<a-button>`, so `href={maybeUrl}` degrades to a plain button when the URL is absent. |
 | `icon?` | IconShape | — | Leading icon shape. When set alone (no `label`, no `iconTrailing`, no visible `children`), the button renders as a square icon-only control and the wrapper auto-supplies `aria-label={icon}` (override by passing your own `aria-label`). Tooltip and copy helpers do not count as visible content. Set an explicit name for custom child components. |
@@ -334,7 +369,7 @@ take ownership of `onClick`.
 | `label?` | string | — | Label text. Renders between the leading icon and `children`. |
 | `loading?` | boolean | — | Show a rotating loading indicator. Blocks clicks and keyboard activation, and removes the button from the tab order while active. |
 | `native?` | false \| boolean \| true | false | Render a native HTML button for the browser's keyboard and form behavior. Native buttons default to `type="button"` and report themselves as `SubmitEvent.submitter` when used to submit a form. |
-| `onClick?` | (e) => void | — | Click handler. |
+| `onClick?` | — | — | Handles activation while the Button is enabled. |
 | `paddingless?` | boolean | — | Drops outer padding to zero. |
 | `ping?` | string | — | Space-separated URLs the browser pings on navigation. |
 | `priority?` | 'primary' \| 'secondary' \| 'tertiary' \| 'quaternary' | secondary | Visual emphasis. |

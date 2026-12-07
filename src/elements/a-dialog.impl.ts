@@ -1,0 +1,482 @@
+/** a-dialog.impl.ts defines Anta components and their public types. */
+
+import { HTMLElementBase, parseOpenState } from '../anta_helpers'
+
+/**
+ * `<a-dialog>` — a modal dialog (and, via `position`, an edge drawer) built on a
+ * native `<dialog>` living in this element's **shadow DOM**. The native element
+ * gives us the top layer, the focus trap, focus return, the `::backdrop`, and
+ * Esc handling for free; this element layers Anta's shared state contract and a
+ * few conveniences on top.
+ *
+ * Light-DOM composition (what the `<Dialog>` wrapper emits, or a vanilla author
+ * writes by hand) is slot-based, like `<a-expander>` / `<a-input>`:
+ *
+ *   <a-dialog>
+ *     <h2 slot="header">Title</h2>
+ *     …body… (the default slot)
+ *     <div slot="footer"><a-button>OK</a-button></div>
+ *     <a-button slot="close" data-custom-event="closerequest" …>  ← close button (wrapper-owned)
+ *   </a-dialog>
+ *
+ * Shadow structure — every node carries a `part` so consumers can reach it:
+ *
+ *   <dialog part="dialog">                 ← the native dialog; flex column when open
+ *     <slot name="header" part="header">   ← display:none until filled
+ *     <slot part="body">                   ← the default slot IS the scrollable body box
+ *     <slot name="footer" part="footer">   ← display:none until filled
+ *     <slot name="close" part="close">     ← top-right close button; last tab stop
+ *
+ * ## Open state — the `state` contract (mirrors `<a-menu>` / `<a-expander>`)
+ *
+ * - **Uncontrolled** (no `state` attribute): the element owns its open state.
+ *   `default-state="open"` seeds it (read once at connect), and the `name` +
+ *   `data-dialog-open` / `data-dialog-close` trigger convenience (below) opens /
+ *   closes it. Every dismiss path (Esc, backdrop click, close button) closes it.
+ * - **Controlled** (`state="open"|"closed"` present): the attribute is the single
+ *   source of truth. Triggers and dismiss paths do NOT self-apply; they only
+ *   dispatch the cancelable `statechange` event and the consumer answers by
+ *   updating `state`. Reflecting `state` opens/closes the native dialog directly,
+ *   with no `statechange` (it's the consumer's own command).
+ *
+ * Either way, every *user-initiated* transition fires **`statechange`** —
+ * `cancelable`, *before* it applies anything — with `detail: { next, prev }` in
+ * the `'open'|'closed'` vocabulary. Uncontrolled, a handler vetoes with
+ * `preventDefault()`; controlled, `preventDefault()` is moot and not-updating-
+ * `state` is the reject.
+ *
+ * ## Dismiss
+ *
+ * Escape, backdrop clicks, close buttons, and dialog-method form submissions
+ * all use the same close request. A persistent dialog accepts explicit close
+ * requests and ignores Escape and backdrop clicks.
+ *
+ * A backdrop click counts only when the pointer press AND the release both land
+ * on the dialog element itself (the backdrop retargets to it). A click on
+ * slotted content — including a `Menu` / `Select` popover that overflows the
+ * dialog's box — targets that content, not the dialog, so it never dismisses;
+ * and a text-selection drag that starts inside and releases on the backdrop
+ * doesn't either (the press began on content).
+ *
+ * The native `close` listener reconciles closes that bypass the component.
+ * A controlled dialog reasserts `state`. An uncontrolled dialog records the
+ * closed intent. A counter lets the listener skip closes that the component
+ * starts because native `close` events can queue before dispatch.
+ *
+ * ## Focus
+ *
+ * On open, initial focus goes to the dialog CONTAINER (it carries `tabindex=-1`),
+ * not the first focusable control — so the user Tabs to reach the first control,
+ * focus never lands on a destructive button, and it behaves the same with or
+ * without a ✕ or any focusable content. The container has an accessible name
+ * (the mirrored header text), so a screen reader announces the dialog by title.
+ * A consumer that wants a specific control focused instead puts `autofocus` on
+ * it. The element focuses that control after opening, including a control inside
+ * a custom element's shadow root. The ✕ is the last tab stop (see the slot
+ * order). Focus return (to the opener) on close comes from the native `<dialog>`.
+ *
+ * ## Lifecycle across re-parenting
+ *
+ * The intended open state lives in `#wantOpen` (JS, not the DOM), so it survives
+ * a disconnect → reconnect (a framework moving the node). `disconnectedCallback`
+ * force-closes the native dialog to free the top layer without touching that
+ * intent; `connectedCallback` restores it. `default-state` seeds the intent only
+ * on the FIRST connect — never re-seeding — so re-parenting neither reopens a
+ * dialog the user dismissed nor drops a trigger-opened one.
+ *
+ * ## Triggers (uncontrolled convenience)
+ *
+ * Set a unique `name`, then any element carrying `data-dialog-open="{name}"`
+ * opens it and `data-dialog-close="{name}"` closes it — wired through a document
+ * click listener (a READ of the light DOM; no mutation). Active only while
+ * uncontrolled: a controlled dialog ignores it (the consumer owns `state`).
+ *
+ * ## Declarative-DOM safety
+ *
+ * Nothing on the *host* is ever mutated from JS (the host may be reconciled off
+ * the UI thread). `showModal()` / `close()` target the shadow `<dialog>` the
+ * element created — its own sanctioned territory — and the trigger listener only
+ * reads the light DOM.
+ */
+
+// Internal event the close button dispatches (via a-button's `data-custom-event`)
+// when activated by click / Enter / Space — no framework hydration needed. The
+// element turns it into a close request. CONTRACT: this string MUST stay in sync
+// with the `data-custom-event` value the `<Dialog>` wrapper sets on its close
+// `<Button>` (src/components/Dialog.tsx). Duplicated rather than shared because
+// the wrapper can't import this module without pulling in element registration.
+const CLOSE_TRIGGER = 'closerequest'
+
+type DialogState = 'open' | 'closed'
+
+/** @see [Component documentation](../../docs/components/dialog.md) */
+export class ADialogElement extends HTMLElementBase {
+  static observedAttributes = ['state', 'name']
+
+  private dialog: HTMLDialogElement
+  private headerSlot: HTMLSlotElement
+  private bodySlot: HTMLSlotElement
+  private footerSlot: HTMLSlotElement
+  // Counts `dialog.close()` calls WE initiate whose async `close` event is still
+  // pending, and is decremented as each arrives. The native `close` event fires
+  // from a queued task, so a synchronous guard can't span it, and a boolean
+  // can't span a BURST (two re-parents in one tick queue two closes; the first
+  // event would clear the flag and the second would be misread as out-of-band).
+  // The counter lets the `close` handler tell our own closes (ignore) from an
+  // out-of-band one (`<form method="dialog">`, a consumer calling the shadow
+  // dialog's close(), bfcache), which it must reconcile.
+  #programmaticCloses = 0
+  // The intended (uncontrolled) open state, held in JS so it survives a
+  // disconnect → reconnect (a DOM move / re-parent). disconnectedCallback
+  // force-closes the native dialog to free the top layer, but must not lose
+  // whether the user had it open — otherwise a re-parented open dialog would
+  // vanish (trigger-opened) or a re-parented closed one would pop back (a stale
+  // `default-state="open"` re-seeding). Only ever reflects genuine open/close
+  // intent, never the disconnect teardown.
+  #wantOpen = false
+  // default-state is read ONCE (the first connect), never again — re-seeding on
+  // every connect would reopen a dialog the user has since closed.
+  #seeded = false
+  // Whether the current pointer press began on the backdrop (the dialog element
+  // itself), so a press-inside → release-on-backdrop drag (text selection) is
+  // NOT read as a backdrop dismiss.
+  #pressedBackdrop = false
+  // The document click listener wired for the `name`-trigger convenience, kept so
+  // it can be torn down (and re-wired when `name` / controlled-ness changes).
+  #triggerListener?: (e: Event) => void
+  #triggerDocument?: Document
+  #internals: ElementInternals
+  #headerObserver?: MutationObserver
+  #submitRoot?: Node
+  #pendingReturnValue?: string
+
+  constructor() {
+    super()
+    this.#internals = this.attachInternals()
+    const shadow = this.attachShadow({ mode: 'open' })
+
+    this.dialog = this.doc.createElement('dialog')
+    this.dialog.setAttribute('part', 'dialog')
+    // Programmatically focusable so we can land initial focus on the container
+    // itself (see #open) — not in the tab order otherwise.
+    this.dialog.tabIndex = -1
+
+    const closeSlot = this.doc.createElement('slot')
+    closeSlot.name = 'close'
+    closeSlot.setAttribute('part', 'close')
+
+    this.headerSlot = this.doc.createElement('slot')
+    this.headerSlot.name = 'header'
+    this.headerSlot.setAttribute('part', 'header')
+
+    // The default (unnamed) slot IS the scrollable body box (slot-is-the-box).
+    this.bodySlot = this.doc.createElement('slot')
+    this.bodySlot.setAttribute('part', 'body')
+
+    this.footerSlot = this.doc.createElement('slot')
+    this.footerSlot.name = 'footer'
+    this.footerSlot.setAttribute('part', 'footer')
+
+    this.headerSlot.addEventListener('slotchange', () => this.#syncHeader())
+    this.footerSlot.addEventListener('slotchange', () => this.#syncRegions())
+
+    // Close slot is appended LAST so the ✕ is the LAST tab stop, not the first —
+    // Tab from the container (see #open) reaches content controls first, the ✕
+    // last. It's positioned top-right by CSS regardless of DOM order.
+    this.dialog.append(this.headerSlot, this.bodySlot, this.footerSlot, closeSlot)
+    shadow.append(this.dialog)
+
+    // Esc → native `cancel` (cancelable). Always preventDefault so the UA never
+    // auto-closes; route through the request flow so the contract + `persistent`
+    // gate decide (uncontrolled → #close(); controlled → just announces).
+    this.dialog.addEventListener('cancel', (e) => {
+      e.preventDefault()
+      if (!this.#persistent) this.requestClose()
+    })
+
+    // Backdrop dismiss: only when BOTH the press and the release land on the
+    // dialog element itself. Backdrop hits retarget to the dialog; a click on
+    // slotted content (including a Menu / Select popover that overflows the
+    // dialog box) targets that content, so it never closes. Tracking the press
+    // origin also stops a text-selection drag that starts inside and releases on
+    // the backdrop from dismissing.
+    this.dialog.addEventListener('pointerdown', (e) => {
+      this.#pressedBackdrop = e.target === this.dialog
+    })
+    this.dialog.addEventListener('pointercancel', () => { this.#pressedBackdrop = false })
+    this.dialog.addEventListener('click', (e) => {
+      const pressed = this.#pressedBackdrop
+      this.#pressedBackdrop = false
+      if (!this.#persistent && pressed && e.target === this.dialog) this.requestClose()
+    })
+
+    // A native close that bypassed our flow (`<form method="dialog">`, a consumer
+    // calling the shadow dialog's `close()`, bfcache) would drift the DOM from
+    // the contract. Reconcile: controlled → re-assert `state` (the source of
+    // truth — reopens if still `open`); uncontrolled → record the closed intent.
+    this.dialog.addEventListener('close', () => {
+      // Queued closes must leave a newer open's pointer state intact.
+      if (this.#programmaticCloses > 0) {
+        this.#programmaticCloses--
+        return
+      }
+      this.#pressedBackdrop = false
+      this.#pendingReturnValue = undefined
+      if (this.#controlled) this.#reflect(parseOpenState(this.getAttribute('state')))
+      else this.#wantOpen = false
+    })
+
+    // The close button (an <a-button data-custom-event="closerequest"> slotted at
+    // `close`) fires CLOSE_TRIGGER on activation; turn it into a close request.
+    this.addEventListener(CLOSE_TRIGGER, (event) => {
+      if (event.composedPath().find(node => (node as Element).localName === 'a-dialog') === this) this.requestClose()
+    })
+  }
+
+  connectedCallback() {
+    this.#submitRoot = this.getRootNode()
+    this.#submitRoot.addEventListener('submit', this.#onSubmit)
+    this.#syncHeader()
+    if (this.#controlled) {
+      this.#reflect(parseOpenState(this.getAttribute('state')))
+    } else {
+      // Seed the intended open state from `default-state` on the FIRST connect
+      // only; thereafter `#wantOpen` (which survives a disconnect) is the truth,
+      // so a re-parent restores exactly what the user last had — no re-seeding.
+      // Only ever set it ON here: a pre-connect `show()` already set `#wantOpen`
+      // true, and overwriting from `default-state` would clobber that intent.
+      if (!this.#seeded) {
+        if (parseOpenState(this.getAttribute('default-state')) === 'open') this.#wantOpen = true
+        this.#seeded = true
+      }
+      if (this.#wantOpen) this.#open()
+    }
+    this.#syncTriggerListener()
+  }
+
+  disconnectedCallback() {
+    this.#submitRoot?.removeEventListener('submit', this.#onSubmit)
+    this.#submitRoot = undefined
+    this.#pendingReturnValue = undefined
+    this.#teardownTriggerListener()
+    this.#headerObserver?.disconnect()
+    this.#headerObserver = undefined
+    this.#pressedBackdrop = false
+    // Leaving the DOM while open would strand the top-layer entry; close quietly.
+    // Count it as ours so the async `close` event doesn't clear `#wantOpen` — a
+    // re-parent must restore the open state on reconnect. Close directly (not via
+    // #close(), which would zero `#wantOpen`).
+    if (this.dialog.open) {
+      this.#programmaticCloses++
+      this.dialog.close()
+    }
+  }
+
+  attributeChangedCallback(name: string) {
+    if (name === 'state') {
+      // `state` is the controlled lever — reflect it. When it's REMOVED
+      // (controlled → uncontrolled) `#controlled` is false, so skip: the current
+      // open state is kept, not reset.
+      if (this.#controlled) this.#reflect(parseOpenState(this.getAttribute('state')))
+      this.#syncTriggerListener()
+    } else if (name === 'name') {
+      this.#syncTriggerListener()
+    }
+  }
+
+  /** Controlled mode: the `state` attribute is present and owns the open state. */
+  get #controlled(): boolean {
+    return this.hasAttribute('state')
+  }
+
+  /** Light-dismiss (Esc + backdrop) disabled — the dialog closes only via
+   *  explicit controls (close button / programmatic). */
+  get #persistent(): boolean {
+    return this.hasAttribute('persistent')
+  }
+
+  /** The currently *applied* open state (read from the native dialog — the
+   *  source of truth for what's painted). */
+  get #current(): DialogState {
+    return this.dialog.open ? 'open' : 'closed'
+  }
+
+  /** Public imperative API — mirrors `<dialog>`. `show()` requests open,
+   *  `close()` requests close; both honor the state contract. */
+  show() {
+    this.requestOpen()
+  }
+  close() {
+    this.requestClose()
+  }
+  get open(): boolean {
+    return this.dialog.open
+  }
+
+  /** Announce a requested OPEN (cancelable, before applying), then — uncontrolled
+   *  and un-vetoed — apply it. Controlled: never self-apply. */
+  requestOpen() {
+    if (this.#current === 'open') return
+    const ok = this.#announce('open')
+    if (this.#controlled) return
+    if (ok) this.#open()
+  }
+
+  /** Announce a requested CLOSE (cancelable, before applying), then — uncontrolled
+   *  and un-vetoed — apply it. Controlled: never self-apply. */
+  requestClose() {
+    this.#requestClose()
+  }
+
+  #requestClose(returnValue?: string) {
+    if (this.#current === 'closed') return
+    this.#pendingReturnValue = returnValue
+    const ok = this.#announce('closed')
+    if (!ok) this.#pendingReturnValue = undefined
+    if (ok && !this.#controlled) this.#close()
+  }
+
+  // Slots do not make the owned native dialog a DOM ancestor of a form.
+  // Listen at the root so application submit handlers can cancel first.
+  #onSubmit = (event: Event) => {
+    if (!this.dialog.open || event.defaultPrevented) return
+    const path = event.composedPath()
+    if (path.find(node => (node as Element).localName === 'dialog') !== this.dialog) return
+    const form = path[0] as HTMLFormElement
+    if (form.localName !== 'form') return
+    const submitter = (event as SubmitEvent).submitter as HTMLButtonElement | HTMLInputElement | null
+    const method = submitter?.hasAttribute('formmethod') ? submitter.formMethod : form.method
+    if (method !== 'dialog') return
+    event.preventDefault()
+    this.#requestClose(submitter?.value)
+  }
+
+  /** Dispatch the cancelable `statechange` for a requested transition. Returns
+   *  false if a handler vetoed it. */
+  #announce(next: DialogState): boolean {
+    return this.dispatchEvent(
+      new this.view.CustomEvent('statechange', {
+        cancelable: true,
+        detail: { next, prev: this.#current },
+      }),
+    )
+  }
+
+  /** Reflect a controlled `state` onto the native dialog (idempotent). No
+   *  `statechange` — this is the consumer's own command, not a user gesture. */
+  #reflect(state: DialogState) {
+    if (state === 'open') this.#open()
+    else this.#close()
+  }
+
+  /** Raw open: show the modal dialog. Records the open intent (survives a
+   *  disconnect). Guarded against a not-connected / already-open native element
+   *  (both throw / no-op). */
+  #open() {
+    this.#wantOpen = true
+    // showModal() fires neither `close` nor `cancel`, so no suppression is needed.
+    if (this.dialog.open || !this.isConnected) return
+    this.dialog.showModal()
+    // showModal() lands initial focus on the first focusable descendant (the ✕
+    // or a footer button — possibly destructive). Override to focus the dialog
+    // CONTAINER instead, so the user tabs to reach the first control and a
+    // screen reader announces the dialog + its name on open (WAI-ARIA's safe
+    // default). Custom-element descendants need an explicit focus call: native
+    // dialog autofocus does not enter their shadow controls consistently.
+    const autofocus = Array.from(this.querySelectorAll<HTMLElement>('[autofocus]'))
+      .find(node => node.closest('a-dialog') === this)
+    if (autofocus) autofocus.focus({ preventScroll: true })
+    else this.dialog.focus()
+  }
+
+  /** Raw close. Records the closed intent and counts the pending `close` event as
+   *  ours so the listener doesn't reconcile it. (The disconnect teardown closes
+   *  the native dialog directly, NOT through here, to preserve `#wantOpen`.) */
+  #close() {
+    this.#pressedBackdrop = false
+    this.#wantOpen = false
+    const returnValue = this.#pendingReturnValue
+    this.#pendingReturnValue = undefined
+    if (!this.dialog.open) return
+    this.#programmaticCloses++
+    this.dialog.close(returnValue)
+  }
+
+  #syncRegions(header = this.headerSlot.assignedNodes().length > 0) {
+    // Firefox can leave :has([slot=...]) styles stale after slot reassignment.
+    // Native states follow assigned nodes without rewriting attributes or parts.
+    for (const [state, present] of [
+      ['has-header', header],
+      ['has-footer', this.footerSlot.assignedNodes().length > 0],
+    ] as const) {
+      if (present) this.#internals.states.add(state)
+      else this.#internals.states.delete(state)
+    }
+  }
+
+  #syncHeader() {
+    // A detached slotchange must not restart observation after teardown.
+    if (!this.isConnected) return
+    const nodes = this.headerSlot.assignedNodes()
+    this.#syncRegions(nodes.length > 0)
+    this.#syncAccessibleName(nodes)
+    this.#headerObserver?.disconnect()
+    this.#headerObserver = undefined
+    if (!nodes.length) return
+    // Renderers edit text within an existing assigned node without slotchange.
+    // Read only the header; write its name only to the owned native dialog.
+    this.#headerObserver = new this.view.MutationObserver(() => this.#syncAccessibleName(nodes))
+    for (const node of nodes) {
+      this.#headerObserver.observe(node, { childList: true, characterData: true, subtree: true })
+    }
+  }
+
+  /** Keep the header-derived name on the owned native dialog. */
+  #syncAccessibleName(nodes: Node[]) {
+    const text = nodes
+      .map((n) => n.textContent ?? '')
+      .join(' ')
+      .trim()
+    if (text) this.dialog.setAttribute('aria-label', text)
+    else this.dialog.removeAttribute('aria-label')
+  }
+
+  // --- `name`-trigger convenience (uncontrolled only) ---
+
+  #syncTriggerListener() {
+    const wanted = this.isConnected && !this.#controlled && !!this.getAttribute('name')
+    if (wanted && !this.#triggerListener) this.#wireTriggerListener()
+    else if (!wanted && this.#triggerListener) this.#teardownTriggerListener()
+  }
+
+  #wireTriggerListener() {
+    this.#triggerListener = (e: Event) => {
+      const name = this.getAttribute('name')
+      if (!name) return
+      const t = e.target
+      if (!t || (t as Node).nodeType !== 1) return
+      const target = t as Element
+      if (target.closest(`[data-dialog-open="${this.view.CSS.escape(name)}"]`)) this.requestOpen()
+      else if (target.closest(`[data-dialog-close="${this.view.CSS.escape(name)}"]`)) this.requestClose()
+    }
+    // Adoption can change ownerDocument before disconnect cleanup runs.
+    this.#triggerDocument = this.doc
+    this.#triggerDocument.addEventListener('click', this.#triggerListener)
+  }
+
+  #teardownTriggerListener() {
+    if (this.#triggerListener) {
+      this.#triggerDocument?.removeEventListener('click', this.#triggerListener)
+      this.#triggerDocument = undefined
+      this.#triggerListener = undefined
+    }
+  }
+}
+
+/** @see [Component documentation](../../docs/components/dialog.md) */
+export function register_a_dialog() {
+  if (typeof customElements === 'undefined') return
+  if (!customElements.get('a-dialog')) {
+    customElements.define('a-dialog', ADialogElement)
+  }
+}

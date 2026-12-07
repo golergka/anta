@@ -1,7 +1,10 @@
-import { nativeStateChange, lengthStyle, roundStyle, roundAttr } from '../anta_helpers'
+/** Menu.tsx defines Anta components and their public types. */
+
+import { customEventHandler, nativeStateChange, lengthStyle, roundStyle, roundAttr } from '../anta_helpers'
 import { useNativeEventProps } from '../native-event-props'
 import type { BaseProps } from '../general_types'
 
+/** @see [Component documentation](../../docs/components/menu.md) */
 export interface MenuProps extends BaseProps {
   /** Preferred placement relative to the trigger. `bottom` / `top` place the menu
    *  below / above; `right` / `left` place it beside (like a submenu flyout). The
@@ -65,6 +68,8 @@ export interface MenuProps extends BaseProps {
     event: CustomEvent,
     detail: { next: boolean; prev: boolean },
   ) => void
+  /** Receives the nonempty `data-menu-close` value before Menu requests dismissal. */
+  onCloseAction?: (value: string) => void
   /** Combobox-mode cursor report (raw element event). Fires when the active
    *  option changes as arrow keys move the cursor while focus stays in a
    *  `[data-menu-search]` filter field; `detail.id` is an authored option `id`,
@@ -112,6 +117,16 @@ type StateChangeEvent =
  *   <MenuItem tone="critical" label="Delete" onSelect={onDelete} />
  * </Menu>
  * ```
+ *
+ * @example Commit changes from a menu action
+ * ```tsx
+ * <Button>Filters</Button>
+ * <Menu onCloseAction={action => { if (action === 'apply') applyFilters() }}>
+ *   <Button data-menu-close="apply">Apply</Button>
+ *   <Button data-menu-close="">Cancel</Button>
+ * </Menu>
+ * ```
+ * @see [Component documentation](../../docs/components/menu.md)
  */
 export const Menu = ({
   placement,
@@ -123,6 +138,7 @@ export const Menu = ({
   inset,
   open,
   onStateChange,
+  onCloseAction,
   onactivedescendant,
   round,
   stopPropagation,
@@ -142,6 +158,9 @@ export const Menu = ({
           })
         }
       : undefined,
+    onmenucloseaction: customEventHandler<{ value: string }>(
+      onCloseAction && ((_event, { value }) => onCloseAction(value)),
+    ),
     onactivedescendant,
   })
   return (

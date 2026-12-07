@@ -14,6 +14,11 @@ This pnpm workspace contains six publishable packages and one private site:
 
 ## Task routing
 
+The standalone `anta-benchmark` project owns benchmark samples, runs, and
+library experiments measured by the benchmark. Use that Codex project for
+benchmark chats, even when their worktree contains Anta source. Use subagents
+for subtasks and reserve separate chats for explicit user requests.
+
 Read the closest guidance before changing a scoped area:
 
 - `src/AGENTS.md` — Anta component architecture, web-component and JSX-wrapper conventions, CSS rules, and component additions.

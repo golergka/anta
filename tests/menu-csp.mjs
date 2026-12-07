@@ -20,8 +20,8 @@ const compat = consumer ? 'preact/compat' : requireSite.resolve('preact/compat')
 const jsxAlias = consumer ? {} : { '@antadesign/anta/jsx-runtime': resolve(source, 'jsx-runtime') }
 const policy = "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'none'; img-src 'self' data:; object-src 'none'"
 const assets = new Map(), browsers = new Map(), renderers = new Map()
-const entries = ['menu', 'menu-item', 'menu-group', 'menu-separator', 'input', 'input-time', 'button', 'icon', 'tooltip', 'copy', 'calendar', 'select', 'select-faceted', 'input-date', 'breadcrumbs']
-const imports = `import React from 'react'; import { Menu, MenuItem, MenuItemCopy, Button, Input, InputDate, InputAutocomplete, Select, SelectFaceted, Breadcrumbs, configure } from '${consumer ? base : `${base}/index`}';`
+const entries = ['menu', 'menu-item', 'menu-group', 'menu-separator', 'input', 'input-time', 'button', 'icon', 'tooltip', 'copy', 'calendar', 'select', 'select-faceted', 'input-date', 'breadcrumbs', 'dialog', 'card']
+const imports = `import React from 'react'; import { Menu, MenuItem, MenuItemCopy, Button, Input, InputDate, InputAutocomplete, Select, SelectFaceted, Breadcrumbs, Card, configure } from '${consumer ? base : `${base}/index`}';`
 const factory = `const h=React.createElement; const app=(props={})=>h(React.Fragment,null,h(Button,{id:'trigger',label:'Actions'}),h(Menu,{id:'menu','aria-label':'Actions menu',...props},h(MenuItem,{id:'alpha',label:'Alpha',onSelect:()=>window.reports.push(['select'])}),h(MenuItem,{id:'disabled',label:'Disabled',disabled:true}),h(MenuItem,{id:'beta',label:'Beta'})));`
 let server, origin
 async function compile(options) {
@@ -49,6 +49,43 @@ before(async()=>{
       window.hydrateMenu=()=>{configure(React.createElement,React.Fragment,React,{hydratingEvents:true});${react?"root=hydrateRoot(document.querySelector('#mount'),app({open:false,...handlers('first')}),{onRecoverableError:e=>recoverableErrors.push(e.message)})":"hydrate(app({open:false,...handlers('first')}),document.querySelector('#mount'))"}};
       window.renderMenu=(props={},version='second')=>commit(app({...handlers(version),...props}));
       window.noHandlers=()=>commit(app({}));window.unmountMenu=()=>commit(null);
+      window.renderCloseActions=()=>{
+        configure(React.createElement,React.Fragment,React);
+        commit(h('div',{onClick:()=>reports.push(['ancestor'])},
+          h(Button,{id:'trigger',label:'Actions'}),
+          h(Menu,{
+            id:'menu',
+            onCloseAction:value=>reports.push(['action',value,document.querySelector('#menu').isOpen]),
+            onStateChange:(_event,detail)=>{if(!detail.next)reports.push(['close'])},
+          },h('div',{'data-menu-open':''},
+            h(Button,{label:'Apply','data-menu-close':'apply'}),
+            h(Button,{label:'Cancel','data-menu-close':''}),
+          )),
+        ));
+      };
+      window.renderRuntimeCard=(contain, href, cancel)=>{
+        configure(React.createElement, React.Fragment, React);
+        commit(h(Card,{header:'File',onClick:()=>reports.push(['card'])},
+          h('button',{id:'trigger',onClick:e=>e.stopPropagation()},'Actions'),
+          h(Menu,{id:'menu',stopPropagation:contain},
+            h(MenuItem,{id:'alpha',href,label:'Topic',onSelect:e=>{
+              if(cancel)e.preventDefault();
+              reports.push(['topic',e.shiftKey]);
+            }}))));
+      };
+      function ReplacingTrigger({replace}) {
+        const [label, setLabel] = React.useState('Actions');
+        return h(React.Fragment, null,
+          h('button', {id:'trigger',key:label,'data-replacing':String(replace)}, label),
+          h(Menu,{id:'menu'},h(MenuItem,{id:'alpha',label:'Rename',onSelect:()=>{
+            if (replace) setLabel('Rename options');
+          }})));
+      }
+      window.renderReplacingTrigger=replace=>{
+        configure(React.createElement, React.Fragment, React);
+        commit(h(ReplacingTrigger,{replace,key:String(replace)}));
+      };
+
       const EmptyTrigger=props=>h(Button,{...props,label:'Assign'});
       const SelectedTrigger=props=>h(Button,{...props,label:'Alice'});
       window.renderTriggerDemo=(kind,compact=true)=>{
@@ -90,7 +127,7 @@ before(async()=>{
     .scroll-padding::part(scroll) { scroll-padding-block: 12px 20px; }
     .scroll-percent::part(scroll) { scroll-padding-block: 5% 10%; }
   `)
-  assets.set('/fixture.css',`body{margin:0;font:14px/20px system-ui}#mount{position:absolute;left:100px;top:150px}#trigger{width:160px}#outside{position:fixed;left:4px;top:4px}a-menu-item{min-height:28px}.clip{overflow:hidden;contain:paint;height:40px;width:200px}.override::part(menu){background:rgb(20,40,60);border-radius:12px;min-width:210px}.override::part(scroll){padding:8px}.override::part(header){color:rgb(60,80,100)}.tall{height:900px}iframe{width:600px;height:400px;border:0}dialog{margin:80px;padding:20px}.outside-tooltip{position:fixed;left:500px;top:80px}`)
+  assets.set('/fixture.css',`body{margin:0;font:14px/20px system-ui}#mount{position:absolute;left:100px;top:150px}#mount:has(a-card){width:360px}#trigger{width:160px}#outside{position:fixed;left:4px;top:4px}a-menu-item{min-height:28px}.clip{overflow:hidden;contain:paint;height:40px;width:200px}.override::part(menu){background:rgb(20,40,60);border-radius:12px;min-width:210px}.override::part(scroll){padding:8px}.override::part(header){color:rgb(60,80,100)}.tall{height:900px}iframe{width:600px;height:400px;border:0}dialog{margin:80px;padding:20px}.outside-tooltip{position:fixed;left:500px;top:80px}`)
   if(!consumer&&process.env.ANTA_MENU_COMPARE_ORIGINAL==='1'){
     const original=new Map(['a-menu.ts','a-menu.css'].map(name=>[name,execFileSync('git',['show',`aeea7c08:src/elements/${name}`],{encoding:'utf8'})]))
     save(await compile({stdin:{contents:`import '${base}/tokens.css';import '${base}/reset.css';${entries.map(e=>`import '${base}/elements/a-${e}';`).join('\n')}`,resolveDir},outfile:'original.js',format:'esm',alias:{react:compat},plugins:[{name:'original-menu',setup(build){build.onLoad({filter:/[/\\]a-menu\.(ts|css)$/},args=>{const name=args.path.split(/[\\/]/).pop();return {contents:original.get(name),loader:name.endsWith('.css')?'css':'ts'}})}}]}),'original')
@@ -149,6 +186,130 @@ for(const engine of engines)for(const mode of ['granular','bundle']){
       }))
     assert.deepEqual(typography, Array.from({ length: 5 }, () => ['14px', '20px']))
   })
+
+  test.fast(`${name}: a newer modal owns Tab and Escape while a background menu is open`, async t => {
+    const page = await pageFor(t, engine, mode)
+    await mount(page, raw('', '<div slot="header"><button id="edit" data-dialog-open="editor">Edit</button></div>' + row('alpha')) +
+      '<a-dialog id="editor" name="editor"><input id="title" aria-label="Title"></a-dialog>')
+    await register(page, mode)
+    await page.locator('#trigger').press('Enter')
+    await shown(page)
+    await page.locator('#edit').press('Enter')
+    await page.waitForFunction(() => document.querySelector('#editor').open)
+    await page.keyboard.press('Tab')
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'title')
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(() => !document.querySelector('#editor').open)
+    await shown(page)
+    await page.keyboard.press('Escape')
+    await shown(page, false)
+  })
+
+  test.fast(`${name}: an embedded Button owns Space and a pointer click`, async t => {
+    const page = await pageFor(t, engine, mode)
+    await mount(page, raw('', '<a-menu-item id="alpha" tabindex="0">Preferences <a-button id="action" tabindex="0">Edit</a-button></a-menu-item>'))
+    await register(page, mode)
+    await page.evaluate(() => {
+      document.querySelector('#alpha').addEventListener('menuselect', () => reports.push('select'))
+      document.querySelector('#action').addEventListener('click', () => reports.push('click'))
+    })
+    await page.locator('#trigger').press('Enter')
+    await shown(page)
+    await page.keyboard.press('Tab')
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'action')
+    await page.keyboard.press('Space')
+    await page.locator('#action').click()
+    await shown(page)
+    assert.deepEqual(await page.evaluate(() => reports), ['click', 'click'])
+  })
+
+  test.fast(`${name}: a rejected root close preserves the submenu and Escape returns focus to its parent`, async t => {
+    const page = await pageFor(t, engine, mode)
+    await mount(page, raw('', `<a-menu-item id="parent" submenu tabindex="-1">More<a-menu id="child" nohover>${row('leaf')}</a-menu></a-menu-item>`))
+    await register(page, mode)
+    await page.evaluate(() => {
+      const root = document.querySelector('#menu')
+      root.addEventListener('statechange', event => {
+        if (event.detail.next === 'closed') event.preventDefault()
+      })
+      document.querySelector('#child').addEventListener('statechange', event => reports.push(event.detail.next))
+    })
+    await page.locator('#trigger').press('Enter')
+    await shown(page)
+    await page.keyboard.press('ArrowRight')
+    await shown(page, true, '#child')
+    await page.locator('#outside').click()
+    assert.equal(await page.locator('#child').evaluate(el => el.isOpen), true)
+    assert.deepEqual(await page.evaluate(() => reports), ['open'])
+    await page.locator('#leaf').focus()
+    await page.keyboard.press('Escape')
+    await shown(page, false, '#child')
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'parent')
+    await shown(page)
+  })
+
+  test.fast(`${name}: a menu inside a slotted shadow host keeps its outer menu open`, async t => {
+    const page = await pageFor(t, engine, mode)
+    await mount(page, raw('', row('alpha') + '<div id="host"></div>'))
+    await page.locator('#host').evaluate((host, content) => {
+      host.attachShadow({ mode: 'open' }).innerHTML = content
+    }, '<button id="choices">Choices</button><a-menu id="inner">' + row('innerItem') + row('secondItem') + '</a-menu>')
+    await register(page, mode)
+    await page.locator('#trigger').press('Enter')
+    await shown(page)
+    await page.waitForFunction(() => document.querySelector('#host').shadowRoot.querySelector('#inner').listening)
+    await page.locator('#choices').press('Enter')
+    await page.waitForFunction(() => document.querySelector('#host').shadowRoot.querySelector('#inner').isOpen)
+    await shown(page)
+    await page.keyboard.press('ArrowDown')
+    assert.equal(await page.locator('#host').evaluate(host => host.shadowRoot.activeElement?.id), 'secondItem')
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(() => !document.querySelector('#host').shadowRoot.querySelector('#inner').isOpen)
+    await shown(page)
+  })
+
+  for (const framework of ['React', 'Preact']) {
+    test.fast(`${name} ${framework}: a linked MenuItem invokes its callback and preserves navigation inside Card`, async t => {
+      const page = await pageFor(t, engine, mode)
+      await register(page, mode)
+      await page.evaluate(framework => import(`/${framework}.js`), framework)
+      for (const [contain, href, cancel] of [[false, undefined, false], [false, '#one', false], [true, '#two', false], [true, '#three', true]]) {
+        await page.evaluate(([contain, href, cancel]) => {
+          window.reports = []
+          renderRuntimeCard(contain, href, cancel)
+        }, [contain, href, cancel])
+        await page.waitForFunction(href => (document.querySelector('#alpha')?.getAttribute('href') ?? null) === (href ?? null) &&
+          document.querySelector('#alpha')?.textContent === 'Topic' && document.querySelector('#menu')?.listening, href)
+        await settled(page)
+        await page.locator('#trigger').press('Enter')
+        await shown(page)
+        await page.locator('#alpha').click({ modifiers: href ? [] : ['Shift'] })
+        await shown(page, false)
+        assert.deepEqual(await page.evaluate(() => reports), [['topic', !href]])
+        if (href && !cancel) assert.equal(await page.evaluate(() => location.hash), href)
+        if (cancel) assert.equal(await page.evaluate(() => location.hash), '#two')
+      }
+    })
+
+    test.fast(`${name} ${framework}: selection returns focus to the stable or replaced trigger`, async t => {
+      const page = await pageFor(t, engine, mode)
+      await register(page, mode)
+      await page.evaluate(framework => import(`/${framework}.js`), framework)
+      for (const replace of [false, true]) {
+        await page.evaluate(replace => renderReplacingTrigger(replace), replace)
+        await page.waitForFunction(replace => document.querySelector('#trigger')?.dataset.replacing === String(replace) &&
+          document.querySelector('#menu')?.listening, replace)
+        await settled(page)
+        await page.locator('#trigger').press('Enter')
+        await shown(page)
+        await page.keyboard.press('Enter')
+        await shown(page, false)
+        await settled(page)
+        await page.waitForFunction(label => document.activeElement?.id === 'trigger' &&
+          document.activeElement.textContent === label, replace ? 'Rename options' : 'Actions')
+      }
+    })
+  }
   test.fast(`${name}: external defaults preserve raw ownership, selection, dismissal, and focus`,async t=>{
     const page=await pageFor(t,engine,mode);await mount(page);assert.equal(await page.locator('#menu').isVisible(),false);await register(page,mode)
     const before=await page.locator('#mount').innerHTML();await page.evaluate(()=>{window.mutations=[];new MutationObserver(rs=>mutations.push(...rs.map(r=>r.type))).observe(document.querySelector('#mount'),{attributes:true,subtree:true,childList:true,characterData:true});menu.addEventListener('statechange',e=>reports.push(e.detail.next));alpha.addEventListener('menuselect',()=>reports.push('select'))})
@@ -282,7 +443,7 @@ for(const engine of engines)for(const mode of ['granular','bundle']){
     await page.waitForFunction(()=>menu.listening&&document.querySelector('#trigger').shadowRoot.querySelector('input').ariaActiveDescendantElement===document.querySelector('#alpha'));await settled(page)
     assert.equal(await page.evaluate(()=>originalField.shadowRoot.querySelector('input').ariaActiveDescendantElement),null)
     assert.equal(await page.locator('#menu').evaluate(el=>el.isOpen),true);assert.ok(Math.abs((await metrics(page)).x-240)<=1)
-    await page.locator('#trigger').evaluate(el=>el.focus());await page.keyboard.press('ArrowDown');assert.equal(await page.locator('#beta').evaluate(el=>el.active),true)
+    await page.locator('#trigger input').press('ArrowDown');await page.waitForFunction(()=>document.querySelector('#beta').active)
     await page.locator('#trigger').evaluate(el=>el.remove());await settled(page);await page.locator('#menu').evaluate(el=>el.insertAdjacentHTML('beforebegin','<button id="trigger">New trigger</button>'));await page.waitForFunction(()=>menu.listening);await settled(page)
     assert.equal(await page.locator('#beta').evaluate(el=>el.active),false);assert.equal(await page.locator('#menu').evaluate(el=>el.isOpen),true)
   })
@@ -402,6 +563,35 @@ for(const engine of engines)for(const mode of ['granular','bundle']){
     const page=await pageFor(t,engine,mode);await mount(page);await register(page,mode);await page.evaluate(()=>{window.listeners=new Set();const add=document.addEventListener.bind(document),remove=document.removeEventListener.bind(document);document.addEventListener=(type,fn,opts)=>{if(['pointerdown','pointermove','pointerleave','keydown','keyup','contextmenu'].includes(type))listeners.add(fn);return add(type,fn,opts)};document.removeEventListener=(type,fn,opts)=>{listeners.delete(fn);return remove(type,fn,opts)}});await page.locator('#trigger').click();await shown(page)
     await page.evaluate(()=>{window.saved=document.querySelector('#mount').firstElementChild;window.savedMenu=menu;menu.remove();saved.remove()});await settled(page);assert.equal(await page.evaluate(()=>framesPending.size),0);assert.equal(await page.evaluate(()=>listeners.size),0)
     await page.evaluate(()=>{document.querySelector('#mount').append(saved,savedMenu)});await page.waitForFunction(()=>savedMenu.listening);await page.locator('#trigger').click();await shown(page);await page.setViewportSize({width:810,height:610});await shown(page,false)
+  })
+  for (const framework of ['React', 'Preact']) test.fast(`${name}: ${framework} named close actions run before dismissal and contain clicks`, async t => {
+    const page = await pageFor(t, engine, mode)
+    await register(page, mode)
+    await page.evaluate(framework => import(`/${framework}.js`), framework)
+    await page.evaluate(() => renderCloseActions())
+    await page.waitForFunction(() => document.querySelector('#menu')?.listening)
+
+    const trigger = page.getByRole('button', { name: 'Actions', exact: true })
+    const apply = page.getByRole('button', { name: 'Apply', exact: true })
+    const cancel = page.getByRole('button', { name: 'Cancel', exact: true })
+    const openMenu = async () => {
+      await trigger.click()
+      await shown(page)
+      await page.evaluate(() => { reports.length = 0 })
+    }
+
+    for (const activation of ['click', 'Enter', 'Space']) {
+      await openMenu()
+      if (activation === 'click') await apply.click()
+      else await apply.press(activation)
+      await shown(page, false)
+      assert.deepEqual(await page.evaluate(() => reports), [['action', 'apply', true], ['close']])
+    }
+
+    await openMenu()
+    await cancel.click()
+    await shown(page, false)
+    assert.deepEqual(await page.evaluate(() => reports), [['close']])
   })
   for(const framework of ['React','Preact'])test(`${name}: ${framework} Menu compositions retain their popup contracts`,async t=>{
     const page=await pageFor(t,engine,mode);await register(page,mode);await page.evaluate(f=>import(`/${f}.js`),framework)

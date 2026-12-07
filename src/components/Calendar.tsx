@@ -1,3 +1,5 @@
+/** Calendar.tsx defines Anta components and their public types. */
+
 import cn from "clsx"
 import { useNativeEventProps } from "../native-event-props"
 import { Temporal } from "temporal-polyfill"
@@ -15,17 +17,21 @@ type StateDetail = { next: string | null; prev: string | null; reason: StateReas
 type StateChangeEvent = CustomEvent<StateDetail>
 
 /** Snapshot passed as the 2nd argument to `onValueChange` — the new ISO date plus
- *  the field name (mirrors `Input` / `RadioGroup`). */
+ *  the field name (mirrors `Input` / `RadioGroup`).
+ * @see [Component documentation](../../docs/components/input-date.md)
+ */
 export interface CalendarChangeAttrs {
   value: string | null
   name?: string
 }
 
-/** Public props for `<Calendar>` — the single-date month grid. */
+/** Public props for `<Calendar>` — the single-date month grid.
+ * @see [Component documentation](../../docs/components/input-date.md)
+ */
 export interface CalendarProps extends Omit<BaseProps, "children" | "onChange"> {
   /** Controlled selected date — ISO `YYYY-MM-DD`. When provided, the application
    *  controls selection: the grid follows this prop and a pick only *requests* a change via
-   *  `onStateChange`. Use `null` for a controlled empty selection or leave
+   *  `onValueRequest`. Use `null` for a controlled empty selection or leave
    *  undefined for uncontrolled. An empty string also clears selection. */
   value?: string | null
   /** Initial selected date for the uncontrolled case (ISO `YYYY-MM-DD`), or
@@ -63,6 +69,9 @@ export interface CalendarProps extends Omit<BaseProps, "children" | "onChange"> 
    *  (uncontrolled), or in controlled mode answer by updating `value`. `'reset'` /
    *  `'restore'` are not cancelable. */
   onStateChange?: (event: StateChangeEvent, detail: StateDetail) => void
+  /** Reports the ISO date requested by the user. Pass a state setter when
+   * controlling `value`. Use `onStateChange` to handle form resets. */
+  onValueRequest?: (value: string) => void
   /** Fired *after* the selection changes (post-apply). Not cancelable; for a
    *  controlled calendar it fires once you've updated `value`. */
   onChange?: (event: Event) => void
@@ -86,7 +95,7 @@ export interface CalendarProps extends Omit<BaseProps, "children" | "onChange"> 
  * is a sibling rendered *outside* the grid, so it can be extended (month/year
  * pickers) independently.
  *
- * Controlled (`value` + `onStateChange`) or uncontrolled (`defaultValue`).
+ * Controlled (`value` + `onValueRequest`) or uncontrolled (`defaultValue`).
  * Requires `@antadesign/anta/elements` (client-side only).
  *
  * @remarks Not SSR-safe. It reads the current date (`Temporal.Now`) and locale
@@ -94,6 +103,7 @@ export interface CalendarProps extends Omit<BaseProps, "children" | "onChange"> 
  * disagree on the highlighted "today" and on localized labels, causing a
  * hydration mismatch. Render it client-side only (Astro `client:only`, or a
  * dynamic import inside `useEffect`).
+ * @see [Component documentation](../../docs/components/input-date.md)
  */
 export const Calendar = ({
   value,
@@ -107,6 +117,7 @@ export const Calendar = ({
   disabled,
   focusSignal,
   onStateChange,
+  onValueRequest,
   onChange,
   onValueChange,
   className,
@@ -256,6 +267,8 @@ export const Calendar = ({
     const { event, detail } = nativeStateChange<StateDetail>(raw)
     if (!detail) return
     onStateChange?.(event, detail)
+    if (detail.reason === "user" && !event.defaultPrevented && detail.next !== null)
+      onValueRequest?.(detail.next)
     if (detail.reason === "user" && (controlled || event.defaultPrevented)) return
     const next = parseISODate(detail.next)
     if (!controlled) setInternalSelected(next)

@@ -229,6 +229,65 @@ test.fast('Expander SSR owns named regions and summary level without structural 
 
 for (const engine of engines) {
   for (const mode of ['granular', 'bundle']) {
+    test.fast(`${engine.name()} ${mode}: authored names reach the summary and follow live references`, async t => {
+      const page = await pageFor(t, engine, mode)
+      await register(page, mode)
+      await mount(page,
+        '<a-expander-title><span>Payments and plans</span> How billing works</a-expander-title>' +
+        '<a-expander-details>Billing answer</a-expander-details>',
+        { 'aria-label': 'How billing works' })
+      const expander = page.locator('a-expander')
+      const summary = button(page, 'a-expander')
+      const named = name => page.getByRole('button', { name, exact: true })
+      const assertReferenceName = async parts => {
+        await frames(page)
+        assert.deepEqual(await summary.evaluate(el => el.ariaLabelledByElements.map(label => label.textContent)), parts)
+        // Playwright role locators can prefer the aria-label attribute to element references.
+        if (engine !== chromium) return
+        const session = await page.context().newCDPSession(page)
+        try {
+          const tree = await session.send('Accessibility.getFullAXTree')
+          assert.ok(tree.nodes.some(node => !node.ignored && node.role?.value === 'button' && node.name?.value === parts.join(' ')))
+        } finally {
+          await session.detach()
+        }
+      }
+      await named('How billing works').click()
+      assert.equal(await summary.getAttribute('aria-expanded'), 'true')
+      assert.equal(await expander.getAttribute('aria-label'), 'How billing works')
+      assert.match(await page.locator('a-expander-title').textContent(), /Payments and plans/)
+
+      await expander.evaluate(el => el.setAttribute('aria-labelledby', 'question topic'))
+      await named('How billing works').waitFor()
+      await page.locator('#following').evaluate(el => el.insertAdjacentHTML('beforebegin',
+        '<span id="question">Billing details</span><span id="topic">FAQ</span>'))
+      await assertReferenceName(['Billing details', 'FAQ'])
+      await summary.press('Space')
+      assert.equal(await summary.getAttribute('aria-expanded'), 'false')
+      assert.equal(await expander.getAttribute('aria-labelledby'), 'question topic')
+
+      await page.locator('#question').evaluate(el => { el.textContent = 'Billing and invoices' })
+      await assertReferenceName(['Billing and invoices', 'FAQ'])
+      await page.locator('#topic').evaluate(el => { el.id = 'other-topic' })
+      await assertReferenceName(['Billing and invoices'])
+      await page.locator('#question').evaluate(el => el.remove())
+      await named('How billing works').waitFor()
+
+      await expander.evaluate(el => {
+        const container = el.ownerDocument.createElement('div')
+        el.after(container)
+        const shadow = container.attachShadow({ mode: 'open' })
+        shadow.innerHTML = '<span id="question">Billing help</span>'
+        shadow.append(el)
+      })
+      await assertReferenceName(['Billing help'])
+      await expander.evaluate(el => {
+        el.removeAttribute('aria-labelledby')
+        el.removeAttribute('aria-label')
+      })
+      await named('Payments and plans How billing works').waitFor()
+    })
+
     test.fast(`${engine.name()} ${mode}: content stays clipped until expansion finishes, including interrupted toggles`, async t => {
       const page = await pageFor(t, engine, mode)
       await page.emulateMedia({reducedMotion:'no-preference'})
@@ -450,6 +509,11 @@ for (const engine of engines) {
       await page.evaluate(() => window.renderExpander({...window.expanderProps, open:false}))
       await frames(page)
       assert.equal(await isClosed(page), true)
+      await page.evaluate(() => window.renderExpander({ ...window.expanderProps, 'aria-label': 'Read about the release' }))
+      await page.getByRole('button', { name: 'Read about the release', exact: true }).waitFor()
+      assert.equal(await page.locator('a-expander').getAttribute('aria-label'), 'Read about the release')
+      await page.evaluate(() => window.renderExpander({ ...window.expanderProps, 'aria-label': undefined }))
+      await page.getByRole('button', { name: 'Release details.', exact: true }).waitFor()
     })
   }
   test(`${engine.name()}: pre-upgrade layout covers open, rich, end, outdent and disabled regions`, async t => {

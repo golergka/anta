@@ -7,6 +7,9 @@ content yourself.
 
 Options also accept icons, custom content, `className`, `style`, and `data-*`
 attributes. See [Panels](#panels) for content layout.
+Use [closable tabs](#close-tabs) for views the reader can remove.
+Use [TabList and Tab](#compose-tabs-with-separate-actions) for app-owned
+tab content with separate commands.
 
 ## Priority
 
@@ -116,6 +119,88 @@ instead of `label`, like a [Tag](./tag.md) counter.
 />
 ```
 
+## Close tabs
+
+Set `closeLabel` on each option that needs a named close button. In `onClose`,
+remove the matching option from the array. Keep the option to decline the request.
+
+```tsx
+const [views, setViews] = useState([
+  { value: 'overview', label: 'Overview' },
+  { value: 'sales', label: 'Sales', closeLabel: 'Close Sales' },
+  { value: 'costs', label: 'Costs', closeLabel: 'Close Costs' },
+])
+
+<Tabs
+  label="Open reports"
+  defaultValue="sales"
+  options={views}
+  onClose={value => setViews(current => current.filter(view => view.value !== value))}
+>
+  {views.map(view => (
+    <TabPanel key={view.value} value={view.value}>{view.label} report</TabPanel>
+  ))}
+</Tabs>
+```
+
+Press Tab to reach the close buttons. Press Delete to close a tab that has focus.
+If the focused tab closes, Tabs moves focus to the selected tab or the nearest
+enabled tab. Provide a focus target when all tabs can close.
+
+If you control selection, `onClose(value, nextValue)` supplies the suggested
+active value. It keeps the current selection or picks the next enabled tab.
+If the last enabled tab closes, the suggested value can be `null`.
+
+## Compose tabs with separate actions
+
+Use `TabList` and `Tab` to render custom tab markup from your own records.
+Give each record a unique `value`. Pass the props from `renderTab` to `Tab`
+so `TabList` can manage focus and selection.
+
+Return an independent control from `renderAction`. It sits beside its tab
+and outside the accessible tablist. In this example, Pin leaves the current
+report selected. Arrow keys move among the tabs, and Tab reaches the buttons.
+
+```tsx
+import { useState } from 'react'
+import { Button, Tab, TabList } from '@antadesign/anta'
+
+const reports = [
+  { value: 'activity', name: 'Activity' },
+  { value: 'usage', name: 'Usage' },
+]
+const [active, setActive] = useState('activity')
+const [pinned, setPinned] = useState<string[]>([])
+
+function togglePin(value: string) {
+  setPinned(current => current.includes(value)
+    ? current.filter(item => item !== value)
+    : [...current, value])
+}
+
+<TabList
+  items={reports}
+  value={active}
+  onActivate={setActive}
+  label="Reports"
+  renderTab={(report, props) => <Tab {...props}>{report.name}</Tab>}
+  renderAction={report => (
+    <Button
+      size="small"
+      priority="tertiary"
+      label="Pin"
+      aria-label={`Pin ${report.name}`}
+      aria-pressed={pinned.includes(report.value)}
+      selected={pinned.includes(report.value)}
+      onClick={() => togglePin(report.value)}
+    />
+  )}
+/>
+```
+
+Use `closeLabel` on a record and pass `onClose` to add a built-in close button.
+The callback receives the closed and suggested next values, as it does with `Tabs`.
+
 ## Overflow
 
 When the tabs don't fit, their labels truncate with an ellipsis; the strip never
@@ -172,9 +257,8 @@ Panels are optional. To render the selected content yourself, listen to
 ### Panel layout
 
 `Tabs` renders the strip followed by its panels as siblings, without a wrapper.
-`className`, `id`, `style`, and extra props apply to the strip. Keep the strip
-and its panels under the same parent so they can coordinate selection and
-accessible labels.
+`className`, `id`, `style`, and extra props apply to the strip. Panels use the
+nearest preceding strip under the same parent by default.
 
 The resulting structure is:
 
@@ -188,8 +272,33 @@ The resulting structure is:
 ```
 
 A horizontal strip and its panels stack in normal flow. For a vertical strip
-beside its panels, wrap `Tabs` in a flex row. To place content in a separate
-layout region, control `value` and render that content yourself.
+beside its panels, wrap `Tabs` in a flex row.
+
+To put the strip and panels in separate layout regions, set `id` on `Tabs`.
+Pass the same ID as `tabsId` on each panel. The strip and panels must share
+a document or shadow root. Each panel still uses its tab's `value`.
+
+```tsx
+<div className="settings-layout">
+  <nav>
+    <Tabs
+      id="settings"
+      defaultValue="account"
+      label="Settings"
+      options={[
+        { value: 'account', label: 'Account' },
+        { value: 'security', label: 'Security' },
+      ]}
+    />
+  </nav>
+  <section>
+    <TabPanel tabsId="settings" value="account"><AccountForm /></TabPanel>
+    <TabPanel tabsId="settings" value="security"><SecurityForm /></TabPanel>
+  </section>
+</div>
+```
+
+For raw markup, use the `tabs-id` attribute on `<a-tabpanel>`.
 
 ### Hiding an inactive panel
 
@@ -227,9 +336,6 @@ const [tab, setTab] = useState('summary')
 For expensive panels, track which values have been opened and mount each panel
 on its first visit. Keep it mounted afterward to preserve its state.
 
-The same controlled pattern lets you place the strip and selected content in
-separate layout regions. Render the content according to the current `value`.
-
 ## Controlled vs. uncontrolled
 
 The active tab is identified by one option's **value string**. Tabs marks the
@@ -249,16 +355,15 @@ the active tab after interaction:
 />
 ```
 
-**Controlled.** Pass `value` (an option's `value`) and `onStateChange`.
-`onStateChange` fires before the change applies. Set `value` to the new tab to
-accept it, or leave it unchanged to reject it.
+**Controlled.** Pass `value` with `onActivate` to accept each user choice.
+Use `onStateChange` for a cancelable request before selection applies.
 
 ```tsx
 const [tab, setTab] = useState('overview')
 
 <Tabs
   value={tab}
-  onStateChange={(_event, { next }) => { if (next !== null) setTab(next) }}
+  onActivate={setTab}
   options={[
     { value: 'overview', label: 'Overview' },
     { value: 'activity', label: 'Activity' },
@@ -305,17 +410,21 @@ veto it in `onStateChange` with `event.preventDefault()`.
 
 ## Events
 
-Three callbacks, in firing order:
+Tabs reports activation, selection requests, and applied changes.
 
 | Callback | When | Cancelable | Payload |
 |---|---|---|---|
 | `onStateChange(e, { next, prev })` | **before** a pick applies | ✅ | next / prev value |
 | `onChange(e)` | **after** selection applies | — | native `change` event |
 | `onValueChange(e, { value })` | **after** selection applies | — | `{ value }` |
+| `onActivate(value, { reselected })` | After user activation | — | Chosen value and prior selection state |
 
 Use `onStateChange` to accept or cancel a requested selection. Use `onChange` or
-`onValueChange` to respond after selection changes. `onFocus` and `onBlur`
-report focus entering and leaving the strip.
+`onValueChange` to respond after selection changes. Use `onActivate` to observe
+the user's choice even when the app keeps its current selection.
+Clicking the active tab or pressing Enter or Space on it sets
+`reselected` to `true`. Arrow keys, Home, and End report activation when they
+choose a different value. `onFocus` and `onBlur` report focus entering and leaving the strip.
 
 ```tsx
 <Tabs
@@ -333,18 +442,20 @@ report focus entering and leaving the strip.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `children?` | ReactNode | — | Optional `<TabPanel value="…">` panels, one per tab value. Each is a self-managing `<a-tabpanel>` that shows itself when its `value` is the active tab. Omit them to use `Tabs` as a bare selectable strip. To place panels in a different layout region, or to unmount an inactive panel, drive selection with a controlled `value` and render the content yourself (see the docs). |
+| `children?` | ReactNode | — | Optional `<TabPanel value="…">` panels, one per tab value. Each is a self-managing `<a-tabpanel>` that shows itself when its `value` is the active tab. Omit them to use `Tabs` as a bare selectable strip. To place panels in a different layout region, pass its `tabsId` and this strip's matching `id`. To unmount an inactive panel, use a controlled `value` and render it conditionally. |
 | `defaultValue?` | string | — | Initial active value for the uncontrolled case. After first render `Tabs` owns selection itself. |
 | `disabled?` | boolean | — | Disable the whole strip. |
 | `fill?` | boolean | false | Makes horizontal tabs share the available inline space equally. |
 | `label?` | string | — | Accessible name for the tablist (`aria-label`). |
 | `noslide?` | boolean | — | Disable the sliding indicator. By default the selected-tab indicator animates between tabs (a single rectangle, via CSS anchor positioning); `noslide` paints it per tab so it snaps with no movement. (Browsers without anchor positioning get that per-tab paint automatically — `noslide` is the explicit opt-out.) |
+| `onActivate?` | (value, detail) => void | — | Reports the tab chosen by pointer or keyboard, even when selection has not changed yet. Use `onActivate={setValue}` to accept every choice in a controlled strip. Clicking or pressing Enter or Space on the active tab reports `reselected: true`. Keyboard navigation to another tab reports `reselected: false`. |
 | `onBlur?` | (event) => void | — | Focus left the strip entirely — wired to `focusout`. |
 | `onChange?` | (event) => void | — | Fired *after* the active tab changes — a native `change` event. |
+| `onClose?` | (value, nextValue) => void | — | Handle a close request. Remove `value` from `options` to accept it. In controlled mode, set the active value to `nextValue` if it exists. In uncontrolled mode, Tabs updates selection after removal. |
 | `onFocus?` | (event) => void | — | Focus entered the strip (any tab) — wired to `focusin` (focus lands on a tab, not the tablist). |
 | `onStateChange?` | (event, detail) => void | — | Fired whenever the active tab changes — event-first. `detail` is `{ next, prev }` (values; `null` = none). Cancelable: `event.preventDefault()` vetoes it (uncontrolled), or in controlled mode answer by updating `value`. |
 | `onValueChange?` | (event, attrs) => void | — | Like `onChange`, but with a `{ value }` snapshot as the 2nd argument. |
-| `options?` | TabOption[] | — | The tabs, as a data array (the strip's single source). Each entry is a `TabOption` (`value`, `label` or `children`, `icon`, `iconTrailing`, `tone`, `disabled`, `round`, `className`, `style`). `className` and `style` land on that option's individual `<a-tab>`, not on the strip. |
+| `options?` | TabOption[] | — | The tabs, as a data array (the strip's single source). Each entry is a `TabOption` (`value`, `label` or `children`, `icon`, `iconTrailing`, `tone`, `disabled`, `closeLabel`, `round`, `className`, `style`). `className` and `style` land on that option's individual `<a-tab>`, not on the strip. |
 | `orientation?` | 'horizontal' \| 'vertical' | 'horizontal' | Layout + arrow-key axis. Horizontal ellipsizes labels when tabs overflow (scroll is opt-in via CSS); vertical stacks them. |
 | `priority?` | 'primary' \| 'secondary' \| 'tertiary' | 'primary' | Visual priority. `primary` is the raised pill on a recessed track (the segmented-control look); `secondary` keeps that sizing but drops the track, marking the selected tab with a subtle active background fill; `tertiary` is a bottom-underline indicator under the selected tab (no track, no rest line). `tone` colors `secondary` + `tertiary`; `primary` stays neutral. |
 | `round?` | boolean \| number \| string | — | Fully-round the tabs, the sliding indicator, and the primary track. Applies strip-wide; a single tab's `round` rounds just that tab. A `number` (px) or CSS length string sets that radius on all three. |
@@ -359,6 +470,7 @@ report focus entering and leaving the strip.
 | `value` | string | — | This tab's identity — pairs it with the `<TabPanel value="…">` of the same value, and the value reported by `onStateChange` / `onChange`. Unique per strip. |
 | `children?` | ReactNode | — | Tab content when you need more than a string — used if `label` is omitted. |
 | `className?` | string | — | CSS class on the option's rendered row. |
+| `closeLabel?` | string | — | Accessible name for this tab's close button, such as "Close Sales". The button appears when Tabs has an `onClose` handler. |
 | `disabled?` | boolean | — | Prevent user activation of this tab. A disabled tab can still indicate the current selection. |
 | `icon?` | IconShape | — | Leading icon shape, rendered before the label. |
 | `iconTrailing?` | IconShape | — | Trailing icon shape, rendered after the label. |
@@ -374,6 +486,7 @@ report focus entering and leaving the strip.
 |------|------|---------|-------------|
 | `value` | string | — | Pairs this panel with the tab (`options` entry) of the same `value`. |
 | `hideMode?` | 'display' \| 'visibility' | display | How this panel hides while inactive: `display` (default — removed from layout and the a11y tree) or `visibility` (keeps its layout box, to measure it or avoid reflow). Both stay mounted; to *not render* an inactive panel, render it conditionally off a controlled `value` (see the Tabs docs). |
+| `tabsId?` | string | — | ID of the Tabs strip in the same document or shadow root. An unresolved ID keeps the panel hidden. |
 
 ## Web Component
 
@@ -394,6 +507,13 @@ your change handler updates those attributes for the next visit to the strip. Ad
 Tab sequence.
 
 Add `fill` to make horizontal tabs share the available width equally.
+
+To add close buttons, put the tabs in `<a-tabs-list role="tablist">` inside
+`<a-tabs>`. Put the native buttons next to the list, inside `<a-tabs>`.
+Give each button `type="button"`, an accessible name, and a
+`data-anta-tab-close` attribute that matches the tab's `value`. Listen for
+`tabclose` on `<a-tabs>`. Remove the tab and button to accept the request.
+The event detail contains `value` and `nextValue`.
 
 ```html
 <div>

@@ -1,9 +1,12 @@
-import type { BaseProps } from "../general_types"
+/** Avatar.tsx defines Anta components and their public types. */
+
+import type { AAvatarAttributes, BaseProps } from "../general_types"
 import type { AvatarGenConfig } from "../avatar-core"
 import { lengthStyle, roundStyle, roundAttr, toneStyle } from "../anta_helpers"
 
 // `children` is omitted: the element has no slot, so anything passed would land
 // in its light DOM and never render (mirrors RadioGroup omitting it).
+/** @see [Component documentation](../../docs/components/avatar.md) */
 export interface AvatarProps extends Omit<BaseProps, 'children'> {
   /** Alphanumeric seed that deterministically drives the generated userpic. The
    *  same seed always renders the same avatar. Falls back to `name` when omitted,
@@ -13,6 +16,11 @@ export interface AvatarProps extends Omit<BaseProps, 'children'> {
    *  the first 3 words) and the accessible name, and seeds generation when `seed`
    *  is absent. */
   name?: string
+  /** Show initials from `name` whenever `src` is absent. */
+  initials?: boolean
+  /** Set a named tone or CSS color for the initials and their background.
+   * The color pair follows the light or dark theme. Omit to use the generator's colors. */
+  initialsTone?: AAvatarAttributes['initials-tone']
   /** Image URL. When set, the image is shown instead of a generated userpic,
    *  cropped to fill the container. */
   src?: string
@@ -39,10 +47,10 @@ export interface AvatarProps extends Omit<BaseProps, 'children'> {
  * Renders an `<a-avatar>` web component. Generation runs in `avatar-core`; pass a
  * `generator` config to cap the space to your brand (see the color and dimension
  * options on `AvatarGenConfig`). With no `generator`, a varied figure is drawn;
- * a config whose head and body shapes are both `off` renders initials instead.
+ * `initials` displays the person's initials when there is no photo.
  *
- * Requires `@antadesign/anta/elements` to be imported (client-side only) to
- * register the underlying custom element.
+ * If you import Avatar from the package root, register its element in your
+ * browser entry. Import `@antadesign/anta/elements/a-avatar` for granular setup.
  *
  * @example Generated userpic
  * ```tsx
@@ -57,15 +65,18 @@ export interface AvatarProps extends Omit<BaseProps, 'children'> {
  * <Avatar src="/vlad.jpg" name="Vlad Korobov" badge="success" />
  * ```
  *
- * @example Initials (no figure shape configured)
+ * @example Initials
  * ```tsx
- * <Avatar
- *   name="Vlad Korobov"
- *   generator={{ headRadiusTop: { mode: 'off' }, headRadiusBottom: { mode: 'off' }, bodyBorderRadius: { mode: 'off' } }}
- * />
+ * <Avatar name="Vlad Korobov" initials round size="small" />
  * ```
+ *
+ * @example Tinted initials
+ * ```tsx
+ * <Avatar name="Ada Lovelace" initials initialsTone="rebeccapurple" round size={32} />
+ * ```
+ * @see [Component documentation](../../docs/components/avatar.md)
  */
-export const Avatar = ({ seed, name, src, size, badge, round, generator, className, style, ...rest }: AvatarProps) => {
+export const Avatar = ({ seed, name, initials, initialsTone, src, size, badge, round, generator, className, style, ...rest }: AvatarProps) => {
   const numericSize = typeof size === 'number'
   // A numeric size feeds the pixel value through `--avatar-size` (computed key
   // via the shared helper — a literal `--avatar-size` key trips the excess-
@@ -74,11 +85,14 @@ export const Avatar = ({ seed, name, src, size, badge, round, generator, classNa
   // through the inline tone-source property (shared helper — see anta_helpers).
   const sized = numericSize ? lengthStyle(size, '--avatar-size', style) : style
   const rounded = roundStyle(round, '--avatar-radius', sized)
-  const mergedStyle = toneStyle(badge, '--avatar-badge-tone-source', rounded)
+  const badgeStyle = toneStyle(badge, '--avatar-badge-tone-source', rounded)
+  const mergedStyle = toneStyle(initialsTone, '--avatar-initials-tone-source', badgeStyle)
   return (
     <a-avatar
       seed={seed}
       name={name}
+      initials={initials ? '' : undefined}
+      initials-tone={initialsTone}
       src={src}
       // 'medium' (and unset) is the implicit default — emit no DOM attribute.
       size={!numericSize && size && size !== 'medium' ? size : undefined}

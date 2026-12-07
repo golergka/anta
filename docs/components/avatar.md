@@ -1,5 +1,3 @@
-export const initialsOnly = { headRadiusTop: { mode: 'off' }, headRadiusBottom: { mode: 'off' }, bodyBorderRadius: { mode: 'off' } }
-
 export const brandRange = { bgColor: { mode: 'range', l: [0.5, 0.62], c: [0.09, 0.15], h: [255, 285] }, harmony: true }
 
 export const palette = { bgColor: { mode: 'list', values: ['#6c5ce7', '#00b894', '#e17055', '#0984e3', '#fdcb6e'] }, headRadiusTop: { mode: 'off' }, headRadiusBottom: { mode: 'off' }, bodyBorderRadius: { mode: 'off' } }
@@ -31,20 +29,22 @@ seed, while the head and body hues stay coordinated with the background.
 
 ## Initials
 
-Turn the shape dimensions off in the `generator` and the avatar falls back to
-initials — the first letter of each of the first three words of `name` — over the
-generated background. The background color still varies with the seed.
+When there is no photo, pass `initials` to show the first letter of each of
+the first three words in `name`. When a photo is available, pass its URL to `src`.
+The generator supplies the initials colors by default.
 
 ```tsx
-const initials = {
-  headRadiusTop: { mode: 'off' },
-  headRadiusBottom: { mode: 'off' },
-  bodyBorderRadius: { mode: 'off' },
-}
+<Avatar name="Vlad Korobov" initials />
+<Avatar name="Marie Skłodowska Curie" initials />
+<Avatar name="Madonna" initials />
+```
 
-<Avatar name="Vlad Korobov" generator={initials} />
-<Avatar name="Marie Skłodowska Curie" generator={initials} />
-<Avatar name="Madonna" generator={initials} />
+Pass a named tone or a CSS color to `initialsTone` to tint the initials and
+their background. The color pair follows the light or dark theme.
+
+```tsx
+<Avatar name="Lena Rossi" initials initialsTone="brand" round size={32} />
+<Avatar name="Ada Lovelace" initials initialsTone="rebeccapurple" round size={32} />
 ```
 
 ## Image and badge
@@ -274,6 +274,8 @@ the fallback letters.
 |------|------|---------|-------------|
 | `badge?` | 'neutral' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'critical' \| (string & {}) | — | Corner badge, colored by tone. Pass a named tone or any literal CSS color; the application decides what each tone means (`success` for online, `critical` for busy, `neutral` for offline). Omit for no badge. |
 | `generator?` | AvatarGenConfig | — | Brand generation constraints — each dimension is OFF / ANY / RANGE / LIST. Colors cap OKLCH ranges or pass an explicit palette. Omit for the default varied figure. Define one config for the app and reuse it across avatars. |
+| `initials?` | boolean | — | Show initials from `name` whenever `src` is absent. |
+| `initialsTone?` | 'neutral' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'critical' \| (string & {}) | — | Set a named tone or CSS color for the initials and their background. The color pair follows the light or dark theme. Omit to use the generator's colors. |
 | `name?` | string | — | Person or entity name. Supplies the initials fallback (up to 3 letters from the first 3 words) and the accessible name, and seeds generation when `seed` is absent. |
 | `round?` | boolean \| number \| string | — | Fully-round (circular) frame. Pass a `number` (px) or a CSS length string for a custom radius instead. |
 | `seed?` | string | — | Alphanumeric seed that deterministically drives the generated userpic. The same seed always renders the same avatar. Falls back to `name` when omitted, so a stable user id or name is a good value. |
@@ -289,10 +291,7 @@ generates from plain markup with no JavaScript of your own.
 ```html
 <a-avatar seed="user-42" name="Vlad Korobov"></a-avatar>
 
-<a-avatar
-  name="Vlad Korobov"
-  config='{"headRadiusTop":{"mode":"off"},"headRadiusBottom":{"mode":"off"},"bodyBorderRadius":{"mode":"off"}}'
-></a-avatar>
+<a-avatar name="Vlad Korobov" initials initials-tone="brand" role="img" aria-label="Vlad Korobov"></a-avatar>
 ```
 
 ## Styling
@@ -301,9 +300,11 @@ Reach for the props first: **`size`** sets the dimensions and **`generator`** th
 generated look. Everything else is `--avatar-*` custom properties on the host and
 `::part()` on the shadow content.
 
-Numeric `size`, custom `round`, and literal `badge` colors serialize inline styles
-during server rendering. If your policy uses `style-src-attr 'none'`, omit those
-customization props and set the values through a class and an allowed stylesheet.
+Numeric `size`, custom `round`, and CSS colors for `badge` or `initialsTone`
+produce inline styles during server rendering. If your policy uses
+`style-src-attr 'none'`, set custom sizes and colors through an allowed stylesheet.
+For an initials color in a stylesheet, pass `initialsTone="neutral"` and set
+`--avatar-initials-tone-source` on the avatar.
 See [Content Security Policy](../install-config.md#content-security-policy).
 
 The container is a rounded square by default; `round` makes it a circle and takes

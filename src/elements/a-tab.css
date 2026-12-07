@@ -93,25 +93,31 @@
     }
   }
 
-  a-tabs > a-tab > a-tab-label {
+  a-tabs > a-tab > a-tab-label,
+  a-tabs > :where(a-tabs-list) > a-tab > a-tab-label {
     line-height: inherit;
     padding-bottom: var(--text-compensation-medium);
   }
 
-  a-tabs:not([data-steps]) > a-tab {
+  a-tabs:not([data-steps]) > a-tab,
+  a-tabs:not([data-steps]) > :where(a-tabs-list) > a-tab {
     padding-block: calc((6px - var(--text-compensation-medium)) / 2);
   }
 
-  a-tabs[size="small"]:not([data-steps]) > a-tab {
+  a-tabs[size="small"]:not([data-steps]) > a-tab,
+  a-tabs[size="small"]:not([data-steps]) > :where(a-tabs-list) > a-tab {
     padding-block: calc((6px - var(--text-compensation-small)) / 2);
   }
-  a-tabs[size="small"] > a-tab > a-tab-label {
+  a-tabs[size="small"] > a-tab > a-tab-label,
+  a-tabs[size="small"] > :where(a-tabs-list) > a-tab > a-tab-label {
     padding-bottom: var(--text-compensation-small);
   }
-  a-tabs[size="large"]:not([data-steps]) > a-tab {
+  a-tabs[size="large"]:not([data-steps]) > a-tab,
+  a-tabs[size="large"]:not([data-steps]) > :where(a-tabs-list) > a-tab {
     padding-block: calc((6px - var(--text-compensation-large)) / 2);
   }
-  a-tabs[size="large"] > a-tab > a-tab-label {
+  a-tabs[size="large"] > a-tab > a-tab-label,
+  a-tabs[size="large"] > :where(a-tabs-list) > a-tab > a-tab-label {
     padding-bottom: var(--text-compensation-large);
   }
 

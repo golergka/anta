@@ -1,10 +1,14 @@
+/** TreeSearchBar.tsx defines Anta components and their public types. */
+
 import { isComposingKey } from "../anta_helpers"
 import { Button } from "./Button"
 import { Input } from "./Input"
 
 /** Props for a search field that displays a query, match count, and navigation.
  *  Render it beside a Tree and pass the count and current match index.
- *  Inspector renders this field when `searchable` is set. */
+ *  Inspector renders this field when `searchable` is set.
+ * @see [Component documentation](../../docs/components/tree.md)
+ */
 export interface TreeSearchBarProps {
   /** The text typed. */
   query: string
@@ -39,7 +43,9 @@ function countText(query: string, count: number, index: number | null, partial: 
 
 /** A search field with a match count and previous and next buttons, for a
  *  mouse or touch. Enter steps to the next match, Shift+Enter to the previous
- *  one, and Escape clears the field. */
+ *  one, and Escape clears the field.
+ * @see [Component documentation](../../docs/components/tree.md)
+ */
 export const TreeSearchBar = ({
   query,
   onQueryChange,

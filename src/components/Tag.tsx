@@ -1,15 +1,25 @@
+/** Tag.tsx defines Anta components and their public types. */
+
 import type { BaseProps } from "../general_types"
 import type { IconShape } from '../elements/a-icon.shapes'
 import { neutralToneAttr, toneStyle } from "../anta_helpers"
 import { Icon } from "./Icon"
 
+/** @see [Component documentation](../../docs/components/tag.md) */
 export interface TagProps extends BaseProps {
-  /** Displays a short status or a key before `value`. A label paired with a
-   *  value uses a heavier weight; a label on its own uses the default weight. */
+  /** Displays a complete phrase or a key before `value`. Pass the full text,
+   * including punctuation, for a chip with one label. A removable key-value
+   * tag separates the key and value with a colon. Paired keys use a heavier weight. */
   label?: string
   /** Displays the tag's value, such as a count, version, or duration.
    *  When space is limited, the value truncates before the label. */
   value?: string
+  /** Handle activation of the tag's remove button. Update application state to
+   * remove the tag. */
+  onRemove?: React.MouseEventHandler<HTMLButtonElement>
+  /** Accessible name for the remove button. The default uses the label and
+   * value. Supply this when the tag text comes from children or needs translation. */
+  removeLabel?: string
   /** Selects a semantic color. A CSS color defines a custom tone.
    *  @defaultValue neutral */
   tone?: 'neutral' | 'brand' | 'info' | 'success' | 'warning' | 'critical' | (string & {})
@@ -37,9 +47,9 @@ export interface TagProps extends BaseProps {
  * child elements for several segments separated by dividers. Add `icon` or
  * `iconTrailing` for decorative icons.
  *
- * Tag is presentational. Wrap it in an anchor for navigation or place a
- * named Button inside it for removal. Keep navigation and removal as sibling
- * controls when both actions are needed.
+ * Wrap a display-only Tag in an anchor for navigation. Pass `onRemove` for a
+ * keyboard-focusable remove button. When a chip has both actions, render
+ * navigation and removal as sibling controls.
  *
  * See [Install and configure](https://anta.design/install/) for stylesheet setup.
  *
@@ -49,12 +59,19 @@ export interface TagProps extends BaseProps {
  * <Tag tone="info" icon="clock" label="Build" value="2m 14s" />
  * <Tag size="small" allcaps label="Running" />
  * ```
+ * @example Removable filter
+ * ```tsx
+ * <Tag label="Team" value="Platform" onRemove={clearTeam} />
+ * ```
+ * @see [Component documentation](../../docs/components/tag.md)
  */
 export const Tag = ({
   icon,
   iconTrailing,
   label,
   value,
+  onRemove,
+  removeLabel,
   tone,
   priority,
   size,
@@ -80,7 +97,13 @@ export const Tag = ({
   // screen readers announce something; a consumer's own `aria-label` (via
   // ...rest) wins by spread order.
   const isIconOnly =
-    icon != null && label == null && value == null && children == null && iconTrailing == null
+    icon != null && label == null && value == null && children == null && iconTrailing == null && !onRemove
+  const key = onRemove && label?.trim() && value?.trim() ? label.trimEnd() : undefined
+  const keyWithSeparator = key === undefined ? undefined : formatRemovableKey(key)
+  const tagName = keyWithSeparator === undefined
+    ? [label, value].filter(Boolean).join(': ')
+    : `${keyWithSeparator}${value}`
+  const removalName = removeLabel?.trim() || `Remove ${tagName || 'tag'}`
 
   return (
     <a-tag
@@ -101,11 +124,19 @@ export const Tag = ({
       {icon && <Icon shape={icon} />}
       {label != null &&
         (hasValue
-          ? <a-tag-label>{label}</a-tag-label>
+          ? <a-tag-label>{keyWithSeparator ?? label}</a-tag-label>
           : <a-tag-value>{label}</a-tag-value>)}
       {hasValue && <a-tag-value>{value}</a-tag-value>}
       {children}
       {iconTrailing && <Icon shape={iconTrailing} />}
+      {onRemove && (
+        <button type="button" data-tag-remove="" aria-label={removalName} onClick={onRemove} />
+      )}
     </a-tag>
   )
+}
+
+function formatRemovableKey(key: string) {
+  if (key.endsWith('：')) return key
+  return key.endsWith(':') ? `${key} ` : `${key}: `
 }

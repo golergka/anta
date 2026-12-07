@@ -1,20 +1,18 @@
+/** Project a Tabs panel and its optional strip association into light DOM. */
 import type { BaseProps } from "../general_types"
 
 /**
- * A tab panel inside `<Tabs>`. Renders a self-managing `<a-tabpanel>` — the element
- * finds its `<a-tabs>` (its flat sibling under the same parent — `Tabs` renders the
- * strip and panels with no wrapper), matches by `value`, and shows/hides itself
- * off-DOM. This wrapper is a pure projection: it sets the static ARIA (`role`,
- * `value`) and passes `children` straight through; `Tabs` never reads or toggles it.
+ * The panel becomes visible when its `value` matches the active tab.
  *
- * Use it as a direct child of `<Tabs>`, paired to an `options` entry by `value`.
- * For a strip and panels in different layout regions (no shared parent), or to
- * unmount an inactive panel (the old `mounting="active" | "lazy"`), drive selection
- * with a controlled `value` and render the content yourself — see the Tabs docs.
+ * Use it as a direct child of `<Tabs>` to pair them automatically. If the panel
+ * is in a separate layout region, pass the strip's `id` as `tabsId`.
+ * @see [Component documentation](../../docs/components/tabs.md)
  */
 export interface TabPanelProps extends BaseProps {
   /** Pairs this panel with the tab (`options` entry) of the same `value`. */
   value: string
+  /** ID of the Tabs strip in the same document or shadow root. An unresolved ID keeps the panel hidden. */
+  tabsId?: string
   /** How this panel hides while inactive: `display` (default — removed from layout
    *  and the a11y tree) or `visibility` (keeps its layout box, to measure it or
    *  avoid reflow). Both stay mounted; to *not render* an inactive panel, render it
@@ -23,9 +21,11 @@ export interface TabPanelProps extends BaseProps {
   hideMode?: "display" | "visibility"
 }
 
-export const TabPanel = ({ value, children, hideMode, className, style, ...rest }: TabPanelProps) => (
+/** @see [Component documentation](../../docs/components/tabs.md) */
+export const TabPanel = ({ value, tabsId, children, hideMode, className, style, ...rest }: TabPanelProps) => (
   <a-tabpanel
     value={value}
+    tabs-id={tabsId}
     role="tabpanel"
     // 'display' is the implicit default — only the visibility variant needs the attr.
     hide-mode={hideMode === "visibility" ? "visibility" : undefined}

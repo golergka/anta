@@ -1,3 +1,5 @@
+/** InputAutocomplete.tsx defines Anta components and their public types. */
+
 import { useState, useMemo } from '../jsx-runtime'
 import { isComposingKey, optionPresentationAttrs, useSelectionMirror } from '../anta_helpers'
 import type { BaseProps, DOMEventHandlers } from '../general_types'
@@ -8,6 +10,7 @@ import { Input } from './Input'
 import { Menu } from './Menu'
 import { MenuItem } from './MenuItem'
 
+/** @see [Component documentation](../../docs/components/input-autocomplete.md) */
 export interface InputAutocompleteProps extends Omit<BaseProps, 'children'>, Omit<DOMEventHandlers, 'onSelect'> {
   /** The suggestions: bare strings or `SelectOption`s (`value` / `label` / `hint` /
    *  `icon` / `tone` / `disabled`). A flat list; picking one fills the field. */
@@ -94,6 +97,7 @@ export interface InputAutocompleteProps extends Omit<BaseProps, 'children'>, Omi
  *   onValueChange={setCity}
  * />
  * ```
+ * @see [Component documentation](../../docs/components/input-autocomplete.md)
  */
 export const InputAutocomplete = (props: InputAutocompleteProps) => {
   const {

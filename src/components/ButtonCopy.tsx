@@ -1,3 +1,5 @@
+/** ButtonCopy.tsx defines Anta components and their public types. */
+
 import { Button, type ButtonProps } from './Button'
 import { hasButtonContent } from '../button-content'
 import { useCopyFeedback } from '../anta_helpers'
@@ -12,7 +14,9 @@ import type { IconShape } from '../elements/a-icon.shapes'
  *  submits), and the public `iconTrailing` (the glyph's side is `iconPlacement`'s
  *  job). Plus a required copy target and the placement knob. (Pinning to `never`
  *  keeps the intersection expanding fully in the docs props table, which `Omit`
- *  wouldn't.) */
+ *  wouldn't.)
+ * @see [Component documentation](../../docs/components/button.md)
+ */
 export type ButtonCopyProps = ButtonProps & {
   selected?: never
   href?: never
@@ -61,6 +65,7 @@ export type ButtonCopyProps = ButtonProps & {
  * <ButtonCopy copyNode=".snippet" label="Copy block" priority="tertiary" />
  * <ButtonCopy copyUrl label="Copy link" />                      // copies location.href
  * ```
+ * @see [Component documentation](../../docs/components/button.md)
  */
 export const ButtonCopy = ({
   icon,

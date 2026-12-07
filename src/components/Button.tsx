@@ -1,10 +1,32 @@
+/** Button.tsx defines Anta components and their public types. */
+
 import { hasButtonContent } from "../button-content"
-import type { BaseProps } from "../general_types"
+import type { BaseProps, DOMEventHandlers } from "../general_types"
 import type { IconShape } from '../elements/a-icon.shapes'
 import { neutralToneAttr, toneStyle, roundStyle, roundAttr, wrapLabel } from "../anta_helpers"
 
-/** Always-allowed props, independent of content/submit/priority mode. */
-export type BaseButtonProps = {
+/**
+ * Button runs an action. Pass `href` to render a link with Button styling.
+ *
+ * Use `Link` for inline navigation, including links inside a form. Use
+ * `Tabs` for buttons that switch views or files. Tabs handles arrow-key
+ * navigation and supports independent close actions. Use `Tag` with
+ * `onRemove` to display an applied filter and let people clear it.
+ *
+ * Pass Button to `Card.footer` for a card action. Use `Expander.actions` for
+ * header controls that work independently of the disclosure. Inside Panel,
+ * pass `data-custom-event="paneltoggle"` to toggle viewport maximization.
+ *
+ * @see [Card anatomy](../../docs/components/card.md#anatomy)
+ * @see [Panel usage](../../docs/components/panel.md#usage)
+ * @see [Component documentation](../../docs/components/button.md)
+ */
+export type ButtonProps = BaseButtonProps & PriorityMode & ContentMode & SubmitMode & BaseProps
+
+/** Always-allowed props, independent of content/submit/priority mode.
+ * @see [Component documentation](../../docs/components/button.md)
+ */
+export type BaseButtonProps = DOMEventHandlers & {
   /** Semantic tone, or any literal CSS color (`'#ff1493'`, `'rebeccapurple'`)
    *  for a one-off custom tone. Primary uses the color as-is; secondary,
    *  tertiary, and quaternary take its hue and pin lightness/chroma to the
@@ -34,8 +56,10 @@ export type BaseButtonProps = {
    *  (`border-radius: 999px`, clamped to the element's height). Pass a `number`
    *  (px) or a CSS length string (`'1rem'`) for a custom radius instead. */
   round?: boolean | number | string
-  /** Click handler. */
-  onClick?: (e: any) => void
+  /** Handles activation while the Button is enabled. */
+  onClick?: DOMEventHandlers['onClick']
+  /** Ref to the rendered `<a-button>` or anchor in a browser renderer. */
+  elementRef?: React.Ref<HTMLElement>
   /** Tab order. The button is keyboard-focusable by default (`0`) and
    *  becomes `-1` automatically while `disabled` or `loading` — `<a-button>`
    *  and `<a role="button">` aren't focusable without an explicit tabindex,
@@ -52,7 +76,9 @@ export type BaseButtonProps = {
 /** Content axis — slots render in this order inside the button:
  *  `icon` → `label` → `children` → `iconTrailing`. Pass `icon` alone
  *  for an icon-only button (the CSS detects a lone icon, allowing tooltip
- *  and copy helpers, and gives the host equal padding on both axes). */
+ *  and copy helpers, and gives the host equal padding on both axes).
+ * @see [Component documentation](../../docs/components/button.md)
+ */
 export type ContentMode = {
   /** Label text. Renders between the leading icon and `children`. */
   label?: string
@@ -79,7 +105,9 @@ export type ContentMode = {
  *  neither branch, the intersection fell through to `PriorityMode` and reported a
  *  spurious "`priority` is missing". The anchor props (`href` / `target` / `rel` /
  *  `download` / `ping`) still can't combine with the button props (`type` /
- *  `form`). */
+ *  `form`).
+ * @see [Component documentation](../../docs/components/button.md)
+ */
 export type SubmitMode =
   | {
       /** URL to link to. A definite string renders `<a role="button">`; omit it
@@ -119,7 +147,9 @@ export type SubmitMode =
     } & Pick<React.ButtonHTMLAttributes<HTMLButtonElement>,
       'name' | 'value' | 'formAction' | 'formEncType' | 'formMethod' | 'formNoValidate' | 'formTarget'>)
 
-/** Underline options shared by tertiary and quaternary buttons. */
+/** Underline options shared by tertiary and quaternary buttons.
+ * @see [Component documentation](../../docs/components/button.md)
+ */
 export type UnderlineMode =
   | {
       underline?: never
@@ -133,7 +163,9 @@ export type UnderlineMode =
     }
 
 /** Priority axis — `underline` only on `tertiary` / `quaternary`,
- *  `paddingless` only on `quaternary`. */
+ *  `paddingless` only on `quaternary`.
+ * @see [Component documentation](../../docs/components/button.md)
+ */
 export type PriorityMode =
   | {
       /** Visual emphasis.
@@ -153,8 +185,6 @@ export type PriorityMode =
       paddingless?: boolean
     }
 
-export type ButtonProps = BaseButtonProps & PriorityMode & ContentMode & SubmitMode & BaseProps
-
 /**
  * Action button.
  *
@@ -162,8 +192,9 @@ export type ButtonProps = BaseButtonProps & PriorityMode & ContentMode & SubmitM
  * native `<button>` or `href` for an `<a role="button">`. All three
  * render with Anta's tone and priority styles.
  *
- * Requires `@antadesign/anta/elements` to be imported (client-side only)
- * to register the underlying custom element.
+ * If you import Button from the package root, load
+ * `@antadesign/anta/elements/a-button` in your browser entry.
+ * This entry provides the button styles and registers `<a-button>`.
  *
  * @example Basic usage
  * ```tsx
@@ -174,6 +205,7 @@ export type ButtonProps = BaseButtonProps & PriorityMode & ContentMode & SubmitM
  * ```tsx
  * <Button href="/docs" target="_blank" label="Read the docs" />
  * ```
+ * @see [Component documentation](../../docs/components/button.md)
  */
 export const Button = ({
   priority,
@@ -190,6 +222,7 @@ export const Button = ({
   selected,
   round,
   onClick,
+  elementRef,
   href,
   target,
   rel,
@@ -248,6 +281,7 @@ export const Button = ({
     'aria-label': isIconOnly ? icon : undefined,
     style: computedStyle,
     onClick: unavailable ? undefined : onClick,
+    ...(elementRef === undefined ? {} : { ref: elementRef }),
   } as const
 
   const inner = (
@@ -292,13 +326,14 @@ export const Button = ({
   if (native) {
     // React treats size and selected as native DOM props. Use data attributes
     // for Anta's visual variants on a native button.
-    const { size: buttonSize, selected: buttonSelected, ...nativeAttrs } = sharedAttrs
+    const { size: buttonSize, selected: buttonSelected, ref, ...nativeAttrs } = sharedAttrs
     return (
       <button
         data-anta=""
         type={type ?? 'button'}
         form={form}
         {...nativeAttrs}
+        ref={ref as React.Ref<HTMLButtonElement> | undefined}
         data-size={buttonSize}
         data-selected={buttonSelected}
         className={className}

@@ -1,3 +1,5 @@
+/** Card.tsx defines Anta components and their public types. */
+
 import type { BaseProps } from "../general_types"
 import type { IconShape } from "../elements/a-icon.shapes"
 import { neutralToneAttr, toneStyle, roundStyle, roundAttr, hasChildren } from "../anta_helpers"
@@ -5,6 +7,14 @@ import { Title } from "./Title"
 import { Text } from "./Text"
 import { Icon } from "./Icon"
 
+/**
+ * Pass `header` and `subtitle` to use the card's title region. Put actions in
+ * `footer` to keep them outside a scrolling body. For an action next to the
+ * heading, pass a layout as `header` or compose the regions with `CardLayout`.
+ * Use `Panel variant="surface"` for a settings section that grows with its
+ * contents or can maximize in place.
+ * @see [Component documentation](../../docs/components/card.md)
+ */
 export interface CardProps extends BaseProps {
   /** Header content, in the top zone. A string is wrapped in a `<Title>` — a real
    *  heading in the document outline, tinted to match `tone`, at a level that
@@ -66,8 +76,8 @@ export interface CardProps extends BaseProps {
    *  the default `--card-radius`. */
   round?: boolean | number | string
   /** Turn the whole card into a native link. ARIA props and `tabIndex` apply to
-   *  that anchor. A text header or body supplies its default name; custom content
-   *  uses the native content name. Override with `aria-label` or `aria-labelledby`.
+   *  that anchor. Card uses its text header or body as the default name.
+   *  Custom content uses the native name. Override with `aria-label` or `aria-labelledby`.
    *  Linked cards must not contain interactive controls. */
   href?: string
   /** Anchor target (only with `href`). */
@@ -77,6 +87,15 @@ export interface CardProps extends BaseProps {
   /** Space-separated URLs the browser pings on navigation (only with `href`). */
   ping?: string
 }
+
+/** Surface and link props shared by Card and CardLayout.
+ * @see [Component documentation](../../docs/components/card.md)
+ */
+export type CardLayoutProps = Omit<CardProps, "header" | "subtitle" | "icon" | "footer">
+
+const present = (node: React.ReactNode) => typeof node !== "boolean" && hasChildren(node)
+const textValue = (node: React.ReactNode) =>
+  typeof node === "string" || typeof node === "number" ? String(node).replace(/\s+/g, " ").trim() || undefined : undefined
 
 /**
  * A surface container: a bordered, toned box laying out an optional `media`
@@ -101,15 +120,143 @@ export interface CardProps extends BaseProps {
  *   Connect your CI pipeline in a few minutes.
  * </Card>
  * ```
+ * @see [Component documentation](../../docs/components/card.md)
  */
 export const Card = ({
-  header, subtitle, icon, footer, media, mediaPosition, tone, priority, size,
-  selected, loading, round, href, target, rel, ping, className, style, children,
-  tabIndex, ...rest
+  header, subtitle, icon, footer, children, ...surface
 }: CardProps) => {
+  const { size, tone } = surface
+  const toneAttr = neutralToneAttr(tone)
+  const titleLevel = size === "small" ? 5 : size === "large" ? 3 : 4
+  const regions = (
+    <>
+      {(present(header) || present(subtitle) || present(icon)) && (
+        <a-card-header>
+          {present(icon) && (
+            <a-card-icon>
+              {typeof icon === "string" ? (
+                <a-card-icon-chip><Icon shape={icon as IconShape} /></a-card-icon-chip>
+              ) : icon}
+            </a-card-icon>
+          )}
+          {(present(header) || present(subtitle)) && (
+            <a-card-title>
+              {typeof header === "string" || typeof header === "number" ? (
+                <Title level={titleLevel} tone={toneAttr} font="sans-serif">{header}</Title>
+              ) : header}
+              {present(subtitle) && (
+                <Text size="small" priority="tertiary" tone={toneAttr}>{subtitle}</Text>
+              )}
+            </a-card-title>
+          )}
+        </a-card-header>
+      )}
+      {present(children) && (
+        <a-card-body>
+          {typeof children === "string" || typeof children === "number" ? (
+            <Text priority="secondary" tone={toneAttr} size={size}>{children}</Text>
+          ) : children}
+        </a-card-body>
+      )}
+      {present(footer) && <a-card-footer>{footer}</a-card-footer>}
+    </>
+  )
+  return renderCardSurface({ ...surface, children: regions }, textValue(header) ?? textValue(children))
+}
+
+/**
+ * Compose a card from explicit `CardHeader`, `CardBody`, and `CardFooter` regions.
+ * Use this when you need custom heading markup, adjacent header actions, or a
+ * scrolling body. Load the same styles as for Card.
+ * Set `wrapActions` on CardHeader to move actions below the subtitle when
+ * the card is narrow.
+ *
+ * @example
+ * ```tsx
+ * <CardLayout>
+ *   <CardHeader subtitle={<Text>Revenue by week</Text>} actions={<Button label="Refresh" />} wrapActions>
+ *     <Title level={2}>Sales</Title>
+ *   </CardHeader>
+ *   <CardBody scroll style={{ maxBlockSize: "16rem" }}><Chart /></CardBody>
+ *   <CardFooter><Button label="Export" /></CardFooter>
+ * </CardLayout>
+ * ```
+ * @see [Component documentation](../../docs/components/card.md)
+ */
+export const CardLayout = (props: CardLayoutProps) => renderCardSurface(props)
+
+/** Content of a CardLayout header. A string heading uses level 4.
+ * @see [Component documentation](../../docs/components/card.md)
+ */
+export interface CardHeaderProps extends BaseProps {
+  /** Secondary content below the heading and its actions. */
+  subtitle?: React.ReactNode
+  /** Controls aligned beside the heading. */
+  actions?: React.ReactNode
+  /** Let actions move below the heading and subtitle when they need more room. */
+  wrapActions?: boolean
+}
+
+/** Put a heading, subtitle, and optional actions at the top of a CardLayout.
+ * @see [Component documentation](../../docs/components/card.md)
+ */
+export const CardHeader = ({ children, subtitle, actions, wrapActions, className, ...rest }: CardHeaderProps) => {
+  const heading = typeof children === "string" || typeof children === "number"
+    ? <Title level={4} font="sans-serif">{children}</Title> : children
+  const supporting = typeof subtitle === "string" || typeof subtitle === "number"
+    ? <a-card-subtitle>{subtitle}</a-card-subtitle> : subtitle
+  const actionGroup = present(actions) ? <a-card-heading-actions>{actions}</a-card-heading-actions> : null
+  const canWrap = wrapActions && actionGroup !== null
+
+  return (
+    <a-card-header class={className} {...rest} data-anta-wrap-actions={canWrap ? "" : undefined}>
+      <a-card-title>
+        {actionGroup && !canWrap ? (
+          <a-card-heading>
+            {heading}
+            {actionGroup}
+          </a-card-heading>
+        ) : heading}
+        {supporting}
+      </a-card-title>
+      {canWrap ? actionGroup : null}
+    </a-card-header>
+  )
+}
+
+/** The main content of a CardLayout.
+ * @see [Component documentation](../../docs/components/card.md)
+ */
+export interface CardBodyProps extends BaseProps {
+  /** ARIA role. Use `region` with an accessible name for a scroll landmark. */
+  role?: string
+  /** Scroll this region when its block size is limited. Use `maxBlockSize`
+   *  or a bounded card. Give a keyboard-focusable scroll region a name. */
+  scroll?: boolean
+}
+
+/** Put content between the header and footer in a CardLayout.
+ * @see [Component documentation](../../docs/components/card.md)
+ */
+export const CardBody = ({ children, className, scroll, ...rest }: CardBodyProps) => (
+  <a-card-body class={className} {...rest} data-anta-scroll={scroll ? "" : undefined}>
+    {children}
+  </a-card-body>
+)
+
+/** Put commands below a CardLayout body, outside its scroll region.
+ * @see [Component documentation](../../docs/components/card.md)
+ */
+export const CardFooter = ({ children, className, ...rest }: BaseProps) => (
+  <a-card-footer class={className} {...rest}>{children}</a-card-footer>
+)
+
+const renderCardSurface = ({
+  media, mediaPosition, tone, priority, size, selected, loading, round, href,
+  target, rel, ping, className, style, children, tabIndex, ...rest
+}: CardLayoutProps, textName?: string) => {
   const toneAttr = neutralToneAttr(tone)
   const computedStyle = roundStyle(round, "--card-round", toneStyle(toneAttr, "--card-tone-source", style))
-  const titleLevel = size === "small" ? 5 : size === "large" ? 3 : 4
   const linked = href != null
   const aria: Record<string, unknown> = {}
   const host: Record<string, unknown> = {}
@@ -117,46 +264,12 @@ export const Card = ({
     if (name.startsWith("aria-")) aria[name] = value
     else host[name] = value
   }
-  const textValue = (node: React.ReactNode) =>
-    typeof node === "string" || typeof node === "number" ? String(node).replace(/\s+/g, " ").trim() || undefined : undefined
-  const textName = textValue(header) ?? textValue(children)
-  const present = (node: React.ReactNode) => typeof node !== "boolean" && hasChildren(node)
   const busy = aria["aria-busy"] as React.AriaAttributes["aria-busy"]
   const label = aria["aria-label"] as string | undefined
   const content = (
     <>
       {present(media) && <a-card-media>{media}</a-card-media>}
-      <a-card-content>
-        {(present(header) || present(subtitle) || present(icon)) && (
-          <a-card-header>
-            {present(icon) && (
-              <a-card-icon>
-                {typeof icon === "string" ? (
-                  <a-card-icon-chip><Icon shape={icon as IconShape} /></a-card-icon-chip>
-                ) : icon}
-              </a-card-icon>
-            )}
-            {(present(header) || present(subtitle)) && (
-              <a-card-title>
-                {typeof header === "string" || typeof header === "number" ? (
-                  <Title level={titleLevel} tone={toneAttr} font="sans-serif">{header}</Title>
-                ) : header}
-                {present(subtitle) && (
-                  <Text size="small" priority="tertiary" tone={toneAttr}>{subtitle}</Text>
-                )}
-              </a-card-title>
-            )}
-          </a-card-header>
-        )}
-        {present(children) && (
-          <a-card-body>
-            {typeof children === "string" || typeof children === "number" ? (
-              <Text priority="secondary" tone={toneAttr} size={size}>{children}</Text>
-            ) : children}
-          </a-card-body>
-        )}
-        {present(footer) && <a-card-footer>{footer}</a-card-footer>}
-      </a-card-content>
+      <a-card-content>{children}</a-card-content>
     </>
   )
   return (

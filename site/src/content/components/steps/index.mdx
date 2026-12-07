@@ -104,9 +104,9 @@ position and show their number unless you provide a custom marker. In this examp
 Use `defaultValue` to choose the initial phase and let `Steps` manage selection.
 When neither `defaultValue` nor `value` is supplied, the first option is selected.
 
-Use `value` with `onStateChange` when the application needs to validate a phase,
-update a route, or coordinate other content. Selection and process state remain
-separate. `Steps` does not complete work or enable future phases automatically.
+Pass `value` with `onActivate={setValue}` to apply each choice in the application.
+Use `onStateChange` to validate a request before accepting it. Manage phase
+completion and availability in the application.
 
 Select **Complete setup** to mark setup complete, enable **Next steps**, and select
 it. **Reset setup** restores the initial state.
@@ -134,7 +134,7 @@ function Demo() {
         value={value}
         label="Release progress"
         options={options}
-        onStateChange={(_event, { next }) => next && setValue(next)}
+        onActivate={setValue}
       />
       <Button
         style={{ marginTop: '16px' }}
@@ -476,17 +476,19 @@ background state change needs to be announced.
 
 ## Events
 
-Selection events match [Tabs events](/tabs/#events). They report a change of
-selected phase. The application manages process states separately.
+Selection events match [Tabs events](/tabs/#events). The application manages
+process states separately.
 
 | Callback | When | Cancelable | Payload |
 | --- | --- | --- | --- |
 | `onStateChange(event, { next, prev })` | Before selection is applied | Yes | Next and previous values |
+| `onActivate(value, { reselected })` | On pointer or keyboard activation | No | Activated value and whether it was already selected |
 | `onChange(event)` | After selection changes | No | Native `change` event |
 | `onValueChange(event, { value })` | After selection changes | No | Selected value |
 
 For uncontrolled selection, call `event.preventDefault()` in `onStateChange` to
-reject a request. For controlled selection, update `value` to accept the request.
+reject a request. For controlled selection, update `value` in `onActivate` or
+`onStateChange` to accept the request.
 
 <Disclosure title="Styling">
 

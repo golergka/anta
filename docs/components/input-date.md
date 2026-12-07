@@ -179,23 +179,22 @@ Calendar uses the browser's locale by default. Pass a locale tag such as
 
 ## Controlled
 
-Uncontrolled by default: pass `defaultValue` and read the date from `onValueChange`
-or at form submit. Make it controlled with `value` + `onStateChange` to drive it
-from your store. The grid then follows `value`, and a pick only *requests* a change:
-answer by updating `value`, reject by doing nothing.
+Set `value` and pass your state setter to `onValueRequest` to control the calendar.
+Update `value` to accept a date, or leave it unchanged to reject it. For an
+uncontrolled calendar, use `defaultValue` to set the initial date.
 
 ```tsx
 const [date, setDate] = useState('2026-06-28')
 
 <Calendar
   value={date}
-  onStateChange={(_e, { next }) => setDate(next ?? '')}
+  onValueRequest={setDate}
 />
 ```
 
 `onStateChange` fires before the element applies, with `(event, { next, prev, reason })`
-where `next` / `prev` are ISO strings. For a `'user'` pick, `event.preventDefault()`
-vetoes it (uncontrolled). A controlled calendar with no `onStateChange` is read-only.
+where `next` and `prev` are ISO strings or `null`. Call `event.preventDefault()`
+to veto an uncontrolled user pick. Use `onValueChange` to observe applied dates.
 
 ## Disabled
 
@@ -402,8 +401,9 @@ to `undefined` releases control.
 | `onChange?` | (event) => void | — | Fired *after* the selection changes (post-apply). Not cancelable; for a controlled calendar it fires once you've updated `value`. |
 | `onStateChange?` | (event, detail) => void | — | Fired whenever the selection changes — event-first. `detail` is `{ next, prev, reason }`: `next` / `prev` are ISO date strings (`null` = none); `reason` is `'user'` \| `'reset'` \| `'restore'`. A `'user'` pick fires *before* applying and is **cancelable** — `event.preventDefault()` vetoes it (uncontrolled), or in controlled mode answer by updating `value`. `'reset'` / `'restore'` are not cancelable. |
 | `onValueChange?` | (event, attrs) => void | — | Like `onChange`, but with a `{ value, name }` snapshot as the second argument, matching `Input`. |
+| `onValueRequest?` | (value) => void | — | Reports the ISO date requested by the user. Pass a state setter when controlling `value`. Use `onStateChange` to handle form resets. |
 | `size?` | 'small' \| 'medium' \| 'large' | 'medium' | Size of the whole calendar — scales the day cells, the chevrons, and the weekday / month-heading type together (uses Button's `small` / `medium` / `large` scale). |
-| `value?` | string \| null | — | Controlled selected date — ISO `YYYY-MM-DD`. When provided, the application controls selection: the grid follows this prop and a pick only *requests* a change via `onStateChange`. Use `null` for a controlled empty selection or leave undefined for uncontrolled. An empty string also clears selection. |
+| `value?` | string \| null | — | Controlled selected date — ISO `YYYY-MM-DD`. When provided, the application controls selection: the grid follows this prop and a pick only *requests* a change via `onValueRequest`. Use `null` for a controlled empty selection or leave undefined for uncontrolled. An empty string also clears selection. |
 
 ## Web Component
 

@@ -6,16 +6,20 @@
 // (no `Children`/Fragment scan or component-identity matching), which keeps it compatible
 // across React / Preact / custom runtimes and static SSR.
 import { useNativeEventProps } from "../native-event-props"
-import { nativeStateChange, neutralToneAttr, optionPresentationAttrs, toneStyle, roundStyle, roundAttr, wrapLabel, useSelectionMirror } from "../anta_helpers"
-import type { BaseProps, OptionPresentationProps } from "../general_types"
+import { customEventHandler, hasChildren, nativeStateChange, neutralToneAttr, optionPresentationAttrs, toneStyle, roundStyle, roundAttr, useSelectionMirror } from "../anta_helpers"
+import type { BaseProps, OptionPresentationProps, TabActivateDetail, TabCloseDetail } from "../general_types"
 import type { IconShape } from "../elements/a-icon.shapes"
-import { Tooltip } from "./Tooltip"
+import { Fragment, jsx, jsxs } from "../jsx-runtime"
+import { Tab } from "./Tab"
+import type { TabListItem, TabListProps, TabListTabProps } from "./TabList"
 
 /** The element's `statechange` payload — `next`/`prev` are tab values (`null` = none). */
 type StateDetail = { next: string | null; prev: string | null }
 type StateChangeEvent = CustomEvent<StateDetail>
 
-/** Snapshot passed as the 2nd argument to `onValueChange`. */
+/** Snapshot passed as the 2nd argument to `onValueChange`.
+ * @see [Component documentation](../../docs/components/tabs.md)
+ */
 export interface TabsChangeAttrs {
   value: string | null
 }
@@ -23,7 +27,9 @@ export interface TabsChangeAttrs {
 /** One tab as a plain data object for the `options` array — the single source `Tabs`
  *  renders its strip from (like `RadioGroup`'s `options`). `Tabs` reads these fields to
  *  render the underlying `<a-tab>` (`tabindex`, `role`, and selection are all `Tabs`'
- *  job, published off-DOM by the element). */
+ *  job, published off-DOM by the element).
+ * @see [Component documentation](../../docs/components/tabs.md)
+ */
 export interface TabOption extends OptionPresentationProps {
   /** This tab's identity — pairs it with the `<TabPanel value="…">` of the same
    *  value, and the value reported by `onStateChange` / `onChange`. Unique per strip. */
@@ -33,6 +39,9 @@ export interface TabOption extends OptionPresentationProps {
   label?: React.ReactNode
   /** Tab content when you need more than a string — used if `label` is omitted. */
   children?: React.ReactNode
+  /** Accessible name for this tab's close button, such as "Close Sales".
+   *  The button appears when Tabs has an `onClose` handler. */
+  closeLabel?: string
   /** Leading icon shape, rendered before the label. */
   icon?: IconShape
   /** Trailing icon shape, rendered after the label. */
@@ -61,17 +70,34 @@ export interface TabOption extends OptionPresentationProps {
   tooltip?: React.ReactNode
 }
 
-/** Public props for `<Tabs>`. */
+/**
+ * Props for the options-based tab strip.
+ *
+ * Use `TabList` and `Tab` from `@antadesign/anta` when the application renders
+ * each label or supplies a separate command beside a tab. The command stays
+ * outside the tablist. Pass the supplied props to `Tab` to keep keyboard focus.
+ *
+ * @example Custom tab labels and commands
+ * ```tsx
+ * <TabList items={files} label="Open files" defaultValue={files[0]?.value}
+ *   renderTab={(file, props) => <Tab {...props}>{file.name}</Tab>}
+ *   renderAction={(file) => (
+ *     <Button label="Pin" aria-label={`Pin ${file.name}`} onClick={() => pin(file)} />
+ *   )}
+ * />
+ * ```
+ * @see [Component documentation](../../docs/components/tabs.md)
+ */
 export interface TabsProps extends Omit<BaseProps, "onChange"> {
   /** Optional `<TabPanel value="…">` panels, one per tab value. Each is a
    *  self-managing `<a-tabpanel>` that shows itself when its `value` is the active
    *  tab. Omit them to use `Tabs` as a bare selectable strip. To place panels in a
-   *  different layout region, or to unmount an inactive panel, drive selection with
-   *  a controlled `value` and render the content yourself (see the docs). */
+   *  different layout region, pass its `tabsId` and this strip's matching `id`.
+   *  To unmount an inactive panel, use a controlled `value` and render it conditionally. */
   children?: React.ReactNode
   /** The tabs, as a data array (the strip's single source). Each entry is a
    *  `TabOption` (`value`, `label` or `children`, `icon`, `iconTrailing`, `tone`,
-   *  `disabled`, `round`, `className`, `style`). `className` and `style` land on
+   *  `disabled`, `closeLabel`, `round`, `className`, `style`). `className` and `style` land on
    *  that option's individual `<a-tab>`, not on the strip. */
   options?: TabOption[]
   /** Controlled active value — the tab `value` to mark selected (and, when a
@@ -91,6 +117,17 @@ export interface TabsProps extends Omit<BaseProps, "onChange"> {
   onChange?: (event: Event) => void
   /** Like `onChange`, but with a `{ value }` snapshot as the 2nd argument. */
   onValueChange?: (event: Event, attrs: TabsChangeAttrs) => void
+  /** Reports the tab chosen by pointer or keyboard, even when selection has
+   *  not changed yet. Use `onActivate={setValue}` to accept every choice in a
+   *  controlled strip. Clicking or pressing Enter or Space on the active tab
+   *  reports `reselected: true`. Keyboard navigation to another tab reports
+   *  `reselected: false`. */
+  onActivate?: (value: string, detail: TabActivateDetail) => void
+  /** Handle a close request. Remove `value` from `options` to accept it.
+   *  In controlled mode, set the active value to `nextValue` if it exists.
+   *  In uncontrolled mode, Tabs updates selection after removal.
+   *  @example `onClose={(value) => setViews(views => views.filter(view => view.value !== value))}` */
+  onClose?: (value: string, nextValue: string | null) => void
   /** Focus entered the strip (any tab) — wired to `focusin` (focus lands on a tab,
    *  not the tablist). */
   onFocus?: (event: FocusEvent) => void
@@ -138,13 +175,18 @@ export interface TabsProps extends Omit<BaseProps, "onChange"> {
  * it to a `TabPanel` to display content for the selected tab.
  *
  * The strip and panels render as siblings. `className`, `id`, `style`, and extra
- * props apply to the strip. Keep the strip and panels under the same parent.
+ * props apply to the strip. Panels use the preceding strip under the same parent
+ * by default. Set `tabsId` on a panel to pair it with this strip by `id`.
  * Horizontal tabs stack in normal flow. Use a flex container to place a
  * vertical strip beside its panels. Other children also render as siblings.
  *
- * Pass `value` with `onStateChange` for controlled selection, or `defaultValue`
- * for an initial uncontrolled selection. Panels are optional when the
- * application renders the selected content itself.
+ * Pass `value` with `onActivate={setValue}` to accept every user choice.
+ * Use `onStateChange` to handle cancelable selection requests. Use
+ * `defaultValue` for an initial uncontrolled selection.
+ * Panels are optional when the app renders the selected content itself.
+ *
+ * For closable tabs, set a `closeLabel` on each dismissible option and remove
+ * that option in `onClose`. Tabs restores keyboard focus after removal.
  *
  * See [Install and configure](https://anta.design/install/) for runtime setup.
  *
@@ -162,15 +204,45 @@ export interface TabsProps extends Omit<BaseProps, "onChange"> {
  *   <TabPanel value="security"><SecurityForm /></TabPanel>
  * </Tabs>
  * ```
+ * @see [Component documentation](../../docs/components/tabs.md)
  */
-export const Tabs = ({
+export const Tabs = ({ options, ...props }: TabsProps) =>
+  useTabsStrip({ ...props, items: options ?? [], renderTab: renderOption })
+
+function renderOption(option: TabOption, tabProps: TabListTabProps) {
+  const { className, style, ...attrs } = optionPresentationAttrs(option)
+  return Tab({
+    ...attrs,
+    ...tabProps,
+    key: option.value,
+    className,
+    style: tabProps.style ? { ...tabProps.style, ...style } : style,
+    round: tabProps.round ?? option.round,
+    tone: option.tone,
+    icon: option.icon,
+    iconTrailing: option.iconTrailing,
+    label: option.label,
+    tooltip: option.tooltip,
+    children: option.children,
+  })
+}
+
+/** @internal Project both public tab-list APIs onto the same strip and events.
+ * @see [Component documentation](../../docs/components/tabs.md)
+ */
+export function useTabsStrip<Item extends TabListItem>({
+  composable,
   children,
-  options,
+  items,
+  renderTab,
+  renderAction,
   value,
   defaultValue,
   onStateChange,
   onChange,
   onValueChange,
+  onActivate,
+  onClose,
   onFocus,
   onBlur,
   label,
@@ -185,17 +257,21 @@ export const Tabs = ({
   className,
   style,
   id,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
+  "aria-describedby": ariaDescribedBy,
   ...rest
-}: TabsProps) => {
+}: Omit<TabsProps, "options"> & Pick<TabListProps<Item>, "items" | "renderTab" | "renderAction">
+  & { composable?: boolean }) {
   const controlled = value !== undefined
-  const [currentValue, setInternalValue] = useSelectionMirror(value, defaultValue)
-
-  const tabs = options ?? []
+  const firstEnabled = disabled ? undefined : items.find((item) => !item.disabled)
+  const initialValue = defaultValue ?? (composable ? firstEnabled?.value : undefined)
+  const [currentValue, setInternalValue] = useSelectionMirror(value, initialValue)
 
   // Values are a tab's identity — duplicates make selection ambiguous. Warn (only ever
   // fires on the bug itself), matching RadioGroup / a-input's bare console.warn.
   const seen = new Set<string>()
-  for (const t of tabs) {
+  for (const t of items) {
     if (seen.has(t.value))
       console.warn(`[anta] <Tabs> duplicate option value=${JSON.stringify(t.value)} — values must be unique.`)
     seen.add(t.value)
@@ -218,27 +294,116 @@ export const Tabs = ({
         }
       : undefined
 
-  const events = useNativeEventProps({ onstatechange, onchange, onfocusin: onFocus, onfocusout: onBlur })
+  const ontabclose = customEventHandler<TabCloseDetail>(
+    onClose && ((_event, { value, nextValue }) => onClose(value, nextValue)),
+  )
+  const ontabactivate = customEventHandler<TabActivateDetail>(
+    onActivate && ((_event, detail) => onActivate(detail.value, detail)),
+  )
+  const events = useNativeEventProps({
+    onstatechange,
+    onchange,
+    ontabactivate,
+    ontabclose,
+    onfocusin: onFocus,
+    onfocusout: onBlur,
+  })
 
   const vertical = orientation === "vertical"
   const focusValue =
-    currentValue != null && tabs.some((tab) => tab.value === currentValue)
+    currentValue != null && items.some((item) =>
+      item.value === currentValue && (!composable || (!disabled && !item.disabled)))
       ? currentValue
-      : tabs.find((tab) => !disabled && !tab.disabled)?.value
+      : firstEnabled?.value
+  const customActions = renderAction ? items.map((item) => {
+    const action = renderAction(item)
+    return typeof action !== "boolean" && hasChildren(action) ? action : null
+  }) : []
+  const hasCustomActions = customActions.some((action) => action != null)
+  const hasActionLayout = !!onClose || hasCustomActions
+  const separateTablist = composable || hasActionLayout
+  const listAttributes = {
+    "aria-label": (ariaLabel as string | undefined) ?? label,
+    "aria-labelledby": ariaLabelledBy,
+    "aria-describedby": ariaDescribedBy,
+    "aria-orientation": vertical ? "vertical" as const : undefined,
+    "aria-disabled": disabled ? "true" as const : undefined,
+  }
+  const columns: string[] = []
+  const renderedItems = items.map((item, index) => {
+    const tabDisabled = disabled || item.disabled
+    const action = customActions[index]
+    const closeLabel = onClose && item.closeLabel?.trim()
+    const column = hasActionLayout && !vertical
+      ? columns.push(fill ? "minmax(0, 1fr)" : "minmax(0, max-content)")
+      : 0
+    const closeColumn = closeLabel ? (vertical ? 2 : columns.push("max-content")) : 0
+    const actionColumn = action != null
+      ? (vertical ? (closeColumn ? 3 : 2) : columns.push("max-content"))
+      : 0
+    const row = index + 1
+    const tabPosition = hasActionLayout ? (vertical
+      ? { gridRow: row, gridColumn: closeColumn || actionColumn ? 1 : "1 / -1" }
+      : { gridColumn: column })
+      : undefined
+    const tab = renderTab(item, {
+      value: item.value,
+      disabled: tabDisabled,
+      tabIndex: item.value === focusValue ? 0 : -1,
+      "aria-keyshortcuts": closeLabel && !tabDisabled ? "Delete" : undefined,
+      round: roundAttr(round) === "" ? true : undefined,
+      style: tabPosition,
+    })
+    const close = closeLabel ? (
+      <button
+        key={item.value}
+        type="button"
+        data-anta-tab-close={item.value}
+        aria-label={closeLabel}
+        disabled={tabDisabled}
+        style={vertical ? { gridColumn: closeColumn, gridRow: row } : { gridColumn: closeColumn }}
+      >
+        <span aria-hidden="true">×</span>
+      </button>
+    ) : null
+    const command = action != null ? (
+      <span
+        data-anta-tab-action=""
+        style={vertical ? { gridColumn: actionColumn, gridRow: row } : { gridColumn: actionColumn }}
+      >
+        {action}
+      </span>
+    ) : null
+    if (!composable) return { tab, actions: close }
+    return {
+      tab: jsx(Fragment, { children: tab }, item.value) as React.ReactNode,
+      actions: close || command
+        ? jsxs(Fragment, { children: [close, command] }, item.value) as React.ReactNode
+        : null,
+    }
+  })
+  const layoutStyle = !hasActionLayout || items.length === 0 ? style : {
+    ...style,
+    ["--_tabs-close-layout" as string]: "grid",
+    ...(vertical
+      ? {
+          gridTemplateRows: `repeat(${items.length}, auto)`,
+          ...(hasCustomActions && onClose ? { gridTemplateColumns: "minmax(0, 1fr) auto auto" } : {}),
+        }
+      : { gridTemplateColumns: columns.join(" ") }),
+  } as React.CSSProperties
 
   const strip = (
     <a-tabs
       role="tablist"
-      aria-label={label}
-      aria-orientation={vertical ? "vertical" : undefined}
-      aria-disabled={disabled ? "true" : undefined}
+      {...(separateTablist ? {} : listAttributes)}
       // Controlled → drive the element's `state`. Uncontrolled → seed `default-state`
       // and let the ELEMENT own selection (off-DOM via each tab's `selected` property)
       // — so the strip works even unhydrated or hand-assembled. Either way the panels
       // read the value from here, and the wrapper's mirror (kept current via
       // `onstatechange`) feeds the roving `tabindex`.
       state={controlled ? value : undefined}
-      default-state={!controlled ? defaultValue : undefined}
+      default-state={!controlled ? initialValue : undefined}
       priority={priority && priority !== "primary" ? priority : undefined}
       tone={neutralToneAttr(tone)}
       size={size && size !== "medium" ? size : undefined}
@@ -251,46 +416,20 @@ export const Tabs = ({
       // Focus lands on a tab, not the tablist — report via bubbling focusin/focusout.
       class={className}
       id={id}
-      style={roundStyle(round, "--tabs-round", toneStyle(tone, "--tabs-tone-source", style))}
+      style={roundStyle(round, "--tabs-round", toneStyle(tone, "--tabs-tone-source", layoutStyle))}
       {...rest}
+      {...(separateTablist ? { role: "group" } : {})}
+      {...(composable ? { "data-anta-roving-focus": "" } : {})}
     >
-      {tabs.map((p) => {
-        const tabDisabled = disabled || p.disabled
-        const isSelected = p.value === currentValue
-        const { className: optionClassName, style: optionStyle, ...optionAttrs } = optionPresentationAttrs(p)
-        const tab = (
-          <a-tab
-            key={p.value}
-            {...optionAttrs}
-            role="tab"
-            value={p.value}
-            // Per-tab tone override: named, neutral, and custom tones pass the
-            // attribute (CSS keys off it), and a custom literal color also sets
-            // --tabs-tone-source on the tab.
-            tone={p.tone || undefined}
-            aria-disabled={tabDisabled ? "true" : undefined}
-            // One tab participates in the page Tab sequence; arrows move and select
-            // within the strip. If no value is selected, keep the first enabled tab
-            // reachable so the user can enter the control.
-            tabIndex={p.value === focusValue ? 0 : -1}
-            disabled={tabDisabled ? "" : undefined}
-            round={roundAttr(round) ?? roundAttr(p.round)}
-            class={optionClassName}
-            style={toneStyle(p.tone, "--tabs-tone-source", optionStyle)}
-          >
-            {p.icon && <a-icon shape={p.icon} aria-hidden="true" />}
-            {wrapLabel(p.label != null ? p.label : p.children, "a-tab-label")}
-            {p.iconTrailing && <a-icon shape={p.iconTrailing} aria-hidden="true" />}
-            {/* A truncatedOnly tooltip is part of each tab's own light DOM, after
-                its label/content. It follows every truncating label part,
-                including a Step's label and hint. */}
-            {p.tooltip != null && p.tooltip !== "" ? (
-              <Tooltip truncatedOnly>{p.tooltip}</Tooltip>
-            ) : null}
-          </a-tab>
-        )
-        return tab
-      })}
+      {separateTablist ? (
+        <>
+          {/* Commands share the strip layout and sit outside the ARIA tablist. */}
+          {renderedItems.length > 0 && (
+            <a-tabs-list role="tablist" {...listAttributes}>{renderedItems.map(item => item.tab)}</a-tabs-list>
+          )}
+          {renderedItems.map(item => item.actions)}
+        </>
+      ) : renderedItems.map(item => item.tab)}
     </a-tabs>
   )
 
@@ -298,9 +437,8 @@ export const Tabs = ({
   // so the `class` / `id` / `style` / `rest` above land on the strip, the one consistent
   // root. Arranging the strip relative to its panels is the consumer's job: a horizontal
   // strip stacks above the panels in normal flow; for a vertical strip beside them, wrap
-  // `<Tabs>` in your own flex container (see the docs). Panels find the strip as a sibling
-  // (`a-tabpanel` → preceding sibling), so keep them under one parent — or drive a
-  // controlled `value` when you split them into separate regions.
+  // `<Tabs>` in your own flex container (see the docs). Panels use the preceding
+  // sibling strip by default. A panel in another region can use the strip's id.
   // The inert end marker lets a panel skip a nested Tabs group when searching
   // backward for its own strip.
   return (

@@ -8,7 +8,7 @@ export default function TagRemoveDemo() {
 
   useLayoutEffect(() => {
     if (previousVisible.current !== visible) {
-      controls.current?.querySelector<HTMLElement>('a-button')?.focus()
+      controls.current?.querySelector<HTMLElement>('a-button, button')?.focus()
       previousVisible.current = visible
     }
   }, [visible])
@@ -16,16 +16,7 @@ export default function TagRemoveDemo() {
   return (
     <div ref={controls} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
       {visible && (
-        <Tag tone="info" label="Frontend">
-          <Button
-            priority="tertiary"
-            tone="info"
-            size="small"
-            icon="x"
-            aria-label="Remove Frontend"
-            onClick={() => setVisible(false)}
-          />
-        </Tag>
+        <Tag tone="info" label="Frontend" onRemove={() => setVisible(false)} />
       )}
       {!visible && (
         <Button size="small" label="Reset example" onClick={() => setVisible(true)} />

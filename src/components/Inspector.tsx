@@ -1,3 +1,5 @@
+/** Inspector.tsx defines Anta components and their public types. */
+
 import { useValueMirror } from "../anta_helpers"
 import type { BaseProps } from "../general_types"
 import { copyText, deepOpen, describe, expandToPath, inspectorPathKey, jsonText, label, matcherTest, nodeAt, openIds, searchNodes, visibleTree, type InspectNode, type InspectorMatcher, type InspectorPath, type InspectorSearchResult, type InspectTreeRow, type NodeKind, type Token } from "../inspector-core"
@@ -10,7 +12,9 @@ import { treeHighlight } from "./tree-search"
 import { TreeSearchBar } from "./TreeSearchBar"
 import { Tooltip } from "./Tooltip"
 
-/** A request to open or close Inspector rows. */
+/** A request to open or close Inspector rows.
+ * @see [Component documentation](../../docs/components/inspector.md)
+ */
 export type InspectorStateChangeDetail = {
   /** Path keys affected by the request, starting with the requested row. */
   ids: string[]
@@ -25,7 +29,9 @@ export type InspectorStateChangeDetail = {
   scope: "item" | "subtree" | "reveal"
 }
 
-/** Public props for the `<Inspector>` tree. */
+/** Public props for the `<Inspector>` tree.
+ * @see [Component documentation](../../docs/components/inspector.md)
+ */
 export interface InspectorProps extends Omit<BaseProps, "children"> {
   /** Any JavaScript value to inspect, including parsed JSON. Inspector caches
    *  what it reads. Pass a new object to show changes made in place. */
@@ -199,6 +205,7 @@ function findRow(rows: readonly InspectTreeRow[], id: string): InspectTreeRow | 
  * <Inspector data={testResult} aria-label="Test result" />
  * <Text>Failed with <Inspector layout="inline" data={error} aria-label="Error" /></Text>
  * ```
+ * @see [Component documentation](../../docs/components/inspector.md)
  */
 export const Inspector = ({
   data,

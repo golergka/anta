@@ -32,7 +32,8 @@ before(async () => {
       <div class="workspace"><a-panel id="panel"><a-box id="content"><a-capture id="capture">
       <input id="note" value="Draft"><a-button role="button" tabindex="0" id="toggle" data-custom-event="paneltoggle">Toggle panel</a-button>
       </a-capture><div>Scrollable content</div></a-box></a-panel><p id="neighbor">Next pane</p></div>
-      <button id="outside">Outside</button><div id="mount"></div>
+      <!-- A text input stays in the default Tab order across engines. -->
+      <input id="outside" aria-label="Outside"><div id="mount"></div>
       <script type="module" src="/panel.js"></script>`)
   })
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
@@ -101,6 +102,52 @@ test('Panel default sizing and overflow can be overridden with ordinary CSS', as
     const rect = panel.getBoundingClientRect()
     return { size: [rect.width, rect.height], overflow: getComputedStyle(panel).overflow }
   }), { size: [320, 40], overflow: 'visible' })
+})
+
+test('A named Panel surface grows with content and retains its padding and draft when maximized', async t => {
+  const page = await pageFor(t)
+  await page.addStyleTag({ content: `
+    #mount { width:320px; height:180px; color-scheme:light; --bg-1:#fff; --bg-4:#222; --text-2:#313338; --border-4:#bfc3c9 }
+    #mount input { display:block }
+  ` })
+  await page.evaluate(() => window.renderPanel({ variant: 'surface', role: 'region', 'aria-label': 'Workspace settings' }))
+  const panel = page.getByRole('region', { name: 'Workspace settings' })
+  await panel.getByRole('textbox', { name: 'Note' }).fill('Keep this draft')
+  const result = await panel.evaluate(element => {
+    const note = element.firstElementChild
+    const content = element.shadowRoot.querySelector('[part="content"]')
+    const styles = getComputedStyle(element)
+    const normal = {
+      padding: styles.padding,
+      border: styles.borderTopWidth,
+      background: styles.backgroundColor,
+      height: element.offsetHeight,
+    }
+    const naturalHeight = note.offsetHeight + 34
+    element.requestMaximize()
+    const maximized = {
+      padding: getComputedStyle(content).padding,
+      background: getComputedStyle(content).backgroundColor,
+      size: [content.offsetWidth, content.offsetHeight],
+      placeholderHeight: element.offsetHeight,
+    }
+    element.requestRestore()
+    return {
+      variant: element.getAttribute('variant'), normal, naturalHeight, maximized,
+      restoredHeight: element.offsetHeight, sameNote: element.firstElementChild === note, value: note.value,
+    }
+  })
+  assert.deepEqual(result.normal, {
+    padding: '16px', border: '1px', background: 'rgb(255, 255, 255)', height: result.naturalHeight,
+  })
+  assert.deepEqual(result.maximized, {
+    padding: result.normal.padding, background: result.normal.background,
+    size: [800, 600], placeholderHeight: result.normal.height,
+  })
+  assert.equal(result.variant, 'surface')
+  assert.equal(result.restoredHeight, result.normal.height)
+  assert.equal(result.sameNote, true)
+  assert.equal(result.value, 'Keep this draft')
 })
 
 test('A bounded Panel fills the viewport when maximized and returns to its parent size', async t => {

@@ -4,8 +4,9 @@
 choose a setting, filter a view, or configure a list. Add search for longer
 lists, and use groups or submenus to organize related options.
 
-Give the field a visible `label`. If you omit it, provide `aria-label` or
-`aria-labelledby` so people using assistive technology can identify the control.
+Give the field a visible `label`. For a label outside Select, [associate the
+HTML label with the default trigger's `id`](./input.md#use-a-label-outside-the-field).
+If the layout has no visible label, provide `aria-label` or `aria-labelledby`.
 Include any meaningful prefix in that name; leading content and the chevron
 are decorative.
 
@@ -605,7 +606,7 @@ the keyboard. Validate the query before offering to create an option.
 | `hint?` | string | — | Helper text under the field. |
 | `icon?` | IconShape | — | Leading icon shown at the left of the field. With a custom `renderTrigger`, it's passed through as `state.icon` instead — the consumer places it. |
 | `indicator?` | 'none' \| 'check' \| 'radio' | none | The per-row mark for **single**-select: `'none'` (a tint-only highlight), `'check'` (a trailing checkmark on the selected row, keeping the tint — the canonical Select look), or `'radio'` (a leading radio on every row). Multi-select always uses checkboxes. |
-| `label?` | string | — | Visible field label and accessible name for the default trigger. If omitted, provide `aria-label` or `aria-labelledby` that identifies the field. Leading content and the chevron are hidden from assistive technologies and do not label the trigger. |
+| `label?` | string | — | Visible field label and accessible name for the default trigger. If omitted, associate an HTML `label` with the trigger's `id`, or provide an ARIA name. Leading content and the chevron are hidden from assistive technologies and do not label the trigger. |
 | `leading?` | ReactNode | — | Content before the default trigger's value, such as a key prefix before the value. It replaces the icon derived from `icon`. Include an `<Icon>` in this content when both are needed. Hidden from assistive technologies. Include any meaningful prefix in `label` or `aria-label`. Ignored by `renderTrigger`. |
 | `name?` | string | — | Form field name. The default Input trigger submits option values rather than labels. Multiple selections submit repeated entries. Empty selections submit nothing. With `renderTrigger`, spread `state.formProps` onto an Input trigger to retain submission and reset. |
 | `offset?` | number | 4 | Gap in pixels between the trigger and the options menu. |

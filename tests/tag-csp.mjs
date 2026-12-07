@@ -161,6 +161,46 @@ for (const engine of engines) {
       assert.deepEqual(await page.evaluate(() => violations), [])
     } finally {await page.close()}
   })
+  test.fast(`${engine.name()}: the Tag removal action works from the keyboard`, async () => {
+    const page = await browsers.get(engine).newPage()
+    try {
+      await page.goto(origin)
+      await page.addScriptTag({type: 'module', url: `${origin}/Preact.js`})
+      await page.evaluate(() => {
+        window.removals = 0
+        window.renderTag({label: 'Status', value: 'Failed', onRemove: () => window.removals++})
+      })
+      const tag = page.locator('#mount a-tag')
+      const visiblePhrase = phrase => tag.and(page.getByText(phrase, {exact: true}))
+      assert.equal(await visiblePhrase('Status: Failed').isVisible(), true)
+      assert.equal(await tag.locator(':scope > a-tag-label').textContent(), 'Status: ')
+      assert.equal(await tag.locator(':scope > a-tag-value').textContent(), 'Failed')
+      const remove = page.getByRole('button', {name: 'Remove Status: Failed'})
+      assert.equal(await remove.getAttribute('type'), 'button')
+      assert.equal(await remove.textContent(), '')
+      assert.match(await remove.evaluate(button => getComputedStyle(button, '::before').content), /×/)
+      await remove.focus()
+      assert.equal(await remove.evaluate(element => element === document.activeElement), true)
+      await page.keyboard.press('Enter')
+      await page.keyboard.press('Space')
+      assert.equal(await page.evaluate(() => removals), 2)
+      await page.evaluate(() => window.renderTag({removeLabel: 'Clear filter', onRemove: () => window.removals++}))
+      await page.getByRole('button', {name: 'Clear filter'}).click()
+      assert.equal(await page.evaluate(() => removals), 3)
+      await page.evaluate(() => window.renderTag({label: 'Status: ', value: 'Failed', onRemove: () => {}}))
+      assert.equal(await visiblePhrase('Status: Failed').isVisible(), true)
+      await page.evaluate(() => window.renderTag({
+        label: '担当者：', value: 'ミナ', removeLabel: '担当者を削除', onRemove: () => {},
+      }))
+      assert.equal(await visiblePhrase('担当者：ミナ').isVisible(), true)
+      assert.equal(await page.getByRole('button', {name: '担当者を削除', exact: true}).isVisible(), true)
+      await page.evaluate(() => window.renderTag({label: 'Status', value: 'Failed'}))
+      assert.equal(await tag.locator(':scope > a-tag-label').textContent(), 'Status')
+      assert.equal(await tag.locator(':scope > a-tag-value').textContent(), 'Failed')
+      assert.equal(await tag.getByRole('button').count(), 0)
+      assert.deepEqual(await page.evaluate(() => violations), [])
+    } finally {await page.close()}
+  })
 }
 
 if (engines.includes(chromium)) {

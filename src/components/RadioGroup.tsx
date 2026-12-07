@@ -13,7 +13,9 @@ type StateDetail = { next: string | null; prev: string | null; reason: StateReas
 type StateChangeEvent = CustomEvent<StateDetail>
 
 /** Snapshot passed as the 2nd argument to `onValueChange` — the new value plus the
- *  field name, so you don't poke at `event.target`. Mirrors `Input`/`Checkbox`. */
+ *  field name, so you don't poke at `event.target`. Mirrors `Input`/`Checkbox`.
+ * @see [Component documentation](../../docs/components/radio.md)
+ */
 export interface RadioChangeAttrs {
   value: string | null
   name?: string
@@ -24,7 +26,9 @@ const radioAttrsOf = (el: any): RadioChangeAttrs => ({
   name: el?.getAttribute?.("name") ?? undefined,
 })
 
-/** One option in a `<RadioGroup>`. The wrapper renders an `<a-radio>` per entry. */
+/** One option in a `<RadioGroup>`. The wrapper renders an `<a-radio>` per entry.
+ * @see [Component documentation](../../docs/components/radio.md)
+ */
 export interface RadioOption extends OptionPresentationProps {
   /** This option's identity and the value submitted when it's selected.
    *  Must be unique within the group (a dev-only warning fires on duplicates). */
@@ -44,13 +48,15 @@ export interface RadioOption extends OptionPresentationProps {
   size?: "small" | "medium" | "large"
 }
 
-/** Public props for `<RadioGroup>` — the single-select container. */
+/** Public props for `<RadioGroup>` — the single-select container.
+ * @see [Component documentation](../../docs/components/radio.md)
+ */
 export interface RadioGroupProps extends Omit<BaseProps, "children" | "onChange"> {
   /** The options. The wrapper renders one `<a-radio>` per entry and computes its
    *  `selected` / roving `tabindex` / `role` declaratively. */
   options: RadioOption[]
   /** Controlled selected value. The group follows this prop and reports a
-   *  requested change through `onStateChange`. Leave it undefined for
+   *  requested change through `onValueRequest`. Leave it undefined for
    *  uncontrolled use. */
   value?: string
   /** Initial selected value for uncontrolled use. */
@@ -63,6 +69,9 @@ export interface RadioGroupProps extends Omit<BaseProps, "children" | "onChange"
    *  doing nothing). `'reset'` (form reset) and `'restore'` (bfcache / autofill) are
    *  not cancelable — filter on `reason` if you only track user picks. */
   onStateChange?: (event: StateChangeEvent, detail: StateDetail) => void
+  /** Reports the option value requested by the user. Pass a state setter
+   * when controlling `value`. Use `onStateChange` to handle form resets. */
+  onValueRequest?: (value: string) => void
   /** Fired *after* the selection changes — a native `change` event (the post-apply
    *  counterpart to `onStateChange`). Not cancelable; for a controlled group it
    *  fires once you've updated `value`. */
@@ -125,16 +134,18 @@ export interface RadioGroupProps extends Omit<BaseProps, "children" | "onChange"
  * `tabindex` on re-render. (Hand-assembling raw `<a-radio-group>` / `<a-radio>`
  * also works — see the element docs — this wrapper is the ergonomic path.)
  *
- * Controlled (`value` + `onStateChange`) or uncontrolled (`defaultValue`); either
+ * Controlled (`value` + `onValueRequest`) or uncontrolled (`defaultValue`); either
  * way the wrapper holds the value so it can compute the roving `tabindex`.
  *
  * Requires `@antadesign/anta/elements` (client-side only).
+ * @see [Component documentation](../../docs/components/radio.md)
  */
 export const RadioGroup = ({
   options,
   value,
   defaultValue,
   onStateChange,
+  onValueRequest,
   onChange,
   onValueChange,
   onFocus,
@@ -181,6 +192,8 @@ export const RadioGroup = ({
     const { event, detail } = nativeStateChange<StateDetail>(e)
     if (!detail) return
     onStateChange?.(event, detail)
+    if (detail.reason === "user" && !event.defaultPrevented && detail.next !== null)
+      onValueRequest?.(detail.next)
     if (controlled) return
     // Mirror every change (pick / reset / restore) so the roving tabindex follows
     // the element's selection. The only case we skip is a *vetoed* user pick;

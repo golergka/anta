@@ -1,3 +1,5 @@
+/** Breadcrumbs.tsx defines Anta components and their public types. */
+
 import type { IconShape } from '../elements/a-icon.shapes'
 import type { BaseProps } from '../general_types'
 import type { BaseButtonProps } from './Button'
@@ -10,10 +12,14 @@ import { MenuItem } from './MenuItem'
 import { MenuItemCopy, type MenuItemCopyProps } from './MenuItemCopy'
 
 /** The text separators built into `<Breadcrumbs>`. Pass an `IconShape` for a
- *  graphic separator instead. */
+ *  graphic separator instead.
+ * @see [Component documentation](../../docs/components/breadcrumbs.md)
+ */
 export type BreadcrumbTextSeparator = '→' | '/' | '•' | '▸'
 
-/** A built-in text separator or any registered Anta icon shape. */
+/** A built-in text separator or any registered Anta icon shape.
+ * @see [Component documentation](../../docs/components/breadcrumbs.md)
+ */
 export type BreadcrumbSeparator = BreadcrumbTextSeparator | IconShape
 
 /** Props shared by every breadcrumb item. They land on the visible `Button`
@@ -38,7 +44,9 @@ type BreadcrumbItemBase = Omit<BaseProps, 'children' | 'key' | 'slot' | 'tabInde
   onClick?: (event: any) => void
 }
 
-/** A breadcrumb that navigates to an href. */
+/** A breadcrumb that navigates to an href.
+ * @see [Component documentation](../../docs/components/breadcrumbs.md)
+ */
 export type BreadcrumbLinkItem = BreadcrumbItemBase & {
   /** Destination URL. */
   href: string
@@ -49,7 +57,9 @@ export type BreadcrumbLinkItem = BreadcrumbItemBase & {
   copyUrl?: never
 }
 
-/** A non-navigating breadcrumb action. */
+/** A non-navigating breadcrumb action.
+ * @see [Component documentation](../../docs/components/breadcrumbs.md)
+ */
 export type BreadcrumbActionItem = BreadcrumbItemBase & {
   href?: never
   target?: never
@@ -59,7 +69,9 @@ export type BreadcrumbActionItem = BreadcrumbItemBase & {
 }
 
 /** A breadcrumb that copies a literal value, a marked DOM region, or the page
- *  URL. It uses `ButtonCopy` when visible and `MenuItemCopy` when folded. */
+ *  URL. It uses `ButtonCopy` when visible and `MenuItemCopy` when folded.
+ * @see [Component documentation](../../docs/components/breadcrumbs.md)
+ */
 export type BreadcrumbCopyItem = Omit<BreadcrumbItemBase, 'iconTrailing'> & CopyTarget & {
   href?: never
   target?: never
@@ -73,13 +85,17 @@ export type BreadcrumbCopyItem = Omit<BreadcrumbItemBase, 'iconTrailing'> & Copy
 }
 
 /** One item in a `<Breadcrumbs>` trail. Link, action, and copy items share
- *  presentation props while keeping incompatible behaviours type-safe. */
+ *  presentation props while keeping incompatible behaviours type-safe.
+ * @see [Component documentation](../../docs/components/breadcrumbs.md)
+ */
 export type BreadcrumbItem =
   | BreadcrumbLinkItem
   | BreadcrumbActionItem
   | BreadcrumbCopyItem
 
-/** Public props for `<Breadcrumbs>`. */
+/** Public props for `<Breadcrumbs>`.
+ * @see [Component documentation](../../docs/components/breadcrumbs.md)
+ */
 export type BreadcrumbsProps = BaseProps & {
   children?: never
 } & {
@@ -260,6 +276,7 @@ function renderMenuItem(item: BreadcrumbItem, key: string | number) {
  *   ]}
  * />
  * ```
+ * @see [Component documentation](../../docs/components/breadcrumbs.md)
  */
 export const Breadcrumbs = ({
   items,

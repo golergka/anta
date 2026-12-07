@@ -13,10 +13,13 @@ npm install @antadesign/anta   # or pnpm / bun
 Pin an exact version in `package.json` (`"@antadesign/anta": "0.3.16"`) instead
 of a floating tag such as `"latest"`.
 
+For a Preact app that uses TSX without React aliases, set the app's JSX import
+source to `preact`. See [Preact without compat](#preact-without-compat).
+
 ### Full bundle
 
 Use the full bundle as the default setup. Import the JavaScript entry and its
-stylesheet in your browser app entry:
+stylesheet in your browser entry.
 
 ```tsx
 import '@antadesign/anta/bundle.css'
@@ -36,9 +39,10 @@ duplicating rules already in `bundle.css`.
 
 ### Granular usage (advanced)
 
-Use granular imports to choose which browser elements and styles your app loads,
-or to render JSX on a server or in a worker. Load shared tokens once, optionally
-include the reset, and import the element entries you use:
+Use granular imports to choose which browser elements and styles your app loads.
+The package root provides JSX wrappers without element registration or CSS.
+Load the shared tokens in your browser entry. Include the reset if your app needs it.
+Import the element entries for the components you use.
 
 ```tsx
 import '@antadesign/anta/tokens.css'
@@ -55,13 +59,9 @@ import { Progress, Title, Tag } from '@antadesign/anta'
 </>
 ```
 
-Each element entry imports its own CSS for your bundler to include and registers
-its browser class when needed. Some entries load only CSS and have no custom
-element class to register. Element entries do not import global tokens or the reset.
-
-JSX wrappers produce `<a-*>` tags and attributes. They do not register browser
-elements or import CSS. Load element entries in the browser's UI thread;
-see [Registering elements](#registering-elements) for server and worker rendering.
+Each element entry loads its CSS. If the element has a browser class, the entry
+registers that class. See [Registering elements](#registering-elements) for server
+and worker setup.
 
 Composed components have CSS-only entries for their layout styles:
 
@@ -89,9 +89,8 @@ import '@antadesign/anta/elements/a-icon'
 import '@antadesign/anta/elements/a-loader'
 ```
 
-Import `Steps` from `@antadesign/anta` where you render JSX, including in a worker
-or on the server. Select and SelectFaceted share one stylesheet, which bundlers
-include once when both style entries are imported.
+Import `Steps` from `@antadesign/anta` where you render JSX. Select and
+SelectFaceted share one stylesheet, which bundlers include once.
 
 To load all elements through the separate entries, replace the per-element imports
 with `import '@antadesign/anta/elements'`. Keep the tokens and optional reset.
@@ -127,7 +126,8 @@ separately; see [Fonts](#fonts).
 | `@antadesign/anta/reset.css` | Optional reset and typography defaults in `@layer anta.reset`. |
 | `@antadesign/anta/elements/a-*` | One element's behavior and CSS, or CSS alone for structural tags and composed layouts. |
 | `@antadesign/anta/elements` | All browser element definitions, element styles, and composed layout styles through separate modules. |
-| `@antadesign/anta` | Typed JSX wrappers for React, Preact, and configured runtimes, without CSS or element registration. |
+| `@antadesign/anta` | Typed JSX wrappers without element registration or CSS. |
+| `@antadesign/anta/components` | Alias for the package root's JSX wrappers. |
 | `@antadesign/anta/elements/*.css` | Individual stylesheets without element registration. |
 | `@antadesign/anta/theme-antune.css` | Optional Antune theme. |
 | `@antadesign/anta/theme-antithesis.css` | Optional Antithesis theme. |
@@ -183,9 +183,11 @@ Append this section to your application's agent instruction file, such as
 Before Anta UI work, read
 `node_modules/@antadesign/anta/docs/index.md`
 and the pages relevant to the task.
-Verify component names, imports, props, and event signatures against the
-installed documentation and TypeScript declarations. Do not infer Anta APIs
-from similarly named components in other libraries.
+Check component names, imports, props, and event signatures against the
+installed documentation and TypeScript declarations.
+Use the full bundle and its stylesheet by default.
+If you import JSX wrappers from the package root, use an explicit browser
+element entry to register custom elements.
 ```
 
 The path is relative to the application directory where Anta is installed.
@@ -197,9 +199,9 @@ and your installed Anta version. Web documentation may describe a newer release.
 
 ## Registering elements
 
-JSX wrappers render `<a-*>` tags. Load their browser definitions and styles in
-the UI thread before rendering or hydrating those tags. For full bundle usage,
-and hooks:
+JSX wrappers render `<a-*>` tags. Register their elements through an explicit
+browser entry. If you use the full bundle, import both entries at the top of
+your browser entry.
 
 ```ts
 // src/main.tsx (or wherever your root render lives)
@@ -254,14 +256,14 @@ Choose the entry point for your runtime:
 
 ### Server and worker rendering
 
-Import JSX wrappers in the code that renders your UI:
+Import JSX wrappers from `@antadesign/anta` in a server or worker renderer.
 
 ```tsx
-// Server or worker
+// Worker
 import { Button, Title } from '@antadesign/anta'
 ```
 
-Load the matching browser definitions and styles in a separate UI entry:
+Load the matching browser definitions and styles in a separate UI entry.
 
 ```ts
 // Browser UI thread
@@ -271,8 +273,8 @@ import '@antadesign/anta/elements/a-button'
 import '@antadesign/anta/elements/a-title'
 ```
 
-Rendering a JSX wrapper does not register its browser element. Raw `<a-*>`
-markup uses the same browser entries and can omit the JSX wrappers.
+Worker JSX produces a projection for the UI thread. Raw `<a-*>` markup
+uses the same browser entries and can omit the JSX wrappers.
 For a custom JSX runtime, call `configure()` in the process or thread that
 renders the wrappers; see [Framework setup](#framework-setup). Worker renderers
 receive native event subscriptions in the first projection. The browser listener
@@ -359,6 +361,21 @@ The Vite Preact preset provides these runtime aliases. For server-rendered HTML,
 enable [browser hydration](#browser-hydration).
 
 ### Preact without compat
+
+If your application uses JSX, set its JSX import source to `preact` in
+`tsconfig.json`. Preact then receives its own nodes when it renders your app.
+
+```json
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact"
+  }
+}
+```
+
+If your application calls Preact's `h()` directly, use the same JSX factory
+when you configure Anta. `configure()` sets the renderer for Anta components.
 
 If `react` is not aliased to `preact/compat`, pass Preact's JSX factory and hooks
 to `configure()` before rendering Anta components. For full bundle usage:

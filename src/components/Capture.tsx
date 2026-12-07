@@ -1,3 +1,5 @@
+/** Capture.tsx defines Anta components and their public types. */
+
 import { customEventHandler } from '../anta_helpers'
 import type { BaseProps } from '../general_types'
 import type {
@@ -7,7 +9,9 @@ import type {
 import { directionAttribute, panAttributes, pointerCaptureAttributes, wheelSettleAttributes } from './capture-props'
 import { useNativeEventProps } from '../native-event-props'
 
-/** Opt-in input ownership for the light-DOM capture surface. */
+/** Opt-in input ownership for the light-DOM capture surface.
+ * @see [Component documentation](../../docs/components/capture.md)
+ */
 export interface CaptureProps extends BaseProps {
   /** Capture wheel input in the enabled directions and emit `onWheelInput`.
    * `true` accepts all directions. Omit or pass `false` to leave wheel input alone.
@@ -43,7 +47,9 @@ export interface CaptureProps extends BaseProps {
   onPanInput?: (event: CustomEvent<CapturePanInput>, detail: CapturePanInput) => void
 }
 
-/** A browser-thread input surface. Nothing is captured until a capability is enabled. */
+/** A browser-thread input surface. Nothing is captured until a capability is enabled.
+ * @see [Component documentation](../../docs/components/capture.md)
+ */
 export const Capture = ({
   wheelCapture,
   wheelActivation,

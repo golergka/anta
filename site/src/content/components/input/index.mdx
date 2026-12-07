@@ -126,6 +126,23 @@ description.
 </Col>
 </Columns>
 
+### Use a label outside the field
+
+If the layout places the label outside Input, set the label's `htmlFor` to
+the field's `id`. The label names the field and focuses it when clicked.
+
+<Preview>
+  <div style={{ display: 'grid', gap: '6px' }}>
+    <label for="work-email">Work email</label>
+    <Input id="work-email" type="email" name="email" autoComplete="email" />
+  </div>
+</Preview>
+
+```tsx folded
+<label htmlFor="work-email">Work email</label>
+<Input id="work-email" type="email" name="email" autoComplete="email" />
+```
+
 ## Tooltip
 
 <Columns>
@@ -338,15 +355,15 @@ longer content.
 
 // Controlled: application state supplies the value.
 const [value, setValue] = useState('')
-<Input label="Name" value={value} autoComplete="name" onInput={(e) => setValue(e.target.value)} />
+<Input label="Name" value={value} autoComplete="name" onValueInput={setValue} />
 ```
 
 </Col>
 <Col>
 
 Use `defaultValue` when the field can manage its own value. Use `value` with
-`onInput` or `onValueChange` when your application needs to keep track of every
-edit, such as updating a search or showing a character count.
+`onValueInput` to update application state after each edit. Pass your state setter
+directly to update a search or show a character count.
 
 Omit `value` or pass `undefined` to release control and retain the current text.
 Form reset and browser restoration preserve controlled text; reset it by updating
@@ -368,6 +385,7 @@ formatting in your change handler.
 | Handler | When it fires | Value or action |
 |---|---|---|
 | `onInput(e)` | When editing changes the value, or the field is cleared | Read `e.target.value` |
+| `onValueInput(value)` | When editing changes the value, or the field is cleared | Current text |
 | `onChange(e)` | On commit, such as blur or Enter, or when cleared | Read `e.target.value` |
 | `onValueChange(e, attrs)` | On both `input` and `change` | `{ value, name, empty, valid, validationMessage }` |
 | `onClearClick(e)` | Before clearing | Call `e.preventDefault()` synchronously to cancel |

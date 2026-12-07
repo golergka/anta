@@ -1,3 +1,5 @@
+/** Switch.tsx defines Anta components and their public types. */
+
 import { nativeStateChange, toneStyle, roundStyle, roundAttr } from "../anta_helpers"
 import type { BaseProps, ToneScope } from "../general_types"
 import { useNativeEventProps } from '../native-event-props'
@@ -6,7 +8,9 @@ type SwitchState = 'checked' | 'unchecked'
 type StateDetail = { next: SwitchState; prev: SwitchState }
 type StateChangeEvent = CustomEvent<StateDetail>
 
-/** Snapshot passed to `onValueChange` after the switch's value changes. */
+/** Snapshot passed to `onValueChange` after the switch's value changes.
+ * @see [Component documentation](../../docs/components/switch.md)
+ */
 export interface SwitchChangeAttrs {
   checked: boolean
   name?: string
@@ -19,13 +23,14 @@ const switchAttrsOf = (element: any): SwitchChangeAttrs => ({
   value: element?.getAttribute?.('value') ?? 'on',
 })
 
+/** @see [Component documentation](../../docs/components/switch.md) */
 export interface SwitchProps extends BaseProps {
   /** Visible, stable label for the setting. Use `children` for richer label content. */
   label?: string
   /** Secondary text rendered under the label and exposed as the switch's
    * accessible description. It does not become part of the accessible name. */
   hint?: React.ReactNode
-  /** Controlled checked value. In controlled mode, update this in `onStateChange`. */
+  /** Controlled checked value. Pass `onValueRequest` to receive the next boolean. */
   checked?: boolean
   /** Initial checked value for an uncontrolled switch.
    * @defaultValue false */
@@ -60,6 +65,9 @@ export interface SwitchProps extends BaseProps {
   /** Fired before a user toggle applies. Call `event.preventDefault()` to veto an
    * uncontrolled change; controlled consumers accept by updating `checked`. */
   onStateChange?: (event: StateChangeEvent, detail: { next: boolean; prev: boolean }) => void
+  /** Reports the requested checked value. Pass a state setter when controlling
+   * `checked`. Runs before the value changes, after any `onStateChange` veto. */
+  onValueRequest?: (checked: boolean) => void
   /** Native post-apply `change` event. */
   onChange?: (event: Event) => void
   /** Post-apply callback with the new form-relevant value snapshot. */
@@ -69,7 +77,13 @@ export interface SwitchProps extends BaseProps {
 /**
  * Switch — a binary control for a setting that takes effect immediately. It is
  * form-associated and can be controlled with `checked` or left uncontrolled with
- * `defaultChecked`. Requires `@antadesign/anta/elements` on the client.
+ * `defaultChecked`.
+ *
+ * @example Controlled setting
+ * ```tsx
+ * <Switch label="Email updates" checked={enabled} onValueRequest={setEnabled} />
+ * ```
+ * @see [Component documentation](../../docs/components/switch.md)
  */
 export const Switch = ({
   checked,
@@ -81,6 +95,7 @@ export const Switch = ({
   round,
   labelPosition,
   onStateChange,
+  onValueRequest,
   onChange,
   onValueChange,
   label,
@@ -102,14 +117,13 @@ export const Switch = ({
     label ??
     (typeof children === 'string' ? children : undefined)
 
-  const onstatechange = onStateChange
+  const onstatechange = onStateChange || onValueRequest
     ? (event: StateChangeEvent) => {
         const { event: nativeEvent, detail } = nativeStateChange<StateDetail>(event)
         if (!detail) return
-        onStateChange(nativeEvent, {
-          next: detail.next === 'checked',
-          prev: detail.prev === 'checked',
-        })
+        const next = detail.next === 'checked'
+        onStateChange?.(nativeEvent, { next, prev: detail.prev === 'checked' })
+        if (!nativeEvent.defaultPrevented) onValueRequest?.(next)
       }
     : undefined
 

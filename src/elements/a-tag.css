@@ -123,8 +123,8 @@
   /* `label` is the bold "key" placed before the value: same color, just
      heavier (weight 600). It only renders as <a-tag-label> when paired
      with a value — the JSX wrapper drops a lone label into <a-tag-value>
-     so a standalone tag keeps the default styling. No divider; the weight
-     contrast does the separating. */
+     so a standalone tag keeps the default styling. The weight contrast
+     separates a key and value in a display-only tag. */
   a-tag a-tag-label {
     flex: 0 1 auto;
     font-weight: var(--tag-label-weight);
@@ -138,6 +138,27 @@
 
   a-tag > :is(a-button, button, a[data-anta][role="button"]) {
     border-radius: inherit;
+  }
+
+  a-tag > button[data-tag-remove] {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: 24px;
+    block-size: 24px;
+    padding: 0;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    font: 16px/1 var(--sans-serif, sans-serif);
+
+    &:empty::before { content: "×"; }
+    &:hover { background-color: color-mix(in oklch, currentColor 12%, transparent); }
+    &:focus-visible {
+      outline: 2px solid var(--focus-ring, currentColor);
+      outline-offset: -2px;
+    }
   }
 
   /* Edge buttons supply their own spacing inside the tag. */

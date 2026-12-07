@@ -21,7 +21,7 @@ The field provides hour and minute sections, with AM/PM in 12-hour locales.
 Enter digits or use the arrow keys to adjust each section.
 
 The value is a 24-hour `HH:mm` string, or `''` while the time is incomplete.
-Use `defaultValue` for an initial time, or pair `value` with `onValueChange`
+Use `defaultValue` for an initial time, or pair `value` with `onValueInput`
 to control it. Add `name` to submit the value with a form.
 
 <Disclosure title="Playground" anchor={false} brand>
@@ -67,6 +67,9 @@ Use `icon` to replace the leading clock, or `icon={false}` to remove it.
 ```tsx folded
 <InputTime label="Start time" defaultValue="09:30" onValueChange={(_, { value }) => save(value)} />
 ```
+
+For a label outside the field, [associate an HTML label with the field's `id`](/input/#use-a-label-outside-the-field).
+The label names the segment group. Clicking it focuses the first segment.
 
 ## Locale
 
@@ -117,8 +120,9 @@ range is clamped to the nearest bound as you step or leave the field, and flags
 
 ## Controlled values and clearing
 
-Update `value` from `onValueChange` to control the time. An incomplete time reports
-an empty string while the native segments retain the text being edited.
+Pass a state setter to `onValueInput` to update `value` after each edit.
+An incomplete time reports an empty string while the segments retain the draft.
+Use `onValueChange` when you also need the native event or validation result.
 Omit `value` or pass `undefined` to release control and retain the current time.
 Form reset and browser restoration preserve a controlled value; an uncontrolled
 reset restores `defaultValue`. Call

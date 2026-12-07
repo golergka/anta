@@ -1,9 +1,13 @@
+/** Checkbox.tsx defines Anta components and their public types. */
+
 import { nativeStateChange, neutralToneAttr, toneStyle, roundStyle, roundAttr } from "../anta_helpers"
 import type { BaseProps, ToneScope } from "../general_types"
 import { useNativeEventProps } from '../native-event-props'
 
 /** The wrapper-level checked value: a boolean for the binary axis, the string
- *  `'indeterminate'` for the third state. Mirrors Radix's `Checkbox.Root`. */
+ *  `'indeterminate'` for the third state. Mirrors Radix's `Checkbox.Root`.
+ * @see [Component documentation](../../docs/components/checkbox.md)
+ */
 export type CheckboxValue = boolean | 'indeterminate'
 
 /** The element-level state enum (the string vocabulary on `<a-checkbox>`'s
@@ -22,7 +26,9 @@ type StateChangeEvent = CustomEvent<StateDetail>
 
 /** Snapshot passed as the 2nd argument to `onValueChange` — the new value plus
  *  form-relevant fields, so you don't poke at `event.target`. Mirrors `Input`'s
- *  `onValueChange` convention. */
+ *  `onValueChange` convention.
+ * @see [Component documentation](../../docs/components/checkbox.md)
+ */
 export interface CheckboxChangeAttrs {
   checked: boolean
   indeterminate: boolean
@@ -37,6 +43,7 @@ const checkboxAttrsOf = (el: any): CheckboxChangeAttrs => ({
   value: el?.getAttribute?.('value') ?? 'on',
 })
 
+/** @see [Component documentation](../../docs/components/checkbox.md) */
 export interface CheckboxProps extends BaseProps {
   /** Visible label — the *value* of the checkbox (clicked along with the box).
    *  Convenience for the common single-string case; for richer content (markup,
@@ -48,8 +55,8 @@ export interface CheckboxProps extends BaseProps {
    *  accessible description. Not part of the accessible name. */
   hint?: React.ReactNode
   /** Controlled checked state. When provided the checkbox is controlled — it
-   *  renders exactly this and never self-applies; `onStateChange` is a *request*
-   *  the consumer accepts by updating this prop. Use `defaultChecked` for an
+   *  renders exactly this and never self-applies. Pass `onValueRequest` to accept
+   *  a request by updating this prop. Use `defaultChecked` for an
    *  uncontrolled checkbox. `'indeterminate'` shows the minus glyph and takes
    *  visual precedence; clicking it requests `true`. */
   checked?: CheckboxValue
@@ -94,6 +101,10 @@ export interface CheckboxProps extends BaseProps {
     event: StateChangeEvent,
     detail: { next: CheckboxValue; prev: CheckboxValue },
   ) => void
+  /** Reports the requested checked value. An indeterminate checkbox requests
+   * `true` on activation. Pass a state setter when controlling
+   * `checked`. Runs before the value changes, after any `onStateChange` veto. */
+  onValueRequest?: (checked: boolean) => void
   /** Fired *after* the checked state changes — a native `change` event (the
    *  post-apply counterpart to `onStateChange`). Not cancelable. For a controlled
    *  checkbox this fires once you've updated `checked`. */
@@ -104,17 +115,22 @@ export interface CheckboxProps extends BaseProps {
 }
 
 /**
- * Checkbox. Renders an `<a-checkbox>` web component that provides visual
- * state; use `checked` with `onStateChange` for controlled use, or
- * `defaultChecked`. Label is `label` (or `children`); `hint` adds secondary
- * text under the label. Requires `@antadesign/anta/elements`.
+ * Checkbox with an accessible name and keyboard activation.
+ * Use `defaultChecked` for an initial value or pass `checked` and
+ * `onValueRequest` for controlled use.
+ * For granular setup, load `@antadesign/anta/elements/a-checkbox` in your
+ * browser entry. It registers the element and loads its styles.
  *
  * ```tsx
- * <Checkbox checked={agreed} onStateChange={(e, { next }) => setAgreed(next)}>
+ * import '@antadesign/anta/elements/a-checkbox'
+ * import { Checkbox } from '@antadesign/anta'
+ *
+ * <Checkbox checked={agreed} onValueRequest={setAgreed}>
  *   I agree
  * </Checkbox>
  * <Checkbox defaultChecked label="Remember me" hint="On this device" />
  * ```
+ * @see [Component documentation](../../docs/components/checkbox.md)
  */
 export const Checkbox = ({
   checked,
@@ -125,6 +141,7 @@ export const Checkbox = ({
   size,
   round,
   onStateChange,
+  onValueRequest,
   onChange,
   onValueChange,
   label,
@@ -158,14 +175,13 @@ export const Checkbox = ({
     label ??
     (typeof children === 'string' ? children : undefined)
 
-  const onstatechange = onStateChange
+  const onstatechange = onStateChange || onValueRequest
     ? (e: StateChangeEvent) => {
         const { event, detail } = nativeStateChange<StateDetail>(e)
         if (!detail) return
-        onStateChange(event, {
-          next: stateToValue(detail.next),
-          prev: stateToValue(detail.prev),
-        })
+        const next = stateToValue(detail.next)
+        onStateChange?.(event, { next, prev: stateToValue(detail.prev) })
+        if (!event.defaultPrevented) onValueRequest?.(next === true)
       }
     : undefined
 

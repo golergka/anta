@@ -12,7 +12,9 @@ import { resolveTreeItems, type TreeNode } from "../tree-items"
 import { Button } from "./Button"
 import { Tooltip } from "./Tooltip"
 
-/** One item in a `<Tree>` that supplies its own label. */
+/** One item in a `<Tree>` that supplies its own label.
+ * @see [Component documentation](../../docs/components/tree.md)
+ */
 export interface TreeItem extends TreeData {
   /** The row's content. A string gets the default styling; a node is rendered
    *  as given. The Tree's `renderLabel` overrides both. */
@@ -21,7 +23,9 @@ export interface TreeItem extends TreeData {
   children?: TreeItem[]
 }
 
-/** Common fields for Tree items, including items labeled by `renderLabel`. */
+/** Common fields for Tree items, including items labeled by `renderLabel`.
+ * @see [Component documentation](../../docs/components/tree.md)
+ */
 export interface TreeData extends TreeItemFields {
   /** Child items. Use `[]` for a branch whose children haven't loaded. */
   children?: readonly TreeData[]
@@ -55,7 +59,9 @@ interface TreeItemFields extends OptionPresentationProps {
   disabled?: boolean
 }
 
-/** A Tree item with its supplied or generated ID. */
+/** A Tree item with its supplied or generated ID.
+ * @see [Component documentation](../../docs/components/tree.md)
+ */
 export type TreeItemWithId = TreeItem & { id: string }
 
 // Infer data attributes from the item so named interfaces need no index signature.
@@ -64,7 +70,9 @@ type TreeRenderData<Item extends object> = Item & Omit<TreeItemFields, `data-${s
 }
 type TreeRender<Item> = (item: Item & { id: string }, state: TreeItemState) => React.ReactNode
 
-/** A button in a row's actions. */
+/** A button in a row's actions.
+ * @see [Component documentation](../../docs/components/tree.md)
+ */
 export interface TreeAction {
   /** The button's icon. */
   icon: IconShape
@@ -83,13 +91,17 @@ export interface TreeAction {
 }
 
 /** An item's open/closed mark: a built-in shape, any node, or a node for each
- *  state. The same values as Expander's `indicator`. */
+ *  state. The same values as Expander's `indicator`.
+ * @see [Component documentation](../../docs/components/tree.md)
+ */
 export type TreeIndicator =
   | "chevron" | "triangle" | "plus"
   | React.ReactNode
   | { closed: React.ReactNode; open: React.ReactNode }
 
-/** What `renderLabel` and `renderIndicator` know about an item. */
+/** What `renderLabel` and `renderIndicator` know about an item.
+ * @see [Component documentation](../../docs/components/tree.md)
+ */
 export interface TreeItemState {
   /** The item is open. Always false for a leaf. */
   open: boolean
@@ -97,7 +109,9 @@ export interface TreeItemState {
   depth: number
 }
 
-/** Props shared by both Tree label modes. */
+/** Props shared by both Tree label modes.
+ * @see [Component documentation](../../docs/components/tree.md)
+ */
 export interface TreeCommonProps extends Omit<BaseProps, "children"> {
   /** Sets the text size and line height for all rows. Omit to inherit them. */
   size?: "small" | "medium" | "large"
@@ -179,7 +193,9 @@ interface TreeRenderLabelProps<Item extends object> {
   items: readonly TreeRenderData<Item>[]
 }
 
-/** Public props for `<Tree>`. Supply a label per item or render labels from the data. */
+/** Public props for `<Tree>`. Supply a label per item or render labels from the data.
+ * @see [Component documentation](../../docs/components/tree.md)
+ */
 export type TreeProps<Item extends object = object> = TreeCommonProps & {
   /** Nested data. Supply a `label` for each item or pass `renderLabel`. */
   items: readonly TreeItem[] | readonly TreeRenderData<Item>[]
@@ -193,7 +209,9 @@ type TreeRenderProps = TreeCommonProps & {
 }
 
 type ElementEvent<D> = CustomEvent<D> | { nativeEvent: CustomEvent<D> }
-/** What a Tree's `onItemMenu` receives. */
+/** What a Tree's `onItemMenu` receives.
+ * @see [Component documentation](../../docs/components/tree.md)
+ */
 export type TreeItemMenuDetail = {
   /** The item the context menu is for. */
   id: string
@@ -201,7 +219,9 @@ export type TreeItemMenuDetail = {
    *  `data-menu-ready` once that item's menu items are rendered. */
   request?: string
 }
-/** The request a Tree's `onStateChange` receives. */
+/** The request a Tree's `onStateChange` receives.
+ * @see [Component documentation](../../docs/components/tree.md)
+ */
 export type TreeStateChangeDetail = {
   /** The ids this request opens or closes, the requested item first. */
   ids: string[]
@@ -221,6 +241,7 @@ export type TreeStateChangeDetail = {
  * that arrive before a render both hold:
  * `setOpen(open => applyOpenRequest(open, detail))`. Works with a Tree's ids
  * and an Inspector's path keys alike.
+ * @see [Component documentation](../../docs/components/tree.md)
  */
 export function applyOpenRequest(open: readonly string[], { ids, state }: { ids: readonly string[]; state: "open" | "closed" }): string[] {
   if (state === "closed") return open.filter(id => !ids.includes(id))
@@ -279,6 +300,7 @@ function withOpenAncestors(nodes: TreeNode[], ids: string[]): string[] {
  *   items={[{ label: "src", children: [{ label: "index.ts" }] }]}
  * />
  * ```
+ * @see [Component documentation](../../docs/components/tree.md)
  */
 export const Tree: {
   <Item extends object>(props: TreeCommonProps & TreeRenderLabelProps<Item>): React.ReactElement

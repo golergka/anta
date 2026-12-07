@@ -23,7 +23,9 @@
 
 /** The placement zones, in the order their `<slot name>` appears in the toaster
  *  shadow. Single source of truth: `a-toaster` builds its zones from this list, so
- *  a placement can't drift between the type here and the element's slots. */
+ *  a placement can't drift between the type here and the element's slots.
+ * @see [Component documentation](../docs/components/toaster.md)
+ */
 export const TOAST_PLACEMENTS = [
   'top-left',
   'top-center',
@@ -33,20 +35,28 @@ export const TOAST_PLACEMENTS = [
   'bottom-right',
 ] as const
 
-/** Where a toast is anchored in the viewport. */
+/** Where a toast is anchored in the viewport.
+ * @see [Component documentation](../docs/components/toaster.md)
+ */
 export type ToastPlacement = (typeof TOAST_PLACEMENTS)[number]
 
 /** The default corner. */
 const DEFAULT_PLACEMENT: ToastPlacement = 'bottom-right'
 
 /** What a toast's render function may return: a string / JSX (rendered through
- *  the reconciler) or a live DOM node (slotted by the element). */
+ *  the reconciler) or a live DOM node (slotted by the element).
+ * @see [Component documentation](../docs/components/toaster.md)
+ */
 export type ToastContent = React.ReactNode | Node
 
-/** A toast's content, as a function of its id (so content can dismiss itself). */
+/** A toast's content, as a function of its id (so content can dismiss itself).
+ * @see [Component documentation](../docs/components/toaster.md)
+ */
 export type ToastRender = (id: string) => ToastContent
 
-/** Per-toast options for {@link Toaster.add}. */
+/** Per-toast options for {@link Toaster.add}.
+ * @see [Component documentation](../docs/components/toaster.md)
+ */
 export interface ToastOptions {
   /** Stable id. Reuse it to update a live toast in place (upsert) or to target
    *  it with `dismiss` / `update`. Auto-generated when omitted. */
@@ -64,7 +74,9 @@ export interface ToastOptions {
   politeness?: 'polite' | 'assertive'
 }
 
-/** One live toast, as the mounted `<Toaster>` reads it. */
+/** One live toast, as the mounted `<Toaster>` reads it.
+ * @see [Component documentation](../docs/components/toaster.md)
+ */
 export interface ToastEntry {
   id: string
   render: ToastRender
@@ -80,7 +92,9 @@ export interface ToastEntry {
   rev: number
 }
 
-/** The toast controller returned by {@link createToaster}. */
+/** The toast controller returned by {@link createToaster}.
+ * @see [Component documentation](../docs/components/toaster.md)
+ */
 export interface Toaster {
   /** Show `render()` as a toast; returns its id. Reusing an existing `id` replaces
    *  that toast's content in place and restarts its timer; options omitted on the
@@ -119,6 +133,7 @@ let uid = 0
  * export const toaster = createToaster()
  * toaster.add(() => <Card>Saved</Card>, { placement: 'bottom-right' })
  * ```
+ * @see [Component documentation](../docs/components/toaster.md)
  */
 export function createToaster(): Toaster {
   // Immutable snapshot, replaced on every mutation (so getSnapshot can hand back

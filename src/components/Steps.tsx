@@ -1,3 +1,5 @@
+/** Steps.tsx defines Anta components and their public types. */
+
 import { optionPresentationAttrs } from "../anta_helpers"
 import type { IconShape } from "../elements/a-icon.shapes"
 import type { OptionPresentationProps } from "../general_types"
@@ -7,7 +9,9 @@ import { Loader } from "./Loader"
 import type { TabOption, TabsProps } from "./Tabs"
 import { Tabs } from "./Tabs"
 
-/** Named Anta tone used by Steps. */
+/** Named Anta tone used by Steps.
+ * @see [Component documentation](../../docs/components/steps.md)
+ */
 export type StepTone =
   | "neutral"
   | "brand"
@@ -16,16 +20,24 @@ export type StepTone =
   | "warning"
   | "critical"
 
-/** Process state shown by one step. */
+/** Process state shown by one step.
+ * @see [Component documentation](../../docs/components/steps.md)
+ */
 export type StepState = "incomplete" | "loading" | "completed" | "error"
 
-/** Visual emphasis for the step markers and completed connectors. */
+/** Visual emphasis for the step markers and completed connectors.
+ * @see [Component documentation](../../docs/components/steps.md)
+ */
 export type StepPriority = "primary" | "secondary" | "tertiary"
 
-/** A static step marker: a number or any registered Anta icon shape. */
+/** A static step marker: a number or any registered Anta icon shape.
+ * @see [Component documentation](../../docs/components/steps.md)
+ */
 export type StepMarker = number | IconShape
 
-/** Snapshot passed to `renderMarker` for a step. */
+/** Snapshot passed to `renderMarker` for a step.
+ * @see [Component documentation](../../docs/components/steps.md)
+ */
 export interface StepMarkerState {
   /** This step's application-owned process state. */
   state: StepState
@@ -36,7 +48,9 @@ export interface StepMarkerState {
 }
 
 /** One phase rendered by `<Steps>`. Inherited `className` and `style` land on
- * the individual `<a-tab>`, not on the enclosing Steps sequence. */
+ * the individual `<a-tab>`, not on the enclosing Steps sequence.
+ * @see [Component documentation](../../docs/components/steps.md)
+ */
 export interface StepOption extends OptionPresentationProps {
   /** Stable phase identity. Values must be unique within the sequence. */
   value: string
@@ -64,7 +78,9 @@ export interface StepOption extends OptionPresentationProps {
 }
 
 /** Public props for `<Steps>`. Selection, panels, events, orientation, size,
- * and disabled behavior match `<Tabs>`. */
+ * and disabled behavior match `<Tabs>`.
+ * @see [Component documentation](../../docs/components/steps.md)
+ */
 export interface StepsProps extends Omit<
   TabsProps,
   "options" | "priority" | "tone" | "noslide" | "round"
@@ -110,6 +126,9 @@ const STATE_ICON: Record<Exclude<StepState, "loading" | "incomplete">, IconShape
  * phases cannot be activated. Arrow-key behavior, panel pairing,
  * duplicate-value warnings, and change events match `<Tabs>`.
  *
+ * Pass `value` with `onActivate={setPhase}` to apply each choice in the application.
+ * Use `onStateChange` to handle a cancelable selection request.
+ *
  * @example
  * ```tsx
  * <Steps
@@ -122,6 +141,7 @@ const STATE_ICON: Record<Exclude<StepState, "loading" | "incomplete">, IconShape
  *   ]}
  * />
  * ```
+ * @see [Component documentation](../../docs/components/steps.md)
  */
 export const Steps = ({
   options,
@@ -130,6 +150,7 @@ export const Steps = ({
   onStateChange,
   onChange,
   onValueChange,
+  onActivate,
   onFocus,
   onBlur,
   label,
@@ -235,6 +256,7 @@ export const Steps = ({
         onStateChange={handleStateChange}
         onChange={onChange}
         onValueChange={onValueChange}
+        onActivate={onActivate}
         onFocus={onFocus}
         onBlur={onBlur}
         label={label}

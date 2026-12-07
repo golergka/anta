@@ -1,7 +1,10 @@
+/** Title.tsx defines Anta components and their public types. */
+
 import type { BaseProps } from "../general_types"
 import { lineClamp, neutralToneAttr, toneStyle } from "../anta_helpers"
 import { Tooltip } from "./Tooltip"
 
+/** @see [Component documentation](../../docs/components/title.md) */
 export interface TitleProps extends BaseProps {
   /** Sets the heading level and its font size.
    *  @defaultValue 2 */
@@ -50,6 +53,7 @@ export interface TitleProps extends BaseProps {
  *   <Icon shape="bookmark" /> Saved items
  * </Title>
  * ```
+ * @see [Component documentation](../../docs/components/title.md)
  */
 export const Title = ({ level = 2, priority, tone, font, truncate, className, style, children, ...rest }: TitleProps) => {
   const lineCount = lineClamp(truncate)

@@ -193,9 +193,8 @@ Pass `defaultValue` when the group can manage its own selection:
 ]} />
 ```
 
-Pass `value` with `onStateChange` when the application controls selection.
+Pass `value` with `onValueRequest` when the application controls selection.
 Update `value` to accept a requested choice, or leave it unchanged to reject it.
-For an uncontrolled group, call `event.preventDefault()` to cancel a user pick:
 
 ```tsx
 const [plan, setPlan] = useState('pro')
@@ -203,7 +202,7 @@ const [plan, setPlan] = useState('pro')
 <RadioGroup
   name="plan"
   value={plan}
-  onStateChange={(_event, { next }) => { if (next !== null) setPlan(next) }}
+  onValueRequest={setPlan}
   options={[
     { value: 'free', label: 'Free' },
     { value: 'pro', label: 'Pro' },
@@ -219,15 +218,14 @@ when a `<form>` reset or a bfcache/autofill restore moves the selection. Filter 
 
 ## Events
 
-Three callbacks, in firing order:
-
 | Callback | When | Cancelable | Payload |
 |---|---|---|---|
 | `onStateChange(e, { next, prev, reason })` | **before** a pick applies | ✅ (user picks only) | next / prev value + `reason` |
+| `onValueRequest(value)` | **before** an accepted user request applies | — | requested option value |
 | `onChange(e)` | **after** selection applies | — | native `change` event |
 | `onValueChange(e, attrs)` | **after** selection applies | — | `{ value, name }` |
 
-Use `onStateChange` to control or cancel a selection request. Its `reason`
+Use `onStateChange` to intercept or cancel a selection request. Its `reason`
 distinguishes a user pick from form reset or restoration. Use `onValueChange`
 to save or react to an applied selection. `onChange` exposes the native event.
 `onFocus` and `onBlur` report focus entering and leaving the group.
@@ -259,12 +257,13 @@ to save or react to an applied selection. `onChange` exposes the native event.
 | `onFocus?` | (event) => void | — | Fired when focus enters the group (any option) — wired to `focusin`, since focus lands on an individual option, not the group element itself. |
 | `onStateChange?` | (event, detail) => void | — | Fired whenever selection changes — event-first. `detail` is `{ next, prev, reason }`: `next`/`prev` are values (`null` = nothing selected); `reason` is `'user'` \| `'reset'` \| `'restore'`. A `'user'` pick fires *before* applying and is **cancelable** — `event.preventDefault()` vetoes it (uncontrolled), or in controlled mode answer by updating `value` (reject by doing nothing). `'reset'` (form reset) and `'restore'` (bfcache / autofill) are not cancelable — filter on `reason` if you only track user picks. |
 | `onValueChange?` | (event, attrs) => void | — | Like `onChange`, but with a `{ value, name }` snapshot as the second argument, matching `Input`. |
+| `onValueRequest?` | (value) => void | — | Reports the option value requested by the user. Pass a state setter when controlling `value`. Use `onStateChange` to handle form resets. |
 | `orientation?` | 'vertical' \| 'horizontal' | 'vertical' | Layout + arrow-key axis. |
 | `size?` | 'small' \| 'medium' \| 'large' | 'medium' | Size applied to every option (an option's own `size` wins). |
 | `status?` | 'neutral' \| 'brand' \| 'info' \| 'success' \| 'warning' \| 'critical' | 'neutral' | Validation/feedback tone for the group `hint` — recolors it (same tone set as `Input`'s `status`). Use `critical` for an error message, etc.; omit for the neutral default. |
 | `tone?` | 'brand' \| 'neutral' \| 'info' \| 'success' \| 'warning' \| 'critical' \| (string & {}) | 'neutral' | Mark tone applied to every option (an option's own `tone` wins), or any literal CSS color for a one-off custom tone. In the default `all` scope it colors the selected-ring fill + dot and the unselected ring border. Named tones track light/dark mode. Set `toneScope="selected"` to tone only the selected option and leave the rest neutral. The option text stays neutral — recolor it in plain CSS via the `--text-N-{tone}` tokens. |
 | `toneScope?` | 'all' \| 'selected' | 'all' | Apply `tone` to every state, or only to the selected option so unselected rings stay neutral. An option's own `toneScope` wins. |
-| `value?` | string | — | Controlled selected value. The group follows this prop and reports a requested change through `onStateChange`. Leave it undefined for uncontrolled use. |
+| `value?` | string | — | Controlled selected value. The group follows this prop and reports a requested change through `onValueRequest`. Leave it undefined for uncontrolled use. |
 
 ## Web Component
 

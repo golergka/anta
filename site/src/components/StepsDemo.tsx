@@ -186,7 +186,7 @@ export function ControlledSequence() {
         value={value}
         label="Release progress"
         options={options}
-        onStateChange={(_event, { next }) => next && setValue(next)}
+        onActivate={setValue}
       />
       <Button
         style={{ marginTop: '16px' }}

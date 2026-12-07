@@ -1,3 +1,5 @@
+/** InputTime.tsx defines Anta components and their public types. */
+
 import { CLEAR_TRIGGER } from '../input-events'
 import { useNativeEventProps } from '../native-event-props'
 import type { BaseProps, DOMEventHandlers } from '../general_types'
@@ -6,7 +8,9 @@ import { nativeStateChange, neutralToneAttr, toneStyle, roundStyle, roundAttr } 
 import { Button } from './Button'
 import { Icon } from './Icon'
 
-/** Convenience snapshot passed as the 2nd argument to `onValueChange`. */
+/** Convenience snapshot passed as the 2nd argument to `onValueChange`.
+ * @see [Component documentation](../../docs/components/input-time.md)
+ */
 export interface InputTimeChangeAttrs {
   /** Current value — 24-hour `"HH:mm"`, `''` when incomplete. */
   value: string
@@ -21,12 +25,14 @@ export interface InputTimeChangeAttrs {
   validationMessage: string
 }
 
+/** @see [Component documentation](../../docs/components/input-time.md) */
 export interface InputTimeProps extends BaseProps, DOMEventHandlers {
   /** Extra content rendered under the field, above the hint (a no-box child like
    *  a `<Tooltip>` takes no space and anchors to the field). */
   children?: React.ReactNode
   /** Field label, shown above the control and used as the segment group's
-   *  accessible name. */
+   *  accessible name. For a label outside the field, omit this prop and
+   *  associate an HTML `label` with the input's `id`. */
   label?: React.ReactNode
   /** Message below the field. `status` recolors it and prefixes a glyph. */
   hint?: React.ReactNode
@@ -42,7 +48,7 @@ export interface InputTimeProps extends BaseProps, DOMEventHandlers {
   /** Size variant. small=24px, medium=28px, large=32px tall.
    *  @defaultValue medium */
   size?: 'small' | 'medium' | 'large'
-  /** Controlled value — 24-hour `"HH:mm"`. Pair with `onValueChange`. Reset and
+  /** Controlled value in 24-hour `"HH:mm"` format. Pair with `onValueInput`. Reset and
    * restoration preserve it; releasing control retains the current time. */
   value?: string
   /** Initial value for the uncontrolled case (24-hour `"HH:mm"`). */
@@ -85,6 +91,8 @@ export interface InputTimeProps extends BaseProps, DOMEventHandlers {
   round?: boolean | number | string
   /** Focus this field when its containing `Dialog` opens. */
   autoFocus?: boolean
+  /** Receives the current time on edit or clear. An incomplete time reports `''`. */
+  onValueInput?: (value: string) => void
   /** Fires on every edit (`input`), with the native event + an `attrs` snapshot
    *  (`value`, `name`, `empty`, `valid`, `validationMessage`). Also fires on
    *  `change` (blur) and on clear. Read-only blur is silent unless committing
@@ -143,6 +151,7 @@ const STATUS_ICON: Record<string, IconShape> = {
  * ```tsx
  * <InputTime label="Start" defaultValue="09:30" onValueChange={(_, { value }) => save(value)} />
  * ```
+ * @see [Component documentation](../../docs/components/input-time.md)
  */
 export const InputTime = ({
   label,
@@ -167,6 +176,7 @@ export const InputTime = ({
   dimActions,
   trailing,
   autoFocus,
+  onValueInput,
   onValueChange,
   onClearClick,
   onClearInput,
@@ -176,7 +186,12 @@ export const InputTime = ({
   ...rest
 }: InputTimeProps) => {
   const eventProps = useNativeEventProps({
-    oninput: onValueChange ? (e: any) => onValueChange(e, attrsOf(e)) : undefined,
+    oninput: onValueInput || onValueChange ? (event: Event) => {
+      const attrs = attrsOf(event)
+      const { value } = attrs
+      onValueChange?.(event, attrs)
+      onValueInput?.(value)
+    } : undefined,
     onchange: onValueChange ? (e: any) => onValueChange(e, attrsOf(e)) : undefined,
     onclearclick: onClearClick ? (e: any) => onClearClick(nativeStateChange(e).event) : undefined,
     onclearinput: onClearInput ? (e: any) => onClearInput(nativeStateChange(e).event) : undefined,

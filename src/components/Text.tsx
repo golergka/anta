@@ -1,3 +1,5 @@
+/** Text.tsx defines Anta components and their public types. */
+
 import type { ATextAttributes, BaseProps, TextPresentation } from "../general_types"
 import { lineClamp, nativeStateChange, neutralToneAttr, toneStyle } from "../anta_helpers"
 import { useMemo, useState } from '../jsx-runtime'
@@ -5,7 +7,9 @@ import { useNativeEventProps } from '../native-event-props'
 import { Tooltip } from "./Tooltip"
 
 /** Expansion requires `truncate`. `expandableInert` and `collapsible` require
- *  `expandable`; dynamic boolean values are allowed. */
+ *  `expandable`; dynamic boolean values are allowed.
+ * @see [Component documentation](../../docs/components/text.md)
+ */
 export type ExpandMode =
   | { expandable?: never; expandableInert?: never; collapsible?: never }
   | {
@@ -20,6 +24,7 @@ export type ExpandMode =
       collapsible?: boolean
     }
 
+/** @see [Component documentation](../../docs/components/text.md) */
 export type TextProps = BaseProps & {
   /** Controls text emphasis, from `primary` (strongest) to `quaternary`.
    *  See [Tones × priorities](#tones--priorities) for examples.
@@ -35,6 +40,9 @@ export type TextProps = BaseProps & {
   size?: 'small' | 'medium' | 'large'
   /** Lets Text sit within a line as an inline block. */
   inline?: boolean
+  /** Renders the children in a native `<time>` element with this `datetime` value.
+   * Pass the visible timestamp as children. */
+  dateTime?: string
   /** Adds an ellipsis at the line limit. `true` limits text to one line,
    *  a positive integer sets the line count, and `false` or numbers below `1`
    *  disable truncation. Clipped text shows a tooltip when expansion is off.
@@ -83,8 +91,9 @@ function ExpandableText({ attributes, children, expandableInert }: { attributes:
  * ```tsx
  * <Text truncate={3} expandable>A long description that the reader can expand.</Text>
  * ```
+ * @see [Component documentation](../../docs/components/text.md)
  */
-export const Text = ({ priority, tone, size, inline, truncate, expandable, collapsible, expandableInert, className, style, children, ...rest }: TextProps) => {
+export const Text = ({ priority, tone, size, inline, dateTime, truncate, expandable, collapsible, expandableInert, className, style, children, ...rest }: TextProps) => {
   const lineCount = lineClamp(truncate)
   const toneAttr = neutralToneAttr(tone)
   // A custom (non-named) tone writes --text-tone-source inline for the element's
@@ -103,10 +112,11 @@ export const Text = ({ priority, tone, size, inline, truncate, expandable, colla
     collapsible: canExpand && collapsible ? '' : undefined,
     class: className, style: computedStyle as React.CSSProperties, ...rest,
   }
-  if (canExpand) return <ExpandableText attributes={attributes} expandableInert={expandableInert}>{children}</ExpandableText>
+  const content = dateTime == null ? children : <time dateTime={dateTime}>{children}</time>
+  if (canExpand) return <ExpandableText attributes={attributes} expandableInert={expandableInert}>{content}</ExpandableText>
   return (
     <a-text {...attributes}>
-      {children}
+      {content}
       {lineCount != null && !canExpand && (
         <Tooltip truncatedOnly data-anta-text-tooltip="" />
       )}

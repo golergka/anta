@@ -5,7 +5,7 @@ The field provides hour and minute sections, with AM/PM in 12-hour locales.
 Enter digits or use the arrow keys to adjust each section.
 
 The value is a 24-hour `HH:mm` string, or `''` while the time is incomplete.
-Use `defaultValue` for an initial time, or pair `value` with `onValueChange`
+Use `defaultValue` for an initial time, or pair `value` with `onValueInput`
 to control it. Add `name` to submit the value with a form.
 
 Set `form` to the form’s ID when the InputTime sits outside it.
@@ -34,6 +34,9 @@ Use `icon` to replace the leading clock, or `icon={false}` to remove it.
 ```tsx
 <InputTime label="Start time" defaultValue="09:30" onValueChange={(_, { value }) => save(value)} />
 ```
+
+For a label outside the field, [associate an HTML label with the field's `id`](./input.md#use-a-label-outside-the-field).
+The label names the segment group. Clicking it focuses the first segment.
 
 ## Locale
 
@@ -71,8 +74,9 @@ range is clamped to the nearest bound as you step or leave the field, and flags
 
 ## Controlled values and clearing
 
-Update `value` from `onValueChange` to control the time. An incomplete time reports
-an empty string while the native segments retain the text being edited.
+Pass a state setter to `onValueInput` to update `value` after each edit.
+An incomplete time reports an empty string while the segments retain the draft.
+Use `onValueChange` when you also need the native event or validation result.
 Omit `value` or pass `undefined` to release control and retain the current time.
 Form reset and browser restoration preserve a controlled value; an uncontrolled
 reset restores `defaultValue`. Call
@@ -105,7 +109,7 @@ const [keep, setKeep] = useState(false)
 | `hint?` | ReactNode | — | Message below the field. `status` recolors it and prefixes a glyph. |
 | `hour12?` | boolean | — | Force the clock: `true` = 12-hour (AM/PM), `false` = 24-hour. Omit to follow the locale. |
 | `icon?` | false \| IconShape | clock | Leading icon at the start of the field — the clock affordance. Pass another shape to change it, or `false` to drop it. |
-| `label?` | ReactNode | — | Field label, shown above the control and used as the segment group's accessible name. |
+| `label?` | ReactNode | — | Field label, shown above the control and used as the segment group's accessible name. For a label outside the field, omit this prop and associate an HTML `label` with the input's `id`. |
 | `locale?` | string | navigator.language | BCP-47 locale driving the clock (12h vs 24h), segment order, separator, and the AM/PM text. |
 | `max?` | string | — | Latest allowed time, 24-hour `"HH:mm"`. A complete value above it is clamped down (on step / blur) and flagged `rangeOverflow`. |
 | `min?` | string | — | Earliest allowed time, 24-hour `"HH:mm"`. A complete value below it is clamped up (on step / blur) and flagged `rangeUnderflow` for form validity. |
@@ -115,6 +119,7 @@ const [keep, setKeep] = useState(false)
 | `onClearInput?` | (e) => void | — | Fires after the built-in clear button has cleared the field. |
 | `onFocus?` | (e) => void | — | Fires when the field gains focus. |
 | `onValueChange?` | (event, attrs) => void | — | Fires on every edit (`input`), with the native event + an `attrs` snapshot (`value`, `name`, `empty`, `valid`, `validationMessage`). Also fires on `change` (blur) and on clear. Read-only blur is silent unless committing an edit made before the field became read-only. |
+| `onValueInput?` | (value) => void | — | Receives the current time on edit or clear. An incomplete time reports `''`. |
 | `readOnly?` | boolean | — | Keep the time selectable and focusable while preventing edits. Blur emits `change` only if an edit was pending when the field became read-only. |
 | `required?` | boolean | — | Mark the field required (drives native validity). |
 | `round?` | boolean \| number \| string | — | Fully-round the field, or a custom radius (`number` px / CSS length). |
@@ -123,7 +128,7 @@ const [keep, setKeep] = useState(false)
 | `statusIcon?` | (string & {}) \| false \| IconShape | — | Glyph before the `hint` when `status` is set (per-status default; pass a shape to override, or `false` to drop it). |
 | `tone?` | string | — | Custom accent color — any literal CSS color tints the resting + hover border (focus ring stays `--focus-ring`); `status` overrides for validation. |
 | `trailing?` | ReactNode | — | Content pinned to the end of the field (after the clear button). |
-| `value?` | string | — | Controlled value — 24-hour `"HH:mm"`. Pair with `onValueChange`. Reset and restoration preserve it; releasing control retains the current time. |
+| `value?` | string | — | Controlled value in 24-hour `"HH:mm"` format. Pair with `onValueInput`. Reset and restoration preserve it; releasing control retains the current time. |
 
 ## Web Component
 

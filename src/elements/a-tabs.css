@@ -166,18 +166,18 @@
 
   /* Mirror named option tones for the shared indicator without changing the
      strip's tone source, which also colors its track. */
-  a-tabs:has(> a-tab[tone="brand"]:state(selected))    { --tabs-indicator-tone-source: var(--anta-seed-brand); --tab-selected-text: var(--text-1-brand); --tab-selected-border: var(--border-2-brand); }
-  a-tabs:has(> a-tab[tone="info"]:state(selected))     { --tabs-indicator-tone-source: var(--anta-seed-info); --tab-selected-text: var(--text-1-info); --tab-selected-border: var(--border-2-info); }
-  a-tabs:has(> a-tab[tone="success"]:state(selected))  { --tabs-indicator-tone-source: var(--anta-seed-success); --tab-selected-text: var(--text-1-success); --tab-selected-border: var(--border-2-success); }
-  a-tabs:has(> a-tab[tone="warning"]:state(selected))  { --tabs-indicator-tone-source: var(--anta-seed-warning); --tab-selected-text: var(--text-1-warning); --tab-selected-border: var(--border-2-warning); }
-  a-tabs:has(> a-tab[tone="critical"]:state(selected)) { --tabs-indicator-tone-source: var(--anta-seed-critical); --tab-selected-text: var(--text-1-critical); --tab-selected-border: var(--border-2-critical); }
-  a-tabs:has(> a-tab:is([tone="brand"], [tone="info"], [tone="success"], [tone="warning"], [tone="critical"]):state(selected)) {
+  a-tabs:has(> a-tab[tone="brand"]:state(selected), > :where(a-tabs-list) > a-tab[tone="brand"]:state(selected))    { --tabs-indicator-tone-source: var(--anta-seed-brand); --tab-selected-text: var(--text-1-brand); --tab-selected-border: var(--border-2-brand); }
+  a-tabs:has(> a-tab[tone="info"]:state(selected), > :where(a-tabs-list) > a-tab[tone="info"]:state(selected))     { --tabs-indicator-tone-source: var(--anta-seed-info); --tab-selected-text: var(--text-1-info); --tab-selected-border: var(--border-2-info); }
+  a-tabs:has(> a-tab[tone="success"]:state(selected), > :where(a-tabs-list) > a-tab[tone="success"]:state(selected))  { --tabs-indicator-tone-source: var(--anta-seed-success); --tab-selected-text: var(--text-1-success); --tab-selected-border: var(--border-2-success); }
+  a-tabs:has(> a-tab[tone="warning"]:state(selected), > :where(a-tabs-list) > a-tab[tone="warning"]:state(selected))  { --tabs-indicator-tone-source: var(--anta-seed-warning); --tab-selected-text: var(--text-1-warning); --tab-selected-border: var(--border-2-warning); }
+  a-tabs:has(> a-tab[tone="critical"]:state(selected), > :where(a-tabs-list) > a-tab[tone="critical"]:state(selected)) { --tabs-indicator-tone-source: var(--anta-seed-critical); --tab-selected-text: var(--text-1-critical); --tab-selected-border: var(--border-2-critical); }
+  a-tabs:has(> a-tab:is([tone="brand"], [tone="info"], [tone="success"], [tone="warning"], [tone="critical"]):state(selected), > :where(a-tabs-list) > a-tab:is([tone="brand"], [tone="info"], [tone="success"], [tone="warning"], [tone="critical"]):state(selected)) {
     --tab-secondary-bg: light-dark(
       oklch(from var(--tabs-indicator-tone-source) 0.55 0.14 h / 0.03),
       oklch(from var(--tabs-indicator-tone-source) 0.8 0.12 h / 0.08)
     );
   }
-  a-tabs:has(> a-tab[tone="neutral"]:state(selected)) {
+  a-tabs:has(> a-tab[tone="neutral"]:state(selected), > :where(a-tabs-list) > a-tab[tone="neutral"]:state(selected)) {
     --tab-selected-text: var(--text-1);
     --tab-selected-border: var(--border-2);
     --tab-secondary-bg: var(--tab-secondary-neutral-bg);
@@ -241,6 +241,59 @@
   a-tabs[fill]:not([orientation="vertical"]) a-tab {
     flex: 1 1 0;
     max-width: none;
+  }
+
+  a-tabs > button[data-anta-tab-close] {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: var(--tab-height);
+    block-size: var(--tab-height);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--tab-radius);
+    background: transparent;
+    color: var(--tab-fg-rest);
+    font: inherit;
+    font-variation-settings: inherit;
+    cursor: pointer;
+  }
+  a-tabs > button[data-anta-tab-close]:enabled:hover {
+    background: var(--tab-secondary-bg);
+    color: var(--tab-selected-text);
+  }
+  a-tabs > button[data-anta-tab-close]:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
+  }
+  a-tabs > button[data-anta-tab-close]:disabled {
+    color: var(--text-4);
+    cursor: default;
+  }
+
+  a-tabs:has(> a-tabs-list) {
+    display: var(--_tabs-close-layout, flex);
+  }
+  a-tabs > a-tabs-list {
+    display: var(--_tabs-close-layout, flex);
+    gap: inherit;
+    min-inline-size: 0;
+  }
+  a-tabs[fill] > a-tabs-list {
+    flex: 1;
+  }
+  a-tabs:not([orientation="vertical"]) > a-tabs-list {
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  a-tabs:not([orientation="vertical"]) > :is(button[data-anta-tab-close], [data-anta-tab-action]) {
+    grid-row: 1;
+  }
+  a-tabs > [data-anta-tab-action] {
+    display: flex;
+    align-items: center;
   }
   @media (hover: hover) and (pointer: fine) {
     /* Instant recolor (no `color` transition; see a-tab.css) to the selected-label strength
@@ -375,6 +428,16 @@
     /* Vertical main axis is the block axis — don't let tabs compress their height; a tall
        strip scrolls (overflow-y:auto above) instead. */
     flex-shrink: 0;
+  }
+  a-tabs[orientation="vertical"]:has(> a-tabs-list) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  a-tabs[orientation="vertical"] > a-tabs-list {
+    flex-direction: column;
+    grid-template-rows: subgrid;
+    grid-template-columns: subgrid;
+    grid-row: 1 / -1;
+    grid-column: 1 / -1;
   }
   /* (Vertical tertiary swaps the ::after border to the inline-end edge — see the
      tertiary block above, beside the horizontal default.) */

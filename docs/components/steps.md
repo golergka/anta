@@ -65,9 +65,9 @@ position and show their number unless you provide a custom marker. In this examp
 Use `defaultValue` to choose the initial phase and let `Steps` manage selection.
 When neither `defaultValue` nor `value` is supplied, the first option is selected.
 
-Use `value` with `onStateChange` when the application needs to validate a phase,
-update a route, or coordinate other content. Selection and process state remain
-separate. `Steps` does not complete work or enable future phases automatically.
+Pass `value` with `onActivate={setValue}` to apply each choice in the application.
+Use `onStateChange` to validate a request before accepting it. Manage phase
+completion and availability in the application.
 
 Select **Complete setup** to mark setup complete, enable **Next steps**, and select
 it. **Reset setup** restores the initial state.
@@ -91,7 +91,7 @@ function Demo() {
         value={value}
         label="Release progress"
         options={options}
-        onStateChange={(_event, { next }) => next && setValue(next)}
+        onActivate={setValue}
       />
       <Button
         style={{ marginTop: '16px' }}
@@ -397,17 +397,19 @@ background state change needs to be announced.
 
 ## Events
 
-Selection events match [Tabs events](./tabs.md#events). They report a change of
-selected phase. The application manages process states separately.
+Selection events match [Tabs events](./tabs.md#events). The application manages
+process states separately.
 
 | Callback | When | Cancelable | Payload |
 | --- | --- | --- | --- |
 | `onStateChange(event, { next, prev })` | Before selection is applied | Yes | Next and previous values |
+| `onActivate(value, { reselected })` | On pointer or keyboard activation | No | Activated value and whether it was already selected |
 | `onChange(event)` | After selection changes | No | Native `change` event |
 | `onValueChange(event, { value })` | After selection changes | No | Selected value |
 
 For uncontrolled selection, call `event.preventDefault()` in `onStateChange` to
-reject a request. For controlled selection, update `value` to accept the request.
+reject a request. For controlled selection, update `value` in `onActivate` or
+`onStateChange` to accept the request.
 
 ## Styling
 
@@ -448,13 +450,15 @@ with a border:
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `options` | StepOption[] | — | Ordered process phases. |
-| `children?` | ReactNode | — | Optional `<TabPanel value="…">` panels, one per tab value. Each is a self-managing `<a-tabpanel>` that shows itself when its `value` is the active tab. Omit them to use `Tabs` as a bare selectable strip. To place panels in a different layout region, or to unmount an inactive panel, drive selection with a controlled `value` and render the content yourself (see the docs). |
+| `children?` | ReactNode | — | Optional `<TabPanel value="…">` panels, one per tab value. Each is a self-managing `<a-tabpanel>` that shows itself when its `value` is the active tab. Omit them to use `Tabs` as a bare selectable strip. To place panels in a different layout region, pass its `tabsId` and this strip's matching `id`. To unmount an inactive panel, use a controlled `value` and render it conditionally. |
 | `defaultValue?` | string | — | Initial active value for the uncontrolled case. After first render `Tabs` owns selection itself. |
 | `disabled?` | boolean | — | Disable the whole strip. |
 | `fill?` | boolean | false | Makes horizontal tabs share the available inline space equally. |
 | `label?` | string | — | Accessible name for the tablist (`aria-label`). |
+| `onActivate?` | (value, detail) => void | — | Reports the tab chosen by pointer or keyboard, even when selection has not changed yet. Use `onActivate={setValue}` to accept every choice in a controlled strip. Clicking or pressing Enter or Space on the active tab reports `reselected: true`. Keyboard navigation to another tab reports `reselected: false`. |
 | `onBlur?` | (event) => void | — | Focus left the strip entirely — wired to `focusout`. |
 | `onChange?` | (event) => void | — | Fired *after* the active tab changes — a native `change` event. |
+| `onClose?` | (value, nextValue) => void | — | Handle a close request. Remove `value` from `options` to accept it. In controlled mode, set the active value to `nextValue` if it exists. In uncontrolled mode, Tabs updates selection after removal. |
 | `onFocus?` | (event) => void | — | Focus entered the strip (any tab) — wired to `focusin` (focus lands on a tab, not the tablist). |
 | `onStateChange?` | (event, detail) => void | — | Fired whenever the active tab changes — event-first. `detail` is `{ next, prev }` (values; `null` = none). Cancelable: `event.preventDefault()` vetoes it (uncontrolled), or in controlled mode answer by updating `value`. |
 | `onValueChange?` | (event, attrs) => void | — | Like `onChange`, but with a `{ value }` snapshot as the 2nd argument. |

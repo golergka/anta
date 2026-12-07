@@ -1,13 +1,18 @@
+/** Expander.tsx defines Anta components and their public types. */
+
 import { hasChildren, nativeStateChange, neutralToneAttr, toneStyle, roundStyle, roundAttr } from "../anta_helpers";
 import { useNativeEventProps } from "../native-event-props";
 import type { BaseProps } from "../general_types";
 
 /** Public props for the `<Expander>` disclosure. `title` is the always-
- *  visible summary; `children` is the collapsible body. */
+ *  visible summary; `children` is the collapsible body.
+ * @see [Component documentation](../../docs/components/expander.md)
+ */
 export interface ExpanderProps extends Omit<BaseProps, "title"> {
   /** Summary (header) content. A string is rendered with the `level`
    *  type scale; pass a node (e.g. a `<Title>`) for full control or real
-   *  heading semantics in the document outline. */
+   *  heading semantics in the document outline. Set `aria-label` or
+   *  `aria-labelledby` to name the toggle button independently of its title. */
   title: React.ReactNode;
   /** Heading type scale applied to a string `title` (mirrors `<Title>`'s
    *  levels). Visual only — for outline semantics, pass a `<Title>` as
@@ -86,7 +91,9 @@ type StateChangeEvent =
 
 /** Disclosure with named light-DOM regions and external styling. The element
  * owns its native summary button, applied state, and collapsed accessibility.
- * JSX owns region markup, attributes, and styles without DOM refs. */
+ * JSX owns region markup, attributes, and styles without DOM refs.
+ * @see [Component documentation](../../docs/components/expander.md)
+ */
 export const Expander = ({
   title,
   level,

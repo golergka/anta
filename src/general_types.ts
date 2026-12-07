@@ -216,6 +216,10 @@ export interface AAvatarAttributes extends BaseAttributes {
   /** Name — supplies the initials fallback and accessible name, and seeds
    *  generation when `seed` is absent. */
   name?: string
+  /** Presence selects initials from `name` whenever `src` is absent. */
+  initials?: boolean | ''
+  /** Tone for the surface and text when the picture displays initials. */
+  'initials-tone'?: 'neutral' | 'brand' | 'info' | 'success' | 'warning' | 'critical' | (string & {})
   /** Image URL. Shown instead of a generated userpic when present. */
   src?: string
   /** Size of the square container. `medium` is the default; set a pixel size via
@@ -311,6 +315,7 @@ export type PanelState = 'normal' | 'maximized'
 
 /** Attributes for the persistent viewport-capable container. */
 export interface APanelAttributes extends BaseAttributes {
+  variant?: 'surface'
   state?: PanelState
   'default-state'?: PanelState
   /** Hide the document body's overflow while the panel is maximized. */
@@ -1003,6 +1008,8 @@ export interface ACalendarAttributes extends BaseAttributes {
  * (submenu). For the typed JSX wrapper use `Menu` from `@antadesign/anta`.
  */
 export interface AMenuAttributes extends BaseAttributes {
+  /** Reports the nonempty `data-menu-close` value before dismissal. */
+  onmenucloseaction?: (e: CustomEvent<{ value: string }>) => void
   /** Preferred placement relative to the trigger; auto-flips / clamps.
    *  Defaults to `'bottom-start'`. `right` / `left` place the menu beside the trigger. */
   placement?:
@@ -1120,6 +1127,8 @@ export interface AMenuGroupAttributes extends BaseAttributes {
  * wrapper use `Button` from `@antadesign/anta`.
  */
 export interface AButtonAttributes extends BaseAttributes {
+  /** Ref to the custom element in a browser renderer. */
+  ref?: React.Ref<HTMLElement>
   /** Visual emphasis. */
   priority?: 'primary' | 'secondary' | 'tertiary' | 'quaternary'
   /** Semantic tone, or any literal CSS color for a one-off custom tone. */
@@ -1305,12 +1314,9 @@ export interface ARadioGroupAttributes extends BaseAttributes {
  * Attributes for the `<a-tab>` custom element — one tab in a tablist. Presentational,
  * the sibling of `<a-radio>`: the parent `<a-tabs>` owns selection, keyboard, and
  * scrolling. The selected look comes from the element's `:state(selected)` (set by the
- * tablist via the `selected` property), not a host attribute. There is no `Tab` web
- * component to render directly — `Tabs` renders these from its `<Tab>` children, and
- * hand-authors write `<a-tab>` directly inside an `<a-tabs>`. Wrap the visible label in
- * `<a-tab-label>` (as `Tabs` does) so it carries the optical baseline nudge, truncates
- * with an ellipsis when constrained, and keeps a sibling `<a-icon>` centered — exactly
- * like `<a-button-label>`.
+ * tablist via the `selected` property). Use `Tab` inside `TabList` for custom JSX
+ * content, or pass `options` to `Tabs`. In raw HTML, write `<a-tab>` inside
+ * `<a-tabs>`. Use `<a-tab-label>` for a label that truncates to fit.
  */
 export interface ATabAttributes extends BaseAttributes {
   /** This tab's identity / the value reported when it's selected. */
@@ -1329,12 +1335,9 @@ export interface ATabAttributes extends BaseAttributes {
   /** Fully-round this tab's box (`--tab-radius: 999px`). `<a-tabs round>` sets it
    *  strip-wide instead. Presence-based (`''` on, omit off) — no custom value. */
   round?: boolean | ''
-  /** ARIA — `role="tab"` is set by the consumer (`Tabs` on each tab, or a hand-author),
-   *  and `aria-controls` points at the paired panel. `aria-selected` is published by
-   *  the element through `ElementInternals` (off the DOM), driven by the `selected`
-   *  property the tablist sets — not a DOM attribute. `tabindex` (inherited from
-   *  `BaseAttributes`) is set by `Tabs` — every enabled tab is its own tab stop
-   *  (`tabindex="0"`) — not by the element. */
+  /** The JSX wrapper sets `role="tab"` and the roving `tabindex`.
+   *  Use `aria-controls` to reference the paired panel by ID. The element exposes
+   *  `aria-selected` through `ElementInternals`. */
   role?: 'tab'
   'aria-controls'?: string
   'aria-disabled'?: 'true' | 'false'
@@ -1351,6 +1354,18 @@ export interface ATabAttributes extends BaseAttributes {
  * `tabindex` (the JSX path) is rendered by the `Tabs` wrapper, not the element. For the
  * typed JSX wrapper use `Tabs` from `@antadesign/anta`.
  */
+/** A tab close request and the suggested active value after removal. */
+export interface TabCloseDetail {
+  value: string
+  nextValue: string | null
+}
+
+/** The chosen tab and whether it was already selected before activation. */
+export interface TabActivateDetail {
+  value: string
+  reselected: boolean
+}
+
 export interface ATabsAttributes extends BaseAttributes {
   /** Controlled selected value (the active tab's `value`). Present → controlled: the
    *  element reflects changes to this attribute and a pick only dispatches
@@ -1393,6 +1408,10 @@ export interface ATabsAttributes extends BaseAttributes {
   onstatechange?: (
     e: CustomEvent<{ next: string | null; prev: string | null }>,
   ) => void
+  /** Reports pointer or keyboard activation after any selection request. */
+  ontabactivate?: (e: CustomEvent<TabActivateDetail>) => void
+  /** Requests removal of a tab. Remove it to accept the request. */
+  ontabclose?: (e: CustomEvent<TabCloseDetail>) => void
   /** Native `change`, fired *after* a selection applies (post-apply counterpart to
    *  `onstatechange`). Lowercase so both renderers bind the native event. */
   onchange?: (e: Event) => void
@@ -1401,7 +1420,7 @@ export interface ATabsAttributes extends BaseAttributes {
   onfocusin?: (e: FocusEvent) => void
   onfocusout?: (e: FocusEvent) => void
   /** ARIA — set by the `Tabs` wrapper (the element never touches these). */
-  role?: 'tablist'
+  role?: 'tablist' | 'group'
   'aria-orientation'?: 'horizontal' | 'vertical'
   'aria-disabled'?: 'true' | 'false'
   'aria-label'?: string
@@ -1419,6 +1438,8 @@ export interface ATabpanelAttributes extends BaseAttributes {
   /** Pairs the panel with the tab of the same value. The element reads its
    *  `<a-tabs>` and shows itself when this is the active value. */
   value?: string
+  /** ID of an explicit `<a-tabs>` in the same document or shadow root. */
+  'tabs-id'?: string
   /** How the panel hides while inactive: omit for `display:none` (removed from
    *  layout + the a11y tree), or `'visibility'` to keep its layout box. The
    *  element toggles its own `:state(active)`; this only picks the hide style. */

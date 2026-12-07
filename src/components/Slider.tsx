@@ -1,19 +1,28 @@
+/** Slider.tsx defines Anta components and their public types. */
+
 import { useNativeEventProps } from '../native-event-props'
 import type { BaseProps, DOMEventHandlers } from '../general_types'
 import { unwrapNativeEvent, neutralToneAttr, toneStyle, roundStyle, roundAttr, lengthStyle, cssLength } from '../anta_helpers'
 
 /** A text marker displayed below the slider rail. Markers are labels only; they
- * do not add dots or ticks to the rail. */
+ * do not add dots or ticks to the rail.
+ * @see [Component documentation](../../docs/components/slider.md)
+ */
 export interface SliderMarker {
   value: number
   label: React.ReactNode
 }
 
-/** Two endpoints of a range slider. */
+/** Two endpoints of a range slider.
+ * @see [Component documentation](../../docs/components/slider.md)
+ */
 export type SliderRangeValue = [number, number]
+/** @see [Component documentation](../../docs/components/slider.md) */
 export type SliderValue = number | SliderRangeValue
 
-/** Snapshot passed to `onValueChange` and `onValueCommit`. */
+/** Snapshot passed to `onValueChange` and `onValueCommit`.
+ * @see [Component documentation](../../docs/components/slider.md)
+ */
 export interface SliderChangeAttrs<T extends SliderValue = number> {
   value: T
   min: number
@@ -22,6 +31,7 @@ export interface SliderChangeAttrs<T extends SliderValue = number> {
   name?: string
 }
 
+/** @see [Component documentation](../../docs/components/slider.md) */
 export interface SliderProps extends BaseProps, DOMEventHandlers {
   /** Visible field label, shown above the rail. A string supplies the slider's
    * accessible name; give a rich label an explicit `aria-label`. */
@@ -141,6 +151,7 @@ const attrsOf = <T extends SliderValue>(event: any): SliderChangeAttrs<T> | unde
  * Slider selects one numeric value or a pair of range endpoints. Pressing anywhere on its rail
  * starts a relative drag by default, so the thumb never jumps to the press point.
  * Requires `@antadesign/anta/elements` on the client.
+ * @see [Component documentation](../../docs/components/slider.md)
  */
 export const Slider = <T extends SliderValue = number>({
   label,

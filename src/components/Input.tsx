@@ -1,3 +1,5 @@
+/** Input.tsx defines Anta components and their public types. */
+
 import { CLEAR_TRIGGER, type InputFormValue } from '../input-events'
 import type { BaseProps, DOMEventHandlers } from '../general_types'
 import type { IconShape } from '../elements/a-icon.shapes'
@@ -6,9 +8,12 @@ import { Button } from './Button'
 import { Icon } from './Icon'
 import { useNativeEventProps } from '../native-event-props'
 
+/** @see [Component documentation](../../docs/components/input.md) */
 export type { InputFormValue } from '../input-events'
 
-/** Convenience snapshot passed as the 2nd argument to `onValueChange`. */
+/** Convenience snapshot passed as the 2nd argument to `onValueChange`.
+ * @see [Component documentation](../../docs/components/input.md)
+ */
 export interface InputChangeAttrs {
   /** Current value. */
   value: string
@@ -25,12 +30,14 @@ export interface InputChangeAttrs {
   validationMessage: string
 }
 
+/** @see [Component documentation](../../docs/components/input.md) */
 export interface InputProps extends BaseProps, DOMEventHandlers {
   /** Extra content between the field and hint. A `Tooltip` child anchors to the
    * field. Use `leading` and `trailing` for content inside the field. */
   children?: React.ReactNode
   /** Explain what to enter. Accepts text or JSX and also names the field for
-   * screen readers. */
+   * screen readers. For a label outside the field, omit this prop and associate
+   * an HTML `label` with the input's `id`. */
   label?: React.ReactNode
   /** Persistent help or feedback below the field. `status` colors the message and
    * adds a status icon. */
@@ -57,7 +64,7 @@ export interface InputProps extends BaseProps, DOMEventHandlers {
    * surrounding interface.
    * @defaultValue medium */
   size?: 'small' | 'medium' | 'large'
-  /** Controlled value. Update it with `onInput` or `onValueChange` for live
+  /** Controlled value. Update it with `onValueInput` for live
    * editing. Form reset and restoration preserve controlled text; release
    * retains the current text. */
   value?: string
@@ -150,6 +157,8 @@ export interface InputProps extends BaseProps, DOMEventHandlers {
   /** Fires when editing changes the value or the field is cleared. Read
    * `e.target.value`. */
   onInput?: (e: any) => void
+  /** Receives the current text when editing changes it or the field is cleared. */
+  onValueInput?: (value: string) => void
   /** Fires on native commit, such as blur or Enter, and on clear. Use `onInput` or
    * `onValueChange` for live edits. Read `e.target.value`. */
   onChange?: (e: any) => void
@@ -237,6 +246,7 @@ const STATUS_ICON: Record<string, IconShape> = {
  * ```tsx
  * <Input label="Email" type="email" placeholder="you@example.com" clearable />
  * ```
+ * @see [Component documentation](../../docs/components/input.md)
  */
 export const Input = ({
   label,
@@ -278,6 +288,7 @@ export const Input = ({
   step,
   role,
   onInput,
+  onValueInput,
   onChange,
   onValueChange,
   onClearClick,
@@ -289,7 +300,15 @@ export const Input = ({
   ...rest
 }: InputProps) => {
   const eventProps = useNativeEventProps({
-    oninput: onInput || onValueChange ? (e: any) => { onInput?.(e); onValueChange?.(e, attrsOf(e)) } : undefined,
+    oninput: onInput || onValueInput || onValueChange ? (event: Event) => {
+      onInput?.(event)
+      if (onValueInput || onValueChange) {
+        const attrs = attrsOf(event)
+        const { value } = attrs
+        onValueChange?.(event, attrs)
+        onValueInput?.(value)
+      }
+    } : undefined,
     onchange: onChange || onValueChange ? (e: any) => { onChange?.(e); onValueChange?.(e, attrsOf(e)) } : undefined,
     onclearclick: onClearClick ? (e: any) => onClearClick(nativeStateChange(e).event) : undefined,
     onclearinput: onClearInput ? (e: any) => onClearInput(nativeStateChange(e).event) : undefined,

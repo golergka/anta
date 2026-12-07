@@ -30,8 +30,9 @@ grouped sections, and nested submenus.
 
 The trigger can be replaced while Menu stays mounted, such as when a responsive
 layout switches controls. Keep Menu immediately after the replacement element.
-Menu reconnects its trigger listeners and popup relationships without resetting
-its open state.
+Menu reconnects its trigger listeners and popup relationships and keeps its open state.
+After a keyboard selection closes the menu, focus returns to the trigger.
+If the application replaces that trigger, focus returns to the replacement.
 
 Open state is uncontrolled by default — pass **`onStateChange`** (event-first:
 `(event, { next, prev })`, or listen for the raw **`statechange`** event) to
@@ -442,6 +443,18 @@ Selecting an item won't also click the region the menu sits in — the activatio
 click stops at the surface, so a `<Menu>` inside a clickable row or card is safe.
 Other events still bubble; pass `stopPropagation` (`true` for clicks, or event
 names like `"click pointerdown"`) to contain those too.
+
+Give a close control a nonempty `data-menu-close` value to report its action.
+`onCloseAction` receives that value before the menu requests dismissal.
+An empty marker requests dismissal without reporting an action.
+
+```tsx
+<Button>Filters</Button>
+<Menu onCloseAction={action => { if (action === 'apply') applyFilters() }}>
+  <Button data-menu-close="apply">Apply</Button>
+  <Button data-menu-close="">Cancel</Button>
+</Menu>
+```
 
 For programmatic open/close from app state, drive the `open` prop (the `state`
 attribute, `"open"` / `"closed"`) and react via `onStateChange`, or keep a `ref`

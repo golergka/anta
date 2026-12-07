@@ -91,6 +91,10 @@ Title text remains selectable.
 Pass a `Title` as `title` when the section needs a real heading. Custom title
 content keeps its own typography, as shown in the [actions example](#actions).
 
+If the title includes extra text, use `aria-label` or `aria-labelledby` to name
+the toggle button. The visible title stays the same. A valid `aria-labelledby`
+reference takes precedence over `aria-label`.
+
 <Preview direction="column" gap="8px">
   <Expander title="Order details" level={2}><Text>A prominent section title.</Text></Expander>
   <Expander title="Delivery notes" level={6}><Text>A compact section title.</Text></Expander>

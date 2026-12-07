@@ -3,6 +3,48 @@
 This page tracks changes that ship in `@antadesign/anta`. Documentation-only
 changes are not listed.
 
+## Unreleased
+
+### Added
+
+- [Input](/input/#events) and [InputTime](/input-time/#controlled-values-and-clearing) accept a state setter through `onValueInput`.
+- Switch, Checkbox, RadioGroup, and Calendar accept a state setter through `onValueRequest`.
+- [TabList and Tab](/tabs/#compose-tabs-with-separate-actions) support custom tab markup, independent actions, and keyboard navigation.
+- [TabPanel](/tabs/#jsx-vs-dom) accepts `tabsId` to follow a tab strip in another layout region.
+- [CardHeader](/card/#compose-a-card-from-regions) accepts `wrapActions` to keep actions usable in narrow cards.
+- [Link](/button/#link-mode) renders a themed inline anchor with native navigation and keyboard interaction.
+- [Menu](/menu/#custom-content-and-the-close-behavior) reports named close actions before it requests dismissal.
+- [Tabs](/tabs/#events) reports pointer and keyboard activation through `onActivate`, including reselecting the active tab.
+- [Button](/button/#focus-from-another-control) accepts `elementRef` and types the standard DOM handlers it forwards.
+- [Avatar](/avatar/#initials) accepts `initials` to display a name's initials when there is no photo.
+- [Avatar](/avatar/#initials) accepts `initialsTone` to set the palette for initials.
+- [Panel](/panel/#surface) accepts `variant="surface"` for a padded region that grows with its content.
+- [Tag](/tag/#interactive-tags) accepts `onRemove` and `removeLabel` for a keyboard-focusable removal action.
+- [Tabs](/tabs/#close-tabs) supports named close controls and restores keyboard focus after the application removes a tab.
+- [Toaster](/toaster/) renders app-owned `Toast` children alongside its store entries.
+- [Card](/card/) has named layout regions for custom headings, header actions, and a scrolling body.
+- [Text](/text/#timestamps) accepts `dateTime` to render a native timestamp inside styled text.
+
+### Fixed
+
+- [Dialog](/dialog/) routes slotted dialog-method form submissions through its close request.
+- [Menu](/menu/) yields Tab and Escape to a newer modal and restores focus after a keyboard selection.
+- [Menu](/menu/) keeps its submenu open when the application rejects a close request.
+- [Menu](/menu/) isolates embedded controls and keeps link selection from activating a surrounding Card.
+- [Menu](/menu/) recognizes nested menus across shadow roots. [Button](/button/) submits forms and accepts keyboard activation in shadow roots.
+- [Toaster](/toaster/) renders one managed Toast from a single-child Fragment.
+
+- [Steps](/steps/) forwards `onActivate` for controlled selection and reselection.
+- [Expander](/expander/#title) applies an authored accessible name to its toggle button.
+- [Removable tags](/tag/#interactive-tags) display both parts of a key-value label, separated by a colon.
+- Native ESM resolves extensionless granular JSX imports such as `@antadesign/anta/components/Button`.
+- [Associated HTML labels](/input/#use-a-label-outside-the-field) name the controls in Input, InputTime, and Select's default trigger.
+- Bundlers resolve `@antadesign/anta/dist/reset.css` and `@antadesign/anta/dist/bundle.css` to the same files as the top-level stylesheet imports.
+- Server and worker JSX imports use native ESM paths. Node can load the package root without a bundler-specific resolver.
+- Escape dismisses an open [Tooltip](/tooltip/) on the focused trigger before it closes the surrounding Dialog or Menu.
+- Outside a modal or menu, dismissing a [Tooltip](/tooltip/) leaves the trigger's Escape handler active.
+- [Toaster](/toaster/#toast-anything) renders a returned Toast as a single managed notification.
+
 ## 0.3.41 — December 6, 2026
 
 ### Added

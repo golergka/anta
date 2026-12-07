@@ -201,6 +201,31 @@ test.fast('React and Preact SSR name tooltip-only buttons and preserve visible z
 })
 for (const engine of engines) for (const mode of ['granular','bundle']) {
   const name = `${engine.name()} ${mode}`
+  test.fast(`${name}: an Anta Button submits a form inside an open shadow root`, async t => {
+    const page = await pageFor(t, engine, mode)
+    await page.evaluate(mode => import(`/${mode}.js`), mode)
+    await page.evaluate(() => {
+      window.submitted = []
+      const host = document.querySelector('#mount')
+      const shadow = host.attachShadow({ mode: 'open' })
+      shadow.innerHTML = `
+        <form id="editor">
+          <input name="title" value="Project">
+          <a-button id="save" type="submit" tabindex="0">Save</a-button>
+        </form>
+        <a-button id="saveFromFooter" type="submit" form="editor" tabindex="0">Save from footer</a-button>
+      `
+      shadow.addEventListener('submit', event => {
+        event.preventDefault()
+        submitted.push(new FormData(event.target).get('title'))
+      })
+    })
+    for (const selector of ['#save', '#saveFromFooter']) {
+      await page.locator(selector).press('Enter')
+      await page.locator(selector).click()
+    }
+    assert.deepEqual(await page.evaluate(() => submitted), ['Project', 'Project', 'Project', 'Project'])
+  })
   test.fast(`${name}: initial metrics, native modes, and authored ownership`, async t => {
     const page = await pageFor(t,engine,mode)
     await mount(page,'<a-input value="Hello"><span slot="label">Message</span><span slot="hint">Hint</span></a-input>')
@@ -785,7 +810,10 @@ for (const engine of engines) for (const mode of ['granular','bundle']) {
       await field(page).evaluate(host=>{window.serverHost=host;window.serverChildren=[...host.children]})
       await register(page,mode)
       await page.addScriptTag({url:`/${framework}.js`,type:'module'})
-      await page.evaluate(()=>window.hydrateInput({name:'message'}));await frames(page)
+      await page.evaluate(() => {
+        window.inputValues = []
+        window.hydrateInput({ name: 'message', onValueInput: value => window.inputValues.push(value) })
+      });await frames(page)
       assert.deepEqual(await page.evaluate(()=>recoverableErrors),[])
       assert.equal(await field(page).getAttribute('name'),'message')
       assert.equal(await field(page).evaluate(host=>host===serverHost&&serverChildren.every((node,i)=>host.children[i]===node)),true)
@@ -799,9 +827,12 @@ for (const engine of engines) for (const mode of ['granular','bundle']) {
       await field(page).evaluate(host=>{host.removeEventListener('clearclick',cancel);clearEvents=[]})
       await page.locator('[slot="clear"] a-button').click()
       assert.deepEqual(await page.evaluate(()=>clearEvents),['clearclick','input','change','clearinput'])
+      assert.deepEqual(await page.evaluate(() => window.inputValues), [''])
       assert.equal(await page.evaluate(()=>valueReport.value),'')
       assert.equal(await page.evaluate(()=>valueReport.name),'message')
       assert.equal(await native.evaluate(node=>node.getRootNode().activeElement===node),true)
+      await native.fill('Draft')
+      assert.deepEqual(await page.evaluate(() => window.inputValues), ['', 'Draft'])
       await page.evaluate(()=>renderInput({button:true,value:'Chosen',role:'combobox','aria-label':'Explicit','aria-expanded':'true'}));await frames(page)
       assert.equal(await control(page).getAttribute('role'),'combobox')
       assert.equal(await control(page).getAttribute('aria-label'),'Explicit')
@@ -971,7 +1002,11 @@ for(const engine of engines) for(const mode of ['granular','bundle']) {
       })
       const actual=await metrics(current)
       assert.equal(actual.find(region=>region.part==='field').box[3],variant==='small'?24:variant==='large'?32:variant==='multiline'||variant==='fixed'?72:28)
-      assert.equal(actual.find(region=>region.part==='label').box[3],variant==='small'?18:variant==='large'?26:22)
+      const labelHeight = actual.find(region => region.part === 'label').box[3]
+      const expectedLabelHeight = variant === 'small' ? 18 : variant === 'large' ? 26 : 22
+      // Allow one layout subpixel in the measured label line box.
+      assert.ok(Math.abs(labelHeight - expectedLabelHeight) <= 1 / 64,
+        `${name} ${variant}: expected a ${expectedLabelHeight}px label, measured ${labelHeight}px`)
       if(assets.has('/original.js')) {
         const original=await browsers.get(engine).newPage({viewport:{width:900,height:500},reducedMotion:'reduce'})
         original.setDefaultTimeout(8000)

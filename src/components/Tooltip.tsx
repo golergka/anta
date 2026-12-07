@@ -1,6 +1,9 @@
+/** Tooltip.tsx defines Anta components and their public types. */
+
 import type { BaseProps, DOMEventHandlers } from "../general_types"
 import { roundStyle, roundAttr } from "../anta_helpers"
 
+/** @see [Component documentation](../../docs/components/tooltip.md) */
 export interface TooltipProps extends BaseProps, DOMEventHandlers {
   /** Supplementary text or markup. Content stays in light DOM for application CSS. */
   children?: React.ReactNode
@@ -96,6 +99,7 @@ function stopPropagation(event: { stopPropagation(): void }) {
  *   <Tooltip follow>Tracks the pointer</Tooltip>
  * </Button>
  * ```
+ * @see [Component documentation](../../docs/components/tooltip.md)
  */
 export const Tooltip = ({
   delay,
@@ -140,4 +144,14 @@ export const Tooltip = ({
       {children}
     </a-tooltip>
   )
+}
+
+const tooltipComponent = Symbol.for('anta.tooltip.component')
+Object.defineProperty(Tooltip, tooltipComponent, { value: true })
+
+/** @internal Recognize Tooltip without evaluating the child.
+ * @see [Component documentation](../../docs/components/tooltip.md)
+ */
+export function isTooltipComponent(component: unknown) {
+  return typeof component === 'function' && tooltipComponent in component
 }

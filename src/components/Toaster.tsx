@@ -1,10 +1,14 @@
+/** Toaster.tsx defines Anta components and their public types. */
+
 import type { BaseProps } from "../general_types"
 import { useMemo, useSyncExternalStore } from "../jsx-runtime"
 import { createToaster, type Toaster as ToasterStore, type ToastEntry } from "../toaster"
 import { Banner } from "./Banner"
+import { authoredToastProps } from "./Toast"
 import { useNativeEventProps } from "../native-event-props"
 import { nativeStateChange, isDOMNode } from "../anta_helpers"
 
+/** @see [Component documentation](../../docs/components/toaster.md) */
 export interface ToasterProps extends BaseProps {
   /** The store this region renders. Omit to bind the default store driven by
    *  `Toaster.manager`; pass a `createToaster()` for an isolated region. */
@@ -12,6 +16,8 @@ export interface ToasterProps extends BaseProps {
   /** Accessible label for the region landmark.
    *  @defaultValue 'Notifications' */
   label?: string
+  /** App-owned `Toast` children. The region also renders its store entries. */
+  children?: React.ReactNode
 }
 
 /** One rendered toast. Calls the entry's render function and routes the result by
@@ -26,26 +32,34 @@ const ToastItem = ({ entry, store }: { entry: ToastEntry; store: ToasterStore })
   const content = useMemo(() => entry.render(entry.id), [entry.id, entry.rev])
   const isNode = isDOMNode(content)
   const isText = typeof content === "string" || typeof content === "number"
+  const toast = authoredToastProps(content)
   const eventProps = useNativeEventProps({
     ondismiss: (event: CustomEvent) => {
-      if (nativeStateChange(event).isOwn) store.remove(entry.id)
+      if (!nativeStateChange(event).isOwn) return
+      store.remove(entry.id)
+      toast?.onDismiss?.()
     },
   })
 
+  const politeness = entry.politeness ?? toast?.politeness
   const common = {
     slot: entry.placement,
-    duration: entry.duration,
-    leaving: entry.leaving ? "" : undefined,
+    duration: entry.duration ?? toast?.duration,
+    leaving: entry.leaving || toast?.leaving ? "" : undefined,
     rev: entry.rev,
     // Opt-in per-toast announcement. role=status/alert (not a bare aria-live) so
     // it announces when inserted — a plain aria-live region must pre-exist before
     // its content changes, which a freshly-added toast can't satisfy. Omitted (no
     // announcement) unless requested.
-    role: entry.politeness === "assertive" ? "alert" : entry.politeness === "polite" ? "status" : undefined,
+    role: politeness === "assertive" ? "alert" : politeness === "polite" ? "status" : undefined,
     // Fires after the exit animation; that's when the entry actually leaves.
     ...eventProps,
   } as const
 
+  if (toast) {
+    const { children, className, placement, duration, politeness, leaving, onDismiss, ...rest } = toast
+    return <a-toast class={className} {...rest} {...common}>{children}</a-toast>
+  }
   if (isNode) return <a-toast {...common} content={content as Node} />
   if (isText)
     // Controlled (`dismissed={false}`) so the ✕ only *requests* — the toast owns
@@ -65,17 +79,18 @@ const ToastItem = ({ entry, store }: { entry: ToastEntry; store: ToasterStore })
 }
 
 /**
- * `<Toaster>` — the mounted notification region. Keep one mounted somewhere in
- * your app (a portal is fine); toasts are added imperatively through the store
- * (`Toaster.manager`, or a `createToaster()` you pass as `toaster`). It
- * subscribes to the store and renders each toast through the reconciler, so
- * React or Preact renders the toast nodes.
+ * `<Toaster>` is the mounted notification region. Keep one mounted in your
+ * app. Render conditional `Toast` children for notifications you own in JSX,
+ * or add notifications through `Toaster.manager` or a supplied store.
  *
  * Announcement is opt-in **per toast** (`add(render, { politeness })`), not a
  * blanket live region on the whole toaster.
  *
- * Requires `@antadesign/anta/elements` to be imported (client-side only) to
- * register the underlying custom elements.
+ * If you import Toaster from the package root, load
+ * `@antadesign/anta/elements` in your browser entry.
+ * For granular setup, load `@antadesign/anta/elements/a-toaster` and
+ * `@antadesign/anta/elements/a-toast`. If you pass plain text to the store,
+ * also load `@antadesign/anta/elements/a-banner` for dismissible notifications.
  *
  * @example
  * ```tsx
@@ -95,8 +110,7 @@ const ToasterImpl = ({
   label = "Notifications",
   className,
   style,
-  // The region's children come from the store, not from JSX.
-  children: _children,
+  children,
   ...rest
 }: ToasterProps) => {
   const store = toaster ?? getDefaultStore()
@@ -107,6 +121,7 @@ const ToasterImpl = ({
       {entries.map((entry) => (
         <ToastItem key={entry.id} entry={entry} store={store} />
       ))}
+      {children}
     </a-toaster>
   )
 }
@@ -117,9 +132,9 @@ let defaultStore: ToasterStore | undefined
 const getDefaultStore = () => (defaultStore ??= createToaster())
 
 /**
- * The `<Toaster>` component, carrying the default toast store as a static:
- * `Toaster.manager.add(render, opts)`. A function-with-a-static (like
- * `Component.displayName`) — no class component, which would couple to a renderer.
+ * Render app-owned JSX with `<Toaster>{visible && <Toast onDismiss={hide}>…</Toast>}</Toaster>`.
+ * For notifications outside JSX, call `Toaster.manager.add(render, opts)`.
+ * @see [Component documentation](../../docs/components/toaster.md)
  */
 export const Toaster = ToasterImpl as typeof ToasterImpl & {
   /** The default toast store, bound to a `<Toaster>` mounted with no `toaster`. */
@@ -127,7 +142,9 @@ export const Toaster = ToasterImpl as typeof ToasterImpl & {
 }
 Object.defineProperty(Toaster, "manager", { get: getDefaultStore, enumerable: true })
 
+/** @see [Component documentation](../../docs/components/toaster.md) */
 export { createToaster } from "../toaster"
+/** @see [Component documentation](../../docs/components/toaster.md) */
 export type {
   Toaster as ToasterManager,
   ToastOptions,

@@ -42,6 +42,16 @@ instructions here so they remain available while someone types.
 The label also names the field for screen readers, and the hint provides its
 description.
 
+### Use a label outside the field
+
+If the layout places the label outside Input, set the label's `htmlFor` to
+the field's `id`. The label names the field and focuses it when clicked.
+
+```tsx
+<label htmlFor="work-email">Work email</label>
+<Input id="work-email" type="email" name="email" autoComplete="email" />
+```
+
 ## Tooltip
 
 ```tsx
@@ -178,12 +188,12 @@ longer content.
 
 // Controlled: application state supplies the value.
 const [value, setValue] = useState('')
-<Input label="Name" value={value} autoComplete="name" onInput={(e) => setValue(e.target.value)} />
+<Input label="Name" value={value} autoComplete="name" onValueInput={setValue} />
 ```
 
 Use `defaultValue` when the field can manage its own value. Use `value` with
-`onInput` or `onValueChange` when your application needs to keep track of every
-edit, such as updating a search or showing a character count.
+`onValueInput` to update application state after each edit. Pass your state setter
+directly to update a search or show a character count.
 
 Omit `value` or pass `undefined` to release control and retain the current text.
 Form reset and browser restoration preserve controlled text; reset it by updating
@@ -202,6 +212,7 @@ formatting in your change handler.
 | Handler | When it fires | Value or action |
 |---|---|---|
 | `onInput(e)` | When editing changes the value, or the field is cleared | Read `e.target.value` |
+| `onValueInput(value)` | When editing changes the value, or the field is cleared | Current text |
 | `onChange(e)` | On commit, such as blur or Enter, or when cleared | Read `e.target.value` |
 | `onValueChange(e, attrs)` | On both `input` and `change` | `{ value, name, empty, valid, validationMessage }` |
 | `onClearClick(e)` | Before clearing | Call `e.preventDefault()` synchronously to cancel |
@@ -462,7 +473,7 @@ Narrow the preview to see the layout adjust.
 | `formValue?` | InputFormValue | — | Submit this value instead of the displayed text. Omit or pass undefined to submit the live text, including in button mode. Null omits the field. Arrays submit repeated entries under `name`. Numbers and booleans become strings. |
 | `hint?` | ReactNode | — | Persistent help or feedback below the field. `status` colors the message and adds a status icon. |
 | `inputMode?` | 'none' \| 'text' \| 'decimal' \| 'numeric' \| 'tel' \| 'search' \| 'email' \| 'url' | — | Virtual keyboard hint. Overrides the value derived from `type` without changing validation. |
-| `label?` | ReactNode | — | Explain what to enter. Accepts text or JSX and also names the field for screen readers. |
+| `label?` | ReactNode | — | Explain what to enter. Accepts text or JSX and also names the field for screen readers. For a label outside the field, omit this prop and associate an HTML `label` with the input's `id`. |
 | `leading?` | ReactNode | — | Content at the start of the field, such as an icon or text. |
 | `max?` | number \| string | — | Maximum value for `type="number"`. |
 | `maxLength?` | number | — | Maximum text length for native types that support it. |
@@ -479,6 +490,7 @@ Narrow the preview to see the layout adjust.
 | `onFormReset?` | (e) => void | — | Fires on form reset before the field handles it. Prevent the default to let a composed field restore its own value and displayed text. Button-mode triggers preserve their text when no handler takes ownership. |
 | `onInput?` | (e) => void | — | Fires when editing changes the value or the field is cleared. Read `e.target.value`. |
 | `onValueChange?` | (event, attrs) => void | — | Receive the current text, field name, and validation result while editing and when an edit is committed, including clear. Can run more than once for the same value. Use `event.type` to distinguish the events. |
+| `onValueInput?` | (value) => void | — | Receives the current text when editing changes it or the field is cleared. |
 | `pattern?` | string | — | Validation pattern for supported single-line types. Checks validity without preventing typing. |
 | `placeholder?` | string | — | Placeholder shown when empty. |
 | `priority?` | 'primary' \| 'secondary' \| 'tertiary' | primary | Field emphasis. `primary` has a fill and border, `secondary` keeps the border without a fill, and `tertiary` makes the border transparent until hover or focus. Status borders remain visible at rest. |
@@ -496,7 +508,7 @@ Narrow the preview to see the layout adjust.
 | `trailing?` | ReactNode | — | Content at the end of the field, after the clear button. Anta buttons fit the field height and keep their padding. Icon-only Buttons are square; text buttons keep their natural width. Pass buttons directly or in a fragment for compact spacing. Other wrapping elements keep the text inset. Override either inset with the `--input-trailing-inset` CSS property. |
 | `truncate?` | boolean | true | Ellipsize an overflowing single-line value. Read-only inputs already do this; pass `false` when an editable field should show the full value. |
 | `type?` | 'text' \| 'search' \| 'email' \| 'password' \| 'tel' \| 'url' \| 'number' | text | Choose the kind of information to enter. Ignored for multiline fields. `search` adds a search icon and clear button. Replace the icon with `leading` or hide the button with `clearable={false}`. |
-| `value?` | string | — | Controlled value. Update it with `onInput` or `onValueChange` for live editing. Form reset and restoration preserve controlled text; release retains the current text. |
+| `value?` | string | — | Controlled value. Update it with `onValueInput` for live editing. Form reset and restoration preserve controlled text; release retains the current text. |
 
 ## Web Component
 

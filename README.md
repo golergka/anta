@@ -5,6 +5,23 @@ design tokens, declarative web components, and typed JSX wrappers. Use the same
 components in React 19, Preact via compat, plain HTML, and custom JSX runtimes via
 `configure()`.
 
+## Browser setup
+
+Import the full bundle and its stylesheet in your browser entry.
+
+```tsx
+import '@antadesign/anta/bundle.css'
+import { Button } from '@antadesign/anta/bundle'
+
+<Button label="Save" />
+```
+
+The package root exports JSX wrappers without element registration or CSS.
+If you import wrappers from the package root, register elements in your browser
+entry with `@antadesign/anta/elements` or individual `@antadesign/anta/elements/a-*`
+imports. See the [installation guide](./docs/install-config.md) for styles and
+framework setup.
+
 ## License
 
 Anta is [MIT licensed](./LICENSE.md), with one exception: the Antithesis theme
@@ -31,9 +48,11 @@ Append this section to your application's agent instruction file, such as
 Before Anta UI work, read
 `node_modules/@antadesign/anta/docs/index.md`
 and the pages relevant to the task.
-Verify component names, imports, props, and event signatures against the
-installed documentation and TypeScript declarations. Do not infer Anta APIs
-from similarly named components in other libraries.
+Check component names, imports, props, and event signatures against the
+installed documentation and TypeScript declarations.
+Use the full bundle and its stylesheet by default.
+If you import JSX wrappers from the package root, use an explicit browser
+element entry to register custom elements.
 ```
 
 The path is relative to the application directory where Anta is installed.

@@ -1,3 +1,5 @@
+/** MenuItemCopy.tsx defines Anta components and their public types. */
+
 import { MenuItem, type MenuItemCommonProps, type MenuItemActionMode } from './MenuItem'
 import { useCopyFeedback } from '../anta_helpers'
 import { type CopyTarget, useCopyElementProps, isNodeCopy } from './copy-props'
@@ -8,7 +10,9 @@ import type { IconShape } from '../elements/a-icon.shapes'
  *  `never`: `submenu` (a copy row has no flyout) and the selection-indicator axis
  *  (`selectionIndicator` / `indeterminate` / `indicator` — a copy row isn't a
  *  checkable option). Pinning (not `Omit`) keeps the intersection expanding fully
- *  in the docs props table. */
+ *  in the docs props table.
+ * @see [Component documentation](../../docs/components/menu.md)
+ */
 export type MenuItemCopyProps = MenuItemCommonProps &
   MenuItemActionMode & {
     submenu?: never
@@ -49,6 +53,7 @@ export type MenuItemCopyProps = MenuItemCommonProps &
  *   <MenuItemCopy copyNode=".invoice" label="Copy invoice" />
  * </Menu>
  * ```
+ * @see [Component documentation](../../docs/components/menu.md)
  */
 export const MenuItemCopy = ({
   label = 'Copy',

@@ -4,6 +4,48 @@ Show temporary notices in one of six viewport placements. Toast a `Banner`,
 `Card`, string, JSX, or an existing DOM node. Toaster handles placement, stacking,
 and dismissal timing.
 
+## Render a toast from application state
+
+Application state can control each `Toast` inside `Toaster`.
+`Toast` controls placement and dismissal. Its children supply the notice
+surface. `Toaster` displays JSX toasts alongside notifications from its store.
+
+```tsx
+import { useState } from 'react'
+import { Banner, Button, Toast, Toaster } from '@antadesign/anta'
+
+function DraftNotice() {
+  const [visible, setVisible] = useState(true)
+
+  return (
+    <Toaster>
+      {visible && (
+        <Toast duration={Infinity} onDismiss={() => setVisible(false)}>
+          <Banner
+            message="Draft saved locally."
+            closable={false}
+            actions={<Button size="small" label="Dismiss" data-toast-dismiss />}
+          />
+        </Toast>
+      )}
+    </Toaster>
+  )
+}
+```
+
+The dismiss button requests an exit. The required `onDismiss` callback runs
+after the exit animation.
+
+Set `leaving` to request an exit from application state. Keep the toast mounted
+until `onDismiss` runs. When you render a list of toasts, give each toast a
+stable `key`.
+
+`placement` defaults to `bottom-right`. `duration` defaults to 5,000 ms.
+`Infinity` keeps the notice open until a dismissal request. The optional
+`politeness` prop accepts `polite` or `assertive` for [screen reader announcements](#announcements).
+
+## Add a toast from an event handler
+
 Mount `Toaster` once in your application, then call `Toaster.manager.add()`
 when an action needs feedback.
 
@@ -186,6 +228,12 @@ dismiss that notification. See [Timing and dismissal](#timing-and-dismissal).
 ## Toast anything
 
 Return a string or number for a dismissible Banner, or JSX for custom content.
+
+A store callback can return a `Toast` directly or inside a Fragment with one child.
+Toaster renders one notice and calls `onDismiss` after it removes the entry.
+The store controls
+placement. Toaster uses the returned Toast's `duration` or `politeness` when
+the corresponding stored value is `undefined`.
 For an existing widget, return its DOM node. Use a stable node that is not owned
 by another React or Preact tree.
 
@@ -370,6 +418,7 @@ Toaster.manager.add(() => <Banner role="none" tone="critical" message="Connectio
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| `children?` | ReactNode | — | App-owned `Toast` children. The region also renders its store entries. |
 | `label?` | string | 'Notifications' | Accessible label for the region landmark. |
 | `toaster?` | Toaster | — | The store this region renders. Omit to bind the default store driven by `Toaster.manager`; pass a `createToaster()` for an isolated region. |
 

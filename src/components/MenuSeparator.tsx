@@ -1,5 +1,8 @@
+/** MenuSeparator.tsx defines Anta components and their public types. */
+
 import type { BaseProps } from '../general_types'
 
+/** @see [Component documentation](../../docs/components/menu.md) */
 export interface MenuSeparatorProps extends BaseProps {
   /** Optional caption. With content, the separator renders as a small muted text
    *  row — a group / subsection name, or a utility message like `Loading…` — instead
@@ -23,6 +26,7 @@ export interface MenuSeparatorProps extends BaseProps {
  *
  * <MenuSeparator>No results</MenuSeparator>
  * ```
+ * @see [Component documentation](../../docs/components/menu.md)
  */
 export const MenuSeparator = ({ className, children, ...rest }: MenuSeparatorProps) => {
   // Content = anything truthy that isn't a blank string. `!!` drops the falsy

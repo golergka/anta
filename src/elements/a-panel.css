@@ -12,6 +12,15 @@
     overflow: auto;
   }
 
+  a-panel[variant="surface"] {
+    height: auto;
+    padding: 16px;
+    color: var(--text-2);
+    background: light-dark(var(--bg-1), var(--bg-4));
+    border: 1px solid var(--border-4);
+    border-radius: 8px;
+  }
+
   a-panel:not(:state(maximized), :state(restoring))::part(content) {
     display: contents;
   }
@@ -32,6 +41,10 @@
     overscroll-behavior: contain;
     color: inherit;
     background: inherit;
+  }
+
+  a-panel[variant="surface"]::part(content):popover-open {
+    padding: inherit;
   }
 
   a-panel::part(content)::backdrop {

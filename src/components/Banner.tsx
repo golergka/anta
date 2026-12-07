@@ -1,10 +1,14 @@
+/** Banner.tsx defines Anta components and their public types. */
+
 import { nativeStateChange, neutralToneAttr, toneStyle, roundStyle, roundAttr, type StateChangeEvent, hasChildren } from "../anta_helpers"
 import type { BaseProps } from "../general_types"
 import { Button } from "./Button"
 import { useNativeEventProps } from "../native-event-props"
 
 /** Props for the `<Banner>` message strip. `message` leads, `children` precede
- *  `actions`, and `align` places the row. */
+ *  `actions`, and `align` places the row.
+ * @see [Component documentation](../../docs/components/banner.md)
+ */
 export interface BannerProps extends BaseProps {
   /** Leading message: a string at the banner type scale or any node. */
   message?: React.ReactNode
@@ -57,6 +61,7 @@ type StateChangeDetail = { next: "open" | "closed"; prev: "open" | "closed" }
 
 /**
  * Full-width notice with a message, supporting content, actions, and dismissal.
+ * To display a floating notification, put Banner inside a Toast in a Toaster.
  * JSX owns the light-DOM regions and ARIA. External CSS renders the layout before
  * registration; the browser element owns visibility through ElementInternals.
  *
@@ -75,6 +80,7 @@ type StateChangeDetail = { next: "open" | "closed"; prev: "open" | "closed" }
  * const [dismissed, setDismissed] = useState(false)
  * <Banner message="Saved." dismissed={dismissed} onDismiss={() => setDismissed(true)} />
  * ```
+ * @see [Component documentation](../../docs/components/banner.md)
  */
 export const Banner = ({
   message,

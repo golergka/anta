@@ -57,7 +57,7 @@ async function compile(options) {
 }
 before(async () => {
   for (const mode of ['granular', 'bundle']) {
-    const entries = ['a-tooltip', 'a-capture', 'a-button', 'a-text', 'a-steps', 'a-tabs', 'a-tab', 'a-tabpanel', 'a-select', 'a-select-faceted', 'a-input', 'a-menu', 'a-menu-item', 'a-menu-group', 'a-menu-separator', 'a-icon', 'a-checkbox']
+    const entries = ['a-tooltip', 'a-dialog', 'a-capture', 'a-button', 'a-text', 'a-steps', 'a-tabs', 'a-tab', 'a-tabpanel', 'a-select', 'a-select-faceted', 'a-input', 'a-menu', 'a-menu-item', 'a-menu-group', 'a-menu-separator', 'a-icon', 'a-checkbox']
     const base = consumerRoot ? '@antadesign/anta' : source
     const contents = mode === 'bundle'
       ? `import '${base}/bundle'; ${consumerRoot || process.env.ANTA_TOOLTIP_PACKAGE_ROOT ? `import '${base}/bundle.css'` : ''}`
@@ -75,7 +75,7 @@ before(async () => {
     const alias = {...jsxAlias, ...(react ? consumerRoot ? {} : {react:process.env.ANTA_TOOLTIP_REACT_ROOT?requireReact.resolve('react'):resolve('node_modules/react')} : {react:preactCompat})}
     const result = await compile({stdin:{contents:`import React from 'react'; ${components};
       ${react ? "import {renderToString} from 'react-dom/server'" : "import renderToString from 'preact-render-to-string'"};
-      export {CONTAINED_EVENT_TYPES} from '${consumerRoot ? '@antadesign/anta/event-containment' : source+'/event-containment'}';
+      export {CONTAINED_EVENT_TYPES} from '${consumerRoot ? '@antadesign/anta/event-containment.js' : source+'/event-containment'}';
       ${factory}; ${stepsFactory}; ${containmentFactory}; export const render = props => renderToString(app(props));
       export const renderSteps = props => renderToString(stepsApp(props));
       export const renderContainment = props => renderToString(containmentApp(props));`, resolveDir}, platform:'node', format:'cjs',
@@ -219,9 +219,121 @@ for(const engine of engines) for(const mode of ['granular','bundle']) {
     const page=await pageFor(t,engine,mode);await register(page,mode);await mount(page)
     await page.locator('#anchor').hover();await waitOpen(page)
     await page.keyboard.press('Escape');assert.equal(await open(page),false)
-    await page.mouse.move(10,10);await page.keyboard.press('Tab');await waitOpen(page)
+    const tab = engine === webkit ? 'Alt+Tab' : 'Tab'
+    await page.mouse.move(10,10);await page.keyboard.press(tab);await waitOpen(page)
     await page.evaluate(()=>window.dispatchEvent(new Event('scroll')));assert.equal(await open(page),false)
-    await page.keyboard.press('Tab');await page.waitForTimeout(160);assert.equal(await open(page),false)
+    await page.keyboard.press(tab);await page.waitForTimeout(160);assert.equal(await open(page),false)
+  })
+  test.fast(`${name}: standalone Tooltip lets Escape reach the focused trigger`, async t => {
+    const page = await pageFor(t, engine, mode)
+    await register(page, mode)
+    await mount(page)
+    const anchor = page.locator('#anchor')
+    await anchor.evaluate(element => {
+      window.escapePrevented = []
+      element.addEventListener('keydown', event => {
+        if (event.key === 'Escape') window.escapePrevented.push(event.defaultPrevented)
+      })
+    })
+    await anchor.focus()
+    await waitOpen(page)
+    await page.keyboard.press('Escape')
+    await waitOpen(page, 'a-tooltip', false)
+    assert.deepEqual(await page.evaluate(() => window.escapePrevented), [false])
+    assert.equal(await anchor.evaluate(element => element === document.activeElement), true)
+  })
+  test.fast(`${name}: focused Tooltip takes the first Escape inside Dialog`, async t => {
+    const page = await pageFor(t, engine, mode)
+    await register(page, mode)
+    await page.locator('#mount').evaluate(root => {
+      root.innerHTML = `
+        <button id="opener" data-dialog-open="settings">Open settings</button>
+        <a-dialog id="settings" name="settings">
+          <button id="help">Help<a-tooltip delay="30">More information</a-tooltip></button>
+          <button id="other">Other settings</button>
+        </a-dialog>`
+    })
+    const opener = page.locator('#opener')
+    const help = page.locator('#help')
+    const other = page.locator('#other')
+    const focusIs = locator => locator.evaluate(el => el.getRootNode().activeElement === el)
+    const dialogOpen = () => page.locator('#settings dialog').evaluate(dialog => dialog.open)
+    const openDialog = async () => {
+      await page.keyboard.press('Enter')
+      await frames(page)
+      await page.waitForFunction(() => document.querySelector('a-tooltip').listening)
+    }
+    const dialogClosed = () => page.waitForFunction(() => !document.querySelector('#settings').open)
+
+    await opener.focus()
+    await openDialog()
+    await help.focus()
+    await waitOpen(page)
+    await page.keyboard.press('Escape')
+    await waitOpen(page, 'a-tooltip', false)
+    await frames(page)
+    assert.equal(await dialogOpen(), true)
+    assert.equal(await focusIs(help), true)
+    await page.keyboard.press('Escape')
+    await dialogClosed()
+    assert.equal(await focusIs(opener), true)
+
+    await openDialog()
+    await help.focus()
+    await waitOpen(page)
+    await page.keyboard.press('Escape')
+    await other.focus()
+    await help.focus()
+    await waitOpen(page)
+    await page.keyboard.press('Escape')
+    await page.keyboard.press('Escape')
+    await dialogClosed()
+    assert.equal(await focusIs(opener), true)
+
+    await openDialog()
+    await other.focus()
+    await help.hover()
+    await waitOpen(page)
+    assert.equal(await focusIs(other), true)
+    await page.keyboard.press('Escape')
+    await dialogClosed()
+    assert.equal(await open(page), false)
+    assert.equal(await focusIs(opener), true)
+  })
+  test.fast(`${name}: focused Tooltip takes Escape before its submenu`, async t => {
+    const page = await pageFor(t, engine, mode)
+    await register(page, mode)
+    await page.locator('#mount').evaluate(root => {
+      root.innerHTML = `
+        <button id="opener">Open actions</button>
+        <a-menu id="menu">
+          <a-menu-item id="parent" submenu tabindex="0">More
+            <a-menu id="submenu">
+              <a-menu-item id="leaf" tabindex="0">Details<a-tooltip delay="30">More information</a-tooltip></a-menu-item>
+            </a-menu>
+          </a-menu-item>
+        </a-menu>`
+    })
+    await page.waitForFunction(() => document.querySelector('#menu').listening)
+    await page.evaluate(() => {
+      document.querySelector('#menu').open()
+      document.querySelector('#submenu').open()
+    })
+    await page.waitForFunction(() => document.querySelector('a-tooltip').listening)
+    const leaf = page.locator('#leaf')
+    await leaf.focus()
+    await waitOpen(page)
+    await page.keyboard.press('Escape')
+    await waitOpen(page, 'a-tooltip', false)
+    const menuOpen = id => page.locator(id).evaluate(menu => menu.isOpen)
+    assert.equal(await menuOpen('#submenu'), true)
+    assert.equal(await leaf.evaluate(el => el.getRootNode().activeElement === el), true)
+    await page.keyboard.press('Escape')
+    assert.equal(await menuOpen('#submenu'), false)
+    assert.equal(await menuOpen('#menu'), true)
+    await page.keyboard.press('Escape')
+    assert.equal(await menuOpen('#menu'), false)
+    assert.equal(await page.locator('#opener').evaluate(el => el === document.activeElement), true)
   })
   test.fast(`${name}: interactive bubble retains pointer and keyboard travel`,async t=>{
     const page=await pageFor(t,engine,mode);await register(page,mode)

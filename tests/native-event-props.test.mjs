@@ -12,6 +12,7 @@ before(async () => {
         export { useNativeEventProps } from './src/native-event-props';
         export { Dialog } from './src/components/Dialog';
         export { Menu } from './src/components/Menu';
+        export { MenuItem } from './src/components/MenuItem';
         export { Input } from './src/components/Input';
         export { InputTime } from './src/components/InputTime';
         export { InputDate } from './src/components/InputDate';
@@ -87,6 +88,25 @@ test('Button projections retain explicit roles for DOM-based queries and authore
   assert.equal(anchor.type, 'a')
   assert.equal(anchor.props.role, 'button')
   assert.equal(runtime.Button({label: 'Read docs', href: '/docs', role: 'link'}).props.role, 'link')
+})
+
+test('Button forwards DOM access props to the action and link hosts without renderer hooks', () => {
+  runtime.configure(h, Symbol.for('fragment'), {})
+  const objectRef = { current: null }
+  const callbackRef = () => {}
+  const onFocus = () => {}
+  const onKeyDown = () => {}
+  for (const { href, type } of [{ href: undefined, type: 'a-button' }, { href: '/docs', type: 'a' }]) {
+    assert.equal(Object.hasOwn(runtime.Button({ href }).props, 'ref'), false)
+    for (const elementRef of [objectRef, callbackRef]) {
+      const host = runtime.Button({ href, elementRef, onFocus, onKeyDown })
+      assert.equal(host.type, type)
+      assert.equal(host.props.ref, elementRef)
+      assert.equal(Object.hasOwn(host.props, 'elementRef'), false)
+      assert.equal(host.props.onFocus, onFocus)
+      assert.equal(host.props.onKeyDown, onKeyDown)
+    }
+  }
 })
 
 test('worker Input projection forwards edits and clear callbacks without lifecycle hooks', () => {
@@ -367,6 +387,22 @@ for (const shim of [false, true]) test(`Menu worker subscriptions are immediate 
     menu.props.onstatechange({target:'child',currentTarget:'menu',detail:{next:'closed',prev:'open'}})
     assert.deepEqual(state, {next:true,prev:false})
   } finally { if (shim) delete globalThis.window }
+})
+
+test('worker link MenuItem forwards selection on the native anchor without hooks', () => {
+  runtime.configure(h, undefined, {})
+  const selectEvent = { preventDefault() {}, shiftKey: true }
+  const calls = []
+  const link = runtime.MenuItem({
+    href: '#details',
+    label: 'Details',
+    value: 'details',
+    onSelect: (event, detail) => calls.push([event, detail]),
+  })
+  assert.equal(link.type, 'a')
+  assert.equal(link.props.href, '#details')
+  link.props.onClickCapture(selectEvent)
+  assert.deepEqual(calls, [[selectEvent, { value: 'details', label: 'Details' }]])
 })
 
 for (const shim of [false, true]) test(`Dialog forwards worker requests immediately (window shim: ${shim})`, () => {
