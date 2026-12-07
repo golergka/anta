@@ -273,11 +273,13 @@ change. Uncontrolled, call `event.preventDefault()` to veto a dismiss (e.g.
 confirm before discarding unsaved edits). Controlled, the element never
 self-applies; apply `detail.next` to `open` to accept, or do nothing to reject.
 
-In controlled mode the element keeps the dialog in sync with your `open` value,
-even against a native close it didn't route (a `<form method="dialog">` submit,
-or calling `close()` on the underlying `<dialog>`). Such a close re-asserts your
-state: the dialog reopens if `open` is still true. Drive closing through your
-state, setting `open` to `false` in `onStateChange`.
+A valid submission from a slotted `<form method="dialog">` requests a close.
+A submit button can also set `formmethod="dialog"`. The dialog closes through
+the same state contract as the close button.
+
+If code calls `close()` on the underlying `<dialog>`, a controlled Dialog
+reopens while its `open` prop is true. Set `open` to `false` in `onStateChange`
+to accept a close request.
 
 ```tsx
 const [open, setOpen] = useState(false)

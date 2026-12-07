@@ -179,6 +179,52 @@ for(const engine of engines)for(const mode of ['granular','bundle']) {
     assert.deepEqual(await page.evaluate(()=>nativeEvents.map(e=>e.type)),['cancel','close'])
     assert.equal(await page.locator('#mount').innerHTML(),initial);assert.deepEqual(await page.evaluate(()=>authored),[])
   })
+  test.fast(`${name}: slotted dialog forms honor validity, cancellation, and controlled acceptance`, async t => {
+    const page = await pageFor(t, engine, mode)
+    await register(page, mode)
+    await mount(page, raw('state="open"', `
+      <form method="dialog">
+        <input id="name" required>
+        <button id="save" value="save">Save</button>
+        <button id="cancel" formmethod="dialog" formnovalidate value="cancel">Cancel</button>
+      </form>
+    `))
+    await settled(page)
+    await page.evaluate(() => {
+      window.formRequests = []
+      document.querySelector('#dialog').addEventListener('statechange', event => {
+        formRequests.push(event.detail.next)
+      })
+    })
+    await page.locator('#save').click()
+    assert.deepEqual(await page.evaluate(() => formRequests), [])
+    await page.locator('#name').fill('Project')
+    await page.evaluate(() => {
+      document.querySelector('#mount').addEventListener('submit', event => event.preventDefault(), { once: true })
+    })
+    await page.locator('#save').click()
+    assert.deepEqual(await page.evaluate(() => formRequests), [])
+    await page.locator('#save').click()
+    assert.equal(await applied(page), true)
+    assert.deepEqual(await page.evaluate(() => formRequests), ['closed'])
+    await page.locator('#dialog').evaluate(el => el.setAttribute('state', 'closed'))
+    await closed(page)
+    assert.equal(await native(page).evaluate(dialog => dialog.returnValue), 'save')
+
+    await mount(page, raw('default-state="open" persistent', `
+      <form>
+        <input required>
+        <button id="cancel" formmethod="dialog" formnovalidate value="cancel">Cancel</button>
+      </form>
+    `))
+    await settled(page)
+    await page.locator('#dialog').evaluate(el => el.addEventListener('statechange', e => e.preventDefault(), { once: true }))
+    await page.locator('#cancel').click()
+    assert.equal(await applied(page), true)
+    await page.locator('#cancel').click()
+    await closed(page)
+    assert.equal(await native(page).evaluate(dialog => dialog.returnValue), 'cancel')
+  })
   test.fast(`${name}: controlled rejection, acceptance, veto, native close reconciliation, and persistent dismissal`,async t=>{
     const page=await pageFor(t,engine,mode);await register(page,mode);await mount(page,raw('state="open"'));await settled(page)
     await page.keyboard.press('Escape');assert.equal(await applied(page),true)

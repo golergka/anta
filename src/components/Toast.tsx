@@ -1,7 +1,7 @@
 /** Expose the native toast lifecycle to app-owned JSX notifications. */
 import { nativeStateChange } from "../anta_helpers"
 import type { BaseProps } from "../general_types"
-import { useLayoutEffect, useState } from "../jsx-runtime"
+import { Fragment, useLayoutEffect, useState } from "../jsx-runtime"
 import { useNativeEventProps } from "../native-event-props"
 import type { ToastOptions, ToastPlacement } from "../toaster"
 
@@ -75,7 +75,11 @@ Object.defineProperty(Toast, toastComponent, { value: true })
 export function authoredToastProps(element: unknown): ToastProps | undefined {
   if (typeof element !== 'object' || element === null || !('type' in element) || !('props' in element)) return
   const { type, props } = element
-  if (typeof type === 'function' && toastComponent in type && typeof props === 'object' && props !== null) {
-    return props as ToastProps
+  if (typeof props !== 'object' || props === null) return
+  if (typeof type === 'function' && toastComponent in type) return props as ToastProps
+  if (type === Fragment && 'children' in props) {
+    const { children } = props
+    if (Array.isArray(children) && children.length !== 1) return
+    return authoredToastProps(Array.isArray(children) ? children[0] : children)
   }
 }

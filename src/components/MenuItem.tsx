@@ -300,7 +300,9 @@ export const MenuItem = ({
       'aria-keyshortcuts': keyShortcuts,
       tone: toneAttr,
       style: toneStyle(effectiveTone, '--menu-item-tone-source', style),
-      onClick: onSelect && !disabled ? (e: any) => onSelect(e, { value, label }) : undefined,
+      // The menu stops the bubbling click at its surface. Capture keeps the
+      // renderer callback active and preserves the link's default action.
+      onClickCapture: onSelect && !disabled ? (e: any) => onSelect(e, { value, label }) : undefined,
       class: className,
     } as any
     return (

@@ -106,6 +106,21 @@ export function isMenuItemEl(el: EventTarget | null | undefined): el is HTMLElem
   )
 }
 
+const INNER_CONTROL = [
+  'button', 'a[href]', 'input', 'select', 'textarea', 'summary',
+  'a-button', 'a-checkbox', 'a-input', 'a-input-time', 'a-radio', 'a-slider', 'a-switch',
+  '[contenteditable]:not([contenteditable="false"])', '[tabindex]',
+].join(', ')
+
+/** Find the row that owns the gesture. Embedded controls own their activation. */
+export function menuRowForEvent(event: Event): HTMLElement | null {
+  for (const node of event.composedPath()) {
+    if (isMenuItemEl(node)) return node
+    if ((node as Element).matches?.(INNER_CONTROL)) return null
+  }
+  return null
+}
+
 /** Install the one-per-document Enter/Space activation listener. Called from
  *  both `AMenuItemElement` and `AMenuElement` on connect, so a menu built only
  *  from link items (no `<a-menu-item>` ever upgrades) still gets keyboard
@@ -121,15 +136,7 @@ export function ensureMenuItemKeyListener(doc: Document) {
   if (doc.hasKeyListenerForAMenuItem) return
   installKeyActivation(doc, {
     keys: ['Enter', ' '],
-    resolve: (t) => {
-      const el = t as HTMLElement | null
-      // A text-entry control nested in a row (a facet's <Input> in its flyout, a
-      // slotted Select) owns Enter / Space — typing a space must reach it, not
-      // activate the row. Retargeting lands the a-input host on `t`, so match it.
-      if (el?.closest?.('input, textarea, select, a-input, a-input-time, [contenteditable]:not([contenteditable="false"])'))
-        return null
-      return el?.closest?.(MENU_ITEM_SELECTOR) as HTMLElement | null
-    },
+    resolve: menuRowForEvent,
     blocked: (el) => el.hasAttribute('disabled'),
     activate: (el) => el.click(),
   })

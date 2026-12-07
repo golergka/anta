@@ -201,6 +201,31 @@ test.fast('React and Preact SSR name tooltip-only buttons and preserve visible z
 })
 for (const engine of engines) for (const mode of ['granular','bundle']) {
   const name = `${engine.name()} ${mode}`
+  test.fast(`${name}: an Anta Button submits a form inside an open shadow root`, async t => {
+    const page = await pageFor(t, engine, mode)
+    await page.evaluate(mode => import(`/${mode}.js`), mode)
+    await page.evaluate(() => {
+      window.submitted = []
+      const host = document.querySelector('#mount')
+      const shadow = host.attachShadow({ mode: 'open' })
+      shadow.innerHTML = `
+        <form id="editor">
+          <input name="title" value="Project">
+          <a-button id="save" type="submit" tabindex="0">Save</a-button>
+        </form>
+        <a-button id="saveFromFooter" type="submit" form="editor" tabindex="0">Save from footer</a-button>
+      `
+      shadow.addEventListener('submit', event => {
+        event.preventDefault()
+        submitted.push(new FormData(event.target).get('title'))
+      })
+    })
+    for (const selector of ['#save', '#saveFromFooter']) {
+      await page.locator(selector).press('Enter')
+      await page.locator(selector).click()
+    }
+    assert.deepEqual(await page.evaluate(() => submitted), ['Project', 'Project', 'Project', 'Project'])
+  })
   test.fast(`${name}: initial metrics, native modes, and authored ownership`, async t => {
     const page = await pageFor(t,engine,mode)
     await mount(page,'<a-input value="Hello"><span slot="label">Message</span><span slot="hint">Hint</span></a-input>')

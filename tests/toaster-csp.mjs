@@ -117,10 +117,13 @@ before(async () => {
         return manager.add(render,opts);
       };
       window.update=(id,kind)=>store.update(id,()=>kind==='node'?window.contentNode:e('strong',{},kind));
-      window.addAuthoredToast=(message, opts = {}, component = Toast) => store.add(id => e(component, {
-        duration: Infinity, placement: 'bottom-left', politeness: 'polite', className: 'authored-toast',
-        onDismiss: () => { window.childDismissals.push(id); store.remove(id) },
-      }, e(Banner, { message, dismissed: false, onDismiss: () => store.dismiss(id) })), opts);
+      window.addAuthoredToast=(message, opts = {}, component = Toast, fragment = false) => store.add(id => {
+        const toast = e(component, {
+          duration: Infinity, placement: 'bottom-left', politeness: 'polite', className: 'authored-toast',
+          onDismiss: () => { window.childDismissals.push(id); store.remove(id) },
+        }, e(Banner, { message, dismissed: false, onDismiss: () => store.dismiss(id) }));
+        return fragment ? e(React.Fragment, null, toast) : toast;
+      }, opts);
       window.projectEvents=()=>{
         configure(React.createElement,React.Fragment,{useMemo:f=>f(),useSyncExternalStore:(_s,get)=>get(),useState:()=>{throw Error('Unexpected event hook')},useLayoutEffect:()=>{throw Error('Unexpected event hook')}});
         try {
@@ -179,7 +182,11 @@ for(const engine of engines) for(const mode of ['granular','bundle']){
     })
     await waitForCountdown()
     const started=await progress(page);assert.ok(started<0.99&&started>0.5,`progress ${started}`)
-    await page.locator('a-toast').evaluate(t=>t.dispatchEvent(new PointerEvent('pointerenter')))
+    await page.locator('a-toast').evaluate(async toast => {
+      const [countdown] = toast.shadowRoot.querySelector('slot').getAnimations()
+      toast.dispatchEvent(new PointerEvent('pointerenter'))
+      await countdown.ready
+    })
     const paused=await progress(page);await page.waitForTimeout(180);assert.ok(Math.abs(await progress(page)-paused)<0.02)
     await page.locator('a-toast').evaluate(t=>t.restart());assert.ok(await progress(page)>0.98)
     await page.waitForTimeout(140);assert.ok(await progress(page)>0.98)
@@ -357,7 +364,7 @@ for(const engine of engines) for(const mode of ['granular','bundle']){
       await page.evaluate(async mode => {
         const { Toast } = await import(mode === 'bundle' ? '/granular-api.js' : '/bundle-api.js')
         window.otherToastEntry = Toast
-        addAuthoredToast('Authored notice', { id: 'managed' }, Toast)
+        addAuthoredToast('Authored notice', { id: 'managed' }, Toast, true)
       }, mode)
       assert.equal(await page.evaluate(() => projectEvents()), 'function')
       await page.evaluate(() => mount(true))
@@ -375,7 +382,7 @@ for(const engine of engines) for(const mode of ['granular','bundle']){
       assert.equal(await managed.getAttribute('duration'), '60000')
       assert.equal(await managed.getAttribute('slot'), 'top-left')
       assert.equal(await managed.getAttribute('role'), 'alert')
-      await page.evaluate(() => addAuthoredToast('Final notice', { id: 'managed' }, otherToastEntry))
+      await page.evaluate(() => addAuthoredToast('Final notice', { id: 'managed' }, otherToastEntry, true))
       await managed.getByText('Final notice').waitFor()
       assert.equal(await managed.evaluate(el => el === window.managedToast), true)
       assert.equal(await managed.getAttribute('duration'), '60000')
