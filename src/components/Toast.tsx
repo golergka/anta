@@ -67,3 +67,21 @@ export const Toast = ({
     </a-toast>
   )
 }
+
+const toastComponent = Symbol.for('anta.toast.component')
+
+/** @internal Identify Toast across the bundle and browser registration entries. */
+export function markToastComponent(component: typeof Toast) {
+  Object.defineProperty(component, toastComponent, { value: true })
+}
+
+markToastComponent(Toast)
+
+/** @internal Read a returned Toast without evaluating a renderer's element. */
+export function authoredToastProps(element: unknown): ToastProps | undefined {
+  if (typeof element !== 'object' || element === null || !('type' in element) || !('props' in element)) return
+  const { type, props } = element
+  if (typeof type === 'function' && toastComponent in type && typeof props === 'object' && props !== null) {
+    return props as ToastProps
+  }
+}

@@ -23,6 +23,7 @@ changes are not listed.
 - [Slider](/slider/) keeps committed drag values within the current bounds when they change mid-drag.
 - Escape dismisses an open [Tooltip](/tooltip/) on the focused trigger before it closes the surrounding Dialog or Menu.
 - Outside a modal or menu, dismissing a [Tooltip](/tooltip/) leaves the trigger's Escape handler active.
+- [Toaster](/toaster/#toast-anything) renders a returned Toast as a single managed notification.
 
 ## 0.3.39 — November 22, 2026
 
