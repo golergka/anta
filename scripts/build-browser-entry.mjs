@@ -33,6 +33,8 @@ const registrations = {
   Slider: 'slider',
   Steps: 'tab tabs tabpanel tooltip',
   Switch: 'switch',
+  Tab: 'tab tooltip',
+  TabList: 'tab tabs tabpanel tooltip',
   TabPanel: 'tabpanel',
   Tabs: 'tab tabs tabpanel tooltip',
   Text: 'text tooltip button',

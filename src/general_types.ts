@@ -1288,12 +1288,9 @@ export interface ARadioGroupAttributes extends BaseAttributes {
  * Attributes for the `<a-tab>` custom element — one tab in a tablist. Presentational,
  * the sibling of `<a-radio>`: the parent `<a-tabs>` owns selection, keyboard, and
  * scrolling. The selected look comes from the element's `:state(selected)` (set by the
- * tablist via the `selected` property), not a host attribute. There is no `Tab` web
- * component to render directly — `Tabs` renders these from its `<Tab>` children, and
- * hand-authors write `<a-tab>` directly inside an `<a-tabs>`. Wrap the visible label in
- * `<a-tab-label>` (as `Tabs` does) so it carries the optical baseline nudge, truncates
- * with an ellipsis when constrained, and keeps a sibling `<a-icon>` centered — exactly
- * like `<a-button-label>`.
+ * tablist via the `selected` property). Use `Tab` inside `TabList` for custom JSX
+ * content, or pass `options` to `Tabs`. In raw HTML, write `<a-tab>` inside
+ * `<a-tabs>`. Use `<a-tab-label>` for a label that truncates to fit.
  */
 export interface ATabAttributes extends BaseAttributes {
   /** This tab's identity / the value reported when it's selected. */
@@ -1312,12 +1309,9 @@ export interface ATabAttributes extends BaseAttributes {
   /** Fully-round this tab's box (`--tab-radius: 999px`). `<a-tabs round>` sets it
    *  strip-wide instead. Presence-based (`''` on, omit off) — no custom value. */
   round?: boolean | ''
-  /** ARIA — `role="tab"` is set by the consumer (`Tabs` on each tab, or a hand-author),
-   *  and `aria-controls` points at the paired panel. `aria-selected` is published by
-   *  the element through `ElementInternals` (off the DOM), driven by the `selected`
-   *  property the tablist sets — not a DOM attribute. `tabindex` (inherited from
-   *  `BaseAttributes`) is set by `Tabs` — every enabled tab is its own tab stop
-   *  (`tabindex="0"`) — not by the element. */
+  /** The JSX wrapper sets `role="tab"` and the roving `tabindex`.
+   *  Use `aria-controls` to reference the paired panel by ID. The element exposes
+   *  `aria-selected` through `ElementInternals`. */
   role?: 'tab'
   'aria-controls'?: string
   'aria-disabled'?: 'true' | 'false'

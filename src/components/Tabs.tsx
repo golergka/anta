@@ -6,10 +6,12 @@
 // (no `Children`/Fragment scan or component-identity matching), which keeps it compatible
 // across React / Preact / custom runtimes and static SSR.
 import { useNativeEventProps } from "../native-event-props"
-import { customEventHandler, nativeStateChange, neutralToneAttr, optionPresentationAttrs, toneStyle, roundStyle, roundAttr, wrapLabel, useSelectionMirror } from "../anta_helpers"
+import { customEventHandler, hasChildren, nativeStateChange, neutralToneAttr, optionPresentationAttrs, toneStyle, roundStyle, roundAttr, useSelectionMirror } from "../anta_helpers"
 import type { BaseProps, OptionPresentationProps, TabActivateDetail, TabCloseDetail } from "../general_types"
 import type { IconShape } from "../elements/a-icon.shapes"
-import { Tooltip } from "./Tooltip"
+import { Fragment, jsx, jsxs } from "../jsx-runtime"
+import { Tab } from "./Tab"
+import type { TabListItem, TabListProps, TabListTabProps } from "./TabList"
 
 /** The element's `statechange` payload — `next`/`prev` are tab values (`null` = none). */
 type StateDetail = { next: string | null; prev: string | null }
@@ -181,9 +183,34 @@ export interface TabsProps extends Omit<BaseProps, "onChange"> {
  * </Tabs>
  * ```
  */
-export const Tabs = ({
+export const Tabs = ({ options, ...props }: TabsProps) =>
+  useTabsStrip({ ...props, items: options ?? [], renderTab: renderOption })
+
+function renderOption(option: TabOption, tabProps: TabListTabProps) {
+  const { className, style, ...attrs } = optionPresentationAttrs(option)
+  return Tab({
+    ...attrs,
+    ...tabProps,
+    key: option.value,
+    className,
+    style: tabProps.style ? { ...tabProps.style, ...style } : style,
+    round: tabProps.round ?? option.round,
+    tone: option.tone,
+    icon: option.icon,
+    iconTrailing: option.iconTrailing,
+    label: option.label,
+    tooltip: option.tooltip,
+    children: option.children,
+  })
+}
+
+/** @internal Project both public tab-list APIs onto the same strip and events. */
+export function useTabsStrip<Item extends TabListItem>({
+  composable,
   children,
-  options,
+  items,
+  renderTab,
+  renderAction,
   value,
   defaultValue,
   onStateChange,
@@ -209,16 +236,17 @@ export const Tabs = ({
   "aria-labelledby": ariaLabelledBy,
   "aria-describedby": ariaDescribedBy,
   ...rest
-}: TabsProps) => {
+}: Omit<TabsProps, "options"> & Pick<TabListProps<Item>, "items" | "renderTab" | "renderAction">
+  & { composable?: boolean }) {
   const controlled = value !== undefined
-  const [currentValue, setInternalValue] = useSelectionMirror(value, defaultValue)
-
-  const tabs = options ?? []
+  const firstEnabled = disabled ? undefined : items.find((item) => !item.disabled)
+  const initialValue = defaultValue ?? (composable ? firstEnabled?.value : undefined)
+  const [currentValue, setInternalValue] = useSelectionMirror(value, initialValue)
 
   // Values are a tab's identity — duplicates make selection ambiguous. Warn (only ever
   // fires on the bug itself), matching RadioGroup / a-input's bare console.warn.
   const seen = new Set<string>()
-  for (const t of tabs) {
+  for (const t of items) {
     if (seen.has(t.value))
       console.warn(`[anta] <Tabs> duplicate option value=${JSON.stringify(t.value)} — values must be unique.`)
     seen.add(t.value)
@@ -258,10 +286,17 @@ export const Tabs = ({
 
   const vertical = orientation === "vertical"
   const focusValue =
-    currentValue != null && tabs.some((tab) => tab.value === currentValue)
+    currentValue != null && items.some((item) =>
+      item.value === currentValue && (!composable || (!disabled && !item.disabled)))
       ? currentValue
-      : tabs.find((tab) => !disabled && !tab.disabled)?.value
-  const closable = !!onClose
+      : firstEnabled?.value
+  const customActions = renderAction ? items.map((item) => {
+    const action = renderAction(item)
+    return typeof action !== "boolean" && hasChildren(action) ? action : null
+  }) : []
+  const hasCustomActions = customActions.some((action) => action != null)
+  const hasActionLayout = !!onClose || hasCustomActions
+  const separateTablist = composable || hasActionLayout
   const listAttributes = {
     "aria-label": (ariaLabel as string | undefined) ?? label,
     "aria-labelledby": ariaLabelledBy,
@@ -270,68 +305,80 @@ export const Tabs = ({
     "aria-disabled": disabled ? "true" as const : undefined,
   }
   const columns: string[] = []
-  const items = tabs.map((p, index) => {
-    const tabDisabled = disabled || p.disabled
-    const closeLabel = onClose && p.closeLabel?.trim()
-    const column = closable && !vertical ? columns.push(fill ? "minmax(0, 1fr)" : "minmax(0, max-content)") : 0
-    if (column && closeLabel) columns.push("max-content")
+  const renderedItems = items.map((item, index) => {
+    const tabDisabled = disabled || item.disabled
+    const action = customActions[index]
+    const closeLabel = onClose && item.closeLabel?.trim()
+    const column = hasActionLayout && !vertical
+      ? columns.push(fill ? "minmax(0, 1fr)" : "minmax(0, max-content)")
+      : 0
+    const closeColumn = closeLabel ? (vertical ? 2 : columns.push("max-content")) : 0
+    const actionColumn = action != null
+      ? (vertical ? (closeColumn ? 3 : 2) : columns.push("max-content"))
+      : 0
     const row = index + 1
-    const tabPosition = closable && (vertical
-      ? { gridRow: row, gridColumn: closeLabel ? 1 : "1 / -1" }
+    const tabPosition = hasActionLayout ? (vertical
+      ? { gridRow: row, gridColumn: closeColumn || actionColumn ? 1 : "1 / -1" }
       : { gridColumn: column })
-    const { className: optionClassName, style: optionStyle, ...optionAttrs } = optionPresentationAttrs(p)
-    const tab = (
-      <a-tab
-        key={p.value}
-        {...optionAttrs}
-        role="tab"
-        value={p.value}
-        tone={p.tone || undefined}
-        aria-disabled={tabDisabled ? "true" : undefined}
-        tabIndex={p.value === focusValue ? 0 : -1}
-        aria-keyshortcuts={closeLabel && !tabDisabled ? "Delete" : undefined}
-        disabled={tabDisabled ? "" : undefined}
-        round={roundAttr(round) ?? roundAttr(p.round)}
-        class={optionClassName}
-        style={toneStyle(p.tone, "--tabs-tone-source", tabPosition ? { ...tabPosition, ...optionStyle } : optionStyle)}
-      >
-        {p.icon && <a-icon shape={p.icon} aria-hidden="true" />}
-        {wrapLabel(p.label != null ? p.label : p.children, "a-tab-label")}
-        {p.iconTrailing && <a-icon shape={p.iconTrailing} aria-hidden="true" />}
-        {p.tooltip != null && p.tooltip !== "" ? <Tooltip truncatedOnly>{p.tooltip}</Tooltip> : null}
-      </a-tab>
-    )
+      : undefined
+    const tab = renderTab(item, {
+      value: item.value,
+      disabled: tabDisabled,
+      tabIndex: item.value === focusValue ? 0 : -1,
+      "aria-keyshortcuts": closeLabel && !tabDisabled ? "Delete" : undefined,
+      round: roundAttr(round) === "" ? true : undefined,
+      style: tabPosition,
+    })
     const close = closeLabel ? (
       <button
-        key={p.value}
+        key={item.value}
         type="button"
-        data-anta-tab-close={p.value}
+        data-anta-tab-close={item.value}
         aria-label={closeLabel}
         disabled={tabDisabled}
-        style={vertical ? { gridColumn: 2, gridRow: row } : { gridColumn: column + 1 }}
+        style={vertical ? { gridColumn: closeColumn, gridRow: row } : { gridColumn: closeColumn }}
       >
         <span aria-hidden="true">×</span>
       </button>
     ) : null
-    return { tab, close }
+    const command = action != null ? (
+      <span
+        data-anta-tab-action=""
+        style={vertical ? { gridColumn: actionColumn, gridRow: row } : { gridColumn: actionColumn }}
+      >
+        {action}
+      </span>
+    ) : null
+    if (!composable) return { tab, actions: close }
+    return {
+      tab: jsx(Fragment, { children: tab }, item.value) as React.ReactNode,
+      actions: close || command
+        ? jsxs(Fragment, { children: [close, command] }, item.value) as React.ReactNode
+        : null,
+    }
   })
-  const layoutStyle = !closable || tabs.length === 0 ? style : {
+  const layoutStyle = !hasActionLayout || items.length === 0 ? style : {
     ...style,
     ["--_tabs-close-layout" as string]: "grid",
-    ...(vertical ? { gridTemplateRows: `repeat(${tabs.length}, auto)` } : { gridTemplateColumns: columns.join(" ") }),
+    ...(vertical
+      ? {
+          gridTemplateRows: `repeat(${items.length}, auto)`,
+          ...(hasCustomActions && onClose ? { gridTemplateColumns: "minmax(0, 1fr) auto auto" } : {}),
+        }
+      : { gridTemplateColumns: columns.join(" ") }),
   } as React.CSSProperties
 
   const strip = (
     <a-tabs
       role="tablist"
-      {...(closable ? {} : listAttributes)}
+      {...(separateTablist ? {} : listAttributes)}
       // Controlled → drive the element's `state`. Uncontrolled → seed `default-state`
       // and let the ELEMENT own selection (off-DOM via each tab's `selected` property)
       // — so the strip works even unhydrated or hand-assembled. Either way the panels
       // read the value from here, and the wrapper's mirror (kept current via
       // `onstatechange`) feeds the roving `tabindex`.
       state={controlled ? value : undefined}
-      default-state={!controlled ? defaultValue : undefined}
+      default-state={!controlled ? initialValue : undefined}
       priority={priority && priority !== "primary" ? priority : undefined}
       tone={neutralToneAttr(tone)}
       size={size && size !== "medium" ? size : undefined}
@@ -346,17 +393,18 @@ export const Tabs = ({
       id={id}
       style={roundStyle(round, "--tabs-round", toneStyle(tone, "--tabs-tone-source", layoutStyle))}
       {...rest}
-      {...(closable ? { role: "group" } : {})}
+      {...(separateTablist ? { role: "group" } : {})}
+      {...(composable ? { "data-anta-roving-focus": "" } : {})}
     >
-      {closable ? (
+      {separateTablist ? (
         <>
-          {/* Close buttons share the strip visually and sit outside the ARIA tablist. */}
-          {items.length > 0 && (
-            <a-tabs-list role="tablist" {...listAttributes}>{items.map(item => item.tab)}</a-tabs-list>
+          {/* Commands share the strip layout and sit outside the ARIA tablist. */}
+          {renderedItems.length > 0 && (
+            <a-tabs-list role="tablist" {...listAttributes}>{renderedItems.map(item => item.tab)}</a-tabs-list>
           )}
-          {items.map(item => item.close)}
+          {renderedItems.map(item => item.actions)}
         </>
-      ) : items.map(item => item.tab)}
+      ) : renderedItems.map(item => item.tab)}
     </a-tabs>
   )
 

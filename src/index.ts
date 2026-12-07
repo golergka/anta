@@ -16,7 +16,7 @@
  * ```
  *
  * Choose components by the interaction:
- * - Tabs and TabPanel switch views. Pass `options` with unique `value` fields.
+ * - Tabs and TabPanel switch views. Use TabList and Tab for custom labels and adjacent controls.
  *   For controlled selection, update `value` in `onStateChange`. To let users
  *   close a view, set its `closeLabel` and remove it in `onClose`.
  * - Render a conditional `<Toast onDismiss={hide}>…</Toast>` inside `Toaster`.
@@ -217,6 +217,10 @@ export type {
 } from './components/SelectFaceted'
 export { Tabs } from './components/Tabs' /** Tab strip with `options`. Use `onActivate` for controlled selection or reselect. */
 export type { TabsProps, TabOption, TabsChangeAttrs } from './components/Tabs'
+export { TabList } from './components/TabList' /** Tab strip with `renderTab` and `renderAction` callbacks for app-owned markup. */
+export type { TabListItem, TabListProps, TabListTabProps } from './components/TabList'
+export { Tab } from './components/Tab' /** One tab. Pass the props from `TabList`'s `renderTab` callback. */
+export type { TabProps } from './components/Tab'
 export type { TabActivateDetail } from './general_types'
 export { Steps } from './components/Steps'
 export type {

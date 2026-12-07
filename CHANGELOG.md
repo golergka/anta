@@ -7,6 +7,7 @@ changes are not listed.
 
 ### Added
 
+- `TabList` and `Tab` support custom tab markup, independent actions, and keyboard navigation.
 - [Tabs](/tabs/#events) reports pointer and keyboard activation through `onActivate`, including reselecting the active tab.
 - [Button](/button/#focus-from-another-control) accepts `elementRef` and types the standard DOM handlers it forwards.
 - [Avatar](/avatar/#initials) accepts `initials` to display a name's initials when there is no photo.

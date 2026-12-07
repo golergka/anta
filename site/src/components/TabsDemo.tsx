@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks'
-import { Tabs, TabPanel, Tag } from '@antadesign/anta'
+import { Button, Tab, TabList, Tabs, TabPanel, Tag } from '@antadesign/anta'
 
 /**
  * Live demo islands for the Tabs docs page.
@@ -74,6 +74,47 @@ export function ClosableTabs() {
           <TabPanel key={view.value} value={view.value} style={panel}>{view.label} report</TabPanel>
         ))}
       </Tabs>
+    </div>
+  )
+}
+
+/** A tab strip with a separate action beside each tab. */
+export function ComposedTabs() {
+  useElements()
+  const reports = [
+    { value: 'activity', name: 'Activity' },
+    { value: 'usage', name: 'Usage' },
+  ]
+  const [active, setActive] = useState('activity')
+  const [pinned, setPinned] = useState<string[]>([])
+
+  function togglePin(value: string) {
+    setPinned(current => current.includes(value)
+      ? current.filter(item => item !== value)
+      : [...current, value])
+  }
+
+  return (
+    <div style={col}>
+      <TabList
+        items={reports}
+        value={active}
+        onActivate={setActive}
+        label="Reports"
+        renderTab={(report, props) => <Tab {...props}>{report.name}</Tab>}
+        renderAction={report => (
+          <Button
+            size="small"
+            priority="tertiary"
+            label="Pin"
+            aria-label={`Pin ${report.name}`}
+            aria-pressed={pinned.includes(report.value)}
+            selected={pinned.includes(report.value)}
+            onClick={() => togglePin(report.value)}
+          />
+        )}
+      />
+      <p style={{ margin: 0 }}>{reports.find(report => report.value === active)?.name} report</p>
     </div>
   )
 }

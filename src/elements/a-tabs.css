@@ -280,13 +280,20 @@
     gap: inherit;
     min-inline-size: 0;
   }
+  a-tabs[fill] > a-tabs-list {
+    flex: 1;
+  }
   a-tabs:not([orientation="vertical"]) > a-tabs-list {
     grid-template-columns: subgrid;
     grid-column: 1 / -1;
     grid-row: 1;
   }
-  a-tabs:not([orientation="vertical"]) > button[data-anta-tab-close] {
+  a-tabs:not([orientation="vertical"]) > :is(button[data-anta-tab-close], [data-anta-tab-action]) {
     grid-row: 1;
+  }
+  a-tabs > [data-anta-tab-action] {
+    display: flex;
+    align-items: center;
   }
   @media (hover: hover) and (pointer: fine) {
     /* Instant recolor (no `color` transition; see a-tab.css) to the selected-label strength

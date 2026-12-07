@@ -1,3 +1,4 @@
+// Exercise tab navigation, panel visibility, focus recovery, and styling in Chromium.
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
 import { createServer } from 'node:http'
@@ -88,6 +89,83 @@ test('Tabs reports activation and reselect separately from applied selection', a
   await fixture.getByRole('tab', { name: 'Summary' }).press('ArrowRight')
   await fixture.getByRole('tabpanel').filter({ hasText: 'Details panel' }).waitFor()
   assert.equal(await choices.textContent(), 'details, details again, details again, details again, details')
+})
+
+test('TabList navigates rich tabs while pointer and keyboard commands stay independent', async t => {
+  const context = await browser.newContext()
+  t.after(() => context.close())
+  const page = await context.newPage()
+  await page.goto(origin)
+  const fixture = page.locator('#file-tabs')
+  const tablist = fixture.getByRole('tablist', { name: 'Open files' })
+  const tab = name => tablist.getByRole('tab', { name, exact: true })
+  const pin = fixture.getByRole('button', { name: 'Pin Settings' })
+  const activations = fixture.getByRole('status', { name: 'Activations', exact: true })
+  const pinActivations = fixture.getByRole('status', { name: 'Pin activations' })
+  const selected = async name => {
+    await tab(name).and(page.locator(':state(selected)')).waitFor()
+    await fixture.getByRole('tabpanel').filter({ hasText: `${name} document` }).waitFor()
+  }
+
+  await selected('Draft')
+  assert.equal(await tablist.getByRole('tab').count(), 4)
+  assert.equal(await tablist.getByRole('button').count(), 0)
+  assert.equal(await tab('History').isDisabled(), true)
+  assert.deepEqual(await tablist.getByRole('tab').evaluateAll(tabs => tabs.map(tab => tab.tabIndex)), [0, -1, -1, -1])
+
+  await tab('Draft').click()
+  for (const [key, name] of [['ArrowRight', 'Settings'], ['End', 'Readme'], ['Home', 'Draft'], ['ArrowLeft', 'Readme']]) {
+    await page.keyboard.press(key)
+    await selected(name)
+    assert.equal(await tab(name).evaluate(element => element === document.activeElement), true)
+  }
+  const switches = 'draft again, settings, readme, draft, readme'
+  assert.equal(await activations.textContent(), switches)
+
+  // Navigate to the sibling action in the tab order, then test its own keys.
+  await fixture.getByRole('button', { name: 'Close Settings' }).focus()
+  await page.keyboard.press('Tab')
+  assert.equal(await pin.evaluate(element => element === document.activeElement), true)
+  for (const key of ['ArrowRight', 'Home', 'End', 'Delete']) await page.keyboard.press(key)
+  assert.equal(await pin.evaluate(element => element === document.activeElement), true)
+  assert.equal(await pinActivations.textContent(), '0')
+
+  for (const [index, input] of ['Enter', 'Space', 'click'].entries()) {
+    if (input === 'click') await pin.click()
+    else await page.keyboard.press(input)
+    assert.equal(await pinActivations.textContent(), String(index + 1))
+    await selected('Readme')
+    assert.equal(await activations.textContent(), switches)
+  }
+  assert.equal(await tab('Settings').count(), 1)
+  assert.equal(await fixture.getByRole('status', { name: 'Close request' }).textContent(), '')
+})
+
+test('TabList repairs focus when a focused tab is disabled or closed', async t => {
+  const context = await browser.newContext()
+  t.after(() => context.close())
+  const page = await context.newPage()
+  await page.goto(origin)
+  const fixture = page.locator('#file-tabs')
+  const tablist = fixture.getByRole('tablist', { name: 'Open files' })
+  const tab = name => tablist.getByRole('tab', { name, exact: true })
+
+  await tab('Draft').focus()
+  await page.keyboard.press('F2')
+  await tab('Settings').and(page.locator(':focus')).waitFor()
+  assert.equal(await tab('Draft').isDisabled(), true)
+  assert.equal(await tab('Draft').evaluate(element => element.matches(':state(selected)')), true)
+  assert.equal(await tab('Draft').getAttribute('tabindex'), '-1')
+  assert.equal(await tab('Settings').getAttribute('tabindex'), '0')
+
+  await page.keyboard.press('Enter')
+  await fixture.getByRole('tabpanel').filter({ hasText: 'Settings document' }).waitFor()
+  await page.keyboard.press('Delete')
+  await tab('Readme').and(page.locator(':focus')).waitFor()
+  await fixture.getByRole('tabpanel').filter({ hasText: 'Readme document' }).waitFor()
+  assert.equal(await tab('Settings').count(), 0)
+  assert.equal(await fixture.getByRole('button', { name: 'Pin Settings' }).count(), 0)
+  assert.equal(await fixture.getByRole('status', { name: 'Close request' }).textContent(), 'settings → readme')
 })
 
 for (const mode of ['controlled', 'uncontrolled']) {

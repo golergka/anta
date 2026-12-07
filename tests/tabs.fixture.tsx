@@ -1,9 +1,14 @@
 /** @jsxImportSource @antadesign/anta */
+// Mount Tabs and TabList examples for browser navigation and focus tests.
 import { render } from 'preact'
 import { useState } from 'preact/hooks'
+import { Button } from '../src/components/Button'
+import { Tab } from '../src/components/Tab'
+import { TabList } from '../src/components/TabList'
 import { Tabs } from '../src/components/Tabs'
 import { TabPanel } from '../src/components/TabPanel'
 import { Steps } from '../src/components/Steps'
+import '../src/elements/a-button'
 import '../src/elements/a-steps'
 import '../src/elements/a-tabs'
 import '../src/elements/a-tab'
@@ -69,6 +74,63 @@ function ActivatedTabs() {
   )
 }
 
+const openFiles = [
+  { value: 'draft', name: 'Draft', closeLabel: 'Close Draft' },
+  { value: 'history', name: 'History', closeLabel: 'Close History', disabled: true },
+  { value: 'settings', name: 'Settings', closeLabel: 'Close Settings' },
+  { value: 'readme', name: 'Readme' },
+]
+
+function FileTabs() {
+  const [files, setFiles] = useState(openFiles)
+  const [value, setValue] = useState('draft')
+  const [activations, setActivations] = useState<string[]>([])
+  const [commands, setCommands] = useState(0)
+  const [closeRequest, setCloseRequest] = useState('')
+  return (
+    <section id="file-tabs">
+      <TabList
+        items={files}
+        value={value}
+        label="Open files"
+        onActivate={(next, { reselected }) => {
+          setActivations(current => [...current, reselected ? `${next} again` : next])
+          setValue(next)
+        }}
+        onClose={(closed, next) => {
+          setCloseRequest(`${closed} → ${next}`)
+          setFiles(current => current.filter(file => file.value !== closed))
+          if (next !== null) setValue(next)
+        }}
+        renderTab={(file, tabProps) => (
+          <Tab
+            {...tabProps}
+            onKeyDown={event => {
+              // Model a change to the focused file from a consumer command.
+              if (event.key === 'F2') {
+                setFiles(current => current.map(item => item === file ? { ...item, disabled: true } : item))
+              }
+            }}
+          >
+            <span>{file.name}</span>
+            <small aria-hidden="true">.md</small>
+          </Tab>
+        )}
+        renderAction={file => file.value === 'settings' ? (
+          <Button label={`Pin ${file.name}`} onClick={() => setCommands(count => count + 1)} />
+        ) : null}
+      >
+        {files.map(file => (
+          <TabPanel key={file.value} value={file.value}>{file.name} document</TabPanel>
+        ))}
+      </TabList>
+      <output aria-label="Activations">{activations.join(', ')}</output>
+      <output aria-label="Pin activations">{commands}</output>
+      <output aria-label="Close request">{closeRequest}</output>
+    </section>
+  )
+}
+
 render(
   <>
     <section id="basic-tabs">
@@ -89,6 +151,7 @@ render(
     <ClosableTabs />
     <ClosableTabs controlled />
     <ActivatedTabs />
+    <FileTabs />
     <section id="sibling-tabs">
       <Tabs defaultValue="first" options={[{ value: 'first', label: 'First' }, { value: 'next', label: 'Next' }]}>
         <TabPanel value="first">First panel</TabPanel>

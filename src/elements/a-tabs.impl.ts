@@ -15,11 +15,9 @@ import type { ATabElement } from "./a-tab.impl";
 //     ElementInternals (see a-tab.ts). No attribute is written to any tab.
 //   • Focus — `internals.ariaActiveDescendantElement` points at the selected tab,
 //     honored by AT only while the tablist itself holds focus (the raw hand-assembled
-//     path, `<a-tabs tabindex="0">`). In the `Tabs` wrapper path every tab carries its
-//     own `tabindex="0"` (rendered declaratively by the wrapper) and real focus lands
-//     on them, so this reference is simply inert. `.focus()` is a no-op on a tab with
-//     no tabindex (raw mode) and a real move on one that has it (wrapper mode) —
-//     neither writes the DOM.
+//     path, `<a-tabs tabindex="0">`). The JSX wrappers render a roving tabindex.
+//     One tab has `tabindex="0"` for entry and the other tabs accept programmatic
+//     focus with `tabindex="-1"`. Arrow navigation moves focus to the next tab.
 //   • Scroll — the selected tab is revealed within the strip's OWN scrollport (never the
 //     document): it moves this element's scroll offset, not the DOM. See #revealTab.
 //
@@ -57,6 +55,7 @@ export class ATabsElement extends HTMLElementBase {
   // Microtasks run after the adopting task's upgrades, so deferring is enough.
   private childrenReady = false;
   #pendingClose?: { tab: ATabElement; index: number; focus: boolean };
+  #focusedTab?: ATabElement;
 
   /** Applied tab value, or `null` when empty. Read-only; supply selection through `state`. */
   get value(): string | null {
@@ -80,6 +79,12 @@ export class ATabsElement extends HTMLElementBase {
     this.addEventListener("keydown", this.onKeyDown);
     this.addEventListener("focusout", this.#onFocusOut);
 
+    const trackFocus = this.hasAttribute("data-anta-roving-focus");
+    if (trackFocus) {
+      this.#rememberTab(this.#activeElement);
+      this.addEventListener("focusin", this.#onFocusIn);
+    }
+
     // Reconcile selection when tabs are added OR removed. The element owns this (a JSX
     // wrapper has no live DOM handle in a worker-rendered tree). Scoped to <a-tab>
     // add/remove and coalesced by MutationObserver into one callback per batch.
@@ -96,8 +101,15 @@ export class ATabsElement extends HTMLElementBase {
         this.sync();
         this.#finishClose();
       }
+      if (trackFocus && (touchedTabs || records.some((record) =>
+        record.type === "attributes" && record.target === this.#focusedTab,
+      ))) this.#recoverRovingFocus();
     });
-    this.observer.observe(this, { childList: true, subtree: true });
+    this.observer.observe(this, {
+      childList: true,
+      subtree: true,
+      ...(trackFocus ? { attributeFilter: ["disabled"] } : {}),
+    });
     this.#syncResizeObserver();
 
     // First sync deferred to a microtask (see childrenReady). `alive` flips
@@ -115,6 +127,8 @@ export class ATabsElement extends HTMLElementBase {
     this.resizeObserver?.disconnect();
     this.#clearResizeTransitionPause();
     this.#pendingClose = undefined;
+    this.#focusedTab = undefined;
+    this.removeEventListener("focusin", this.#onFocusIn);
   }
 
   attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null) {
@@ -288,9 +302,47 @@ export class ATabsElement extends HTMLElementBase {
     return (this.getRootNode() as Document | ShadowRoot).activeElement;
   }
 
+  #rememberTab(target: EventTarget | null) {
+    const tab = target as ATabElement | null;
+    this.#focusedTab = tab?.localName === "a-tab" && tab.closest("a-tabs") === this
+      ? tab
+      : undefined;
+  }
+
+  #onFocusIn = (event: FocusEvent) => this.#rememberTab(event.target);
+
   #onFocusOut = (event: FocusEvent) => {
     if (event.relatedTarget && this.#pendingClose) this.#pendingClose.focus = false;
+    const tab = this.#focusedTab;
+    if (!tab || event.target !== tab) return;
+    if (event.relatedTarget) {
+      this.#focusedTab = undefined;
+      return;
+    }
+    // Browsers may report a null destination when a focused tab is removed.
+    // Keep that tab until the mutation observer can restore focus.
+    queueMicrotask(() => {
+      if (this.#focusedTab === tab && tab.isConnected && this.#activeElement !== tab &&
+          !tab.hasAttribute("disabled")) this.#focusedTab = undefined;
+    });
   };
+
+  #recoverRovingFocus() {
+    const focused = this.#focusedTab;
+    if (!focused) return;
+    const tabs = this.#tabs;
+    if (tabs.includes(focused) && !focused.hasAttribute("disabled")) return;
+    this.#focusedTab = undefined;
+    if (this.#isDisabled) return;
+    if (!this.#canRestoreFocus(focused)) return;
+    const next = tabs.find((tab) => tab.tabIndex === 0 && !tab.hasAttribute("disabled"));
+    next?.focus({ preventScroll: true });
+  }
+
+  #canRestoreFocus(previous?: HTMLElement) {
+    const active = this.#activeElement ?? this.doc.activeElement;
+    return active == null || active === previous || active === this.doc.body;
+  }
 
   #closeNeighbor(tabs: ATabElement[], index: number) {
     const enabled = (tab: ATabElement) => !tab.hasAttribute("disabled");
@@ -325,8 +377,7 @@ export class ATabsElement extends HTMLElementBase {
       this.requestSelect(neighbor?.value ?? null);
     }
 
-    const active = this.ownerDocument.activeElement;
-    if (!pending.focus || (active && active !== this.ownerDocument.body)) return;
+    if (!pending.focus || !this.#canRestoreFocus()) return;
     const selected = tabs.find((tab) => tab.value === this.#currentValue && !tab.hasAttribute("disabled"));
     (selected ?? neighbor)?.focus();
   }
@@ -339,6 +390,7 @@ export class ATabsElement extends HTMLElementBase {
   private onClick = (e: MouseEvent) => {
     const target = e.target as Element | null;
     if (this.#isDisabled || target?.closest?.("a-tabs") !== this) return;
+    if (target.closest("[data-anta-tab-action]")?.parentElement === this) return;
     const close = target.closest<HTMLButtonElement>("button[data-anta-tab-close]");
     if (close?.parentElement === this) {
       const tab = this.#tabs.find((item) => item.value === close.dataset.antaTabClose);
@@ -359,7 +411,7 @@ export class ATabsElement extends HTMLElementBase {
   private onKeyDown = (e: KeyboardEvent) => {
     const target = e.target as Element | null;
     if (this.#isDisabled || isModifiedNavigationKey(e) || e.defaultPrevented ||
-        target?.closest?.("a-tabs, button[data-anta-tab-close]") !== this) return;
+        target?.closest?.("a-tabs, button[data-anta-tab-close], [data-anta-tab-action]") !== this) return;
     const enabled = this.#tabs.filter((t) => !t.hasAttribute("disabled"));
     if (enabled.length === 0) return;
     const focused = target.closest<ATabElement>("a-tab");

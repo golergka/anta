@@ -8,6 +8,8 @@ content yourself.
 Options also accept icons, custom content, `className`, `style`, and `data-*`
 attributes. See [Panels](#panels) for content layout.
 Use [closable tabs](#close-tabs) for views the reader can remove.
+Use [TabList and Tab](#compose-tabs-with-separate-actions) for app-owned
+tab content with separate commands.
 
 ## Priority
 
@@ -148,6 +150,56 @@ enabled tab. Provide a focus target when all tabs can close.
 If you control selection, `onClose(value, nextValue)` supplies the suggested
 active value. It keeps the current selection or picks the next enabled tab.
 If the last enabled tab closes, the suggested value can be `null`.
+
+## Compose tabs with separate actions
+
+Use `TabList` and `Tab` to render custom tab markup from your own records.
+Give each record a unique `value`. Pass the props from `renderTab` to `Tab`
+so `TabList` can manage focus and selection.
+
+Return an independent control from `renderAction`. It sits beside its tab
+and outside the accessible tablist. In this example, Pin leaves the current
+report selected. Arrow keys move among the tabs, and Tab reaches the buttons.
+
+```tsx
+import { useState } from 'react'
+import { Button, Tab, TabList } from '@antadesign/anta'
+
+const reports = [
+  { value: 'activity', name: 'Activity' },
+  { value: 'usage', name: 'Usage' },
+]
+const [active, setActive] = useState('activity')
+const [pinned, setPinned] = useState<string[]>([])
+
+function togglePin(value: string) {
+  setPinned(current => current.includes(value)
+    ? current.filter(item => item !== value)
+    : [...current, value])
+}
+
+<TabList
+  items={reports}
+  value={active}
+  onActivate={setActive}
+  label="Reports"
+  renderTab={(report, props) => <Tab {...props}>{report.name}</Tab>}
+  renderAction={report => (
+    <Button
+      size="small"
+      priority="tertiary"
+      label="Pin"
+      aria-label={`Pin ${report.name}`}
+      aria-pressed={pinned.includes(report.value)}
+      selected={pinned.includes(report.value)}
+      onClick={() => togglePin(report.value)}
+    />
+  )}
+/>
+```
+
+Use `closeLabel` on a record and pass `onClose` to add a built-in close button.
+The callback receives the closed and suggested next values, as it does with `Tabs`.
 
 ## Overflow
 
