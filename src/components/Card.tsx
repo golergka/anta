@@ -115,6 +115,17 @@ const textValue = (node: React.ReactNode) =>
  *   Connect your CI pipeline in a few minutes.
  * </Card>
  * ```
+ *
+ * @example
+ * ```tsx
+ * <CardLayout>
+ *   <CardHeader subtitle={<Text>Revenue by week</Text>} actions={<Button label="Refresh" />} wrapActions>
+ *     <Title level={2}>Sales</Title>
+ *   </CardHeader>
+ *   <CardBody scroll style={{ maxBlockSize: "16rem" }}><Chart /></CardBody>
+ *   <CardFooter><Button label="Export" /></CardFooter>
+ * </CardLayout>
+ * ```
  */
 export const Card = ({
   header, subtitle, icon, footer, children, ...surface
