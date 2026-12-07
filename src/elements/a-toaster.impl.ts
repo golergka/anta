@@ -1,3 +1,5 @@
+/** a-toaster.impl.ts defines Anta components and their public types. */
+
 import { HTMLElementBase } from '../anta_helpers'
 import { TOAST_PLACEMENTS } from '../toaster'
 
@@ -27,6 +29,7 @@ const ZONES = TOAST_PLACEMENTS
  * (`hidePopover`), so it never sits in the top layer for nothing. Natural
  * top-layer ordering stands: a dialog or menu opened afterward can cover it (by
  * design — toasts don't force themselves above modals).
+ * @see [Component documentation](../../docs/components/toaster.md)
  */
 export class AToasterElement extends HTMLElementBase {
   #region: HTMLElement
@@ -95,6 +98,7 @@ export class AToasterElement extends HTMLElementBase {
   }
 }
 
+/** @see [Component documentation](../../docs/components/toaster.md) */
 export function register_a_toaster() {
   if (typeof customElements === 'undefined') return
   if (!customElements.get('a-toaster')) {

@@ -1,3 +1,5 @@
+/** a-input-time.impl.ts defines Anta components and their public types. */
+
 import { CLEAR_TRIGGER, CLEAR_CLICK_EVENT, CLEAR_INPUT_EVENT, ownsInputClearRequest, inputValueIsControlled } from '../input-events'
 import { inputTrailingActions } from './input-trailing-actions'
 import { associatedLabels, observeAssociatedLabels } from './associated-labels'
@@ -109,6 +111,7 @@ const INPUT_TIME_TEMPLATE = typeof document === 'undefined' ? undefined : (() =>
   return template
 })()
 
+/** @see [Component documentation](../../docs/components/input-time.md) */
 export class AInputTimeElement extends HTMLElementBase {
   static formAssociated = true
   static observedAttributes = [
@@ -924,6 +927,7 @@ for (const name of INPUT_TIME_ARIA) {
   })
 }
 
+/** @see [Component documentation](../../docs/components/input-time.md) */
 export function register_a_input_time() {
   if (typeof customElements === 'undefined') return
   if (!customElements.get('a-input-time')) {

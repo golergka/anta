@@ -1,3 +1,5 @@
+/** a-input.impl.ts defines Anta components and their public types. */
+
 import { CLEAR_TRIGGER, CLEAR_CLICK_EVENT, CLEAR_INPUT_EVENT, INPUT_FORM_RESET_EVENT, ownsInputClearRequest, inputValueIsControlled, type InputFormValue } from '../input-events'
 import { inputTrailingActions } from './input-trailing-actions'
 import { associatedLabels, observeAssociatedLabels } from './associated-labels'
@@ -91,6 +93,7 @@ const isButton = (control: Control | undefined): control is HTMLButtonElement =>
 const READ_DELEGATED_ARIA = Symbol('readDelegatedAria')
 const WRITE_DELEGATED_ARIA = Symbol('writeDelegatedAria')
 
+/** @see [Component documentation](../../docs/components/input.md) */
 export class AInputElement extends HTMLElementBase {
   static formAssociated = true
   static observedAttributes = [
@@ -792,6 +795,7 @@ for (const name of SHADOW_ARIA_ATTRIBUTES) {
   })
 }
 
+/** @see [Component documentation](../../docs/components/input.md) */
 export function register_a_input() {
   if (typeof customElements === 'undefined') return
   if (!customElements.get('a-input')) {

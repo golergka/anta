@@ -1,3 +1,5 @@
+/** Switch.tsx defines Anta components and their public types. */
+
 import { nativeStateChange, toneStyle, roundStyle, roundAttr } from "../anta_helpers"
 import type { BaseProps, ToneScope } from "../general_types"
 import { useNativeEventProps } from "../native-event-props"
@@ -6,7 +8,9 @@ type SwitchState = 'checked' | 'unchecked'
 type StateDetail = { next: SwitchState; prev: SwitchState }
 type StateChangeEvent = CustomEvent<StateDetail>
 
-/** Snapshot passed to `onValueChange` after the switch's value changes. */
+/** Snapshot passed to `onValueChange` after the switch's value changes.
+ * @see [Component documentation](../../docs/components/switch.md)
+ */
 export interface SwitchChangeAttrs {
   checked: boolean
   name?: string
@@ -19,6 +23,7 @@ const switchAttrsOf = (element: any): SwitchChangeAttrs => ({
   value: element?.getAttribute?.('value') ?? 'on',
 })
 
+/** @see [Component documentation](../../docs/components/switch.md) */
 export interface SwitchProps extends BaseProps {
   /** Visible, stable label for the setting. Use `children` for richer label content. */
   label?: string
@@ -76,6 +81,7 @@ export interface SwitchProps extends BaseProps {
  * ```tsx
  * <Switch label="Email updates" checked={enabled} onValueRequest={setEnabled} />
  * ```
+ * @see [Component documentation](../../docs/components/switch.md)
  */
 export const Switch = ({
   checked,

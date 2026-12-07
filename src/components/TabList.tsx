@@ -3,7 +3,9 @@ import type { TabActivateDetail } from "../general_types"
 import type { TabProps } from "./Tab"
 import { useTabsStrip, type TabsProps } from "./Tabs"
 
-/** An item in the ordered list of tabs. An application can add its own data. */
+/** An item in the ordered list of tabs. An application can add its own data.
+ * @see [Component documentation](../../docs/components/tabs.md)
+ */
 export interface TabListItem {
   /** Unique identity. Match this value in a corresponding `TabPanel`. */
   value: string
@@ -13,11 +15,15 @@ export interface TabListItem {
   closeLabel?: string
 }
 
-/** Pass these props to `Tab` in `renderTab`. */
+/** Pass these props to `Tab` in `renderTab`.
+ * @see [Component documentation](../../docs/components/tabs.md)
+ */
 export type TabListTabProps = Pick<TabProps, "value" | "disabled" | "tabIndex" | "round" | "style">
   & { "aria-keyshortcuts"?: "Delete" }
 
-/** Props for a tab list with application-defined tab labels and actions. */
+/** Props for a tab list with application-defined tab labels and actions.
+ * @see [Component documentation](../../docs/components/tabs.md)
+ */
 export interface TabListProps<Item extends TabListItem = TabListItem>
   extends Omit<TabsProps, "options" | "value" | "defaultValue" | "onActivate" | "onClose"> {
   /** Items in visual and keyboard order. */
@@ -53,6 +59,7 @@ export interface TabListProps<Item extends TabListItem = TabListItem>
  *   )}
  * />
  * ```
+ * @see [Component documentation](../../docs/components/tabs.md)
  */
 export function TabList<Item extends TabListItem>({
   items,

@@ -1,9 +1,13 @@
+/** Checkbox.tsx defines Anta components and their public types. */
+
 import { nativeStateChange, neutralToneAttr, toneStyle, roundStyle, roundAttr } from "../anta_helpers"
 import type { BaseProps, ToneScope } from "../general_types"
 import { useNativeEventProps } from "../native-event-props"
 
 /** The wrapper-level checked value: a boolean for the binary axis, the string
- *  `'indeterminate'` for the third state. Mirrors Radix's `Checkbox.Root`. */
+ *  `'indeterminate'` for the third state. Mirrors Radix's `Checkbox.Root`.
+ * @see [Component documentation](../../docs/components/checkbox.md)
+ */
 export type CheckboxValue = boolean | 'indeterminate'
 
 /** The element-level state enum (the string vocabulary on `<a-checkbox>`'s
@@ -22,7 +26,9 @@ type StateChangeEvent = CustomEvent<StateDetail>
 
 /** Snapshot passed as the 2nd argument to `onValueChange` — the new value plus
  *  form-relevant fields, so you don't poke at `event.target`. Mirrors `Input`'s
- *  `onValueChange` convention. */
+ *  `onValueChange` convention.
+ * @see [Component documentation](../../docs/components/checkbox.md)
+ */
 export interface CheckboxChangeAttrs {
   checked: boolean
   indeterminate: boolean
@@ -37,6 +43,7 @@ const checkboxAttrsOf = (el: any): CheckboxChangeAttrs => ({
   value: el?.getAttribute?.('value') ?? 'on',
 })
 
+/** @see [Component documentation](../../docs/components/checkbox.md) */
 export interface CheckboxProps extends BaseProps {
   /** Visible label — the *value* of the checkbox (clicked along with the box).
    *  Convenience for the common single-string case; for richer content (markup,
@@ -122,6 +129,7 @@ export interface CheckboxProps extends BaseProps {
  * </Checkbox>
  * <Checkbox defaultChecked label="Remember me" hint="On this device" />
  * ```
+ * @see [Component documentation](../../docs/components/checkbox.md)
  */
 export const Checkbox = ({
   checked,

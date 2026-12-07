@@ -13,7 +13,9 @@ type StateDetail = { next: string | null; prev: string | null; reason: StateReas
 type StateChangeEvent = CustomEvent<StateDetail>
 
 /** Snapshot passed as the 2nd argument to `onValueChange` — the new value plus the
- *  field name, so you don't poke at `event.target`. Mirrors `Input`/`Checkbox`. */
+ *  field name, so you don't poke at `event.target`. Mirrors `Input`/`Checkbox`.
+ * @see [Component documentation](../../docs/components/radio.md)
+ */
 export interface RadioChangeAttrs {
   value: string | null
   name?: string
@@ -24,7 +26,9 @@ const radioAttrsOf = (el: any): RadioChangeAttrs => ({
   name: el?.getAttribute?.("name") ?? undefined,
 })
 
-/** One option in a `<RadioGroup>`. The wrapper renders an `<a-radio>` per entry. */
+/** One option in a `<RadioGroup>`. The wrapper renders an `<a-radio>` per entry.
+ * @see [Component documentation](../../docs/components/radio.md)
+ */
 export interface RadioOption extends OptionPresentationProps {
   /** This option's identity and the value submitted when it's selected.
    *  Must be unique within the group (a dev-only warning fires on duplicates). */
@@ -44,7 +48,9 @@ export interface RadioOption extends OptionPresentationProps {
   size?: "small" | "medium" | "large"
 }
 
-/** Public props for `<RadioGroup>` — the single-select container. */
+/** Public props for `<RadioGroup>` — the single-select container.
+ * @see [Component documentation](../../docs/components/radio.md)
+ */
 export interface RadioGroupProps extends Omit<BaseProps, "children" | "onChange"> {
   /** The options. The wrapper renders one `<a-radio>` per entry and computes its
    *  `selected` / roving `tabindex` / `role` declaratively. */
@@ -130,6 +136,7 @@ export interface RadioGroupProps extends Omit<BaseProps, "children" | "onChange"
  * way the wrapper holds the value so it can compute the roving `tabindex`.
  *
  * Requires `@antadesign/anta/elements` (client-side only).
+ * @see [Component documentation](../../docs/components/radio.md)
  */
 export const RadioGroup = ({
   options,

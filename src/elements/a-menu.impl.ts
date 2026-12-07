@@ -1,3 +1,5 @@
+/** a-menu.impl.ts defines Anta components and their public types. */
+
 import {
   HTMLElementBase,
   SYNC_POPUP_ARIA,
@@ -320,6 +322,7 @@ function createCoordination(doc: Document): MenuCoordination {
  *   shadow popover, unreachable from plain consumer CSS; the custom
  *   properties inherit across the shadow boundary into the surface. Items are
  *   slotted light DOM (see `a-menu-item.css`), directly styleable.
+ * @see [Component documentation](../../docs/components/menu.md)
  */
 export class AMenuElement extends HTMLElementBase {
   static observedAttributes = ['placement', 'context', 'coord', 'offset', 'nohover', 'state', 'stop-propagation', 'role']
@@ -1976,6 +1979,7 @@ export class AMenuElement extends HTMLElementBase {
   }
 }
 
+/** @see [Component documentation](../../docs/components/menu.md) */
 export function register_a_menu() {
   if (typeof customElements === 'undefined') return
   if (!customElements.get('a-menu')) {

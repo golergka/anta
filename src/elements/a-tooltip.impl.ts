@@ -1,3 +1,5 @@
+/** a-tooltip.impl.ts defines Anta components and their public types. */
+
 import { HTMLElementBase, anchorRect, isComposingKey, isMenuOpen, isInsideOpenMenu } from '../anta_helpers'
 import { debounce } from 'es-toolkit'
 import { CONTAINED_EVENT_TYPES, createPropagationStopper, isContainedEvent } from '../event-containment'
@@ -202,6 +204,7 @@ function observeAnchor(anchor: Element, doc: Document, state: TooltipCoordinatio
  *   suppresses long-press text selection and the iOS callout so
  *   press-and-hold cleanly reveals the bubble (see the long-press handling
  *   below) instead of selecting text or popping the system menu.
+ * @see [Component documentation](../../docs/components/tooltip.md)
  */
 export class ATooltipElement extends HTMLElementBase {
   // Observe `delay` so changing it at runtime — e.g. the docs playground
@@ -974,6 +977,7 @@ export class ATooltipElement extends HTMLElementBase {
   }
 }
 
+/** @see [Component documentation](../../docs/components/tooltip.md) */
 export function register_a_tooltip() {
   if (typeof customElements === 'undefined') return
   if (!customElements.get('a-tooltip')) {

@@ -1,6 +1,8 @@
 // Render an inline Anta link with the native anchor's navigation and attributes.
 
-/** Native anchor props with a required navigation destination. */
+/** Native anchor props with a required navigation destination.
+ * @see [Component documentation](../../docs/components/button.md)
+ */
 export interface LinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
   href: string
 }
@@ -14,6 +16,7 @@ export interface LinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement>
  * ```tsx
  * <Link href="/docs">Read the documentation</Link>
  * ```
+ * @see [Component documentation](../../docs/components/button.md)
  */
 export function Link({ href, children, ...attributes }: LinkProps) {
   return <a {...attributes} data-anta="link" href={href}>{children}</a>

@@ -1,3 +1,5 @@
+/** a-menu-item.impl.ts defines Anta components and their public types. */
+
 import { HTMLElementBase } from '../anta_helpers'
 import { installKeyActivation } from './key-activation'
 
@@ -46,6 +48,7 @@ declare global {
  *   reflow). The trim's `:not([submenu])` guard is why children (which include a
  *   submenu's nested `<a-menu>`) can render before the chevron without the
  *   chevron-as-last-child re-triggering the trim.
+ * @see [Component documentation](../../docs/components/menu.md)
  */
 export class AMenuItemElement extends HTMLElementBase {
   private internals?: ElementInternals
@@ -89,16 +92,22 @@ export class AMenuItemElement extends HTMLElementBase {
 /** Both menu-item shapes the parent `<a-menu>` treats as one row: the
  *  `<a-menu-item>` custom element, and the native-anchor link variant
  *  (`<a data-anta-menu-item href>`) that `MenuItem` renders when given an `href`.
- *  Used for hit-testing (Enter/Space activation, arrow nav, close-on-select). */
+ *  Used for hit-testing (Enter/Space activation, arrow nav, close-on-select).
+ * @see [Component documentation](../../docs/components/menu.md)
+ */
 export const MENU_ITEM_SELECTOR = 'a-menu-item, a[data-anta-menu-item]'
 
-/** True for a custom menu row across independently compiled builds and realms. */
+/** True for a custom menu row across independently compiled builds and realms.
+ * @see [Component documentation](../../docs/components/menu.md)
+ */
 export function isCustomMenuItem(el: EventTarget | null | undefined): el is AMenuItemElement {
   return isMenuItemEl(el) && el.localName === 'a-menu-item'
 }
 
 /** True for either menu-item shape (see `MENU_ITEM_SELECTOR`). Narrows an
- *  `EventTarget` / focused node to the row element. */
+ *  `EventTarget` / focused node to the row element.
+ * @see [Component documentation](../../docs/components/menu.md)
+ */
 export function isMenuItemEl(el: EventTarget | null | undefined): el is HTMLElement {
   return (
     !!el && (el as Node).nodeType === 1 &&
@@ -116,7 +125,9 @@ export function isMenuItemEl(el: EventTarget | null | undefined): el is HTMLElem
  *  on the custom element it routes through the menu's click delegation — one
  *  path for both. (The combobox-filter Enter is a separate path handled by
  *  `a-menu`.) A slotted `<a-copy>` adds its own keydown pre-request when a row
- *  is a copy control — the menu item itself no longer carries copy behavior. */
+ *  is a copy control — the menu item itself no longer carries copy behavior.
+ * @see [Component documentation](../../docs/components/menu.md)
+ */
 export function ensureMenuItemKeyListener(doc: Document) {
   if (doc.hasKeyListenerForAMenuItem) return
   installKeyActivation(doc, {
@@ -136,6 +147,7 @@ export function ensureMenuItemKeyListener(doc: Document) {
   doc.hasKeyListenerForAMenuItem = true
 }
 
+/** @see [Component documentation](../../docs/components/menu.md) */
 export function register_a_menu_item() {
   if (typeof customElements === 'undefined') return
   if (!customElements.get('a-menu-item')) {

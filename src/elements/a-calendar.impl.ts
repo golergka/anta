@@ -1,3 +1,5 @@
+/** a-calendar.impl.ts defines Anta components and their public types. */
+
 import { HTMLElementBase, isModifiedNavigationKey } from '../anta_helpers'
 import { Temporal } from 'temporal-polyfill'
 
@@ -42,6 +44,7 @@ import { Temporal } from 'temporal-polyfill'
  * Arrow / Home / End / PageUp / PageDown move focus among rendered cells directly,
  * and emit `navigate` for month changes. `data-focus` (`"<iso>#<nonce>"`, set by
  * the renderer) focuses a cell after a re-render lands a new month.
+ * @see [Component documentation](../../docs/components/input-date.md)
  */
 export class ACalendarElement extends HTMLElementBase {
   static formAssociated = true
@@ -239,6 +242,7 @@ export class ACalendarElement extends HTMLElementBase {
   }
 }
 
+/** @see [Component documentation](../../docs/components/input-date.md) */
 export function register_a_calendar() {
   if (typeof customElements === 'undefined') return
   if (!customElements.get('a-calendar')) {

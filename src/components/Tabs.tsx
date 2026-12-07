@@ -17,7 +17,9 @@ import type { TabListItem, TabListProps, TabListTabProps } from "./TabList"
 type StateDetail = { next: string | null; prev: string | null }
 type StateChangeEvent = CustomEvent<StateDetail>
 
-/** Snapshot passed as the 2nd argument to `onValueChange`. */
+/** Snapshot passed as the 2nd argument to `onValueChange`.
+ * @see [Component documentation](../../docs/components/tabs.md)
+ */
 export interface TabsChangeAttrs {
   value: string | null
 }
@@ -25,7 +27,9 @@ export interface TabsChangeAttrs {
 /** One tab as a plain data object for the `options` array — the single source `Tabs`
  *  renders its strip from (like `RadioGroup`'s `options`). `Tabs` reads these fields to
  *  render the underlying `<a-tab>` (`tabindex`, `role`, and selection are all `Tabs`'
- *  job, published off-DOM by the element). */
+ *  job, published off-DOM by the element).
+ * @see [Component documentation](../../docs/components/tabs.md)
+ */
 export interface TabOption extends OptionPresentationProps {
   /** This tab's identity — pairs it with the `<TabPanel value="…">` of the same
    *  value, and the value reported by `onStateChange` / `onChange`. Unique per strip. */
@@ -82,6 +86,7 @@ export interface TabOption extends OptionPresentationProps {
  *   )}
  * />
  * ```
+ * @see [Component documentation](../../docs/components/tabs.md)
  */
 export interface TabsProps extends Omit<BaseProps, "onChange"> {
   /** Optional `<TabPanel value="…">` panels, one per tab value. Each is a
@@ -199,6 +204,7 @@ export interface TabsProps extends Omit<BaseProps, "onChange"> {
  *   <TabPanel value="security"><SecurityForm /></TabPanel>
  * </Tabs>
  * ```
+ * @see [Component documentation](../../docs/components/tabs.md)
  */
 export const Tabs = ({ options, ...props }: TabsProps) =>
   useTabsStrip({ ...props, items: options ?? [], renderTab: renderOption })
@@ -221,7 +227,9 @@ function renderOption(option: TabOption, tabProps: TabListTabProps) {
   })
 }
 
-/** @internal Project both public tab-list APIs onto the same strip and events. */
+/** @internal Project both public tab-list APIs onto the same strip and events.
+ * @see [Component documentation](../../docs/components/tabs.md)
+ */
 export function useTabsStrip<Item extends TabListItem>({
   composable,
   children,

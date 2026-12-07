@@ -1,3 +1,5 @@
+/** MenuItem.tsx defines Anta components and their public types. */
+
 import type { BaseProps, ToneScope } from '../general_types'
 import type { IconShape } from '../elements/a-icon.shapes'
 import { neutralToneAttr, toneStyle } from '../anta_helpers'
@@ -54,7 +56,9 @@ function shortcutLabel(kbd: string): string | undefined {
   return shortcuts.length ? shortcuts.join(' ') : undefined
 }
 
-/** Props shared by every menu item, link or not. */
+/** Props shared by every menu item, link or not.
+ * @see [Component documentation](../../docs/components/menu.md)
+ */
 export interface MenuItemCommonProps extends BaseProps {
   /** Leading icon shape. */
   icon?: IconShape
@@ -122,6 +126,7 @@ export interface MenuItemCommonProps extends BaseProps {
   children?: React.ReactNode
 }
 
+/** @see [Component documentation](../../docs/components/menu.md) */
 export type MenuItemLinkMode = {
   /** Renders the item as `<a role="menuitem" data-anta-menu-item href>`. */
   href: string
@@ -140,6 +145,7 @@ export type MenuItemLinkMode = {
   indicator?: never
 }
 
+/** @see [Component documentation](../../docs/components/menu.md) */
 export type MenuItemActionMode = {
   href?: never
   target?: never
@@ -176,6 +182,7 @@ export type MenuItemActionMode = {
 // Copy is no longer a MenuItem concern — `MenuItemCopy` composes an `<a-copy>`
 // child (see `copy-props.ts`) and keeps the menu open via `data-menu-open` so its
 // feedback shows.
+/** @see [Component documentation](../../docs/components/menu.md) */
 export type MenuItemProps = MenuItemCommonProps &
   (MenuItemLinkMode | MenuItemActionMode)
 
@@ -198,6 +205,7 @@ export type MenuItemProps = MenuItemCommonProps &
  *   </Menu>
  * </MenuItem>
  * ```
+ * @see [Component documentation](../../docs/components/menu.md)
  */
 export const MenuItem = ({
   icon,

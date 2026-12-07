@@ -1,3 +1,5 @@
+/** a-tabs.impl.ts defines Anta components and their public types. */
+
 import { HTMLElementBase, isModifiedNavigationKey } from "../anta_helpers";
 import type { TabActivateDetail, TabCloseDetail } from "../general_types";
 import type { ATabElement } from "./a-tab.impl";
@@ -32,6 +34,7 @@ import type { ATabElement } from "./a-tab.impl";
 // pick dispatches a cancelable `statechange` BEFORE applying; controlled callers
 // re-assert `state`, uncontrolled callers can veto with `preventDefault()`.
 // ─────────────────────────────────────────────────────────────────────────────
+/** @see [Component documentation](../../docs/components/tabs.md) */
 export class ATabsElement extends HTMLElementBase {
   static observedAttributes = ["state", "disabled", "orientation", "noslide"];
 
@@ -463,6 +466,7 @@ export class ATabsElement extends HTMLElementBase {
   };
 }
 
+/** @see [Component documentation](../../docs/components/tabs.md) */
 export function register_a_tabs() {
   if (typeof customElements === "undefined") return;
   if (!customElements.get("a-tabs"))

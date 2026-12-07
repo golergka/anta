@@ -1,10 +1,14 @@
+/** a-panel.impl.ts defines Anta components and their public types. */
+
 import { HTMLElementBase } from '../anta_helpers'
 import type { PanelState } from '../general_types'
 import { activeFocus, PanelFocusScope } from './panel-focus'
 
 const parseState = (value: string | null): PanelState => value === 'maximized' ? 'maximized' : 'normal'
 
-/** A persistent container whose slotted surface can occupy the viewport. */
+/** A persistent container whose slotted surface can occupy the viewport.
+ * @see [Component documentation](../../docs/components/panel.md)
+ */
 export class APanelElement extends HTMLElementBase {
   static observedAttributes = ['state']
 
@@ -147,6 +151,7 @@ export class APanelElement extends HTMLElementBase {
   }
 }
 
+/** @see [Component documentation](../../docs/components/panel.md) */
 export function register_a_panel() {
   if (typeof customElements === 'undefined') return
   if (!customElements.get('a-panel')) customElements.define('a-panel', APanelElement)

@@ -1,3 +1,5 @@
+/** a-box.impl.ts defines Anta components and their public types. */
+
 import { HTMLElementBase } from '../anta_helpers'
 import { isEqual, throttle } from 'es-toolkit'
 import { boxObservation } from '../box-observation'
@@ -400,6 +402,7 @@ function rounded(value: number): number {
  * React 19 render, because React removes and re-adds an `on*` prop whenever its
  * identity changes. The JSX wrapper sets `observe` from its selection and handler
  * props, so this is invisible to anyone using `Box`.
+ * @see [Component documentation](../../docs/components/box.md)
  */
 export class ABoxElement extends HTMLElementBase {
   static observedAttributes = ['fade', 'observe', 'observe-offscreen', 'throttle']
@@ -876,6 +879,7 @@ export class ABoxElement extends HTMLElementBase {
   }
 }
 
+/** @see [Component documentation](../../docs/components/box.md) */
 export function register_a_box() {
   if (typeof customElements === 'undefined') return
   if (!customElements.get('a-box')) customElements.define('a-box', ABoxElement)

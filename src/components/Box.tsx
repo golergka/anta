@@ -1,3 +1,5 @@
+/** Box.tsx defines Anta components and their public types. */
+
 import {
   cssLength,
   customEventHandler,
@@ -14,7 +16,9 @@ import type {
 import { boxObservation } from '../box-observation'
 import type { BaseProps } from '../general_types'
 
-/** JSX props for the observing light-DOM `<a-box>` container. */
+/** JSX props for the observing light-DOM `<a-box>` container.
+ * @see [Component documentation](../../docs/components/box.md)
+ */
 export interface BoxProps extends BaseProps {
   /** Layout model for the host. Sizing, alignment, mask, and shadow properties
    * stay ordinary `className` / `style` CSS on the Box itself.
@@ -110,6 +114,7 @@ function observeAttr(
  *   <Text truncate>Long content</Text>
  * </Box>
  * ```
+ * @see [Component documentation](../../docs/components/box.md)
  */
 export const Box = ({
   display,

@@ -1,3 +1,5 @@
+/** Text.tsx defines Anta components and their public types. */
+
 import type { ATextAttributes, BaseProps, TextPresentation } from "../general_types"
 import { lineClamp, nativeStateChange, neutralToneAttr, toneStyle } from "../anta_helpers"
 import { useMemo, useState } from '../jsx-runtime'
@@ -5,7 +7,9 @@ import { useNativeEventProps } from '../native-event-props'
 import { Tooltip } from "./Tooltip"
 
 /** Expansion requires `truncate`. `expandableInert` and `collapsible` require
- *  `expandable`; dynamic boolean values are allowed. */
+ *  `expandable`; dynamic boolean values are allowed.
+ * @see [Component documentation](../../docs/components/text.md)
+ */
 export type ExpandMode =
   | { expandable?: never; expandableInert?: never; collapsible?: never }
   | {
@@ -20,6 +24,7 @@ export type ExpandMode =
       collapsible?: boolean
     }
 
+/** @see [Component documentation](../../docs/components/text.md) */
 export type TextProps = BaseProps & {
   /** Controls text emphasis, from `primary` (strongest) to `quaternary`.
    *  See [Tones × priorities](#tones--priorities) for examples.
@@ -86,6 +91,7 @@ function ExpandableText({ attributes, children, expandableInert }: { attributes:
  * ```tsx
  * <Text truncate={3} expandable>A long description that the reader can expand.</Text>
  * ```
+ * @see [Component documentation](../../docs/components/text.md)
  */
 export const Text = ({ priority, tone, size, inline, dateTime, truncate, expandable, collapsible, expandableInert, className, style, children, ...rest }: TextProps) => {
   const lineCount = lineClamp(truncate)

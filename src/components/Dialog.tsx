@@ -1,3 +1,5 @@
+/** Dialog.tsx defines Anta components and their public types. */
+
 import { nativeStateChange, roundStyle, roundAttr } from "../anta_helpers";
 import type { BaseProps } from "../general_types";
 import { useNativeEventProps } from "../native-event-props";
@@ -7,7 +9,9 @@ import { Button } from "./Button";
 const ROUND_SIDES = new Set(["top", "right", "bottom", "left"]);
 
 /** Public props for the `<Dialog>` modal / drawer. `header` and `footer` are the
- *  chrome zones; `children` is the (scrollable) body. */
+ *  chrome zones; `children` is the (scrollable) body.
+ * @see [Component documentation](../../docs/components/dialog.md)
+ */
 export interface DialogProps extends Omit<BaseProps, "title"> {
   /** Header content: a title, or any node. Rendered in the top zone. Omit for a
    *  chromeless dialog with only a body. */
@@ -103,6 +107,7 @@ type StateChangeEvent =
  *   This action cannot be undone.
  * </Dialog>
  * ```
+ * @see [Component documentation](../../docs/components/dialog.md)
  */
 export const Dialog = ({
   header,

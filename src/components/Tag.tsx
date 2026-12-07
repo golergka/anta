@@ -1,8 +1,11 @@
+/** Tag.tsx defines Anta components and their public types. */
+
 import type { BaseProps } from "../general_types"
 import type { IconShape } from '../elements/a-icon.shapes'
 import { neutralToneAttr, toneStyle } from "../anta_helpers"
 import { Icon } from "./Icon"
 
+/** @see [Component documentation](../../docs/components/tag.md) */
 export interface TagProps extends BaseProps {
   /** Displays a complete phrase or a key before `value`. Pass the full text,
    * including punctuation, for a chip with one label. A removable key-value
@@ -60,6 +63,7 @@ export interface TagProps extends BaseProps {
  * ```tsx
  * <Tag label="Team" value="Platform" onRemove={clearTeam} />
  * ```
+ * @see [Component documentation](../../docs/components/tag.md)
  */
 export const Tag = ({
   icon,

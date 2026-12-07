@@ -1,3 +1,5 @@
+/** a-checkbox.impl.ts defines Anta components and their public types. */
+
 import { applyAccessibilityRelations, HTMLElementBase } from "../anta_helpers";
 
 type CheckboxState = "checked" | "unchecked" | "indeterminate";
@@ -57,6 +59,7 @@ const parseState = (v: string | null): CheckboxState =>
  * })
  * ```
  * The `.checked` property reports the last applied state.
+ * @see [Component documentation](../../docs/components/checkbox.md)
  */
 export class ACheckboxElement extends HTMLElementBase {
   static formAssociated = true;
@@ -249,6 +252,7 @@ export class ACheckboxElement extends HTMLElementBase {
   }
 }
 
+/** @see [Component documentation](../../docs/components/checkbox.md) */
 export function register_a_checkbox() {
   if (typeof customElements === "undefined") return;
   if (!customElements.get("a-checkbox"))

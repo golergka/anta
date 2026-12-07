@@ -1,3 +1,5 @@
+/** a-tab.impl.ts defines Anta components and their public types. */
+
 import { SelectableChildElement } from "../anta_helpers";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -20,10 +22,12 @@ import { SelectableChildElement } from "../anta_helpers";
 // `Tabs` wrapper renders each tab's `tabindex` + the ARIA wiring declaratively. In
 // raw hand-assembly the author supplies them. See a-tabs.ts.
 // ─────────────────────────────────────────────────────────────────────────────
+/** @see [Component documentation](../../docs/components/tabs.md) */
 export class ATabElement extends SelectableChildElement {
   protected ariaProp = "ariaSelected" as const;
 }
 
+/** @see [Component documentation](../../docs/components/tabs.md) */
 export function register_a_tab() {
   if (typeof customElements === "undefined") return;
   if (!customElements.get("a-tab"))

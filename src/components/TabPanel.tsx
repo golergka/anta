@@ -6,6 +6,7 @@ import type { BaseProps } from "../general_types"
  *
  * Use it as a direct child of `<Tabs>` to pair them automatically. If the panel
  * is in a separate layout region, pass the strip's `id` as `tabsId`.
+ * @see [Component documentation](../../docs/components/tabs.md)
  */
 export interface TabPanelProps extends BaseProps {
   /** Pairs this panel with the tab (`options` entry) of the same `value`. */
@@ -20,6 +21,7 @@ export interface TabPanelProps extends BaseProps {
   hideMode?: "display" | "visibility"
 }
 
+/** @see [Component documentation](../../docs/components/tabs.md) */
 export const TabPanel = ({ value, tabsId, children, hideMode, className, style, ...rest }: TabPanelProps) => (
   <a-tabpanel
     value={value}

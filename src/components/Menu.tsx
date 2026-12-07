@@ -1,7 +1,10 @@
+/** Menu.tsx defines Anta components and their public types. */
+
 import { customEventHandler, nativeStateChange, lengthStyle, roundStyle, roundAttr } from '../anta_helpers'
 import { useNativeEventProps } from '../native-event-props'
 import type { BaseProps } from '../general_types'
 
+/** @see [Component documentation](../../docs/components/menu.md) */
 export interface MenuProps extends BaseProps {
   /** Preferred placement relative to the trigger. `bottom` / `top` place the menu
    *  below / above; `right` / `left` place it beside (like a submenu flyout). The
@@ -123,6 +126,7 @@ type StateChangeEvent =
  *   <Button data-menu-close="">Cancel</Button>
  * </Menu>
  * ```
+ * @see [Component documentation](../../docs/components/menu.md)
  */
 export const Menu = ({
   placement,

@@ -4,7 +4,9 @@ import type { BaseProps, DOMEventHandlers } from "../general_types"
 import type { TabOption } from "./Tabs"
 import { Tooltip } from "./Tooltip"
 
-/** Presentation and focus props for a tab rendered by `TabList`. */
+/** Presentation and focus props for a tab rendered by `TabList`.
+ * @see [Component documentation](../../docs/components/tabs.md)
+ */
 export interface TabProps extends BaseProps, DOMEventHandlers, Omit<TabOption, "closeLabel"> {}
 
 /**
@@ -12,6 +14,7 @@ export interface TabProps extends BaseProps, DOMEventHandlers, Omit<TabOption, "
  * `renderTab` so the list can manage focus, disabled state, and layout.
  * Use `label` for a simple label or children for custom markup.
  * Place buttons and other independent controls in `renderAction`.
+ * @see [Component documentation](../../docs/components/tabs.md)
  */
 export const Tab = ({
   value,

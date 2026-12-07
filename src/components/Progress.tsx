@@ -1,6 +1,9 @@
+/** Progress.tsx defines Anta components and their public types. */
+
 import type { BaseProps } from "../general_types"
 import { hasChildren, neutralToneAttr, toneStyle, roundStyle, roundAttr } from "../anta_helpers"
 
+/** @see [Component documentation](../../docs/components/progress.md) */
 export interface ProgressProps extends BaseProps {
   /** Completed amount relative to `max`. Omit this prop or pass `false` to show
    *  a loading animation without a percentage. Values are clamped to the range;
@@ -58,6 +61,7 @@ export interface ProgressProps extends BaseProps {
  * ```tsx
  * <Progress value={75} tone="info" label="Processing" />
  * ```
+ * @see [Component documentation](../../docs/components/progress.md)
  */
 export const Progress = ({ value, max = 100, tone, size, round, label, hint, className, style, children, ...rest }: ProgressProps) => {
   const indeterminate = value == null || value === false

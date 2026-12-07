@@ -1,3 +1,5 @@
+/** Calendar.tsx defines Anta components and their public types. */
+
 import cn from "clsx"
 import { useNativeEventProps } from "../native-event-props"
 import { Temporal } from "temporal-polyfill"
@@ -15,13 +17,17 @@ type StateDetail = { next: string | null; prev: string | null; reason: StateReas
 type StateChangeEvent = CustomEvent<StateDetail>
 
 /** Snapshot passed as the 2nd argument to `onValueChange` — the new ISO date plus
- *  the field name (mirrors `Input` / `RadioGroup`). */
+ *  the field name (mirrors `Input` / `RadioGroup`).
+ * @see [Component documentation](../../docs/components/input-date.md)
+ */
 export interface CalendarChangeAttrs {
   value: string | null
   name?: string
 }
 
-/** Public props for `<Calendar>` — the single-date month grid. */
+/** Public props for `<Calendar>` — the single-date month grid.
+ * @see [Component documentation](../../docs/components/input-date.md)
+ */
 export interface CalendarProps extends Omit<BaseProps, "children" | "onChange"> {
   /** Controlled selected date — ISO `YYYY-MM-DD`. When provided, the application
    *  controls selection: the grid follows this prop and a pick only *requests* a change via
@@ -95,6 +101,7 @@ export interface CalendarProps extends Omit<BaseProps, "children" | "onChange"> 
  * disagree on the highlighted "today" and on localized labels, causing a
  * hydration mismatch. Render it client-side only (Astro `client:only`, or a
  * dynamic import inside `useEffect`).
+ * @see [Component documentation](../../docs/components/input-date.md)
  */
 export const Calendar = ({
   value,

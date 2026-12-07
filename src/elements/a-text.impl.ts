@@ -1,8 +1,12 @@
+/** a-text.impl.ts defines Anta components and their public types. */
+
 import { HTMLElementBase, isTextToggleReceiver, SYNC_TEXT_TOGGLE, type TextToggleReceiver } from '../anta_helpers'
 import type { TextPresentation } from '../general_types'
 
 /** Light-DOM text with overflow measurement and expansion. The element keeps
- * state in ElementInternals; it never rewrites authored markup or attributes. */
+ * state in ElementInternals; it never rewrites authored markup or attributes.
+ * @see [Component documentation](../../docs/components/text.md)
+ */
 export class ATextElement extends HTMLElementBase {
   static observedAttributes = ['expandable', 'truncate', 'collapsible']
 
@@ -157,6 +161,7 @@ export class ATextElement extends HTMLElementBase {
   }
 }
 
+/** @see [Component documentation](../../docs/components/text.md) */
 export function register_a_text() {
   if (typeof customElements === 'undefined') return
   if (!customElements.get('a-text')) customElements.define('a-text', ATextElement)

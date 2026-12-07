@@ -38,14 +38,18 @@ interface FacetBase {
  *  including leading and trailing whitespace, in both per-facet and global
  *  search. Custom predicates also run for an empty per-facet query. A whitespace-only
  *  global query does not activate global results. `false` hides the facet's search
- *  field; global search still matches its options with the built-in matcher. */
+ *  field; global search still matches its options with the built-in matcher.
+ * @see [Component documentation](../../docs/components/select-faceted.md)
+ */
 export type FacetFilter = boolean | ((option: SelectOption<OptionValue>, query: string) => boolean)
 
 /** Pick **one** option. Value: the chosen option's `value` (or `undefined` when
  *  cleared). Re-picking the selected option clears it. Options are `Select`'s
  *  `SelectItem`s — bare strings or `SelectOption`s carrying the same fields
  *  (`value`, `label`, `hint`, `icon`, `tone`, `disabled`). Option `value`s may be
- *  `string` / `number` / `boolean` and round-trip unchanged. */
+ *  `string` / `number` / `boolean` and round-trip unchanged.
+ * @see [Component documentation](../../docs/components/select-faceted.md)
+ */
 export interface SelectFacetSingle extends FacetBase {
   kind: 'single'
   /** The options — bare strings or `SelectOption`s (groups / submenus are
@@ -62,7 +66,9 @@ export interface SelectFacetSingle extends FacetBase {
 
 /** Pick **any number** of options. Value: an array of the chosen `value`s
  *  (empty array clears the facet). Options are the same `SelectItem`s as `single`,
- *  with the same `string` / `number` / `boolean` value support. */
+ *  with the same `string` / `number` / `boolean` value support.
+ * @see [Component documentation](../../docs/components/select-faceted.md)
+ */
 export interface SelectFacetMultiple extends FacetBase {
   kind: 'multiple'
   /** The options — bare strings or `SelectOption`s (groups / submenus flattened). */
@@ -84,14 +90,18 @@ export interface SelectFacetMultiple extends FacetBase {
 }
 
 /** Free-form substring. Value: the typed string (or `undefined` when empty).
- *  Applies on Enter or blur — not on every keystroke. */
+ *  Applies on Enter or blur — not on every keystroke.
+ * @see [Component documentation](../../docs/components/select-faceted.md)
+ */
 export interface SelectFacetText extends FacetBase {
   kind: 'text'
   /** Placeholder for the text field. */
   placeholder?: string
 }
 
-/** Context handed to a `custom` facet's `render`. */
+/** Context handed to a `custom` facet's `render`.
+ * @see [Component documentation](../../docs/components/select-faceted.md)
+ */
 export interface SelectFacetCustomContext<V> {
   /** The facet's current value (`undefined` when unset). */
   value: V | undefined
@@ -102,7 +112,9 @@ export interface SelectFacetCustomContext<V> {
 }
 
 /** A custom editor and value type for values the built-in kinds do not cover,
- *  including objects such as date ranges and numeric comparisons. */
+ *  including objects such as date ranges and numeric comparisons.
+ * @see [Component documentation](../../docs/components/select-faceted.md)
+ */
 export interface SelectFacetCustom<V = unknown> extends FacetBase {
   kind: 'custom'
   /** Render the facet's editor inside its flyout. The returned node stays
@@ -113,7 +125,9 @@ export interface SelectFacetCustom<V = unknown> extends FacetBase {
   summary: (value: V) => React.ReactNode
 }
 
-/** One filter category, discriminated by `kind`. */
+/** One filter category, discriminated by `kind`.
+ * @see [Component documentation](../../docs/components/select-faceted.md)
+ */
 export type SelectFacet =
   | SelectFacetSingle
   | SelectFacetMultiple
@@ -124,12 +138,16 @@ export type SelectFacet =
  *  (`string` / `number` / `boolean`) for `single`, a `string` for `text`, an array for
  *  `multiple`, or a `V` value for `custom`. Values are stored and reported unchanged.
  *  Typed loosely as `unknown` since facets in one control can hold different value
- *  types; narrow per facet when you read it. A cleared facet is absent from the record. */
+ *  types; narrow per facet when you read it. A cleared facet is absent from the record.
+ * @see [Component documentation](../../docs/components/select-faceted.md)
+ */
 export type SelectFacetedValue = Record<string, unknown>
 
 /** Second argument to `onValueChange` — what changed. A single-facet edit
  *  carries `facet` / `kind` / the facet's new `value`; the "Clear all" row
- *  carries `all: true`. Narrow on `'all' in attrs`. */
+ *  carries `all: true`. Narrow on `'all' in attrs`.
+ * @see [Component documentation](../../docs/components/select-faceted.md)
+ */
 export type SelectFacetedChangeAttrs =
   | {
       /** The facet key that changed. */
@@ -145,7 +163,9 @@ export type SelectFacetedChangeAttrs =
     }
 
 /** Snapshot passed to `renderTrigger` so a custom trigger can reflect the
- *  current filter and open state. */
+ *  current filter and open state.
+ * @see [Component documentation](../../docs/components/select-faceted.md)
+ */
 export interface SelectFacetedTriggerState {
   /** Whether the menu is open — use it for `aria-expanded` and a chevron. */
   open: boolean
@@ -158,6 +178,7 @@ export interface SelectFacetedTriggerState {
   disabled: boolean
 }
 
+/** @see [Component documentation](../../docs/components/select-faceted.md) */
 export interface SelectFacetedProps extends Omit<BaseProps, 'children'> {
   /** Categories to filter by. Each facet has a `kind` that determines its editor. */
   facets: SelectFacet[]
@@ -299,6 +320,7 @@ const matcherFor = (filter: FacetFilter | undefined, query: string, preparedMatc
  *   onValueChange={setFilters}
  * />
  * ```
+ * @see [Component documentation](../../docs/components/select-faceted.md)
  */
 export const SelectFaceted = (props: SelectFacetedProps) => {
   const {

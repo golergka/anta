@@ -1,3 +1,5 @@
+/** Input.tsx defines Anta components and their public types. */
+
 import { CLEAR_TRIGGER, type InputFormValue } from '../input-events'
 import type { BaseProps, DOMEventHandlers } from '../general_types'
 import type { IconShape } from '../elements/a-icon.shapes'
@@ -6,9 +8,12 @@ import { Button } from './Button'
 import { Icon } from './Icon'
 import { useNativeEventProps } from '../native-event-props'
 
+/** @see [Component documentation](../../docs/components/input.md) */
 export type { InputFormValue } from '../input-events'
 
-/** Convenience snapshot passed as the 2nd argument to `onValueChange`. */
+/** Convenience snapshot passed as the 2nd argument to `onValueChange`.
+ * @see [Component documentation](../../docs/components/input.md)
+ */
 export interface InputChangeAttrs {
   /** Current value. */
   value: string
@@ -25,6 +30,7 @@ export interface InputChangeAttrs {
   validationMessage: string
 }
 
+/** @see [Component documentation](../../docs/components/input.md) */
 export interface InputProps extends BaseProps, DOMEventHandlers {
   /** Extra content between the field and hint. A `Tooltip` child anchors to the
    * field. Use `leading` and `trailing` for content inside the field. */
@@ -238,6 +244,7 @@ const STATUS_ICON: Record<string, IconShape> = {
  * ```tsx
  * <Input label="Email" type="email" placeholder="you@example.com" clearable />
  * ```
+ * @see [Component documentation](../../docs/components/input.md)
  */
 export const Input = ({
   label,

@@ -1,3 +1,5 @@
+/** Button.tsx defines Anta components and their public types. */
+
 import { hasButtonContent } from "../button-content"
 import type { BaseProps, DOMEventHandlers } from "../general_types"
 import type { IconShape } from '../elements/a-icon.shapes'
@@ -17,10 +19,13 @@ import { neutralToneAttr, toneStyle, roundStyle, roundAttr, wrapLabel } from "..
  *
  * @see [Card anatomy](../../docs/components/card.md#anatomy)
  * @see [Panel usage](../../docs/components/panel.md#usage)
+ * @see [Component documentation](../../docs/components/button.md)
  */
 export type ButtonProps = BaseButtonProps & PriorityMode & ContentMode & SubmitMode & BaseProps
 
-/** Always-allowed props, independent of content/submit/priority mode. */
+/** Always-allowed props, independent of content/submit/priority mode.
+ * @see [Component documentation](../../docs/components/button.md)
+ */
 export type BaseButtonProps = DOMEventHandlers & {
   /** Semantic tone, or any literal CSS color (`'#ff1493'`, `'rebeccapurple'`)
    *  for a one-off custom tone. Primary uses the color as-is; secondary,
@@ -71,7 +76,9 @@ export type BaseButtonProps = DOMEventHandlers & {
 /** Content axis — slots render in this order inside the button:
  *  `icon` → `label` → `children` → `iconTrailing`. Pass `icon` alone
  *  for an icon-only button (the CSS detects a lone icon, allowing tooltip
- *  and copy helpers, and gives the host equal padding on both axes). */
+ *  and copy helpers, and gives the host equal padding on both axes).
+ * @see [Component documentation](../../docs/components/button.md)
+ */
 export type ContentMode = {
   /** Label text. Renders between the leading icon and `children`. */
   label?: string
@@ -98,7 +105,9 @@ export type ContentMode = {
  *  neither branch, the intersection fell through to `PriorityMode` and reported a
  *  spurious "`priority` is missing". The anchor props (`href` / `target` / `rel` /
  *  `download` / `ping`) still can't combine with the button props (`type` /
- *  `form`). */
+ *  `form`).
+ * @see [Component documentation](../../docs/components/button.md)
+ */
 export type SubmitMode =
   | {
       /** URL to link to. A definite string renders `<a role="button">`; omit it
@@ -128,7 +137,9 @@ export type SubmitMode =
       form?: string
     }
 
-/** Underline options shared by tertiary and quaternary buttons. */
+/** Underline options shared by tertiary and quaternary buttons.
+ * @see [Component documentation](../../docs/components/button.md)
+ */
 export type UnderlineMode =
   | {
       underline?: never
@@ -142,7 +153,9 @@ export type UnderlineMode =
     }
 
 /** Priority axis — `underline` only on `tertiary` / `quaternary`,
- *  `paddingless` only on `quaternary`. */
+ *  `paddingless` only on `quaternary`.
+ * @see [Component documentation](../../docs/components/button.md)
+ */
 export type PriorityMode =
   | {
       /** Visual emphasis.
@@ -182,6 +195,7 @@ export type PriorityMode =
  * ```tsx
  * <Button href="/docs" target="_blank" label="Read the docs" />
  * ```
+ * @see [Component documentation](../../docs/components/button.md)
  */
 export const Button = ({
   priority,

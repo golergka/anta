@@ -225,6 +225,11 @@ The same rule applies anywhere we lighten/darken/desaturate a color: prefer `col
 
 ## Adding a new component
 
+`pnpm docs:links` generates component guide links in source comments.
+Declaration builds run it automatically. Keep these links generic and point to
+the complete shipped Markdown guide. Add shared guide associations in
+`scripts/link-component-docs.mjs` when a component uses another component's guide.
+
 1. Put the class and guarded registration function in `src/elements/a-{name}.impl.ts`. In `src/elements/a-{name}.ts`, import the CSS, re-export the implementation and call its registration function.
 2. Create `src/elements/a-{name}.css` — plain CSS using tag selector, attribute selectors for variants
 3. Add to `src/elements/index.ts` — add an `export { AXxxElement, register_a_{name} } from './a-{name}'` line. Re-exporting evaluates the module, which self-registers + loads its CSS, so the barrel registers the whole set. For a CSS-only tag, create a `.ts` entry containing only its CSS import and include its stylesheet directly in the barrel.

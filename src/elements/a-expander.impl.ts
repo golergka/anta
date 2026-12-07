@@ -1,3 +1,5 @@
+/** a-expander.impl.ts defines Anta components and their public types. */
+
 import { HTMLElementBase, parseOpenState } from '../anta_helpers'
 import { applyShadowAria } from './shadow-aria'
 
@@ -50,7 +52,9 @@ function ignoresToggle(element: Element): boolean {
 
 /** Disclosure with authored regions and an owned native button and inert body.
  * Manual projection changes neither authored attributes nor children. All
- * default styling is external; state requests remain cancelable. */
+ * default styling is external; state requests remain cancelable.
+ * @see [Component documentation](../../docs/components/expander.md)
+ */
 export class AExpanderElement extends HTMLElementBase {
   static observedAttributes = ['state', 'disabled', 'aria-label', 'aria-labelledby']
 
@@ -196,6 +200,7 @@ export class AExpanderElement extends HTMLElementBase {
   }
 }
 
+/** @see [Component documentation](../../docs/components/expander.md) */
 export function register_a_expander() {
   if (typeof customElements === 'undefined') return
   if (!customElements.get('a-expander')) customElements.define('a-expander', AExpanderElement)

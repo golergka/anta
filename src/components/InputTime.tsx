@@ -1,3 +1,5 @@
+/** InputTime.tsx defines Anta components and their public types. */
+
 import { CLEAR_TRIGGER } from '../input-events'
 import { useNativeEventProps } from '../native-event-props'
 import type { BaseProps, DOMEventHandlers } from '../general_types'
@@ -6,7 +8,9 @@ import { nativeStateChange, neutralToneAttr, toneStyle, roundStyle, roundAttr } 
 import { Button } from './Button'
 import { Icon } from './Icon'
 
-/** Convenience snapshot passed as the 2nd argument to `onValueChange`. */
+/** Convenience snapshot passed as the 2nd argument to `onValueChange`.
+ * @see [Component documentation](../../docs/components/input-time.md)
+ */
 export interface InputTimeChangeAttrs {
   /** Current value — 24-hour `"HH:mm"`, `''` when incomplete. */
   value: string
@@ -21,6 +25,7 @@ export interface InputTimeChangeAttrs {
   validationMessage: string
 }
 
+/** @see [Component documentation](../../docs/components/input-time.md) */
 export interface InputTimeProps extends BaseProps, DOMEventHandlers {
   /** Extra content rendered under the field, above the hint (a no-box child like
    *  a `<Tooltip>` takes no space and anchors to the field). */
@@ -142,6 +147,7 @@ const STATUS_ICON: Record<string, IconShape> = {
  * ```tsx
  * <InputTime label="Start" defaultValue="09:30" onValueChange={(_, { value }) => save(value)} />
  * ```
+ * @see [Component documentation](../../docs/components/input-time.md)
  */
 export const InputTime = ({
   label,

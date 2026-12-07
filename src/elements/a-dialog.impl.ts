@@ -1,3 +1,5 @@
+/** a-dialog.impl.ts defines Anta components and their public types. */
+
 import { HTMLElementBase, parseOpenState } from '../anta_helpers'
 
 /**
@@ -113,6 +115,7 @@ const CLOSE_TRIGGER = 'closerequest'
 
 type DialogState = 'open' | 'closed'
 
+/** @see [Component documentation](../../docs/components/dialog.md) */
 export class ADialogElement extends HTMLElementBase {
   static observedAttributes = ['state', 'name']
 
@@ -446,6 +449,7 @@ export class ADialogElement extends HTMLElementBase {
   }
 }
 
+/** @see [Component documentation](../../docs/components/dialog.md) */
 export function register_a_dialog() {
   if (typeof customElements === 'undefined') return
   if (!customElements.get('a-dialog')) {

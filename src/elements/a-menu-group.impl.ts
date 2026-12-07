@@ -1,3 +1,5 @@
+/** a-menu-group.impl.ts defines Anta components and their public types. */
+
 import { HTMLElementBase } from '../anta_helpers'
 
 /**
@@ -7,9 +9,11 @@ import { HTMLElementBase } from '../anta_helpers'
  * `MenuGroup` JSX wrapper; `role="group"` + `aria-label` are added there too.
  * Keyboard navigation in `<a-menu>` flattens items across group boundaries,
  * skipping the heading.
+ * @see [Component documentation](../../docs/components/menu.md)
  */
 export class AMenuGroupElement extends HTMLElementBase {}
 
+/** @see [Component documentation](../../docs/components/menu.md) */
 export function register_a_menu_group() {
   if (typeof customElements === 'undefined') return
   if (!customElements.get('a-menu-group')) {

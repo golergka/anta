@@ -107,6 +107,7 @@ function watchTabsId(root: TabsRoot, id: string, listen: TabsListener, view: Win
   };
 }
 
+/** @see [Component documentation](../../docs/components/tabs.md) */
 export class ATabPanelElement extends HTMLElementBase {
   static observedAttributes = ["value", "tabs-id"];
 
@@ -214,6 +215,7 @@ export class ATabPanelElement extends HTMLElementBase {
   }
 }
 
+/** @see [Component documentation](../../docs/components/tabs.md) */
 export function register_a_tabpanel() {
   if (typeof customElements === "undefined") return;
   if (!customElements.get("a-tabpanel"))

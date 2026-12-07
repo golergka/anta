@@ -19,7 +19,9 @@ import { Tooltip } from './Tooltip'
 /** The type an option `value` may take: `string`, `number`, or `boolean`. Selection
  *  compares values with `===`. Object-shaped values are out of scope; give the option a
  *  stable primitive `value` and read the object back off `attrs.option` (or, in
- *  `SelectFaceted`, use a `custom` facet). */
+ *  `SelectFaceted`, use a `custom` facet).
+ * @see [Component documentation](../../docs/components/select.md)
+ */
 export type OptionValue = string | number | boolean
 
 /** One option in a `<Select>`. Pass a bare string as shorthand for
@@ -28,7 +30,9 @@ export type OptionValue = string | number | boolean
  *  `renderOption`; the built-in filter still matches on `value`/`label`/`hint`.
  *
  *  Generic in the value type `V` (defaults to `string`): `Select` infers `V` from your
- *  `options`, so `{ value: 365 }` round-trips as `number` through `onValueChange`. */
+ *  `options`, so `{ value: 365 }` round-trips as `number` through `onValueChange`.
+ * @see [Component documentation](../../docs/components/select.md)
+ */
 export interface SelectOption<V extends OptionValue = string> extends OptionPresentationProps {
   /** The option's value (`V`) — its identity, what `value` / `defaultValue` name, and
    *  what `onValueChange` reports. Unique across the whole `options` tree (selection is
@@ -60,7 +64,9 @@ export interface SelectOption<V extends OptionValue = string> extends OptionPres
 
 /** A titled group of options rendered **inline** under a heading (like `MenuGroup`).
  *  Selection stays global — a group only organizes; its heading isn't selectable.
- *  `disabled` cascades to every descendant. Nest groups / submenus freely. */
+ *  `disabled` cascades to every descendant. Nest groups / submenus freely.
+ * @see [Component documentation](../../docs/components/select.md)
+ */
 export interface SelectGroup<V extends OptionValue = string> {
   /** The section heading (non-interactive). */
   label: string
@@ -73,7 +79,9 @@ export interface SelectGroup<V extends OptionValue = string> {
 /** A titled branch whose items live behind a **flyout** (like `MenuItem submenu`).
  *  Navigation only — the parent row opens the submenu and is never itself selectable.
  *  While a filter query is active the tree flattens and a submenu collapses into a
- *  group (its `label` becomes the heading). `disabled` cascades to descendants. */
+ *  group (its `label` becomes the heading). `disabled` cascades to descendants.
+ * @see [Component documentation](../../docs/components/select.md)
+ */
 export interface SelectSubmenu<V extends OptionValue = string> {
   /** The parent row's label — and the group heading when filtering flattens it. */
   label: string
@@ -88,7 +96,9 @@ export interface SelectSubmenu<V extends OptionValue = string> {
 /** One entry in `options`: a plain option (string shorthand or `SelectOption`), an
  *  inline `SelectGroup`, or a flyout `SelectSubmenu`. Discriminated by shape — an
  *  `options` array is a group, a `submenu` array is a submenu, else it's an option.
- *  (`options` / `submenu` are therefore reserved keys on an option object.) */
+ *  (`options` / `submenu` are therefore reserved keys on an option object.)
+ * @see [Component documentation](../../docs/components/select.md)
+ */
 export type SelectItem<V extends OptionValue = string> =
   | string
   | SelectOption<V>
@@ -97,7 +107,9 @@ export type SelectItem<V extends OptionValue = string> =
 
 /** Per-row snapshot passed to `renderOption` / `renderIndicator`. Everything here
  *  is known at render time; the combobox "active" cursor is deliberately absent
- *  (it's a live element state the DOM owns, not a render-time value). */
+ *  (it's a live element state the DOM owns, not a render-time value).
+ * @see [Component documentation](../../docs/components/select.md)
+ */
 export interface OptionState<V extends OptionValue = string> {
   /** The option's value. */
   value: V
@@ -110,7 +122,9 @@ export interface OptionState<V extends OptionValue = string> {
 /** Snapshot passed to `renderEmpty` when the option list (after any active
  *  filter) is empty. `query` discriminates the cause: non-empty means the filter
  *  hid everything; empty means there were no options to begin with (where the
- *  consumer's own external loading state, if any, decides "loading" vs "empty"). */
+ *  consumer's own external loading state, if any, decides "loading" vs "empty").
+ * @see [Component documentation](../../docs/components/select.md)
+ */
 export interface EmptyState {
   /** The current filter query, trimmed ('' when there's no filter, nothing typed,
    *  or simply no options). */
@@ -118,7 +132,9 @@ export interface EmptyState {
 }
 
 /** Snapshot passed to `renderTrigger` so a custom trigger can reflect the current
- *  selection and open state. */
+ *  selection and open state.
+ * @see [Component documentation](../../docs/components/select.md)
+ */
 export interface TriggerState<V extends OptionValue = string> {
   /** Spread onto a custom `Input button` trigger to preserve form submission
    * and reset. Other trigger types must provide their own form integration. */
@@ -143,7 +159,9 @@ export interface TriggerState<V extends OptionValue = string> {
  *  union: a row toggle carries `value` + `option`; a bulk change (the "Select all"
  *  row, or the `clearable` "Clear" footer) carries `all: true` instead. **Always
  *  narrow on `'all' in attrs` before reading `option`** — the `all` variant fires
- *  for single-select too (via `clearable`), not just multiple. */
+ *  for single-select too (via `clearable`), not just multiple.
+ * @see [Component documentation](../../docs/components/select.md)
+ */
 export type SelectChangeAttrs<V extends OptionValue = string> =
   | {
       /** The option value that changed — the chosen value (single) or the toggled
@@ -165,7 +183,9 @@ export type SelectChangeAttrs<V extends OptionValue = string> =
 
 /** Props shared by both selection modes, intersected into `SelectProps`. Exported
  *  (and kept as an interface intersected — not a union base via `extends`) so its
- *  members read as `Select`'s *own* props in the generated docs, not inherited. */
+ *  members read as `Select`'s *own* props in the generated docs, not inherited.
+ * @see [Component documentation](../../docs/components/select.md)
+ */
 export interface SelectCommonProps<V extends OptionValue = string> extends Omit<BaseProps, 'children'> {
   /** Form field name. The default Input trigger submits option values rather
    * than labels. Multiple selections submit repeated entries. Empty selections
@@ -328,6 +348,7 @@ export interface SelectCommonProps<V extends OptionValue = string> extends Omit<
 /**
  * `<Select>` props. `selection` discriminates the value shape: single mode
  * (`value: V | null`) or `multiple` (`value: V[]`).
+ * @see [Component documentation](../../docs/components/select.md)
  */
 export type SelectProps<V extends OptionValue = string> = SelectCommonProps<V> &
   (
@@ -390,22 +411,30 @@ export type SelectProps<V extends OptionValue = string> = SelectCommonProps<V> &
 
 /** Rolled-up selection of a group / submenu subtree: `'none'` / `'all'` of the
  *  descendant leaves selected, or `'some'` in between. On `SelectedGroup` /
- *  `SelectedSubmenu`, for a section indicator or custom styling. */
+ *  `SelectedSubmenu`, for a section indicator or custom styling.
+ * @see [Component documentation](../../docs/components/select.md)
+ */
 export type SelectionState = 'none' | 'some' | 'all'
 
 /** A leaf option annotated with its current selection — a `SelectOption` plus
- *  `selected`. Returned by {@link optionsWithSelection}. */
+ *  `selected`. Returned by {@link optionsWithSelection}.
+ * @see [Component documentation](../../docs/components/select.md)
+ */
 export type SelectedOption<V extends OptionValue = string> = SelectOption<V> & { selected: boolean }
 
 /** A group with its descendants annotated and a rolled-up `selectionState`.
- *  Returned by {@link optionsWithSelection}. */
+ *  Returned by {@link optionsWithSelection}.
+ * @see [Component documentation](../../docs/components/select.md)
+ */
 export interface SelectedGroup<V extends OptionValue = string> extends Omit<SelectGroup<V>, 'options'> {
   options: SelectedItem<V>[]
   selectionState: SelectionState
 }
 
 /** A submenu with its descendants annotated and a rolled-up `selectionState`.
- *  Returned by {@link optionsWithSelection}. */
+ *  Returned by {@link optionsWithSelection}.
+ * @see [Component documentation](../../docs/components/select.md)
+ */
 export interface SelectedSubmenu<V extends OptionValue = string> extends Omit<SelectSubmenu<V>, 'submenu'> {
   submenu: SelectedItem<V>[]
   selectionState: SelectionState
@@ -414,7 +443,9 @@ export interface SelectedSubmenu<V extends OptionValue = string> extends Omit<Se
 /** One node of the tree from {@link optionsWithSelection}: a leaf `SelectedOption`
  *  (with `selected`), or a `SelectedGroup` / `SelectedSubmenu` (annotated children
  *  + rolled-up `selectionState`). Mirrors `SelectItem` minus the bare-string
- *  shorthand — strings are normalized to `SelectedOption`. */
+ *  shorthand — strings are normalized to `SelectedOption`.
+ * @see [Component documentation](../../docs/components/select.md)
+ */
 export type SelectedItem<V extends OptionValue = string> =
   | SelectedOption<V>
   | SelectedGroup<V>
@@ -441,6 +472,7 @@ export type SelectedItem<V extends OptionValue = string> =
  * // tree[1] === { label: 'Engineering', selectionState: 'some', options: [
  * //   { value: 'eng-fe', label: 'Frontend', selected: false }, … ] }
  * ```
+ * @see [Component documentation](../../docs/components/select.md)
  */
 export function optionsWithSelection<V extends OptionValue = string>(
   options: SelectItem<V>[],
@@ -505,6 +537,7 @@ export function optionsWithSelection<V extends OptionValue = string>(
  *   onValueChange={(v) => console.log(v)}
  * />
  * ```
+ * @see [Component documentation](../../docs/components/select.md)
  */
 export const Select = <V extends OptionValue = string>(props: SelectProps<V>) => {
   // External API is a discriminated union (value typed by `selection`); internally

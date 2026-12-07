@@ -1,3 +1,5 @@
+/** Panel.tsx defines Anta components and their public types. */
+
 import { useNativeEventProps } from '../native-event-props'
 import { nativeStateChange, type StateChangeEvent } from '../anta_helpers'
 import type { BaseProps, DOMEventHandlers, PanelState } from '../general_types'
@@ -14,6 +16,7 @@ import type { BaseProps, DOMEventHandlers, PanelState } from '../general_types'
  *   <Button label="Maximize or restore" data-custom-event="paneltoggle" />
  * </Panel>
  * ```
+ * @see [Component documentation](../../docs/components/panel.md)
  */
 export interface PanelProps extends BaseProps, DOMEventHandlers {
   /** Paint a bordered surface with padding. In normal layout, its height follows
@@ -34,7 +37,9 @@ type StateChangeDetail = { next: PanelState; prev: PanelState }
 /** A scroll container that fills its parent and can maximize to the viewport.
  * Percentage height requires a parent with a defined height.
  * Inside another shadow root, load `@antadesign/anta/elements/a-panel.css`
- * there through a stylesheet link so its part rules can reach Panel. */
+ * there through a stylesheet link so its part rules can reach Panel.
+ * @see [Component documentation](../../docs/components/panel.md)
+ */
 export const Panel = ({ variant, maximized, defaultMaximized, onStateChange, className, children, ...rest }: PanelProps) => {
   const events = useNativeEventProps({
     onstatechange: onStateChange ? (event: StateChangeEvent<StateChangeDetail>) => {

@@ -5,7 +5,9 @@ import { useLayoutEffect, useState } from "../jsx-runtime"
 import { useNativeEventProps } from "../native-event-props"
 import type { ToastOptions, ToastPlacement } from "../toaster"
 
-/** App-owned notification content for a Toaster region. */
+/** App-owned notification content for a Toaster region.
+ * @see [Component documentation](../../docs/components/toaster.md)
+ */
 export interface ToastProps extends Omit<BaseProps, "slot"> {
   /** Placement in the surrounding Toaster.
    * @defaultValue "bottom-right" */
@@ -39,6 +41,7 @@ export interface ToastProps extends Omit<BaseProps, "slot"> {
  *   )}
  * </Toaster>
  * ```
+ * @see [Component documentation](../../docs/components/toaster.md)
  */
 export const Toast = ({
   children, placement = "bottom-right", duration, politeness, leaving,
@@ -71,7 +74,9 @@ export const Toast = ({
 const toastComponent = Symbol.for('anta.toast.component')
 Object.defineProperty(Toast, toastComponent, { value: true })
 
-/** @internal Read a returned Toast without evaluating a renderer's element. */
+/** @internal Read a returned Toast without evaluating a renderer's element.
+ * @see [Component documentation](../../docs/components/toaster.md)
+ */
 export function authoredToastProps(element: unknown): ToastProps | undefined {
   if (typeof element !== 'object' || element === null || !('type' in element) || !('props' in element)) return
   const { type, props } = element

@@ -1,3 +1,5 @@
+/** a-switch.impl.ts defines Anta components and their public types. */
+
 import { applyAccessibilityRelations, HTMLElementBase } from "../anta_helpers";
 
 type SwitchState = "checked" | "unchecked";
@@ -10,6 +12,7 @@ const parseState = (value: string | null): SwitchState =>
  * State is held in ElementInternals, so the checked visual is available to CSS
  * through `:state(checked)` without exposing a mutable host attribute. `state`
  * is the controlled value; `default-state` is the uncontrolled initial value.
+ * @see [Component documentation](../../docs/components/switch.md)
  */
 export class ASwitchElement extends HTMLElementBase {
   static formAssociated = true;
@@ -155,6 +158,7 @@ export class ASwitchElement extends HTMLElementBase {
   }
 }
 
+/** @see [Component documentation](../../docs/components/switch.md) */
 export function register_a_switch() {
   if (typeof customElements === "undefined") return;
   if (!customElements.get("a-switch")) customElements.define("a-switch", ASwitchElement);

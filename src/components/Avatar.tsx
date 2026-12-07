@@ -1,9 +1,12 @@
+/** Avatar.tsx defines Anta components and their public types. */
+
 import type { AAvatarAttributes, BaseProps } from "../general_types"
 import type { AvatarGenConfig } from "../avatar-core"
 import { lengthStyle, roundStyle, roundAttr, toneStyle } from "../anta_helpers"
 
 // `children` is omitted: the element has no slot, so anything passed would land
 // in its light DOM and never render (mirrors RadioGroup omitting it).
+/** @see [Component documentation](../../docs/components/avatar.md) */
 export interface AvatarProps extends Omit<BaseProps, 'children'> {
   /** Alphanumeric seed that deterministically drives the generated userpic. The
    *  same seed always renders the same avatar. Falls back to `name` when omitted,
@@ -71,6 +74,7 @@ export interface AvatarProps extends Omit<BaseProps, 'children'> {
  * ```tsx
  * <Avatar name="Ada Lovelace" initials initialsTone="rebeccapurple" round size={32} />
  * ```
+ * @see [Component documentation](../../docs/components/avatar.md)
  */
 export const Avatar = ({ seed, name, initials, initialsTone, src, size, badge, round, generator, className, style, ...rest }: AvatarProps) => {
   const numericSize = typeof size === 'number'

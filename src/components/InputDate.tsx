@@ -27,13 +27,17 @@ import { Icon } from './Icon'
 import { InputTime } from './InputTime'
 
 /** Snapshot passed as the 2nd argument to `onValueChange` — the new ISO value
- *  (`''` when cleared) plus the field name (mirrors `Input` / `Calendar`). */
+ *  (`''` when cleared) plus the field name (mirrors `Input` / `Calendar`).
+ * @see [Component documentation](../../docs/components/input-date.md)
+ */
 export interface InputDateChangeAttrs {
   value: string
   name?: string
 }
 
-/** `<InputDate>` props — `Calendar`'s date surface plus `Input`'s field surface. */
+/** `<InputDate>` props — `Calendar`'s date surface plus `Input`'s field surface.
+ * @see [Component documentation](../../docs/components/input-date.md)
+ */
 export interface InputDateProps extends Omit<BaseProps, 'children'> {
   /** Controlled value — ISO `YYYY-MM-DD` (or `YYYY-MM-DDTHH:mm` with `time`), `''`
    *  for empty. Pair with `onValueChange`; the field and calendar follow it and a
@@ -124,6 +128,7 @@ export interface InputDateProps extends Omit<BaseProps, 'children'> {
  * ```tsx
  * <InputDate label="Starts" time defaultValue="2026-06-15T09:00" onValueChange={(v) => save(v)} />
  * ```
+ * @see [Component documentation](../../docs/components/input-date.md)
  */
 export const InputDate = ({
   value,

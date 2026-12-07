@@ -1,3 +1,5 @@
+/** Card.tsx defines Anta components and their public types. */
+
 import type { BaseProps } from "../general_types"
 import type { IconShape } from "../elements/a-icon.shapes"
 import { neutralToneAttr, toneStyle, roundStyle, roundAttr, hasChildren } from "../anta_helpers"
@@ -11,6 +13,7 @@ import { Icon } from "./Icon"
  * heading, pass a layout as `header` or compose the regions with `CardLayout`.
  * Use `Panel variant="surface"` for a settings section that grows with its
  * contents or can maximize in place.
+ * @see [Component documentation](../../docs/components/card.md)
  */
 export interface CardProps extends BaseProps {
   /** Header content, in the top zone. A string is wrapped in a `<Title>` — a real
@@ -85,7 +88,9 @@ export interface CardProps extends BaseProps {
   ping?: string
 }
 
-/** Surface and link props shared by Card and CardLayout. */
+/** Surface and link props shared by Card and CardLayout.
+ * @see [Component documentation](../../docs/components/card.md)
+ */
 export type CardLayoutProps = Omit<CardProps, "header" | "subtitle" | "icon" | "footer">
 
 const present = (node: React.ReactNode) => typeof node !== "boolean" && hasChildren(node)
@@ -115,6 +120,7 @@ const textValue = (node: React.ReactNode) =>
  *   Connect your CI pipeline in a few minutes.
  * </Card>
  * ```
+ * @see [Component documentation](../../docs/components/card.md)
  */
 export const Card = ({
   header, subtitle, icon, footer, children, ...surface
@@ -175,10 +181,13 @@ export const Card = ({
  *   <CardFooter><Button label="Export" /></CardFooter>
  * </CardLayout>
  * ```
+ * @see [Component documentation](../../docs/components/card.md)
  */
 export const CardLayout = (props: CardLayoutProps) => renderCardSurface(props)
 
-/** Content of a CardLayout header. A string heading uses level 4. */
+/** Content of a CardLayout header. A string heading uses level 4.
+ * @see [Component documentation](../../docs/components/card.md)
+ */
 export interface CardHeaderProps extends BaseProps {
   /** Secondary content below the heading and its actions. */
   subtitle?: React.ReactNode
@@ -188,7 +197,9 @@ export interface CardHeaderProps extends BaseProps {
   wrapActions?: boolean
 }
 
-/** Put a heading, subtitle, and optional actions at the top of a CardLayout. */
+/** Put a heading, subtitle, and optional actions at the top of a CardLayout.
+ * @see [Component documentation](../../docs/components/card.md)
+ */
 export const CardHeader = ({ children, subtitle, actions, wrapActions, className, ...rest }: CardHeaderProps) => {
   const heading = typeof children === "string" || typeof children === "number"
     ? <Title level={4} font="sans-serif">{children}</Title> : children
@@ -213,7 +224,9 @@ export const CardHeader = ({ children, subtitle, actions, wrapActions, className
   )
 }
 
-/** The main content of a CardLayout. */
+/** The main content of a CardLayout.
+ * @see [Component documentation](../../docs/components/card.md)
+ */
 export interface CardBodyProps extends BaseProps {
   /** ARIA role. Use `region` with an accessible name for a scroll landmark. */
   role?: string
@@ -222,14 +235,18 @@ export interface CardBodyProps extends BaseProps {
   scroll?: boolean
 }
 
-/** Put content between the header and footer in a CardLayout. */
+/** Put content between the header and footer in a CardLayout.
+ * @see [Component documentation](../../docs/components/card.md)
+ */
 export const CardBody = ({ children, className, scroll, ...rest }: CardBodyProps) => (
   <a-card-body class={className} {...rest} data-anta-scroll={scroll ? "" : undefined}>
     {children}
   </a-card-body>
 )
 
-/** Put commands below a CardLayout body, outside its scroll region. */
+/** Put commands below a CardLayout body, outside its scroll region.
+ * @see [Component documentation](../../docs/components/card.md)
+ */
 export const CardFooter = ({ children, className, ...rest }: BaseProps) => (
   <a-card-footer class={className} {...rest}>{children}</a-card-footer>
 )

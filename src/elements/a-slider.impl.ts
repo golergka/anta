@@ -1,3 +1,5 @@
+/** a-slider.impl.ts defines Anta components and their public types. */
+
 import { finiteNumber, HTMLElementBase, isModifiedNavigationKey } from '../anta_helpers'
 import type { SliderChangeAttrs } from '../components/Slider'
 import { referencedElements } from './shadow-aria'
@@ -37,6 +39,7 @@ const sameSliderValue = (left: SliderValue, right: SliderValue) =>
  * rewrites them. Reading the `value` property returns the applied result.
  * Input/change event details contain numeric request snapshots, including rejected controlled requests. Defaults require external
  * Slider CSS in the same document or consumer shadow root as the host.
+ * @see [Component documentation](../../docs/components/slider.md)
  */
 export class ASliderElement extends HTMLElementBase {
   static formAssociated = true
@@ -724,6 +727,7 @@ export class ASliderElement extends HTMLElementBase {
   }
 }
 
+/** @see [Component documentation](../../docs/components/slider.md) */
 export function register_a_slider() {
   if (typeof customElements === 'undefined') return
   if (!customElements.get('a-slider')) customElements.define('a-slider', ASliderElement)

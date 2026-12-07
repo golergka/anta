@@ -1,3 +1,5 @@
+/** a-radio-group.impl.ts defines Anta components and their public types. */
+
 import { HTMLElementBase, isModifiedNavigationKey } from "../anta_helpers";
 import type { ARadioElement } from "./a-radio.impl";
 
@@ -38,6 +40,7 @@ import type { ARadioElement } from "./a-radio.impl";
 // A pick dispatches a cancelable `statechange` BEFORE applying; controlled callers
 // re-assert `state`, uncontrolled callers can veto with `preventDefault()`.
 // ─────────────────────────────────────────────────────────────────────────────
+/** @see [Component documentation](../../docs/components/radio.md) */
 export class ARadioGroupElement extends HTMLElementBase {
   static formAssociated = true;
   static observedAttributes = ["state", "disabled"];
@@ -274,6 +277,7 @@ export class ARadioGroupElement extends HTMLElementBase {
   };
 }
 
+/** @see [Component documentation](../../docs/components/radio.md) */
 export function register_a_radio_group() {
   if (typeof customElements === "undefined") return;
   if (!customElements.get("a-radio-group"))

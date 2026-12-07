@@ -1,3 +1,5 @@
+/** Toaster.tsx defines Anta components and their public types. */
+
 import type { BaseProps } from "../general_types"
 import { useMemo, useSyncExternalStore } from "../jsx-runtime"
 import { createToaster, type Toaster as ToasterStore, type ToastEntry } from "../toaster"
@@ -6,6 +8,7 @@ import { authoredToastProps } from "./Toast"
 import { useNativeEventProps } from "../native-event-props"
 import { nativeStateChange, isDOMNode } from "../anta_helpers"
 
+/** @see [Component documentation](../../docs/components/toaster.md) */
 export interface ToasterProps extends BaseProps {
   /** The store this region renders. Omit to bind the default store driven by
    *  `Toaster.manager`; pass a `createToaster()` for an isolated region. */
@@ -131,6 +134,7 @@ const getDefaultStore = () => (defaultStore ??= createToaster())
 /**
  * Render app-owned JSX with `<Toaster>{visible && <Toast onDismiss={hide}>…</Toast>}</Toaster>`.
  * For notifications outside JSX, call `Toaster.manager.add(render, opts)`.
+ * @see [Component documentation](../../docs/components/toaster.md)
  */
 export const Toaster = ToasterImpl as typeof ToasterImpl & {
   /** The default toast store, bound to a `<Toaster>` mounted with no `toaster`. */
@@ -138,7 +142,9 @@ export const Toaster = ToasterImpl as typeof ToasterImpl & {
 }
 Object.defineProperty(Toaster, "manager", { get: getDefaultStore, enumerable: true })
 
+/** @see [Component documentation](../../docs/components/toaster.md) */
 export { createToaster } from "../toaster"
+/** @see [Component documentation](../../docs/components/toaster.md) */
 export type {
   Toaster as ToasterManager,
   ToastOptions,

@@ -7,6 +7,8 @@ changes are not listed.
 
 ### Added
 
+- Public component source comments and TypeScript declarations link to the packaged Markdown guides.
+
 - Switch, Checkbox, RadioGroup, and Calendar accept a state setter through `onValueRequest`.
 - [TabList and Tab](/tabs/#compose-tabs-with-separate-actions) support custom tab markup, independent actions, and keyboard navigation.
 - [TabPanel](/tabs/#jsx-vs-dom) accepts `tabsId` to follow a tab strip in another layout region.

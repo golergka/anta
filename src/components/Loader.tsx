@@ -1,7 +1,11 @@
+/** Loader.tsx defines Anta components and their public types. */
+
 import type { BaseProps } from '../general_types'
 import { neutralToneAttr } from '../anta_helpers'
 
-/** Named Anta color tone for a loader. */
+/** Named Anta color tone for a loader.
+ * @see [Component documentation](../../docs/components/loader.md)
+ */
 export type LoaderTone =
   | 'neutral'
   | 'brand'
@@ -10,6 +14,7 @@ export type LoaderTone =
   | 'warning'
   | 'critical'
 
+/** @see [Component documentation](../../docs/components/loader.md) */
 export interface LoaderProps extends BaseProps {
   /** Color tone for the loader. Omit it to use the standard text-3 color. */
   tone?: LoaderTone
@@ -49,6 +54,7 @@ export interface LoaderProps extends BaseProps {
  * ```tsx
  * <Loader value={42} label="Uploading files" />
  * ```
+ * @see [Component documentation](../../docs/components/loader.md)
  */
 export const Loader = ({ tone, value, max = 100, size, speed, label, className, style, ...rest }: LoaderProps) => {
   const determinate = typeof value === 'number' && Number.isFinite(value)

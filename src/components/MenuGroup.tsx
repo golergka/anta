@@ -1,5 +1,8 @@
+/** MenuGroup.tsx defines Anta components and their public types. */
+
 import type { BaseProps } from '../general_types'
 
+/** @see [Component documentation](../../docs/components/menu.md) */
 export interface MenuGroupProps extends BaseProps {
   /** The section heading shown above the grouped items (also the group's
    *  accessible name). */
@@ -22,6 +25,7 @@ export interface MenuGroupProps extends BaseProps {
  *   <MenuItem icon="cut" label="Cut" />
  * </MenuGroup>
  * ```
+ * @see [Component documentation](../../docs/components/menu.md)
  */
 export const MenuGroup = ({ label, className, children, ...rest }: MenuGroupProps) => {
   return (

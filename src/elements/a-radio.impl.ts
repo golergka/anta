@@ -1,3 +1,5 @@
+/** a-radio.impl.ts defines Anta components and their public types. */
+
 import { SelectableChildElement } from "../anta_helpers";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -19,6 +21,7 @@ import { SelectableChildElement } from "../anta_helpers";
 // path the wrapper renders a roving `tabindex` declaratively; in raw hand-assembly
 // the group is the tab stop and uses aria-activedescendant. See a-radio-group.ts.
 // ─────────────────────────────────────────────────────────────────────────────
+/** @see [Component documentation](../../docs/components/radio.md) */
 export class ARadioElement extends SelectableChildElement {
   protected ariaProp = "ariaChecked" as const;
   private accessibilityObserver?: MutationObserver;
@@ -44,6 +47,7 @@ export class ARadioElement extends SelectableChildElement {
   }
 }
 
+/** @see [Component documentation](../../docs/components/radio.md) */
 export function register_a_radio() {
   if (typeof customElements === "undefined") return;
   if (!customElements.get("a-radio"))

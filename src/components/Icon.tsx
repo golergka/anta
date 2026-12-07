@@ -1,8 +1,12 @@
+/** Icon.tsx defines Anta components and their public types. */
+
 import type { BaseProps } from "../general_types"
 import type { IconShape } from '../elements/a-icon.shapes'
 
 /** For a collapsible group such as a folder, put the Icon in an Expander title.
- * Expander supplies the keyboard control and announces its expanded state. */
+ * Expander supplies the keyboard control and announces its expanded state.
+ * @see [Component documentation](../../docs/components/icon.md)
+ */
 export interface IconProps extends BaseProps {
   /** Which icon to render. The set of valid shapes comes from Anta's
    *  built-in icons plus any consumer-generated shapes (via the
@@ -35,6 +39,7 @@ export interface IconProps extends BaseProps {
  * ```tsx
  * <Icon shape="warning-triangle" label="Warning" />
  * ```
+ * @see [Component documentation](../../docs/components/icon.md)
  */
 export const Icon = ({ shape, size, label, className, style, ...rest }: IconProps) => {
   const sizedStyle = size != null

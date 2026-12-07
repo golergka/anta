@@ -1,3 +1,5 @@
+/** a-avatar.impl.ts defines Anta components and their public types. */
+
 import { HTMLElementBase } from '../anta_helpers'
 import { resolveAvatar, avatarToSvg, getInitials, DEFAULT_CONFIG, type AvatarGenConfig } from '../avatar-core'
 
@@ -21,6 +23,7 @@ import { resolveAvatar, avatarToSvg, getInitials, DEFAULT_CONFIG, type AvatarGen
  *
  * The picture carries the frame's radius and the badge cutout; the host stays
  * unclipped so the badge can sit at the very corner.
+ * @see [Component documentation](../../docs/components/avatar.md)
  */
 export class AAvatarElement extends HTMLElementBase {
   static observedAttributes = ['seed', 'name', 'src', 'size', 'badge', 'config', 'initials']
@@ -95,6 +98,7 @@ export class AAvatarElement extends HTMLElementBase {
   }
 }
 
+/** @see [Component documentation](../../docs/components/avatar.md) */
 export function register_a_avatar() {
   if (typeof customElements === 'undefined') return
   if (!customElements.get('a-avatar')) {

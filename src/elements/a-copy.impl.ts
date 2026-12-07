@@ -1,3 +1,5 @@
+/** a-copy.impl.ts defines Anta components and their public types. */
+
 import { HTMLElementBase } from "../anta_helpers";
 import { emitCopyRequest, runCopy } from "./copy-behavior";
 
@@ -150,6 +152,7 @@ const COPY_FEEDBACK_TEMPLATE = typeof document === "undefined" ? undefined : (()
   return template;
 })();
 
+/** @see [Component documentation](../../docs/components/button.md) */
 export class ACopyElement extends HTMLElementBase {
   #feedback?: HTMLElement;
   #feedbackLabel?: HTMLElement;
@@ -297,6 +300,7 @@ export class ACopyElement extends HTMLElementBase {
   }
 }
 
+/** @see [Component documentation](../../docs/components/button.md) */
 export function register_a_copy() {
   if (typeof customElements === "undefined") return;
   if (!customElements.get("a-copy")) {

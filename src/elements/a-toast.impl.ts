@@ -1,3 +1,5 @@
+/** a-toast.impl.ts defines Anta components and their public types. */
+
 import { HTMLElementBase, installDismissTrigger, isDOMNode } from '../anta_helpers'
 
 /** Exit animation duration (ms). Fallback for the external `--toast-dur` token. */
@@ -26,6 +28,7 @@ const DEFER_ATTR = 'data-anta-defer-toast'
  * A `data-toast-dismiss` control, timer expiry, or authored `leaving` attribute
  * starts the exit. After it finishes, the element emits bubbling `dismiss` and
  * its owner removes the toast. The element never removes itself.
+ * @see [Component documentation](../../docs/components/toaster.md)
  */
 export class AToastElement extends HTMLElementBase {
   // `leaving` triggers the exit; `rev` (bumped on an in-place update) restarts
@@ -358,6 +361,7 @@ export class AToastElement extends HTMLElementBase {
   }
 }
 
+/** @see [Component documentation](../../docs/components/toaster.md) */
 export function register_a_toast() {
   if (typeof customElements === 'undefined') return
   if (!customElements.get('a-toast')) {

@@ -1,10 +1,14 @@
+/** a-banner.impl.ts defines Anta components and their public types. */
+
 import { HTMLElementBase, installDismissTrigger, parseOpenState } from '../anta_helpers'
 
 type BannerState = 'open' | 'closed'
 
 /** Light-DOM notice with declarative regions and external styling. The element
  * owns dismissal through ElementInternals, without changing
- * application-owned markup, attributes, styles, or ARIA. */
+ * application-owned markup, attributes, styles, or ARIA.
+ * @see [Component documentation](../../docs/components/banner.md)
+ */
 export class ABannerElement extends HTMLElementBase {
   static observedAttributes = ['state']
 
@@ -67,6 +71,7 @@ export class ABannerElement extends HTMLElementBase {
   }
 }
 
+/** @see [Component documentation](../../docs/components/banner.md) */
 export function register_a_banner() {
   if (typeof customElements === 'undefined') return
   if (!customElements.get('a-banner')) customElements.define('a-banner', ABannerElement)

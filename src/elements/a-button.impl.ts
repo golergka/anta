@@ -1,3 +1,5 @@
+/** a-button.impl.ts defines Anta components and their public types. */
+
 import { HTMLElementBase, SYNC_POPUP_ARIA, type PopupAriaRelations, SYNC_TEXT_TOGGLE, type TextToggleAria } from "../anta_helpers";
 import { installKeyActivation } from "./key-activation";
 
@@ -112,6 +114,7 @@ function installDocumentHandlers(doc: Document | undefined) {
  *   an inline `--button-bg` override can't keep a disabled button alive, and
  *   skips transitions — a color-mode toggle would flash the tone hue
  *   mid-resolve.
+ * @see [Component documentation](../../docs/components/button.md)
  */
 export class AButtonElement extends HTMLElementBase {
   private internals?: ElementInternals;
@@ -246,6 +249,7 @@ function handleClick(e: MouseEvent) {
   }
 }
 
+/** @see [Component documentation](../../docs/components/button.md) */
 export function register_a_button() {
   if (typeof customElements === "undefined") return;
   // Eager install on the registering frame's document so the delegated
