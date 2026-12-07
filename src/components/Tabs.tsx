@@ -66,7 +66,23 @@ export interface TabOption extends OptionPresentationProps {
   tooltip?: React.ReactNode
 }
 
-/** Public props for `<Tabs>`. */
+/**
+ * Props for the options-based tab strip.
+ *
+ * Use `TabList` and `Tab` from `@antadesign/anta` when the application renders
+ * each label or supplies a separate command beside a tab. The command stays
+ * outside the tablist. Pass the supplied props to `Tab` to keep keyboard focus.
+ *
+ * @example Custom tab labels and commands
+ * ```tsx
+ * <TabList items={files} label="Open files" defaultValue={files[0]?.value}
+ *   renderTab={(file, props) => <Tab {...props}>{file.name}</Tab>}
+ *   renderAction={(file) => (
+ *     <Button label="Pin" aria-label={`Pin ${file.name}`} onClick={() => pin(file)} />
+ *   )}
+ * />
+ * ```
+ */
 export interface TabsProps extends Omit<BaseProps, "onChange"> {
   /** Optional `<TabPanel value="…">` panels, one per tab value. Each is a
    *  self-managing `<a-tabpanel>` that shows itself when its `value` is the active
