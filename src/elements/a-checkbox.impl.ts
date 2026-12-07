@@ -19,15 +19,6 @@ const parseState = (v: string | null): CheckboxState =>
  * Set `tabindex="0"` in HTML or `tabIndex={0}` in JSX for keyboard focus.
  * Use `<a-checkbox-label>` to give the checkbox an accessible name.
  *
- * ```html
- * <a-checkbox role="checkbox" tabindex="0" default-state="checked">
- *   <a-checkbox-label>Email updates</a-checkbox-label>
- * </a-checkbox>
- * ```
- *
- * Set `state` to control the checkbox from your app.
- * To accept a change, set `state` to `event.detail.next` in a `statechange` listener on the element.
- *
  * For granular JSX, keep both imports and use `Checkbox` from
  * `@antadesign/anta/components/Checkbox.js`. The wrapper sets the role and tab order.
  *
@@ -55,8 +46,9 @@ const parseState = (v: string | null): CheckboxState =>
  *
  * @example Raw controlled checkbox
  * ```html
- * <a-checkbox role="checkbox" tabindex="0" aria-label="Pending only"
- *   state="unchecked"></a-checkbox>
+ * <a-checkbox role="checkbox" tabindex="0" state="unchecked">
+ *   <a-checkbox-label>Email updates</a-checkbox-label>
+ * </a-checkbox>
  * ```
  * ```js
  * const checkbox = document.querySelector('a-checkbox')

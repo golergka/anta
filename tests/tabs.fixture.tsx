@@ -92,6 +92,7 @@ function FileTabs() {
       <TabList
         items={files}
         value={value}
+        id="file-tab-strip"
         label="Open files"
         onActivate={(next, { reselected }) => {
           setActivations(current => [...current, reselected ? `${next} again` : next])
@@ -124,6 +125,11 @@ function FileTabs() {
           <TabPanel key={file.value} value={file.value}>{file.name} document</TabPanel>
         ))}
       </TabList>
+      <div data-file-previews="">
+        {files.map(file => (
+          <TabPanel key={file.value} tabsId="file-tab-strip" value={file.value}>{file.name} preview</TabPanel>
+        ))}
+      </div>
       <output aria-label="Activations">{activations.join(', ')}</output>
       <output aria-label="Pin activations">{commands}</output>
       <output aria-label="Close request">{closeRequest}</output>

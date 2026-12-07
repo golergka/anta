@@ -105,6 +105,7 @@ test('TabList navigates rich tabs while pointer and keyboard commands stay indep
   const selected = async name => {
     await tab(name).and(page.locator(':state(selected)')).waitFor()
     await fixture.getByRole('tabpanel').filter({ hasText: `${name} document` }).waitFor()
+    await fixture.locator('[data-file-previews]').getByRole('tabpanel').filter({ hasText: `${name} preview` }).waitFor()
   }
 
   await selected('Draft')
@@ -163,6 +164,7 @@ test('TabList repairs focus when a focused tab is disabled or closed', async t =
   await page.keyboard.press('Delete')
   await tab('Readme').and(page.locator(':focus')).waitFor()
   await fixture.getByRole('tabpanel').filter({ hasText: 'Readme document' }).waitFor()
+  await fixture.locator('[data-file-previews]').getByRole('tabpanel').filter({ hasText: 'Readme preview' }).waitFor()
   assert.equal(await tab('Settings').count(), 0)
   assert.equal(await fixture.getByRole('button', { name: 'Pin Settings' }).count(), 0)
   assert.equal(await fixture.getByRole('status', { name: 'Close request' }).textContent(), 'settings → readme')

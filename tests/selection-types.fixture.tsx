@@ -31,6 +31,14 @@ Calendar({ defaultValue: ['2026-10-08'] })
 // @ts-expect-error InputDate retains its string-valued text-field contract.
 InputDate({ value: null })
 
+;<a-menu onmenucloseaction={event => {
+  const action: string = event.detail.value
+  void action
+}} />
+
+// @ts-expect-error Menu close actions are specific to a-menu.
+;<a-expander onmenucloseaction={() => {}} />
+
 const files = [{ value: 'draft', title: 'Draft' }, { value: 'saved', title: 'Saved' }] as const
 type FileValue = (typeof files)[number]['value']
 declare const setActiveFile: Dispatch<SetStateAction<FileValue>>

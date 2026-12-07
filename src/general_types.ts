@@ -494,8 +494,6 @@ export interface AExpanderAttributes extends BaseAttributes {
   onstatechange?: (
     e: CustomEvent<{ next: 'open' | 'closed'; prev: 'open' | 'closed' }>,
   ) => void
-  /** Reports the nonempty `data-menu-close` value before dismissal. */
-  onmenucloseaction?: (e: CustomEvent<{ value: string }>) => void
 }
 
 /** Decorative Expander artwork. Place before the title or after the actions. */
@@ -991,6 +989,8 @@ export interface ACalendarAttributes extends BaseAttributes {
  * (submenu). For the typed JSX wrapper use `Menu` from `@antadesign/anta`.
  */
 export interface AMenuAttributes extends BaseAttributes {
+  /** Reports the nonempty `data-menu-close` value before dismissal. */
+  onmenucloseaction?: (e: CustomEvent<{ value: string }>) => void
   /** Preferred placement relative to the trigger; auto-flips / clamps.
    *  Defaults to `'bottom-start'`. `right` / `left` place the menu beside the trigger. */
   placement?:
