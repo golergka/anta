@@ -19,7 +19,7 @@ import { Switch } from '@antadesign/anta'
 Switches change a single setting immediately. Use a checkbox when people select one or more values to submit together.
 
 Use `defaultChecked` for an initial setting, or pair `checked` with
-`onStateChange` when the application controls the setting.
+`onValueRequest` when the application controls the setting.
 
 <Disclosure title="Playground" anchor={false} brand>
 
@@ -166,7 +166,8 @@ The `disabled` attribute dims the switch and removes it from the tab order.
 
 ## Controlled
 
-Uncontrolled by default: pass `defaultChecked` and read the value from `onStateChange` or at form submit. Make it controlled with `checked` and `onStateChange` to drive it from your store.
+Set `checked` and pass your state setter to `onValueRequest` to control the switch.
+For an uncontrolled switch, use `defaultChecked` to set its initial value.
 
 Omit `checked` or pass `undefined` to release control and retain the applied state.
 Form reset and browser restoration preserve a controlled state. An uncontrolled
@@ -178,24 +179,24 @@ const [enabled, setEnabled] = useState(false)
 
 <Switch
   checked={enabled}
-  onStateChange={(_e, { next }) => setEnabled(next)}
+  onValueRequest={setEnabled}
   label="Enable notifications"
 />
 ```
 
-`onStateChange` fires before the element applies a user toggle, with `(event, { next, prev })`. Call `event.preventDefault()` to veto an uncontrolled change. A controlled switch with no `onStateChange` is read-only.
+Use `onStateChange` to intercept a toggle. Call `event.preventDefault()` to
+veto an uncontrolled change.
 
 ## Events
-
-Three callbacks, in firing order:
 
 | Callback | When | Cancelable | Payload |
 |---|---|---|---|
 | `onStateChange(e, { next, prev })` | **before** the toggle applies | ✅ `e.preventDefault()` vetoes | next / previous boolean |
+| `onValueRequest(checked)` | **before** an accepted request applies | — | requested boolean |
 | `onChange(e)` | **after** it applies | — | native `change` event |
 | `onValueChange(e, attrs)` | **after** it applies | — | `{ checked, name, value }` |
 
-Use **`onStateChange`** to intercept a toggle or drive a controlled switch. Use **`onValueChange`** when you only need the new form value.
+Use **`onValueChange`** to observe the applied form value.
 
 ```tsx folded
 <Switch

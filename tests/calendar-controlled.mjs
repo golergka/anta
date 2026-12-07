@@ -29,6 +29,7 @@ before(async () => {
           ${react ? "import { createRoot } from 'react-dom/client'" : "import { render } from 'preact'"}
           window.mount = (options) => {
             window.log = { requests: [], changes: [] }
+            window.valueRequests = []
             function App() {
               const [value, setValue] = React.useState(options.value)
               const [locale, setLocale] = React.useState(options.locale ?? 'en-US')
@@ -48,8 +49,12 @@ before(async () => {
                     onStateChange: (event, detail) => {
                       window.log.requests.push(detail)
                       if (window.veto) event.preventDefault()
-                      if (options.accept && value !== undefined) setValue(detail.next ?? '')
+                      if (options.accept && !options.valueFirst && value !== undefined) setValue(detail.next ?? '')
                     },
+                    onValueRequest: options.valueFirst ? next => {
+                      window.valueRequests.push(next)
+                      if (options.accept) setValue(next)
+                    } : undefined,
                     onValueChange: (_event, attrs) => window.log.changes.push(attrs.value),
                   })
               return React.createElement('form', { id: 'form' }, child)
@@ -126,6 +131,22 @@ async function expectDate(page, date) {
 
 for (const engine of engines) {
   for (const framework of ['React', 'Preact']) {
+    test.fast(`${engine.name()}: ${framework} Calendar requests an ISO date before applying it`, async t => {
+      const page = await pageFor(t, engine, framework, {
+        value: '2026-10-14', defaultValue: '2026-10-12', accept: true, valueFirst: true,
+      })
+      await expectDate(page, '2026-10-14')
+      await page.evaluate(() => { window.veto = true })
+      await pick(page, '2026-10-15')
+      assert.deepEqual(await page.evaluate(() => window.valueRequests), [])
+      await expectDate(page, '2026-10-14')
+      await page.evaluate(() => { window.veto = false })
+      await pick(page, '2026-10-15')
+      await expectDate(page, '2026-10-15')
+      await page.evaluate(() => document.querySelector('form').reset())
+      assert.deepEqual(await page.evaluate(() => window.valueRequests), ['2026-10-15'])
+      await expectDate(page, '2026-10-15')
+    })
     for (const delayed of [false, true]) {
       test(`${engine.name()}: ${framework} controlled Calendar round-trips ${delayed ? 'before' : 'after'} registration`, {tier: delayed ? 'slow' : 'fast'}, async t => {
         const page = await pageFor(t, engine, framework, { value: '2026-10-08', accept: true }, delayed)

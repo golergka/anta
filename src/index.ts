@@ -16,6 +16,8 @@
  * ```
  *
  * Choose components by the interaction:
+ * - Set `onValueRequest` on a controlled Switch, Checkbox, RadioGroup, or Calendar
+ *   to receive the next value directly. `onValueChange` observes applied changes.
  * - Link renders a native anchor for inline navigation. Pass `href`.
  * - Tabs and TabPanel switch views. Pass `options` with unique `value` fields.
  *   Pass `value` and `onActivate` for controlled selection. Pass `tabsId`

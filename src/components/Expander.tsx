@@ -7,7 +7,8 @@ import type { BaseProps } from "../general_types";
 export interface ExpanderProps extends Omit<BaseProps, "title"> {
   /** Summary (header) content. A string is rendered with the `level`
    *  type scale; pass a node (e.g. a `<Title>`) for full control or real
-   *  heading semantics in the document outline. */
+   *  heading semantics in the document outline. Set `aria-label` or
+   *  `aria-labelledby` to name the toggle button independently of its title. */
   title: React.ReactNode;
   /** Heading type scale applied to a string `title` (mirrors `<Title>`'s
    *  levels). Visual only — for outline semantics, pass a `<Title>` as

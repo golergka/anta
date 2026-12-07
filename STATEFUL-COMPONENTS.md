@@ -154,6 +154,11 @@ Application updates, including resets, do not themselves request another value
 change. Preserve documented form reset/restore notifications and the cancelable
 state-event model separately.
 
+Switch, Checkbox, RadioGroup, and Calendar expose the next user value through
+`onValueRequest`. Use it to pass a setter to a controlled component. The
+wrapper calls it after `onStateChange` unless that handler vetoes the request.
+`onValueChange` continues to observe the applied value.
+
 JSX owns the control attributes. Translate a controlled empty value into the
 underlying element's explicit empty representation; do not omit its control
 attribute and accidentally make it uncontrolled. Keep this projection declarative

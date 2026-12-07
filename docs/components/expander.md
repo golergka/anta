@@ -55,6 +55,10 @@ Title text remains selectable.
 Pass a `Title` as `title` when the section needs a real heading. Custom title
 content keeps its own typography, as shown in the [actions example](#actions).
 
+If the title includes extra text, use `aria-label` or `aria-labelledby` to name
+the toggle button. The visible title stays the same. A valid `aria-labelledby`
+reference takes precedence over `aria-label`.
+
 ```tsx
 import { Box, Expander, Text } from '@antadesign/anta/bundle'
 
@@ -344,7 +348,7 @@ export default function Demo() {
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `title` | ReactNode | — | Summary (header) content. A string is rendered with the `level` type scale; pass a node (e.g. a `<Title>`) for full control or real heading semantics in the document outline. |
+| `title` | ReactNode | — | Summary (header) content. A string is rendered with the `level` type scale; pass a node (e.g. a `<Title>`) for full control or real heading semantics in the document outline. Set `aria-label` or `aria-labelledby` to name the toggle button independently of its title. |
 | `actions?` | ReactNode | — | Header actions rendered outside the toggle trigger. With an end indicator, actions sit between the title and indicator. |
 | `defaultOpen?` | boolean | — | Initial open state for the uncontrolled case. |
 | `disabled?` | boolean | — | Disables the header: not clickable or focusable, hover affordance off, text dimmed. The open state freezes as-is — disabling an open expander keeps it open. `actions` stay live; disable them separately if needed. |

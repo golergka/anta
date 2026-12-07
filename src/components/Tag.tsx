@@ -5,8 +5,8 @@ import { Icon } from "./Icon"
 
 export interface TagProps extends BaseProps {
   /** Displays a complete phrase or a key before `value`. Pass the full text,
-   * including punctuation, for a chip with one label. Paired keys use a heavier
-   * weight than their values. */
+   * including punctuation, for a chip with one label. A removable key-value
+   * tag separates the key and value with a colon. Paired keys use a heavier weight. */
   label?: string
   /** Displays the tag's value, such as a count, version, or duration.
    *  When space is limited, the value truncates before the label. */
@@ -58,7 +58,7 @@ export interface TagProps extends BaseProps {
  * ```
  * @example Removable filter
  * ```tsx
- * <Tag label="Team: Platform" onRemove={clearTeam} />
+ * <Tag label="Team" value="Platform" onRemove={clearTeam} />
  * ```
  */
 export const Tag = ({
@@ -94,7 +94,11 @@ export const Tag = ({
   // ...rest) wins by spread order.
   const isIconOnly =
     icon != null && label == null && value == null && children == null && iconTrailing == null && !onRemove
-  const tagName = [label, value].filter(Boolean).join(': ')
+  const key = onRemove && label?.trim() && value?.trim() ? label.trimEnd() : undefined
+  const keyWithSeparator = key === undefined ? undefined : formatRemovableKey(key)
+  const tagName = keyWithSeparator === undefined
+    ? [label, value].filter(Boolean).join(': ')
+    : `${keyWithSeparator}${value}`
   const removalName = removeLabel?.trim() || `Remove ${tagName || 'tag'}`
 
   return (
@@ -116,16 +120,19 @@ export const Tag = ({
       {icon && <Icon shape={icon} />}
       {label != null &&
         (hasValue
-          ? <a-tag-label>{label}</a-tag-label>
+          ? <a-tag-label>{keyWithSeparator ?? label}</a-tag-label>
           : <a-tag-value>{label}</a-tag-value>)}
       {hasValue && <a-tag-value>{value}</a-tag-value>}
       {children}
       {iconTrailing && <Icon shape={iconTrailing} />}
       {onRemove && (
-        <button type="button" data-tag-remove="" aria-label={removalName} onClick={onRemove}>
-          <span aria-hidden="true">×</span>
-        </button>
+        <button type="button" data-tag-remove="" aria-label={removalName} onClick={onRemove} />
       )}
     </a-tag>
   )
+}
+
+function formatRemovableKey(key: string) {
+  if (key.endsWith('：')) return key
+  return key.endsWith(':') ? `${key} ` : `${key}: `
 }

@@ -110,6 +110,9 @@ const STATE_ICON: Record<Exclude<StepState, "loading" | "incomplete">, IconShape
  * phases cannot be activated. Arrow-key behavior, panel pairing,
  * duplicate-value warnings, and change events match `<Tabs>`.
  *
+ * Pass `value` with `onActivate={setPhase}` to apply each choice in the application.
+ * Use `onStateChange` to handle a cancelable selection request.
+ *
  * @example
  * ```tsx
  * <Steps
@@ -130,6 +133,7 @@ export const Steps = ({
   onStateChange,
   onChange,
   onValueChange,
+  onActivate,
   onFocus,
   onBlur,
   label,
@@ -235,6 +239,7 @@ export const Steps = ({
         onStateChange={handleStateChange}
         onChange={onChange}
         onValueChange={onValueChange}
+        onActivate={onActivate}
         onFocus={onFocus}
         onBlur={onBlur}
         label={label}

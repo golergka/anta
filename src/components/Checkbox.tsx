@@ -1,5 +1,6 @@
 import { nativeStateChange, neutralToneAttr, toneStyle, roundStyle, roundAttr } from "../anta_helpers"
 import type { BaseProps, ToneScope } from "../general_types"
+import { useNativeEventProps } from "../native-event-props"
 
 /** The wrapper-level checked value: a boolean for the binary axis, the string
  *  `'indeterminate'` for the third state. Mirrors Radix's `Checkbox.Root`. */
@@ -47,8 +48,8 @@ export interface CheckboxProps extends BaseProps {
    *  accessible description. Not part of the accessible name. */
   hint?: React.ReactNode
   /** Controlled checked state. When provided the checkbox is controlled — it
-   *  renders exactly this and never self-applies; `onStateChange` is a *request*
-   *  the consumer accepts by updating this prop. Use `defaultChecked` for an
+   *  renders exactly this and never self-applies. Pass `onValueRequest` to accept
+   *  a request by updating this prop. Use `defaultChecked` for an
    *  uncontrolled checkbox. `'indeterminate'` shows the minus glyph and takes
    *  visual precedence; clicking it requests `true`. */
   checked?: CheckboxValue
@@ -92,6 +93,10 @@ export interface CheckboxProps extends BaseProps {
     event: StateChangeEvent,
     detail: { next: CheckboxValue; prev: CheckboxValue },
   ) => void
+  /** Reports the requested checked value. An indeterminate checkbox requests
+   * `true` on activation. Pass a state setter when controlling
+   * `checked`. Runs before the value changes, after any `onStateChange` veto. */
+  onValueRequest?: (checked: boolean) => void
   /** Fired *after* the checked state changes — a native `change` event (the
    *  post-apply counterpart to `onStateChange`). Not cancelable. For a controlled
    *  checkbox this fires once you've updated `checked`. */
@@ -104,14 +109,14 @@ export interface CheckboxProps extends BaseProps {
 /**
  * Checkbox with an accessible name and keyboard activation.
  * Use `defaultChecked` for an initial value or pass `checked` and
- * apply `detail.next` in `onStateChange` for controlled use.
+ * `onValueRequest` for controlled use.
  * With the granular entry, import the element stylesheet and registration.
  *
  * ```tsx
  * import '@antadesign/anta/elements/a-checkbox'
  * import { Checkbox } from '@antadesign/anta'
  *
- * <Checkbox checked={agreed} onStateChange={(e, { next }) => setAgreed(next)}>
+ * <Checkbox checked={agreed} onValueRequest={setAgreed}>
  *   I agree
  * </Checkbox>
  * <Checkbox defaultChecked label="Remember me" hint="On this device" />
@@ -126,6 +131,7 @@ export const Checkbox = ({
   size,
   round,
   onStateChange,
+  onValueRequest,
   onChange,
   onValueChange,
   label,
@@ -159,14 +165,13 @@ export const Checkbox = ({
     label ??
     (typeof children === 'string' ? children : undefined)
 
-  const onstatechange = onStateChange
+  const onstatechange = onStateChange || onValueRequest
     ? (e: StateChangeEvent) => {
         const { event, detail } = nativeStateChange<StateDetail>(e)
         if (!detail) return
-        onStateChange(event, {
-          next: stateToValue(detail.next),
-          prev: stateToValue(detail.prev),
-        })
+        const next = stateToValue(detail.next)
+        onStateChange?.(event, { next, prev: stateToValue(detail.prev) })
+        if (!event.defaultPrevented) onValueRequest?.(next === true)
       }
     : undefined
 
@@ -179,6 +184,7 @@ export const Checkbox = ({
           onValueChange?.(e, checkboxAttrsOf(e.currentTarget))
         }
       : undefined
+  const eventProps = useNativeEventProps({ onstatechange, onchange })
 
   // Emit `state` or `default-state`, never both — the DOM never carries a
   // stale state attribute, and TS narrows `checked` / `defaultChecked` to
@@ -205,16 +211,7 @@ export const Checkbox = ({
       size={size && size !== 'medium' ? size : undefined}
       round={roundAttr(round)}
       tabIndex={disabled ? -1 : (tabIndex ?? 0)}
-      // All-lowercase `onstatechange` is the one event-prop spelling both
-      // renderers bind to our custom `statechange` event: React 19 keeps the
-      // case of whatever follows `on`, Preact lowercases. The native-listener
-      // path is what lets `event.preventDefault()` reach the element's
-      // `dispatchEvent()` return.
-      onstatechange={onstatechange}
-      // Lowercase `onchange` binds the element's native `change` (post-apply) in
-      // both React 19 and Preact, same as `<a-input>`. `onFocus` / `onBlur` flow
-      // through `...rest` — the host is the focusable element, so they fire natively.
-      onchange={onchange}
+      {...eventProps}
       class={className}
       style={computedStyle}
     >

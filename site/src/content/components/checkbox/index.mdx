@@ -20,11 +20,11 @@ import { Checkbox } from '@antadesign/anta'
 Checkboxes let users select one or more items from a set, or toggle an option on or off. Use them for multiple independent choices; for a single immediate setting, use a switch instead.
 
 Use `defaultChecked` for an initial choice, or pair `checked` with
-`onStateChange` to control it. Pass `'indeterminate'` for a mixed selection,
+`onValueRequest` to control it. Pass `'indeterminate'` for a mixed selection,
 such as a parent checkbox whose children have different states.
 
-For a controlled Boolean filter, read the requested value in
-`onStateChange`. The JSX wrapper sets the role and keyboard focus.
+For a controlled Boolean filter, pass the setter to `onValueRequest`.
+The JSX wrapper sets the role and keyboard focus.
 
 ```tsx
 import '@antadesign/anta/elements/a-checkbox'
@@ -33,7 +33,7 @@ import { Checkbox } from '@antadesign/anta'
 <Checkbox
   label="Pending only"
   checked={pendingOnly}
-  onStateChange={(_event, { next }) => setPendingOnly(next === true)}
+  onValueRequest={setPendingOnly}
 />
 ```
 
@@ -182,7 +182,8 @@ The `disabled` attribute dims the checkbox and removes it from the tab order.
 
 ## Controlled
 
-Uncontrolled by default: pass `defaultChecked` and read the value from `onStateChange` or at form-submit. Make it controlled with `checked` and `onStateChange` to drive it from your store.
+Set `checked` and pass your state setter to `onValueRequest` to control the checkbox.
+For an uncontrolled checkbox, use `defaultChecked` to set its initial value.
 
 Omit `checked` or pass `undefined` to release control and retain the applied state.
 Form reset and browser restoration preserve a controlled state. An uncontrolled
@@ -194,29 +195,26 @@ const [agreed, setAgreed] = useState(false)
 
 <Checkbox
   checked={agreed}
-  onStateChange={(_e, { next }) => setAgreed(next as boolean)}
+  onValueRequest={setAgreed}
 >
   I agree
 </Checkbox>
 ```
 
-`onStateChange` fires before the element applies, with signature `(event, { next, prev })`. Call `event.preventDefault()` to veto the change. A controlled checkbox with no `onStateChange` is read-only.
+Use `onStateChange` to intercept a toggle. Call `event.preventDefault()` to
+veto an uncontrolled change.
 
 ## Events
-
-Three callbacks, in firing order:
 
 | Callback | When | Cancelable | Payload |
 |---|---|---|---|
 | `onStateChange(e, { next, prev })` | **before** the toggle applies | ✅ `e.preventDefault()` vetoes | next / prev state |
+| `onValueRequest(checked)` | **before** an accepted request applies | — | requested boolean |
 | `onChange(e)` | **after** it applies | — | native `change` event |
 | `onValueChange(e, attrs)` | **after** it applies | — | `{ checked, indeterminate, name, value }` |
 
-Reach for **`onStateChange`** only to intercept or veto (or to drive a controlled
-checkbox). For the everyday "react to the new value", use **`onValueChange`** — it
-hands you the value without touching `event.target`. `onChange` is the plain
-native hook. (In controlled mode `onChange`/`onValueChange` fire once you've updated
-`checked`.) `onFocus` / `onBlur` work too — the host is the focusable element.
+Use **`onValueChange`** to observe the applied form value. In controlled mode,
+`onChange` and `onValueChange` fire after you update `checked`.
 
 Checkbox has `onStateChange` (and `Input` doesn't) because its state is
 **discrete** — `checked · unchecked · indeterminate` — so a transition can be

@@ -55,12 +55,49 @@ test('Node can import the JSX API without a resolver or browser globals', async 
   const root = await import('@antadesign/anta')
   const components = await import('@antadesign/anta/components')
   const runtime = await import('@antadesign/anta/jsx-runtime')
-  const { Button } = await import('@antadesign/anta/components/Button.js')
+  const { Button } = await import('@antadesign/anta/components/Button')
+  const { Button: explicitButton } = await import('@antadesign/anta/components/Button.js')
+  const { Select } = await import('@antadesign/anta/components/Select')
+  const { Select: explicitSelect } = await import('@antadesign/anta/components/Select.js')
 
   assert.equal(root.Button, Button)
   assert.equal(components.Button, Button)
+  assert.equal(explicitButton, Button)
+  assert.equal(root.Select, Select)
+  assert.equal(explicitSelect, Select)
   assert.equal(root.configure, runtime.configure)
   assert.equal(Button({ label: 'Continue' }).type, 'a-button')
+})
+
+test('deep JSX imports stay renderer-only in browsers and workers', async () => {
+  const contents = `
+    export { Button } from '@antadesign/anta/components/Button'
+    export { Select } from '@antadesign/anta/components/Select.js'
+  `
+  for (const conditions of [['browser'], ['worker']]) {
+    const result = await bundleSource(contents, conditions)
+    const inputs = Object.keys(result.metafile.inputs)
+    assert.ok(inputs.includes('dist/components/Button.js'))
+    assert.ok(inputs.includes('dist/components/Select.js'))
+    assert.deepEqual(inputs.filter(path => path.endsWith('.css') || path.includes('.impl.js')), [])
+    assert.equal(result.outputFiles.length, 1)
+  }
+})
+
+test('deep component CSS entries and Select aliases keep their shipped paths', async () => {
+  const result = await bundleImports([
+    '@antadesign/anta/components/Breadcrumbs.css',
+    '@antadesign/anta/components/Steps.css',
+    '@antadesign/anta/components/Select.css',
+    '@antadesign/anta/components/select.css',
+    '@antadesign/anta/components/select-parts.css',
+  ])
+  const styles = Object.keys(result.metafile.inputs).filter(path => path.endsWith('.css')).sort()
+  assert.deepEqual(styles, [
+    'dist/components/Breadcrumbs.css',
+    'dist/components/Select.css',
+    'dist/components/Steps.css',
+  ])
 })
 
 test('browser JSX registers a component before rendering and preserves its API', async () => {

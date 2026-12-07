@@ -1,8 +1,47 @@
 import { HTMLElementBase, parseOpenState } from '../anta_helpers'
+import { applyShadowAria } from './shadow-aria'
 
 type ExpanderState = 'open' | 'closed'
 const INTERACTIVE_SELECTOR = 'a-button,a-checkbox,a-radio,a-radio-group,a-input,a-input-time,a-calendar,a-menu-item,a-tab,[data-anta][role="button"],button,a[href],input,select,textarea,label,[contenteditable=""],[contenteditable="true"]'
 const DISABLED_SELECTOR = ':disabled,[disabled],[aria-disabled="true"]'
+
+const labelObservers = new WeakMap<Node, {
+  observer: MutationObserver
+  refresh: Set<() => void>
+}>()
+
+function containsId(node: Node) {
+  if (node.nodeType !== 1) return false
+  const element = node as Element
+  return element.hasAttribute('id') || element.querySelector('[id]') !== null
+}
+
+function observeLabelReferences(host: HTMLElement, sync: () => void) {
+  const root = host.getRootNode()
+  const Observer = host.ownerDocument.defaultView?.MutationObserver
+  if (!Observer) return
+  let observation = labelObservers.get(root)
+  if (!observation) {
+    const refresh = new Set<() => void>()
+    const observer = new Observer(records => {
+      if (records.some(record => record.type === 'attributes' ||
+        Array.from(record.addedNodes).some(containsId) || Array.from(record.removedNodes).some(containsId))) {
+        for (const update of refresh) update()
+      }
+    })
+    observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['id'] })
+    observation = { observer, refresh }
+    labelObservers.set(root, observation)
+  }
+  const { observer, refresh } = observation
+  refresh.add(sync)
+  return () => {
+    refresh.delete(sync)
+    if (refresh.size) return
+    observer.disconnect()
+    labelObservers.delete(root)
+  }
+}
 
 function ignoresToggle(element: Element): boolean {
   return element.hasAttribute('data-expander-ignore') ||
@@ -13,7 +52,7 @@ function ignoresToggle(element: Element): boolean {
  * Manual projection changes neither authored attributes nor children. All
  * default styling is external; state requests remain cancelable. */
 export class AExpanderElement extends HTMLElementBase {
-  static observedAttributes = ['state', 'disabled']
+  static observedAttributes = ['state', 'disabled', 'aria-label', 'aria-labelledby']
 
   #internals: ElementInternals
   #summary: HTMLButtonElement
@@ -23,6 +62,7 @@ export class AExpanderElement extends HTMLElementBase {
   #content: HTMLSlotElement
   #region: HTMLDivElement
   #observer?: MutationObserver
+  #releaseLabelObserver?: () => void
   #seeded = false
 
   constructor() {
@@ -68,14 +108,33 @@ export class AExpanderElement extends HTMLElementBase {
     this.#observer ??= new MutationObserver(() => this.#project())
     this.#observer.observe(this, { childList: true })
     this.#project()
+    this.#observeSummaryLabelReferences()
   }
 
-  disconnectedCallback() { this.#observer?.disconnect() }
+  disconnectedCallback() {
+    this.#observer?.disconnect()
+    this.#releaseLabelObserver?.()
+    this.#releaseLabelObserver = undefined
+  }
 
   attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null) {
     if (oldValue === newValue) return
     if (name === 'disabled') this.#summary.disabled = this.hasAttribute('disabled')
     else if (name === 'state' && this.#controlled) this.#applyState(parseOpenState(newValue))
+    else if (name === 'aria-label') applyShadowAria(this, this.#summary, name, newValue)
+    else if (name === 'aria-labelledby') this.#observeSummaryLabelReferences()
+  }
+
+  #syncSummaryLabelReferences = () => {
+    applyShadowAria(this, this.#summary, 'aria-labelledby', this.getAttribute('aria-labelledby'))
+  }
+
+  #observeSummaryLabelReferences() {
+    this.#releaseLabelObserver?.()
+    this.#releaseLabelObserver = this.isConnected && this.getAttribute('aria-labelledby')?.trim()
+      ? observeLabelReferences(this, this.#syncSummaryLabelReferences)
+      : undefined
+    this.#syncSummaryLabelReferences()
   }
 
   #project() {

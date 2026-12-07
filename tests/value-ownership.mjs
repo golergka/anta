@@ -24,7 +24,7 @@ const engines=componentEngines([chromium,firefox,webkit]),browsers=new Map(),cli
 let elements
 const fixture=`
   import React from 'react';
-  import {Input,InputTime,InputDate,InputAutocomplete,Select,SelectFaceted,Checkbox,Switch,Button,configure} from '${consumer?base:base+'/index'}';
+  import {Input,InputTime,InputDate,InputAutocomplete,Select,SelectFaceted,Checkbox,Switch,RadioGroup,Button,configure} from '${consumer?base:base+'/index'}';
   const h=React.createElement;
   const app=(kind,props={})=>{
     const common={name:'choice',locale:'en-US',...props};
@@ -34,6 +34,7 @@ const fixture=`
     else if(kind==='SelectFaceted')field=h(SelectFaceted,{facets:[{key:'owner',kind:'single',label:'Owner',options:['a','b','c']}],renderTrigger:probe,...props});
     else if(kind==='InputAutocomplete')field=h(InputAutocomplete,{suggestions:['a','b','c'],...common});
     else if(kind==='Checkbox'||kind==='Switch')field=h(kind==='Checkbox'?Checkbox:Switch,{label:kind,...common});
+    else if(kind==='RadioGroup')field=h(RadioGroup,{label:kind,options:[{value:'a',label:'a'},{value:'b',label:'b'}],...common});
     else if(kind==='InputDateTime')field=h(InputDate,{...common,time:true});
     else field=h({Input,InputTime,InputDate}[kind],common);
     return h('form',{id:'form'},field);
@@ -49,11 +50,16 @@ before(async()=>{
     const mod=new Module(resolve(`tests/ownership-${framework}.cjs`));mod._compile(server.outputFiles[0].text,mod.id);renderers.set(framework,mod.exports.render)
     const client=await compile({...options,stdin:{contents:`${fixture}
       ${react?"import {createRoot,hydrateRoot} from 'react-dom/client'":"import {render,hydrate} from 'preact'"};
-      let root,kind,props;window.reports=[];window.recoveries=[];
+      let root,kind,props;window.reports=[];window.recoveries=[];window.requests=[];
       const handlers={onValueChange:(...args)=>reports.push(args.map(arg=>arg&&typeof arg==='object'&&'type' in arg?arg.type:arg))};
-      window.mount=(k,p,ssr=false)=>{kind=k;props=p;configure(h,React.Fragment,React,{hydratingEvents:true});const node=app(kind,{...handlers,...props});
+      const withHandlers=()=>{
+        if(!['Checkbox','Switch','RadioGroup'].includes(kind))return {...handlers,...props};
+        return {...handlers,...props,onStateChange:e=>{if(window.vetoValueRequest)e.preventDefault()},
+          onValueRequest:value=>requests.push(value)};
+      };
+      window.mount=(k,p,ssr=false)=>{kind=k;props=p;configure(h,React.Fragment,React,{hydratingEvents:true});const node=app(kind,withHandlers());
         ${react?"root=ssr?hydrateRoot(document.querySelector('#mount'),node,{onRecoverableError:e=>recoveries.push(e.message)}):createRoot(document.querySelector('#mount'));if(!ssr)root.render(node)":"(ssr?hydrate:render)(node,document.querySelector('#mount'))"}};
-      window.update=updates=>{props={...props,...updates};const node=app(kind,{...handlers,...props});${react?"root.render(node)":"render(node,document.querySelector('#mount'))"}};
+      window.update=updates=>{props={...props,...updates};const node=app(kind,withHandlers());${react?"root.render(node)":"render(node,document.querySelector('#mount'))"}};
     `,resolveDir},format:'iife',define:{'process.env.NODE_ENV':'"production"'}})
     clients.set(framework,client.outputFiles[0].text)
   }
@@ -77,6 +83,30 @@ const formValue=page=>page.evaluate(()=>new FormData(document.querySelector('for
 
 for(const engine of engines)for(const framework of ['React','Preact']){
   const name=`${engine.name()} ${framework}`
+  for (const kind of ['Switch', 'Checkbox', 'RadioGroup']) {
+    test.fast(`${name} ${kind}: value requests precede controlled changes and respect a veto`, async t => {
+      const radio = kind === 'RadioGroup'
+      const initial = radio ? { value: 'a' } : { checked: kind === 'Checkbox' ? 'indeterminate' : false }
+      const next = radio ? 'b' : true
+      const page = await pageFor(t, engine, framework, kind, initial, true)
+      const control = radio
+        ? page.getByRole('radio', { name: 'b' })
+        : page.getByRole(kind === 'Switch' ? 'switch' : 'checkbox', { name: kind })
+      await page.evaluate(() => { window.vetoValueRequest = true })
+      await control.click()
+      assert.deepEqual(await page.evaluate(() => requests), [])
+      await page.evaluate(() => { window.vetoValueRequest = false })
+      await control.press('Space')
+      assert.deepEqual(await page.evaluate(() => requests), [next])
+      assert.deepEqual(await page.evaluate(() => reports), [])
+      await update(page, radio ? { value: next } : { checked: next })
+      assert.equal(await formValue(page), radio ? next : 'on')
+      assert.equal(await page.evaluate(() => reports.length), 1)
+      await page.evaluate(() => document.querySelector('form').reset())
+      assert.deepEqual(await page.evaluate(() => requests), [next])
+      assert.equal(await formValue(page), radio ? next : 'on')
+    })
+  }
   for(const kind of ['Select','SelectMultiple','SelectFaceted'])test.fast(`${name} ${kind}: release retains the latest controlled selection and resumes picks`,async t=>{
     const facets=kind==='SelectFaceted',multiple=kind==='SelectMultiple',value=entry=>facets?{owner:entry}:multiple?[entry]:entry
     const page=await pageFor(t,engine,framework,kind,{value:value('a'),defaultValue:value('c')})

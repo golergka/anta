@@ -189,10 +189,12 @@ export default function Demo() {
 ```
 
 Pass `onRemove` to add a keyboard-focusable remove button. Update application
-state in the handler. Pass the complete visible text in `label` for a chip
-with a single phrase. The button's accessible name includes the label and
-value. Pass `removeLabel` for custom text or a translation. If the tag
-also links to a destination, put the link and remove control side by side.
+state in the handler. With both `label` and `value`, a removable tag shows a
+colon between them, as in **Team: Platform**. Pass the complete visible
+phrase in `label` for a different format or a translation. The button's
+accessible name uses the visible phrase. Pass `removeLabel` to change that
+name. If the tag also links to a destination, put the link and remove
+control side by side.
 
 ```tsx
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
@@ -231,7 +233,7 @@ export default function Demo() {
 | `icon?` | IconShape | — | Adds a decorative icon before the text. |
 | `iconTrailing?` | IconShape | — | Adds a decorative icon after the text. |
 | `interactive?` | boolean | — | Shows a pointer cursor and a stronger hover border when the whole tag is actionable. Pressing restores the resting border. |
-| `label?` | string | — | Displays a complete phrase or a key before `value`. Pass the full text, including punctuation, for a chip with one label. Paired keys use a heavier weight than their values. |
+| `label?` | string | — | Displays a complete phrase or a key before `value`. Pass the full text, including punctuation, for a chip with one label. A removable key-value tag separates the key and value with a colon. Paired keys use a heavier weight. |
 | `onRemove?` | MouseEventHandler | — | Handle activation of the tag's remove button. Update application state to remove the tag. |
 | `priority?` | 'primary' \| 'secondary' \| 'tertiary' | secondary | Sets the emphasis: solid fill, subtle fill, or outline. |
 | `removeLabel?` | string | — | Accessible name for the remove button. The default uses the label and value. Supply this when the tag text comes from children or needs translation. |

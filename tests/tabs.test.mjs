@@ -91,6 +91,27 @@ test('Tabs reports activation and reselect separately from applied selection', a
   assert.equal(await choices.textContent(), 'details, details again, details again, details again, details')
 })
 
+test('Steps forwards pointer and keyboard activation to controlled selection', async t => {
+  const context = await browser.newContext()
+  t.after(() => context.close())
+  const page = await context.newPage()
+  await page.goto(origin)
+  const fixture = page.locator('#activated-steps')
+  const step = value => fixture.getByRole('tab').and(page.locator(`a-tab[value="${value}"]`))
+  const preview = name => fixture.getByRole('tabpanel').filter({ hasText: `${name} preview` })
+  const activations = fixture.getByRole('status', { name: 'Phase activations' })
+  await preview('Details').waitFor()
+
+  await step('review').click({ timeout: 1500 })
+  await preview('Review').waitFor({ timeout: 1500 })
+  await step('review').press('Enter')
+  await step('review').press('ArrowRight')
+  await preview('Finish').waitFor({ timeout: 1500 })
+
+  assert.equal(await step('finish').evaluate(tab => tab === tab.getRootNode().activeElement), true)
+  assert.equal(await activations.textContent(), 'review, review again, finish')
+})
+
 test('TabList navigates rich tabs while pointer and keyboard commands stay independent', async t => {
   const context = await browser.newContext()
   t.after(() => context.close())

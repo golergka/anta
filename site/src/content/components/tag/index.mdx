@@ -296,10 +296,12 @@ export default function Demo() {
 ```
 
 Pass `onRemove` to add a keyboard-focusable remove button. Update application
-state in the handler. Pass the complete visible text in `label` for a chip
-with a single phrase. The button's accessible name includes the label and
-value. Pass `removeLabel` for custom text or a translation. If the tag
-also links to a destination, put the link and remove control side by side.
+state in the handler. With both `label` and `value`, a removable tag shows a
+colon between them, as in **Team: Platform**. Pass the complete visible
+phrase in `label` for a different format or a translation. The button's
+accessible name uses the visible phrase. Pass `removeLabel` to change that
+name. If the tag also links to a destination, put the link and remove
+control side by side.
 
 <Preview>
   <TagRemoveDemo client:load />

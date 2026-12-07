@@ -50,7 +50,7 @@ export interface RadioGroupProps extends Omit<BaseProps, "children" | "onChange"
    *  `selected` / roving `tabindex` / `role` declaratively. */
   options: RadioOption[]
   /** Controlled selected value. The group follows this prop and reports a
-   *  requested change through `onStateChange`. Leave it undefined for
+   *  requested change through `onValueRequest`. Leave it undefined for
    *  uncontrolled use. */
   value?: string
   /** Initial selected value for uncontrolled use. */
@@ -63,6 +63,9 @@ export interface RadioGroupProps extends Omit<BaseProps, "children" | "onChange"
    *  doing nothing). `'reset'` (form reset) and `'restore'` (bfcache / autofill) are
    *  not cancelable — filter on `reason` if you only track user picks. */
   onStateChange?: (event: StateChangeEvent, detail: StateDetail) => void
+  /** Reports the option value requested by the user. Pass a state setter
+   * when controlling `value`. Use `onStateChange` to handle form resets. */
+  onValueRequest?: (value: string) => void
   /** Fired *after* the selection changes — a native `change` event (the post-apply
    *  counterpart to `onStateChange`). Not cancelable; for a controlled group it
    *  fires once you've updated `value`. */
@@ -123,7 +126,7 @@ export interface RadioGroupProps extends Omit<BaseProps, "children" | "onChange"
  * `tabindex` on re-render. (Hand-assembling raw `<a-radio-group>` / `<a-radio>`
  * also works — see the element docs — this wrapper is the ergonomic path.)
  *
- * Controlled (`value` + `onStateChange`) or uncontrolled (`defaultValue`); either
+ * Controlled (`value` + `onValueRequest`) or uncontrolled (`defaultValue`); either
  * way the wrapper holds the value so it can compute the roving `tabindex`.
  *
  * Requires `@antadesign/anta/elements` (client-side only).
@@ -133,6 +136,7 @@ export const RadioGroup = ({
   value,
   defaultValue,
   onStateChange,
+  onValueRequest,
   onChange,
   onValueChange,
   onFocus,
@@ -179,6 +183,8 @@ export const RadioGroup = ({
     const { event, detail } = nativeStateChange<StateDetail>(e)
     if (!detail) return
     onStateChange?.(event, detail)
+    if (detail.reason === "user" && !event.defaultPrevented && detail.next !== null)
+      onValueRequest?.(detail.next)
     if (controlled) return
     // Mirror every change (pick / reset / restore) so the roving tabindex follows
     // the element's selection. The only case we skip is a *vetoed* user pick;

@@ -123,8 +123,8 @@
   /* `label` is the bold "key" placed before the value: same color, just
      heavier (weight 600). It only renders as <a-tag-label> when paired
      with a value — the JSX wrapper drops a lone label into <a-tag-value>
-     so a standalone tag keeps the default styling. No divider; the weight
-     contrast does the separating. */
+     so a standalone tag keeps the default styling. The weight contrast
+     separates a key and value in a display-only tag. */
   a-tag a-tag-label {
     flex: 0 1 auto;
     font-weight: var(--tag-label-weight);
@@ -153,6 +153,7 @@
     cursor: pointer;
     font: 16px/1 var(--sans-serif, sans-serif);
 
+    &:empty::before { content: "×"; }
     &:hover { background-color: color-mix(in oklch, currentColor 12%, transparent); }
     &:focus-visible {
       outline: 2px solid var(--focus-ring, currentColor);

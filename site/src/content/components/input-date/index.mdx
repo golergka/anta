@@ -278,23 +278,22 @@ Calendar uses the browser's locale by default. Pass a locale tag such as
 
 ## Controlled
 
-Uncontrolled by default: pass `defaultValue` and read the date from `onValueChange`
-or at form submit. Make it controlled with `value` + `onStateChange` to drive it
-from your store. The grid then follows `value`, and a pick only *requests* a change:
-answer by updating `value`, reject by doing nothing.
+Set `value` and pass your state setter to `onValueRequest` to control the calendar.
+Update `value` to accept a date, or leave it unchanged to reject it. For an
+uncontrolled calendar, use `defaultValue` to set the initial date.
 
 ```tsx folded
 const [date, setDate] = useState('2026-06-28')
 
 <Calendar
   value={date}
-  onStateChange={(_e, { next }) => setDate(next ?? '')}
+  onValueRequest={setDate}
 />
 ```
 
 `onStateChange` fires before the element applies, with `(event, { next, prev, reason })`
-where `next` / `prev` are ISO strings. For a `'user'` pick, `event.preventDefault()`
-vetoes it (uncontrolled). A controlled calendar with no `onStateChange` is read-only.
+where `next` and `prev` are ISO strings or `null`. Call `event.preventDefault()`
+to veto an uncontrolled user pick. Use `onValueChange` to observe applied dates.
 
 ## Disabled
 

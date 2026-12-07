@@ -74,6 +74,34 @@ function ActivatedTabs() {
   )
 }
 
+function ActivatedSteps() {
+  const [value, setValue] = useState('details')
+  const [activations, setActivations] = useState<string[]>([])
+  return (
+    <section id="activated-steps">
+      <Steps
+        label="Setup progress"
+        value={value}
+        options={[
+          { value: 'details', label: 'Details', state: 'completed' },
+          { value: 'review', label: 'Review', state: 'incomplete' },
+          { value: 'approve', label: 'Approve', state: 'incomplete', disabled: true },
+          { value: 'finish', label: 'Finish', state: 'incomplete' },
+        ]}
+        onActivate={(next, { reselected }) => {
+          setValue(next)
+          setActivations(current => [...current, reselected ? `${next} again` : next])
+        }}
+      >
+        <TabPanel value="details">Details preview</TabPanel>
+        <TabPanel value="review">Review preview</TabPanel>
+        <TabPanel value="finish">Finish preview</TabPanel>
+      </Steps>
+      <output aria-label="Phase activations">{activations.join(', ')}</output>
+    </section>
+  )
+}
+
 const openFiles = [
   { value: 'draft', name: 'Draft', closeLabel: 'Close Draft' },
   { value: 'history', name: 'History', closeLabel: 'Close History', disabled: true },
@@ -157,6 +185,7 @@ render(
     <ClosableTabs />
     <ClosableTabs controlled />
     <ActivatedTabs />
+    <ActivatedSteps />
     <FileTabs />
     <section id="split-tabs">
       <Tabs id="split-strip" defaultValue="inbox" options={[

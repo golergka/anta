@@ -384,9 +384,8 @@ Pass `defaultValue` when the group can manage its own selection:
 </Col>
 <Col>
 
-Pass `value` with `onStateChange` when the application controls selection.
+Pass `value` with `onValueRequest` when the application controls selection.
 Update `value` to accept a requested choice, or leave it unchanged to reject it.
-For an uncontrolled group, call `event.preventDefault()` to cancel a user pick:
 
 ```tsx folded
 const [plan, setPlan] = useState('pro')
@@ -394,7 +393,7 @@ const [plan, setPlan] = useState('pro')
 <RadioGroup
   name="plan"
   value={plan}
-  onStateChange={(_event, { next }) => { if (next !== null) setPlan(next) }}
+  onValueRequest={setPlan}
   options={[
     { value: 'free', label: 'Free' },
     { value: 'pro', label: 'Pro' },
@@ -413,15 +412,14 @@ when a `<form>` reset or a bfcache/autofill restore moves the selection. Filter 
 
 ## Events
 
-Three callbacks, in firing order:
-
 | Callback | When | Cancelable | Payload |
 |---|---|---|---|
 | `onStateChange(e, { next, prev, reason })` | **before** a pick applies | ✅ (user picks only) | next / prev value + `reason` |
+| `onValueRequest(value)` | **before** an accepted user request applies | — | requested option value |
 | `onChange(e)` | **after** selection applies | — | native `change` event |
 | `onValueChange(e, attrs)` | **after** selection applies | — | `{ value, name }` |
 
-Use `onStateChange` to control or cancel a selection request. Its `reason`
+Use `onStateChange` to intercept or cancel a selection request. Its `reason`
 distinguishes a user pick from form reset or restoration. Use `onValueChange`
 to save or react to an applied selection. `onChange` exposes the native event.
 `onFocus` and `onBlur` report focus entering and leaving the group.

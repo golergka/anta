@@ -7,6 +7,7 @@ changes are not listed.
 
 ### Added
 
+- Switch, Checkbox, RadioGroup, and Calendar accept a state setter through `onValueRequest`.
 - [TabList and Tab](/tabs/#compose-tabs-with-separate-actions) support custom tab markup, independent actions, and keyboard navigation.
 - [TabPanel](/tabs/#jsx-vs-dom) accepts `tabsId` to follow a tab strip in another layout region.
 - [CardHeader](/card/#compose-a-card-from-regions) accepts `wrapActions` to keep actions usable in narrow cards.
@@ -25,6 +26,10 @@ changes are not listed.
 
 ### Fixed
 
+- [Steps](/steps/) forwards `onActivate` for controlled selection and reselection.
+- [Expander](/expander/#title) applies an authored accessible name to its toggle button.
+- [Removable tags](/tag/#interactive-tags) display both parts of a key-value label, separated by a colon.
+- Native ESM resolves extensionless granular JSX imports such as `@antadesign/anta/components/Button`.
 - [Associated HTML labels](/input/#use-a-label-outside-the-field) name the controls in Input, InputTime, and Select's default trigger.
 - Bundlers resolve `@antadesign/anta/dist/reset.css` and `@antadesign/anta/dist/bundle.css` to the same files as the top-level stylesheet imports.
 - Server and worker JSX imports use native ESM paths. Node can load the package root without a bundler-specific resolver.
